@@ -58,7 +58,7 @@ The default example topology is demo data based on the PacketON diagram. It is n
 
 | Area | What it does |
 |---|---|
-| Monitoring | Device status, links, zones and impact range on a map<br>ICMP and management-port checks every 10 seconds, declaring an outage only after consecutive failures<br>Alerts and escalation through Slack, Teams, Discord, Telegram, email and webhooks<br>Downstream devices cut off by an upstream failure are grouped into one cause |
+| Monitoring | Device status, links, zones and impact range on a map<br>ICMP and management-port checks every 10 seconds by default, declaring an outage only after 2 consecutive failures (interval and count are set by environment variables)<br>Alerts and escalation through Slack, Teams, Discord, Telegram, email and webhooks<br>Downstream devices cut off by an upstream failure are grouped into one cause |
 | Operations | SSH and Telnet console in the browser<br>Daily config backup, alerts on changed lines, standard config checks (no Telnet, SSH v2, NTP, AAA and others)<br>Run the same command on many devices (read commands for operators, config commands for admins only) |
 | Map editing | Drag a device's 8-direction handles to connect links and assign ports<br>IP and MAC appear only when you click a device |
 | Simulation lab | Computes STP, VLAN, OSPF, BGP, HSRP, NAT and ACL in a space separate from monitoring<br>Per-vendor CLI<br>Packet trace showing the path, ACL and NAT at each hop |
@@ -89,7 +89,7 @@ flowchart LR
 | `backend/oids.json`, `oidcfg.py` | SNMP OID config and vendor profiles ([guide](docs/OIDS.md), Korean) |
 | `backend/trainer.py` and 2 more | Failure scenarios, replay evaluation, fault injection |
 | `frontend/` | UI |
-| `tests/` | Tests for metric storage and OID config |
+| `tests/` | Tests for metric storage, OID config and encrypted community storage |
 
 ## How a change gets applied
 
@@ -114,7 +114,7 @@ flowchart LR
 | Alarms | An alarm fires when a threshold is crossed. Values that are rising slowly but have not yet alarmed are fed to the AI's precursor learning |
 | Storage | `data/metrics.db` (SQLite). 14 days by default, configurable from 1 to 365 days |
 | Per-device OIDs | Chosen by profile. `cisco` and `generic` are included, and you can add your own ([docs/OIDS.md](docs/OIDS.md), Korean) |
-| Community string | Stored on the server only, never shown again in the UI, API or audit log |
+| Community string | Stored encrypted on the server only, never shown again in the UI, API or audit log |
 
 CPU and memory OIDs differ by vendor, so they live in profile files. Items read through the standard MIB, such as uptime and interface values, are the same for every profile.
 
@@ -144,9 +144,10 @@ Settings and records are stored as JSON files under `data/`, and SNMP metrics go
 | `events.jsonl` | Alarm events | Last 2,000 |
 | `backups/` | Config backups | Permanent |
 | `brain/` | Learning results, real syslog record | Permanent (syslog: about the last 200k lines) |
+| `snmp.json`, `snmp_secrets.json` | SNMP targets, community strings (encrypted) | Permanent |
 | `oids.json` | SNMP OID profiles you added (optional) | Permanent |
 | `metrics.db` | SNMP metrics | 14 days by default |
-| Memory | Device status history (last 24 hours) | Lost on restart |
+| Memory | Status and response-time history on the map (last 24 hours) | Lost on restart |
 
 The `data/` folder is not in the repository. There is no metric export to external tools yet.
 
@@ -168,7 +169,7 @@ No trained AI model is built in.
 | Default: built-in statistical engine | Groups logs into patterns and warns early from the share of patterns that often appeared before outages. Finds similar past outages by TF-IDF similarity. Uses CPU only and sends no data outside |
 | Optional: language model connection | A local model such as Ollama, or the Claude API (default model `claude-sonnet-5-5`), can be connected. Both are off by default |
 
-On synthetic logs I generated myself (70k to 140k lines), the hit rate was 23 to 28 percent, about 86 percent of warnings were correct, and there was about one false alarm per day.
+On synthetic logs I generated myself (70k to 140k lines, data not used for learning, warning threshold 0.5), the hit rate was 23 to 28 percent, about 86 percent of warnings were correct, and there was about one false alarm per day.
 These numbers show whether the engine learns the scenario structure, not accuracy on a real network. Details are in [docs/REPORT_v16.md](docs/REPORT_v16.md) (Korean).
 
 ## Verification
@@ -195,8 +196,9 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 | Map editing (browser test) | 13/13 |
 | SNMP metric storage (unit tests, restore after restart with a simulated device) | 14/14, restore confirmed |
 | SNMP OID config loading (unit tests, user-added OID read from a simulated device) | 24/24, read confirmed |
+| Encrypted SNMP community storage (unit tests, including migration of an old plaintext file) | 12/12 |
 | Security (no-login access, lockout, path traversal) | All blocked |
-| Dependency vulnerabilities (pip-audit, 2026-12-16) | None |
+| Dependency vulnerabilities (pip-audit, 2026-12-17) | None |
 
 ### 3. Not verified yet
 
@@ -206,14 +208,16 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 - OID profiles for non-Cisco equipment (`generic`, user-added)
 - Interface error and traffic metrics and threshold alarms on real equipment
 - AI accuracy on real logs
-- Command syntax for vendors other than Cisco (reviewed against documentation only)
+- Whether command syntax for vendors other than Cisco is correct on real equipment (written from official documentation, checked only on simulated test devices)
+- EVE-NG server integration (only PNETLab was checked)
+- Fault injection on NX-OS nodes
 - Real calls to Ollama and the Claude API
 
 ## Getting started
 
 ### Windows
 
-1. Install Python 3.12. If it is missing, the launcher tries to install it with winget.
+1. Python 3.12 is recommended. The launcher accepts 3.10 or later, but I only tested on 3.12 and 3.13. If it is missing, the launcher tries to install 3.12 with winget.
 2. Double-click `start-fabricops.bat`. You set the admin password on first run.
 3. Open `https://127.0.0.1:8080` in a browser.
 
@@ -243,10 +247,10 @@ All settings are listed in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 ### Limitations
 
 - It has not been verified on physical devices.
-- Device status history (last 24 hours) lives in memory and is lost on restart.
+- Status and response-time graphs on the map (last 24 hours) live in memory and are lost on restart. SNMP metrics are kept in a file.
 - SNMP metrics accumulate in a single SQLite file, so it does not suit large-scale collection.
 - Vendor OIDs can be added through a config file ([docs/OIDS.md](docs/OIDS.md), Korean), but Cisco IOS is the only profile checked on real equipment.
-- Fault injection supports only Cisco IOS and NX-OS nodes and 8 scenarios.
+- Fault injection targets Cisco IOS and NX-OS nodes and has 8 scenarios, all written with IOS commands.
 - Some sentences generated by the server stay in Korean even in the English UI.
 
 ### Next steps

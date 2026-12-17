@@ -24,6 +24,7 @@
 | **Zabbix 연동 상태 (설정)** | 연결 여부 · Zabbix 버전 · 장비 ↔ Zabbix 호스트 이름 매칭 수, 매칭 안 된 장비 목록 |
 | **Syslog 수신** | 장비 syslog를 UDP(기본 5514, `SYSLOG_PORT`)로 받아 관리 IP로 장비를 찾아 붙임. err 이상(`SYSLOG_ALARM_LEVEL`)은 알람으로 올림(같은 내용은 5분에 한 번). 알람 화면 Syslog 탭 · 장비 상세 로그 탭에서 검색 · 심각도 필터 |
 | **점검 예약** | 지금 바로 또는 시작 시각을 정해 점검 예약. 예약은 대시보드 "지금 확인할 것"에 표시되고 시각이 되면 자동 시작 · 종료 |
+| **SNMP 수집 (v2c, 읽기 전용)** | 장비의 가동 시간 · CPU · 메모리 · 인터페이스 상태 · 트래픽 · 입력 오류를 60초마다 읽어 임계값을 넘으면 알람. 아직 알람 전인 서서히 오르는 수치는 로그 형식 이벤트로 바꿔 자체 AI 징후 학습에 넣음. 수치는 `data/metrics.db`(SQLite)에 기본 14일 보관하고 서버를 다시 켜도 이어짐(1에서 365일로 변경). 장비마다 OID 프로필(`cisco`, `generic`, 직접 추가는 `docs/OIDS.md`)을 고름. 커뮤니티 문자열은 암호화해서 저장하고 다시 보여 주지 않음. 화면은 AI 운영 → 자체 AI → SNMP 수집 |
 | **설정 자동 백업 · 변경 감지** | 매일 정한 시각에 계정이 등록된 장비 전체 백업. 직전 백업과 달라진 줄이 있으면 "설정 변경 감지 (+N / −M줄)" 이벤트 |
 | **에스컬레이션 · 응답 지연 경고** | 정한 시간 동안 아무도 확인하지 않은 장애를 다시 알림('에스컬레이션 전용' 채널로). 관리 포트 응답이 기준 이상으로 3번 연속이면 경고 |
 | **자산 · 유지보수 계약** | 장비별 시리얼 · 도입일 · 유지보수 업체 · 계약 만료일. 만료 60일 전부터 대시보드에 표시, 장비 목록에 D-day. CSV로 일괄 등록 |
@@ -186,6 +187,9 @@ uvicorn app:app --host 0.0.0.0 --port 8080
 | `sessions/*.log` | 콘솔 세션 화면 기록 |
 | `backups/<토폴로지>/<장비>/*.txt` | 설정 백업 |
 | `users.json` · `settings.json` · `maintenance.json` · `credentials.json` | 사용자, 알림 채널, 점검 모드, 장비 계정 (비밀 값은 암호화) |
+| `snmp.json` · `snmp_secrets.json` · `metrics.db` · `oids.json` | SNMP 수집 대상, 커뮤니티 문자열(암호화), SNMP 수치(SQLite), 직접 추가한 OID 프로필 |
+| `brain/` | 자체 AI 학습 결과, 실제 syslog 기록(`timeline.jsonl`) |
+| `admin.json` | 관리자 비밀번호 해시 |
 | `master.key` | 비밀 값 암호화 키 (Windows는 현재 사용자 계정에 묶여 보관) |
 | `tls/cert.pem` · `tls/key.pem` | HTTPS 인증서 (사내 인증서로 바꿔 넣어도 됨) |
 | `ssh_hostkeys.json` · `lockout.json` | 장비 SSH 호스트 키 지문, 계정 잠금 상태 |
