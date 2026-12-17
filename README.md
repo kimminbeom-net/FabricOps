@@ -2,6 +2,8 @@
 
 **한국어** | [English](README.en.md)
 
+[![tests](https://github.com/kimminbeom-net/FabricOps/actions/workflows/tests.yml/badge.svg)](https://github.com/kimminbeom-net/FabricOps/actions/workflows/tests.yml)
+
 네트워크 장비를 지도로 관제하고, 설정 변경을 승인, 백업, 검증, 롤백 순서로 관리하는 웹 도구입니다.
 실제 장비를 건드리지 않고 장애를 연습할 수 있는 시뮬레이션 랩이 함께 들어 있습니다.
 
@@ -254,6 +256,8 @@ snmp-server community <문자열> RO
 - 서버가 만드는 일부 문장은 영어 화면에서도 한국어로 나옵니다.
 
 ### 다음 단계
+
+단계별 이유와 완료 기준, 일부러 하지 않는 것은 [docs/ROADMAP.md](docs/ROADMAP.md)에 있습니다.
 
 1. PNETLab에서 자동 장애 주입을 실제로 돌려 보고 결과 기록
 2. Prometheus 형식으로 수치 내보내기
