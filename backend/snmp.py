@@ -2,7 +2,7 @@
 - GET / GETNEXT 만 사용 (SET 은 구현하지 않음). v2c 는 커뮤니티 문자열이 평문으로 오가므로 관리망 안에서만 쓰세요. v3 는 아직 없습니다.
 - 수집: sysUpTime · 인터페이스 상태/트래픽/오류 · 시스코 CPU · 메모리
 - 임계값을 넘으면 알람, 그리고 '서서히 오르는 수치'는 자체 AI 에 로그 형식 이벤트(%FABRICOPS-4-CPU_ELEVATED …)로 넣어 징후 학습에 씀
-- 커뮤니티 문자열은 data/snmp_secrets.json (권한 600) 에만 저장하고 화면 · API · 감사 로그에 내보내지 않습니다
+- 커뮤니티 문자열은 data/snmp_secrets.json (암호화, 권한 600) 에만 저장하고 화면 · API · 감사 로그에 내보내지 않습니다
 """
 from __future__ import annotations
 
@@ -316,8 +316,42 @@ def _save(c: dict):
     A.jwrite(CFG_FILE, c)
 
 
+ENC = "enc:v1:"
+
+
 def _secrets() -> dict:
-    return A.jread(SEC_FILE, {})
+    """커뮤니티 문자열 (복호화된 값). 평문으로 남은 옛 파일은 읽는 즉시 암호화해서 다시 저장한다"""
+    raw = A.jread(SEC_FILE, {})
+    if not isinstance(raw, dict):
+        return {}
+    f = A._fernet()
+    out, plain = {}, False
+    for k, v in raw.items():
+        if not isinstance(v, str):
+            continue
+        if v.startswith(ENC):
+            try:
+                out[k] = f.decrypt(v[len(ENC):].encode()).decode()
+            except Exception:                         # 키가 달라 풀 수 없는 값은 건너뜀 (다시 입력해야 함)
+                pass
+        else:
+            out[k] = v
+            plain = True
+    if plain and f:
+        try:
+            _put_secrets(out)
+        except Exception as e:
+            print("snmp secrets migrate", e)
+    return out
+
+
+def _put_secrets(sec: dict) -> None:
+    f = A._fernet()
+    A.jwrite(SEC_FILE, {k: (ENC + f.encrypt(v.encode()).decode() if f else v) for k, v in sec.items()})
+    try:
+        os.chmod(SEC_FILE, 0o600)
+    except OSError:
+        pass
 
 
 async def evaluate(tid: str, tname: str, n: dict, snap: dict, s: dict):
@@ -512,11 +546,7 @@ async def api_target(req: Request):
             raise HTTPException(400, "커뮤니티 문자열 형식 (공백 없는 영문 · 숫자 · 기호, 64자 이하)")
         sec = _secrets()
         sec[f"{tid}/{nid}"] = comm
-        A.jwrite(SEC_FILE, sec)
-        try:
-            os.chmod(SEC_FILE, 0o600)
-        except OSError:
-            pass
+        _put_secrets(sec)
     _save(c)
     A.audit(u, "SNMP 대상 저장", f"{n['name']} {host}:{port} 프로필 {tg.get('profile') or DEFAULT_PROFILE}")      # 커뮤니티는 기록하지 않음
     return {"ok": True}
@@ -530,7 +560,7 @@ async def api_target_del(req: Request, tid: str, node: str):
     _save(c)
     sec = _secrets()
     sec.pop(f"{tid}/{node}", None)
-    A.jwrite(SEC_FILE, sec)
+    _put_secrets(sec)
     SNAP.pop((tid, node), None)
     HIST.pop((tid, node), None)
     try:
