@@ -108,27 +108,30 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.dataset?.trp){const[s,k]=t.dataset.trp.split('|');(TR.sel['p_'+s]=TR.sel['p_'+s]||{})[k]=t.value}
  else if(t.id==='trN'){TR.sel.node=t.value}});
 /* ---------- SNMP 수집 ---------- */
-const SN={st:null,sel:''};
+const SN={st:null,sel:'',pf:{default:'cisco',profiles:[],warnings:[]}};
 const snUp=s=>s==null?'-':s>=86400?Math.floor(s/86400)+'일 '+Math.floor(s%86400/3600)+'시간':Math.floor(s/3600)+'시간 '+Math.floor(s%3600/60)+'분';
 async function bSnmp(){
  const b=trB();try{SN.st=await api('snmp/status?tid='+encodeURIComponent(S.cur))}catch(e){b.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+ try{SN.pf=await api('snmp/profiles')}catch(e){}
  const st=SN.st,adm=can('settings'),ns=(T()?.nodes||[]).filter(n=>isM(n)),s=st.settings;if(!SN.sel||!ns.find(n=>n.id===SN.sel))SN.sel=ns[0]?.id||'';
  const nm=id=>T()?.nodes.find(n=>n.id===id)?.name||id;
  b.innerHTML=`<div class="card"><h2 style="margin-top:0">SNMP 수집 <span class="chip info">v2c · 읽기 전용</span></h2>
  <p class="mute" style="font-size:12.5px;margin:0 0 8px">${esc(st.note)} CPU · 메모리 · 인터페이스 오류 · 트래픽을 ${s.interval_s}초마다 읽어 임계값을 넘으면 알람을 내고, 아직 알람 전인 <b>서서히 오르는 수치</b>는 자체 AI 의 징후 학습 로그에 넣습니다. 장비에는 <code>snmp-server community &lt;문자열&gt; RO</code> 가 필요하고, 가능하면 <code>RO &lt;ACL&gt;</code> 로 이 서버만 허용하세요.</p>
- ${st.targets.length?`<div class="scroll"><table><thead><tr><th>장비</th><th>주소</th><th style="width:70px">CPU</th><th style="width:80px">메모리</th><th style="width:130px">가동 시간</th><th style="width:150px">상태</th><th style="width:90px"></th></tr></thead><tbody>${st.targets.map(x=>`<tr><td><b>${esc(nm(x.node))}</b><div class="mute" style="font-size:12px">${esc((x.descr||'').slice(0,60))}</div></td><td class="mono">${esc(x.host)}:${x.port}</td><td>${x.cpu!=null?x.cpu+'%':'-'}</td><td>${x.mem!=null?x.mem+'%':'-'}</td><td>${snUp(x.uptime_s)}</td>
+ ${st.targets.length?`<div class="scroll"><table><thead><tr><th>장비</th><th>주소</th><th style="width:70px">CPU</th><th style="width:80px">메모리</th><th style="width:130px">가동 시간</th><th style="width:150px">상태</th><th style="width:90px"></th></tr></thead><tbody>${st.targets.map(x=>`<tr><td><b>${esc(nm(x.node))}</b><div class="mute" style="font-size:12px">${esc((x.descr||'').slice(0,60))}</div></td><td class="mono">${esc(x.host)}:${x.port}<div class="mute" style="font-size:11.5px;font-family:inherit">${esc((SN.pf.profiles.find(p=>p.name===x.profile)||{}).label||x.profile||'')}</div></td><td>${x.cpu!=null?x.cpu+'%':'-'}</td><td>${x.mem!=null?x.mem+'%':'-'}</td><td>${snUp(x.uptime_s)}</td>
  <td>${x.err?`<span class="chip bad" title="${esc(x.err)}">${esc(x.err.slice(0,22))}</span>`:x.last?`<span class="chip ok">수집 중</span> <span class="mute" style="font-size:12px">${esc(new Date(x.last*1000).toLocaleTimeString())}</span>`:'<span class="chip">대기</span>'}</td>
  <td>${adm?`<button class="btn sm" type="button" data-snd="${esc(x.node)}">삭제</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">등록된 장비가 없습니다.</p>'}
  ${adm?`<h3 style="margin:14px 0 6px">장비 추가 · 수정</h3><div class="form" style="grid-template-columns:repeat(4,minmax(0,1fr));align-items:end"><label>장비<select class="f" id="snN">${ns.map(n=>`<option value="${esc(n.id)}" ${n.id===SN.sel?'selected':''}>${esc(n.name)}</option>`).join('')}</select></label>
  <label>SNMP 주소 (IP)<input class="f mono" id="snH" value="${esc(ns.find(n=>n.id===SN.sel)?.mgmt?.host||ns.find(n=>n.id===SN.sel)?.ip||'')}"></label><label>포트<input class="f" type="number" id="snP" value="161"></label>
+ <label>장비 종류 (OID 프로필)<select class="f" id="snF">${SN.pf.profiles.map(p=>`<option value="${esc(p.name)}" ${p.name===(st.targets.find(x=>x.node===SN.sel)?.profile||SN.pf.default)?'selected':''}>${esc(p.label)}${p.custom?' *':''}</option>`).join('')}</select></label>
  <label>커뮤니티 (저장만 하고 다시 보여 주지 않음)<input class="f mono" type="password" id="snC" autocomplete="new-password"></label></div>
+ ${SN.pf.warnings.length?`<p class="mute" style="font-size:12px;margin:6px 0 0"><span class="chip bad">OID 설정 경고 ${SN.pf.warnings.length}건</span> ${esc(SN.pf.warnings.slice(0,2).join(' / '))}</p>`:''}
  <div class="acts" style="justify-content:flex-start;margin-top:8px"><button class="btn" type="button" id="snT">연결 시험</button><button class="btn pri" type="button" id="snS">저장</button><button class="btn" type="button" id="snPoll">지금 수집</button><span class="mute" id="snR" style="font-size:12.5px"></span></div>
  <h3 style="margin:14px 0 6px">임계값</h3><div class="form" style="grid-template-columns:repeat(4,minmax(0,1fr));align-items:end">
  ${[['interval_s','수집 주기(초)'],['cpu_elev','CPU 주의(%) · AI 징후'],['cpu_warn','CPU 알람(%)'],['mem_elev','메모리 주의(%)'],['mem_warn','메모리 알람(%)'],['err_elev','입력 오류 주의(/분)'],['err_warn','입력 오류 알람(/분)'],['util_warn','사용률 알람(%)']].map(([k,l])=>`<label>${l}<input class="f" type="number" data-sns="${k}" value="${s[k]}"></label>`).join('')}</div>
  <div class="acts" style="justify-content:flex-start;margin-top:8px"><button class="btn" type="button" id="snSet">임계값 저장</button></div>`:''}</div>`}
-document.addEventListener('change',e=>{if(e.target.id==='snN'){SN.sel=e.target.value;const n=node(SN.sel);$('#snH').value=n?.mgmt?.host||n?.ip||''}});
+document.addEventListener('change',e=>{if(e.target.id==='snN'){SN.sel=e.target.value;const n=node(SN.sel);$('#snH').value=n?.mgmt?.host||n?.ip||'';const x=SN.st?.targets.find(t=>t.node===SN.sel);if($('#snF'))$('#snF').value=x?.profile||SN.pf.default}});
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!trB()?.contains(t))return;
- const body=()=>({tid:S.cur,node:$('#snN').value,host:$('#snH').value.trim(),port:+$('#snP').value||161,community:$('#snC').value});
+ const body=()=>({tid:S.cur,node:$('#snN').value,host:$('#snH').value.trim(),port:+$('#snP').value||161,profile:$('#snF')?.value||'',community:$('#snC').value});
  if(t.id==='snT'){$('#snR').textContent='시험 중…';try{const r=await api('snmp/test',{method:'POST',body:JSON.stringify(body())});$('#snR').textContent='✓ '+r.descr.slice(0,70)+' · 가동 '+snUp(r.uptime_s)}catch(err){$('#snR').textContent='';toast('crit','SNMP 시험 실패',err.message)}return}
  if(t.id==='snS'){try{await api('snmp/target',{method:'PUT',body:JSON.stringify(body())});toast('ok','저장','다음 수집부터 반영됩니다 (커뮤니티는 서버에만 저장)');bSnmp()}catch(err){toast('crit','저장 실패',err.message)}return}
  if(t.id==='snPoll'){t.disabled=true;try{await api('snmp/poll',{method:'POST',body:JSON.stringify({tid:S.cur})});toast('ok','수집','한 번 수집했습니다')}catch(err){toast('crit','실패',err.message)}bSnmp();return}

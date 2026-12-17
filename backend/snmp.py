@@ -14,11 +14,13 @@ import re
 import struct
 import time
 from collections import deque
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
 
 import app as A
 import metrics_db as M
+import oidcfg as OC
 
 router = APIRouter()
 CFG_FILE = A.DATA / "snmp.json"                    # 대상 장비 목록 (비밀 없음)
@@ -208,10 +210,26 @@ async def walk(host, port, comm, base: str, max_rows: int = 400, **kw) -> dict:
 
 
 # ================================================================ 수집 · 계산
-OID = {"descr": "1.3.6.1.2.1.1.1.0", "uptime": "1.3.6.1.2.1.1.3.0", "ifname": "1.3.6.1.2.1.31.1.1.1.1", "ifdescr": "1.3.6.1.2.1.2.2.1.2",
-       "oper": "1.3.6.1.2.1.2.2.1.8", "inerr": "1.3.6.1.2.1.2.2.1.14", "hcin": "1.3.6.1.2.1.31.1.1.1.6", "hcout": "1.3.6.1.2.1.31.1.1.1.10",
-       "in32": "1.3.6.1.2.1.2.2.1.10", "out32": "1.3.6.1.2.1.2.2.1.16", "speed": "1.3.6.1.2.1.31.1.1.1.15",
-       "cpu": "1.3.6.1.4.1.9.9.109.1.1.1.1.8", "memused": "1.3.6.1.4.1.9.9.48.1.1.1.5", "memfree": "1.3.6.1.4.1.9.9.48.1.1.1.6"}
+OIDS_SHIPPED = Path(__file__).with_name("oids.json")    # 배포본 (표준 MIB + 제조사 프로필)
+OIDS_CUSTOM = A.DATA / "oids.json"                       # 사용자가 추가한 프로필 (없어도 됨)
+DEFAULT_PROFILE = "cisco"                                # 프로필을 고르지 않은 기존 대상은 이것으로 동작
+
+
+def oids() -> dict:
+    return OC.get(OIDS_SHIPPED, OIDS_CUSTOM)
+
+
+def pick(profile: str = "") -> tuple[dict, dict]:
+    """(표준 OID, 장비 프로필). 설정을 못 읽거나 프로필이 없으면 SnmpError"""
+    c = oids()
+    std = c["standard"]
+    if any(k not in std for k in OC.STD_KEYS):
+        raise SnmpError("OID 설정을 읽지 못했습니다: " + "; ".join(c["warnings"][:2]))
+    name = profile or DEFAULT_PROFILE
+    prof = c["profiles"].get(name)
+    if prof is None:
+        raise SnmpError(f"OID 프로필 '{name}' 이 없습니다")
+    return std, prof
 
 
 def _name(b) -> str:
@@ -235,6 +253,7 @@ def _rate(key, now, cur, bits=64):
 
 async def collect(tid: str, nid: str, tg: dict, comm: str) -> dict:
     host, port = tg["host"], int(tg.get("port") or 161)
+    OID, prof = pick(tg.get("profile") or "")
     now = time.time()
     base = await get(host, port, comm, [OID["descr"], OID["uptime"]])
     snap = {"t": now, "descr": _name(base.get(OID["descr"], b""))[:120], "uptime_s": (base.get(OID["uptime"]) or 0) / 100.0, "ifs": {}, "errors": []}
@@ -268,15 +287,16 @@ async def collect(tid: str, nid: str, tg: dict, comm: str) -> dict:
             if d.get("in_bps") is not None:
                 d["util_pct"] = round(100 * max(d["in_bps"], d.get("out_bps") or 0) / (speed[idx] * 1e6), 1)
         snap["ifs"][n] = d
-    try:                                              # 시스코 CPU · 메모리 (다른 제조사는 값이 없을 수 있음)
-        cpu = await walk(host, port, comm, OID["cpu"], 8)
+    try:                                              # 프로필에 CPU · 메모리 OID 가 있을 때만 (없으면 건너뜀)
+        cpu = await walk(host, port, comm, prof["cpu"], 8) if prof.get("cpu") else {}
         if cpu:
             snap["cpu"] = max(int(v) for v in cpu.values())
-        mu, mf = await walk(host, port, comm, OID["memused"], 8), await walk(host, port, comm, OID["memfree"], 8)
-        if mu and mf:
-            u, f = sum(mu.values()), sum(mf.values())
-            if u + f > 0:
-                snap["mem"] = round(100 * u / (u + f), 1)
+        if prof.get("memused") and prof.get("memfree"):
+            mu, mf = await walk(host, port, comm, prof["memused"], 8), await walk(host, port, comm, prof["memfree"], 8)
+            if mu and mf:
+                u, f = sum(mu.values()), sum(mf.values())
+                if u + f > 0:
+                    snap["mem"] = round(100 * u / (u + f), 1)
     except SnmpError as e:
         snap["errors"].append("CPU · 메모리: " + str(e))
     return snap
@@ -448,9 +468,20 @@ async def api_status(req: Request, tid: str = ""):
         for nid, tg in nodes.items():
             sn = SNAP.get((t_, nid)) or {}
             out.append({"tid": t_, "node": nid, "host": tg["host"], "port": tg.get("port", 161), "enabled": tg.get("enabled", True), "err": tg.get("err", ""),
-                        "has_secret": bool(sec.get(f"{t_}/{nid}")), "last": sn.get("t"), "cpu": sn.get("cpu"), "mem": sn.get("mem"),
+                        "profile": tg.get("profile") or DEFAULT_PROFILE, "has_secret": bool(sec.get(f"{t_}/{nid}")), "last": sn.get("t"), "cpu": sn.get("cpu"), "mem": sn.get("mem"),
                         "uptime_s": sn.get("uptime_s"), "descr": sn.get("descr"), "ifs": sn.get("ifs") or {}})
     return {"settings": c["settings"], "targets": out, "note": "SNMP v2c (읽기 전용). 커뮤니티 문자열은 저장만 하고 다시 보여 주지 않습니다. v3 는 아직 지원하지 않습니다."}
+
+
+@router.get("/api/snmp/profiles")
+async def api_profiles(req: Request):
+    """고를 수 있는 OID 프로필과, 설정 파일을 읽다가 건너뛴 항목(경고)"""
+    A.need(req)
+    c = oids()
+    return {"default": DEFAULT_PROFILE,
+            "profiles": [{"name": k, "label": v.get("label", k), "note": v.get("note", ""), "cpu": bool(v.get("cpu")), "mem": bool(v.get("memused")), "custom": bool(v.get("custom"))}
+                         for k, v in c["profiles"].items()],
+            "warnings": c["warnings"]}
 
 
 @router.put("/api/snmp/target")
@@ -470,6 +501,11 @@ async def api_target(req: Request):
     c = cfg()
     tg = c["targets"].setdefault(tid, {}).setdefault(nid, {})
     tg.update({"host": host, "port": port, "enabled": bool(b.get("enabled", True)), "err": ""})
+    if b.get("profile"):                                # 보내지 않으면 기존 값을 그대로 둠
+        pf = str(b["profile"])
+        if pf not in oids()["profiles"]:
+            raise HTTPException(400, f"OID 프로필 '{pf[:32]}' 이 없습니다")
+        tg["profile"] = pf
     comm = str(b.get("community") or "")
     if comm:
         if len(comm) > 64 or not re.fullmatch(r"[\x21-\x7e]+", comm):
@@ -482,7 +518,7 @@ async def api_target(req: Request):
         except OSError:
             pass
     _save(c)
-    A.audit(u, "SNMP 대상 저장", f"{n['name']} {host}:{port}")      # 커뮤니티는 기록하지 않음
+    A.audit(u, "SNMP 대상 저장", f"{n['name']} {host}:{port} 프로필 {tg.get('profile') or DEFAULT_PROFILE}")      # 커뮤니티는 기록하지 않음
     return {"ok": True}
 
 
@@ -536,6 +572,7 @@ async def api_test(req: Request):
     if not comm:
         raise HTTPException(400, "커뮤니티 문자열을 넣으세요")
     try:
+        OID, _ = pick("")
         r = await get(host, int(b.get("port") or 161), comm, [OID["descr"], OID["uptime"]])
     except SnmpError as e:
         raise HTTPException(409, str(e))

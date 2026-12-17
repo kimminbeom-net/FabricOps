@@ -53,3 +53,4 @@ EN_RX.unshift([/^(.+) and (\d+)종$/,'$1 and $2 more'],[/^(.+) · 사용 중 (\d
 if(typeof EN!=='undefined'){Object.assign(EN,{'이름 + 벤더 + 모델':'Name + vendor + model','MAC (선택)':'MAC (optional)','IP · MAC 은 지도에 그리지 않고 장비를 클릭했을 때만 보여 줍니다.':'IP and MAC are not drawn on the map; they appear only when you click a device.','MAC 형식':'MAC format','00:11:22:33:44:55 또는 0011.2233.4455 형식':'Use 00:11:22:33:44:55 or 0011.2233.4455'});
  for(const k of ['포트','연결','인터페이스'])if(!(k in EN))EN[k]={포트:'Port',연결:'Link',인터페이스:'Interfaces'}[k];}
 if(typeof EN!=='undefined'){EN['고객사 미지정']='No customer';EN['토폴로지 저장']='Topology saved';EN_RX.unshift([/^고객사 미지정 · (.+)$/,'No customer · $1']);}
+if(typeof EN!=='undefined'){Object.assign(EN,{'장비 종류 (OID 프로필)':'Device type (OID profile)'});EN_RX.unshift([/^OID 설정 경고 (\d+)건$/,'OID config warnings: $1']);}
