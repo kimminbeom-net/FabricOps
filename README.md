@@ -89,6 +89,7 @@ flowchart LR
 | `backend/brain.py` | 자체 통계 엔진 |
 | `backend/snmp.py` | SNMP v2c 수집 |
 | `backend/metrics_db.py` | SNMP 수치 저장 (SQLite) |
+| `backend/oids.json`, `oidcfg.py` | SNMP OID 설정, 제조사 프로필 ([설명](docs/OIDS.md)) |
 | `backend/trainer.py` 외 2개 | 장애 시나리오, 재생 평가, 장애 주입 |
 | `frontend/` | 화면 (빌드 도구 없는 JavaScript) |
 
@@ -117,6 +118,7 @@ flowchart LR
 | `events.jsonl` | 알람 이벤트 | 최근 2,000건 |
 | `backups/` | 설정 백업 | 영구 |
 | `brain/` | 학습 결과, 실제 syslog 기록 | 영구 (syslog는 최근 약 20만 줄) |
+| `oids.json` | 사용자가 추가한 SNMP OID 프로필 (선택) | 영구 |
 | `metrics.db` | SNMP 수치 (CPU, 메모리, 가동 시간, 인터페이스별 상태·트래픽·오류) | 기본 14일, 설정으로 1에서 365일 |
 | 메모리 | 장비 상태 이력 (최근 24시간) | 재시작하면 사라짐 |
 
@@ -170,13 +172,16 @@ PNETLab 노드는 가상 장비이므로 물리 장비에서의 동작과는 구
 | 벤더 명령 (8개 벤더) | 42/42 |
 | 지도 편집 (브라우저 시험) | 13/13 |
 | 보안 (로그인 없는 접근, 잠금, 경로 탐색) | 모두 차단 |
-| SNMP 수치 저장 (단위 시험, 재시작 후 복원, 보존 기간 정리) | 14/14 |
+| SNMP 수치 저장 (단위 시험, 가짜 장비로 재시작 후 복원) | 14/14, 복원 확인 |
+| SNMP OID 설정 읽기 (단위 시험, 가짜 장비로 사용자 정의 OID 읽기) | 24/24, 읽기 확인 |
 | 의존성 취약점 (pip-audit, 2026-12-16) | 없음 |
 
 **아직 확인하지 못한 것**
 
 - 물리 장비에서의 변경, 장애 주입, SNMP 수집
 - PNETLab 노드 대상 자동 장애 주입
+- SNMP 수치 저장을 실제 장비로 오래 돌려 본 결과
+- Cisco 외 장비의 OID 프로필 (`generic`, 사용자 정의)
 - 인터페이스 오류·트래픽 수치와 임계값 알람의 실제 장비 동작
 - 실제 로그에서의 AI 정확도
 - Cisco 외 벤더의 명령 문법 (문서 기준으로만 검토)
@@ -214,7 +219,7 @@ snmp-server community <문자열> RO <ACL>
 - 물리 장비에서는 아직 검증하지 않았습니다.
 - 장비 상태 이력(최근 24시간)은 메모리에만 있어 재시작하면 사라집니다.
 - SNMP 수치는 SQLite 한 파일에 쌓이므로, 대규모 수집에는 맞지 않습니다.
-- SNMP OID가 코드에 들어 있어, 다른 벤더를 더하려면 코드를 고쳐야 합니다.
+- 제조사별 OID는 설정 파일로 추가할 수 있지만([docs/OIDS.md](docs/OIDS.md)), 실제 장비로 확인한 프로필은 Cisco IOS뿐입니다.
 - 장애 주입은 Cisco IOS, NX-OS 노드와 시나리오 8개만 지원합니다.
 - 서버가 만드는 일부 문장은 영어 화면에서도 한국어로 나옵니다.
 
@@ -222,7 +227,7 @@ snmp-server community <문자열> RO <ACL>
 
 1. PNETLab에서 자동 장애 주입을 실제로 돌려 보고 결과 기록
 2. Prometheus 형식 내보내기
-3. SNMP OID를 벤더별 설정 파일로 분리, SNMP v3 지원
+3. SNMP v3 지원
 4. 읽기 전용 계정으로 실장비 관제 시험
 5. SSO(SAML, OIDC) 연동 검토
 

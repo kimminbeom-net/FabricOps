@@ -89,6 +89,7 @@ flowchart LR
 | `backend/brain.py` | Built-in statistical engine |
 | `backend/snmp.py` | SNMP v2c collector |
 | `backend/metrics_db.py` | SNMP metric storage (SQLite) |
+| `backend/oids.json`, `oidcfg.py` | SNMP OID config and vendor profiles ([guide](docs/OIDS.md), Korean) |
 | `backend/trainer.py` and 2 more | Fault scenarios, replay, fault injection |
 | `frontend/` | UI (plain JavaScript, no build tools) |
 
@@ -117,6 +118,7 @@ Settings and records are stored as JSON files under `data/`. SNMP metrics go int
 | `events.jsonl` | Alarm events | Last 2,000 |
 | `backups/` | Config backups | Permanent |
 | `brain/` | Learning results, real syslog record | Permanent (syslog: last 200k lines or so) |
+| `oids.json` | SNMP OID profiles added by the user (optional) | Permanent |
 | `metrics.db` | SNMP metrics (CPU, memory, uptime, per-interface state, traffic, errors) | 14 days by default, 1 to 365 days configurable |
 | Memory | Device status history (last 24 hours) | Lost on restart |
 
@@ -170,13 +172,16 @@ PNETLab nodes are virtual, so this is kept separate from behavior on physical de
 | Vendor commands (8 vendors) | 42/42 |
 | Map editing (browser test) | 13/13 |
 | Security (no-login access, lockout, path traversal) | All blocked |
-| SNMP metric storage (unit tests, restore after restart, retention cleanup) | 14/14 |
+| SNMP metric storage (unit tests, restore after restart with a mock device) | 14/14, restore confirmed |
+| SNMP OID config loading (unit tests, custom OID read from a mock device) | 24/24, read confirmed |
 | Dependency vulnerabilities (pip-audit, 2026-12-16) | None |
 
 **Not verified yet**
 
 - Changes, fault injection and SNMP collection on physical devices
 - Automated fault injection on PNETLab nodes
+- Long-running metric storage against real equipment
+- OID profiles for non-Cisco equipment (`generic`, custom)
 - Interface error and traffic metrics and threshold alarms on real equipment
 - AI accuracy on real logs
 - Command syntax for vendors other than Cisco (reviewed against documentation only)
@@ -214,7 +219,7 @@ All settings are listed in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 - Not yet verified on physical devices.
 - Device status history (last 24 hours) lives in memory and is lost on restart.
 - SNMP metrics accumulate in a single SQLite file, so this does not suit large-scale collection.
-- SNMP OIDs are in the code, so adding another vendor needs a code change.
+- Vendor OIDs can be added through a config file ([docs/OIDS.md](docs/OIDS.md), Korean), but Cisco IOS is the only profile checked on real equipment.
 - Fault injection supports only Cisco IOS and NX-OS nodes and 8 scenarios.
 - Some server-generated text stays in Korean in the English UI.
 
@@ -222,7 +227,7 @@ All settings are listed in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 
 1. Run automated fault injection on PNETLab and record the results
 2. Prometheus-format export
-3. Per-vendor OID config files, SNMP v3
+3. SNMP v3
 4. Read-only monitoring trial on real equipment
 5. Evaluate SSO (SAML, OIDC)
 
