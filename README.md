@@ -1,5 +1,7 @@
 # FabricOps
 
+**한국어** | [English](README.en.md)
+
 **멀티벤더 네트워크 통합 관제 · 안전한 변경 관리 · 장애 학습 실험실**
 
 ![FabricOps 관제 지도](docs/images/map.png)
