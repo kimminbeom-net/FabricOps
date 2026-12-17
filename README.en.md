@@ -154,6 +154,7 @@ These numbers show that the engine learns the scenario structure, not accuracy o
 - Importing the team project's lab nodes and links onto the map
 - Connecting to nodes and applying config
 - Node status reflected on the map and in alarms, and status changes during failures
+- SNMP v2c collection from a Cisco IOS node (system description, uptime, CPU and memory values)
 
 PNETLab nodes are virtual, so this is kept separate from behavior on physical devices.
 
@@ -172,7 +173,8 @@ PNETLab nodes are virtual, so this is kept separate from behavior on physical de
 **Not verified yet**
 
 - Changes, fault injection and SNMP collection on physical devices
-- Automated fault injection and SNMP collection on PNETLab nodes
+- Automated fault injection on PNETLab nodes
+- Interface error and traffic metrics and threshold alarms on real equipment
 - AI accuracy on real logs
 - Command syntax for vendors other than Cisco (reviewed against documentation only)
 - Real calls to Ollama and the Claude API
@@ -214,7 +216,7 @@ All settings are listed in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 
 **Next steps**
 
-1. Run fault injection and SNMP collection on PNETLab and record the results
+1. Run automated fault injection on PNETLab and record the results
 2. Metric storage (e.g. SQLite), retention settings, Prometheus-format export
 3. Per-vendor OID config files, SNMP v3
 4. Read-only monitoring trial on real equipment
