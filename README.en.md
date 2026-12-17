@@ -88,6 +88,7 @@ flowchart LR
 | `backend/agent.py` | Risk checks, what-if, AI agent (optional) |
 | `backend/brain.py` | Built-in statistical engine |
 | `backend/snmp.py` | SNMP v2c collector |
+| `backend/metrics_db.py` | SNMP metric storage (SQLite) |
 | `backend/trainer.py` and 2 more | Fault scenarios, replay, fault injection |
 | `frontend/` | UI (plain JavaScript, no build tools) |
 
@@ -105,7 +106,7 @@ These rules are enforced in code so the tool itself does not cause an outage.
 
 ## Data storage
 
-There is no database. Everything is stored as JSON files under `data/`, assuming one server and a small deployment.
+Settings and records are stored as JSON files under `data/`. SNMP metrics go into a SQLite file (`metrics.db`) in the same folder. It assumes one server and a small deployment.
 
 | Location | Contents | Retention |
 |---|---|---|
@@ -116,9 +117,10 @@ There is no database. Everything is stored as JSON files under `data/`, assuming
 | `events.jsonl` | Alarm events | Last 2,000 |
 | `backups/` | Config backups | Permanent |
 | `brain/` | Learning results, real syslog record | Permanent (syslog: last 200k lines or so) |
-| Memory | Status and SNMP metrics | Lost on restart |
+| `metrics.db` | SNMP metrics (CPU, memory, uptime, per-interface state, traffic, errors) | 14 days by default, 1 to 365 days configurable |
+| Memory | Device status history (last 24 hours) | Lost on restart |
 
-The `data/` folder is not in the repository. There is no long-term metric storage or export yet.
+The `data/` folder is not in the repository. There is no metric export to external tools yet.
 
 ## Scope
 
@@ -132,7 +134,7 @@ The `data/` folder is not in the repository. There is no long-term metric storag
 **Not supported**
 
 - Ansible, NETCONF, RESTCONF (the team project used Ansible; FabricOps does not)
-- SNMP v3, SNMP traps, long-term metric storage and export
+- SNMP v3, SNMP traps, metric export (Prometheus etc.)
 - SSO such as SAML or OIDC, LDAP or AD
 - Server redundancy, deployments of thousands of devices
 
@@ -168,6 +170,7 @@ PNETLab nodes are virtual, so this is kept separate from behavior on physical de
 | Vendor commands (8 vendors) | 42/42 |
 | Map editing (browser test) | 13/13 |
 | Security (no-login access, lockout, path traversal) | All blocked |
+| SNMP metric storage (unit tests, restore after restart, retention cleanup) | 14/14 |
 | Dependency vulnerabilities (pip-audit, 2026-12-16) | None |
 
 **Not verified yet**
@@ -209,7 +212,8 @@ All settings are listed in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 **Limitations**
 
 - Not yet verified on physical devices.
-- Status and SNMP metrics live in memory and are lost on restart.
+- Device status history (last 24 hours) lives in memory and is lost on restart.
+- SNMP metrics accumulate in a single SQLite file, so this does not suit large-scale collection.
 - SNMP OIDs are in the code, so adding another vendor needs a code change.
 - Fault injection supports only Cisco IOS and NX-OS nodes and 8 scenarios.
 - Some server-generated text stays in Korean in the English UI.
@@ -217,7 +221,7 @@ All settings are listed in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 **Next steps**
 
 1. Run automated fault injection on PNETLab and record the results
-2. Metric storage (e.g. SQLite), retention settings, Prometheus-format export
+2. Prometheus-format export
 3. Per-vendor OID config files, SNMP v3
 4. Read-only monitoring trial on real equipment
 5. Evaluate SSO (SAML, OIDC)
