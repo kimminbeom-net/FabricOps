@@ -1,0 +1,10 @@
+.env
+data/*
+!data/credentials.example.json
+__pycache__/
+*.pyc
+.venv/
+backend/.venv/
+*.log
+.DS_Store
+Thumbs.db

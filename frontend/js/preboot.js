@@ -1,0 +1,1 @@
+try{const s=localStorage.getItem('fabricops.theme')||'auto';const vt=document.documentElement.dataset.theme;document.documentElement.dataset.eff=s==='auto'?(vt||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')):s}catch(e){}

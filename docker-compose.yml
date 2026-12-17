@@ -1,0 +1,20 @@
+services:
+  fabricops:
+    build: .
+    container_name: fabricops
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8080:8080"        # 관리망 IP로만 열려면 "10.255.0.10:8080:8080" 처럼 앞에 IP를 붙이세요
+      - "514:5514/udp"     # 장비 syslog 수신 (장비에서 logging host 를 이 서버로)
+    volumes:
+      - ./data:/data       # 토폴로지, 계정 파일, 작업 기록, 콘솔 세션 기록 (처음 한 번: sudo chown -R 10001 data)
+    # 보안: 루트 파일 시스템 읽기 전용 · 권한 상승 금지 · 필요한 커널 권한만 (ping 용 NET_RAW)
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]
+    pids_limit: 512
