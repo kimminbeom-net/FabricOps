@@ -170,7 +170,7 @@ def _syn_w() -> float:
 
 
 def n_eff(x: dict) -> float:
-    """실제 로그 횟수 + 합성(가짜) 학습 데이터는 가중치를 곱해 셈"""
+    """실제 로그 횟수 + 합성 학습 데이터는 가중치를 곱해 셈"""
     return x.get("n", 0) + _syn_w() * x.get("syn_n", 0)
 
 

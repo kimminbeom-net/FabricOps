@@ -1,7 +1,7 @@
 """FabricOps · SNMP v2c 수집기 (읽기 전용, 순수 파이썬)
 - GET / GETNEXT 만 사용 (SET 은 구현하지 않음). v2c 는 커뮤니티 문자열이 평문으로 오가므로 관리망 안에서만 쓰세요. v3 는 아직 없습니다.
 - 수집: sysUpTime · 인터페이스 상태/트래픽/오류 · 시스코 CPU · 메모리
-- 임계값을 넘으면 알람, 그리고 '서서히 오르는 수치'는 자체 AI 에 가짜 로그(%FABRICOPS-4-CPU_ELEVATED …)로 넣어 징후 학습에 씀
+- 임계값을 넘으면 알람, 그리고 '서서히 오르는 수치'는 자체 AI 에 로그 형식 이벤트(%FABRICOPS-4-CPU_ELEVATED …)로 넣어 징후 학습에 씀
 - 커뮤니티 문자열은 data/snmp_secrets.json (권한 600) 에만 저장하고 화면 · API · 감사 로그에 내보내지 않습니다
 """
 from __future__ import annotations
