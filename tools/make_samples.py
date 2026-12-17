@@ -225,7 +225,7 @@ N("AD-DNS", "server", 845, 1240, "WINSRV", S, "AD · DNS · DHCP", est=True)
 N("MAIL-DB", "server", 925, 1240, "LNXSRV", S, "메일 · DB", est=True)
 L("SRV-FW-1", "SRV-FW-2", "ha"); L("SRV-CORE-1", "SRV-CORE-2", "ha")
 L("VPN-FW-1", "SRV-CORE-1", "fiber"); L("VPN-FW-2", "SRV-CORE-2", "fiber")
-L("HQ-CORE-2", "SRV-FW-1", "ha"); L("SRV-FW-1", "SRV-CORE-1", "fiber"); L("SRV-FW-2", "SRV-CORE-2", "fiber")
+L("HQ-CORE-2", "SRV-FW-1", "ha"); L("HQ-CORE-1", "SRV-FW-2", "ha"); L("SRV-FW-1", "SRV-CORE-1", "fiber"); L("SRV-FW-2", "SRV-CORE-2", "fiber")
 for c in ("SRV-CORE-1", "SRV-CORE-2"):
     L(c, "SRV-ACC-1", "fiber"); L(c, "SRV-ACC-2", "fiber")
 for s in ("ISE-1", "ISE-2"): L("SRV-ACC-1", s, "fiber")
