@@ -18,10 +18,12 @@ from collections import deque
 from fastapi import APIRouter, HTTPException, Request
 
 import app as A
+import metrics_db as M
 
 router = APIRouter()
 CFG_FILE = A.DATA / "snmp.json"                    # 대상 장비 목록 (비밀 없음)
 SEC_FILE = A.DATA / "snmp_secrets.json"            # 커뮤니티 문자열
+METRICS_DB = A.DATA / "metrics.db"                 # 수집한 수치 (SQLite). 지워도 수집은 계속됨
 OVERLAY = A.__dict__.setdefault("METRIC_OVERLAY", {})   # tid -> nid -> {cpu, mem, up}
 HIST: dict = {}                                    # (tid, nid) -> deque 최근 지표
 SNAP: dict = {}                                    # (tid, nid) -> 마지막 수집 결과
@@ -282,7 +284,7 @@ async def collect(tid: str, nid: str, tg: dict, comm: str) -> dict:
 
 # ================================================================ 임계값 · 알람 · 자체 AI 징후
 def defaults() -> dict:
-    return {"interval_s": 60, "cpu_warn": 85, "cpu_elev": 70, "mem_warn": 90, "mem_elev": 80, "err_warn": 30, "err_elev": 5, "util_warn": 90}
+    return {"interval_s": 60, "cpu_warn": 85, "cpu_elev": 70, "mem_warn": 90, "mem_elev": 80, "err_warn": 30, "err_elev": 5, "util_warn": 90, "retention_days": 14}
 
 
 def cfg() -> dict:
@@ -303,6 +305,10 @@ async def evaluate(tid: str, tname: str, n: dict, snap: dict, s: dict):
     prev = SNAP.get((tid, nid))
     hist = HIST.setdefault((tid, nid), deque(maxlen=240))
     hist.append({"t": snap["t"], "cpu": snap.get("cpu"), "mem": snap.get("mem"), "up": snap["uptime_s"]})
+    try:                                              # 저장에 실패해도 수집과 알람은 계속
+        await asyncio.to_thread(M.insert, tid, nid, snap)
+    except Exception as e:
+        print("snmp store", e)
     SNAP[(tid, nid)] = snap
     ov = OVERLAY.setdefault(tid, {})
     ov[nid] = {k: v for k, v in (("cpu", snap.get("cpu")), ("mem", snap.get("mem")), ("up", int(snap["uptime_s"]))) if v is not None}
@@ -390,11 +396,27 @@ async def poll_all(tid_only: str = "") -> int:
     return cnt
 
 
+def _open_store():
+    """DB 를 열고, 서버를 다시 켠 뒤에도 최근 이력이 이어지도록 메모리에 복원"""
+    try:
+        M.init(METRICS_DB)
+        for tid, nid in M.nodes():
+            HIST[(tid, nid)] = deque(M.recent(tid, nid, 240), maxlen=240)
+    except Exception as e:
+        print("snmp store open", e)
+
+
 async def snmp_loop():
     await asyncio.sleep(20)
+    last_prune = 0.0
     while True:
         try:
             await poll_all()
+            if time.time() - last_prune > 3600:       # 보존 기간이 지난 값은 한 시간에 한 번 정리
+                last_prune = time.time()
+                n = await asyncio.to_thread(M.prune, float(cfg()["settings"]["retention_days"]))
+                if n:
+                    print(f"snmp store: {n} 개 정리")
         except Exception as e:
             print("snmp loop", e)
         await asyncio.sleep(max(15, int(cfg()["settings"]["interval_s"])))
@@ -474,6 +496,11 @@ async def api_target_del(req: Request, tid: str, node: str):
     sec.pop(f"{tid}/{node}", None)
     A.jwrite(SEC_FILE, sec)
     SNAP.pop((tid, node), None)
+    HIST.pop((tid, node), None)
+    try:
+        M.delete_node(tid, node)
+    except Exception as e:
+        print("snmp store delete", e)
     A.audit(u, "SNMP 대상 삭제", node)
     return {"ok": True}
 
@@ -484,7 +511,7 @@ async def api_settings(req: Request):
     b = await req.json()
     c = cfg()
     for k, lo, hi in (("interval_s", 15, 3600), ("cpu_warn", 10, 100), ("cpu_elev", 5, 100), ("mem_warn", 10, 100), ("mem_elev", 5, 100),
-                      ("err_warn", 1, 100000), ("err_elev", 1, 100000), ("util_warn", 20, 100)):
+                      ("err_warn", 1, 100000), ("err_elev", 1, 100000), ("util_warn", 20, 100), ("retention_days", 1, 365)):
         if k in b:
             try:
                 c["settings"][k] = max(lo, min(hi, float(b[k])))
@@ -524,10 +551,23 @@ async def api_poll(req: Request):
 
 
 @router.get("/api/snmp/history")
-async def api_hist(req: Request, tid: str, node: str):
+async def api_hist(req: Request, tid: str, node: str, hours: float = 0, limit: int = 2000):
+    """hours=0: 메모리의 최근 값 (240개). hours>0: 저장소에서 그 시간만큼의 값 (보존 기간까지)"""
     A.need(req)
-    return {"points": list(HIST.get((tid, node), []))}
+    if hours <= 0:
+        return {"points": list(HIST.get((tid, node), []))}
+    days = float(cfg()["settings"]["retention_days"])
+    hours = min(hours, days * 24)
+    pts = await asyncio.to_thread(M.history, tid, node, time.time() - hours * 3600, max(1, min(limit, 20000)))
+    return {"points": pts, "hours": hours}
 
 
+@router.get("/api/snmp/store")
+async def api_store(req: Request):
+    A.need(req)
+    return {**M.stats(), "retention_days": cfg()["settings"]["retention_days"]}
+
+
+_open_store()                                     # 서버를 켜자마자 열어서, 첫 수집 전에도 지난 이력을 볼 수 있게 함
 A.EXT_START.append(snmp_loop)
 A.app.include_router(router)
