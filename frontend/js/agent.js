@@ -229,4 +229,4 @@ document.addEventListener('input',e=>{if(e.target.id==='agXC')agXCheck()});
 Object.assign(VIEWS,{agent:'AI 운영'});
 window.EXTV=Object.assign(window.EXTV||{},{agent:()=>renderAgent()});
 try{Object.assign(EN,{'AI 운영':'AI Ops','자체 AI':'In-house AI','지금 상태':'Now','장애 사례':'Incident cases','징후 규칙':'Precursor rules','플레이북':'Playbooks','학습 데이터 넣기':'Training data','비슷한 장애 찾기':'Find similar','새 플레이북':'New playbook','사전 승인':'Pre-approve','분석에 쓸 AI':'AI engine','자체 AI 엔진':'In-house AI engine','위험 점검':'Risk check','장애 가정':'What-if','AI 분석':'AI analysis','읽기 명령':'Read-only command','다시 점검':'Re-check','분석 시작':'Start analysis','분석 기록':'Analyses','영향 계산':'Calculate impact','선택 해제':'Clear','조치안 보기':'View fix','이 결과로 AI 분석':'Analyze with AI','설정 수집 (읽기 명령)':'Collect configs (read-only)','심각':'Critical','경고':'Warning','정보':'Info','단일 장애점':'Single points of failure','설정 미수집':'No config','변경 제안 (실행 안 됨)':'Proposed changes (not executed)','자동 분석':'Auto analysis','이름 규칙 (정규식)':'Naming rules (regex)','AI 연결':'AI connection'})}catch(e){}
-window.AGENT_VER='16.9';
+window.AGENT_VER='17.0';
