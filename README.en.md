@@ -133,6 +133,8 @@ So that the operations tool cannot cause an incident itself, the rules below are
 | Access | Binds to `127.0.0.1` by default. 3 roles (admin, operator, viewer), login lockout, two-factor authentication (TOTP) |
 | Records | Audit log that chains each entry to the previous hash so tampering can be detected |
 
+The security design, known limits and how to report a vulnerability are in [SECURITY.md](SECURITY.md) (Korean, with an English summary).
+
 ## Data storage
 
 Settings and records are stored as JSON files under `data/`, and SNMP metrics go into a SQLite file in the same folder. It assumes one server and a small deployment.
@@ -257,7 +259,7 @@ All settings are listed in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 
 ### Next steps
 
-The reason and completion criteria for each step, and what I deliberately will not do, are in [docs/ROADMAP.md](docs/ROADMAP.md) (Korean).
+The reason and completion criteria for each step, and what I deliberately will not do, are in [docs/ROADMAP.md](docs/ROADMAP.md) (Korean). The per-version history is in [CHANGELOG.md](CHANGELOG.md) (Korean, with English for the last two versions).
 
 1. Run automated fault injection on PNETLab and record the results
 2. Export metrics in Prometheus format

@@ -133,6 +133,8 @@ CPU와 메모리는 제조사마다 OID가 달라서 프로필 파일로 나누�
 | 접근 | 기본 `127.0.0.1`에만 연결. 역할 3종(관리자, 운영자, 조회), 로그인 잠금, 2단계 인증(TOTP) |
 | 기록 | 이전 기록의 해시를 이어 붙여 변조를 검사하는 감사 기록 |
 
+보안 설계와 알려진 한계, 취약점을 알리는 방법은 [SECURITY.md](SECURITY.md)에 있습니다.
+
 ## 데이터 저장
 
 설정과 기록은 `data/` 폴더의 JSON 파일에, SNMP 수치는 같은 폴더의 SQLite 파일에 저장합니다. 서버 한 대, 소규모 운영을 전제로 했습니다.
@@ -257,7 +259,7 @@ snmp-server community <문자열> RO
 
 ### 다음 단계
 
-단계별 이유와 완료 기준, 일부러 하지 않는 것은 [docs/ROADMAP.md](docs/ROADMAP.md)에 있습니다.
+단계별 이유와 완료 기준, 일부러 하지 않는 것은 [docs/ROADMAP.md](docs/ROADMAP.md)에 있습니다. 버전별 변경 이력은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 1. PNETLab에서 자동 장애 주입을 실제로 돌려 보고 결과 기록
 2. Prometheus 형식으로 수치 내보내기
