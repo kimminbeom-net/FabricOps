@@ -87,11 +87,12 @@ flowchart LR
 | `backend/agent.py` | 위험 점검, 장애 가정, AI 에이전트(선택) |
 | `backend/brain.py` | 자체 통계 엔진 |
 | `backend/snmp.py` | SNMP v2c 수집 |
+| `backend/prom.py` | Prometheus 형식 내보내기 ([설명](docs/METRICS.md)) |
 | `backend/metrics_db.py` | SNMP 수치와 지도의 상태 이력 저장 (SQLite) |
 | `backend/oids.json`, `oidcfg.py` | SNMP OID 설정과 제조사 프로필 ([설명](docs/OIDS.md)) |
 | `backend/trainer.py` 외 2개 | 장애 시나리오, 재생 평가, 장애 주입 |
 | `frontend/` | 화면 |
-| `tests/` | 수치와 상태 이력 저장, OID 설정, 커뮤니티 암호화 저장 시험 |
+| `tests/` | 수치와 상태 이력 저장, OID 설정, 커뮤니티 암호화 저장 시험, 서버를 실제로 띄우는 통합 시험 |
 
 ## 변경이 적용되는 순서
 
@@ -115,6 +116,7 @@ flowchart LR
 | 주기 | 기본 60초 |
 | 알람 | 임계값을 넘으면 알람. 아직 알람 전인 서서히 오르는 수치는 자체 AI의 징후 학습에 넣음 |
 | 저장 | `data/metrics.db` (SQLite). 기본 14일 보존, 설정으로 1에서 365일 |
+| 내보내기 | Prometheus 형식 `/metrics` (기본 꺼짐, 읽기 전용 토큰). 설정은 [docs/METRICS.md](docs/METRICS.md) |
 | 장비별 OID | 프로필로 고름. 기본 제공은 `cisco`와 `generic`이고, 직접 추가 가능 ([docs/OIDS.md](docs/OIDS.md)) |
 | 커뮤니티 문자열 | 암호화해서 서버에만 저장하고, 화면, API, 감사 기록에 다시 보여 주지 않음 |
 
@@ -152,14 +154,14 @@ CPU와 메모리는 제조사마다 OID가 달라서 프로필 파일로 나누�
 | `oids.json` | 직접 추가한 SNMP OID 프로필 (선택) | 영구 |
 | `metrics.db` | SNMP 수치, 지도의 상태와 응답 지연 이력 | SNMP 수치는 기본 14일, 상태 이력은 48시간 (재시작하면 최근 24시간을 지도 그래프로 복원) |
 
-`data/` 폴더는 저장소에 올리지 않습니다. 수치를 외부 도구로 내보내는 기능은 아직 없습니다.
+`data/` 폴더는 저장소에 올리지 않습니다. 수치는 Prometheus 형식으로 내보낼 수 있습니다([docs/METRICS.md](docs/METRICS.md)).
 
 ## 지원 범위
 
 | 지원하는 것 | 지원하지 않는 것 |
 |---|---|
 | Zabbix 없이 자체 점검으로 감시 (Zabbix를 설정하면 그쪽 상태를 먼저 쓰고, 실패하면 자체 점검으로 돌아감) | Ansible, NETCONF, RESTCONF (팀 프로젝트에서는 Ansible을 썼지만 FabricOps는 쓰지 않음) |
-| SNMP v2c, UDP Syslog, NetFlow v5/v9, IPFIX, sFlow 수집 | SNMP v3, SNMP 트랩, 수치 외부 내보내기 (Prometheus 등) |
+| SNMP v2c, UDP Syslog, NetFlow v5/v9, IPFIX, sFlow 수집, 수치를 Prometheus 형식으로 내보내기 | SNMP v3, SNMP 트랩 |
 | SSH, 텔넷으로 직접 접속해 백업과 변경 | SAML, OIDC 같은 SSO, LDAP, AD 연동 |
 | 자체 계정, 역할 3종, 2단계 인증 | 서버 이중화, 수천 대 규모 운영 |
 
@@ -199,6 +201,7 @@ PNETLab 노드는 가상 장비이므로 물리 장비의 동작과는 구분해
 | 지도 편집 (브라우저 시험) | 13/13 |
 | SNMP 수치 저장 (단위 시험, 시험용 장비로 재시작 후 복원) | 14/14, 복원 확인 |
 | 지도 상태 이력 저장 (단위 시험, 서버를 띄워 재시작 후 복원) | 13/13, 복원 확인 |
+| 서버 통합 시험 (서버를 실제로 띄워 `/metrics`와 재시작 복원 확인) | 29/29 |
 | SNMP OID 설정 읽기 (단위 시험, 시험용 장비로 직접 추가한 OID 읽기) | 24/24, 읽기 확인 |
 | SNMP 커뮤니티 암호화 저장 (단위 시험, 옛 평문 파일 이전 포함) | 12/12 |
 | 보안 (로그인 없는 접근, 잠금, 경로 탐색) | 모두 차단 |
@@ -209,6 +212,7 @@ PNETLab 노드는 가상 장비이므로 물리 장비의 동작과는 구분해
 - 물리 장비에서의 변경, 장애 주입, SNMP 수집
 - PNETLab 노드 대상 자동 장애 주입
 - SNMP 수치와 지도 상태 이력 저장을 실제 장비로 오래 돌려 본 결과
+- 실제 Prometheus 서버와 Grafana에서 `/metrics`를 읽는 것 (출력 형식은 공식 파서로만 확인)
 - Cisco 외 장비의 OID 프로필 (`generic`, 직접 추가한 프로필)
 - 인터페이스 오류와 트래픽 수치, 임계값 알람이 실제 장비에서 동작하는지
 - 실제 로그에서의 AI 정확도
@@ -262,7 +266,7 @@ snmp-server community <문자열> RO
 단계별 이유와 완료 기준, 일부러 하지 않는 것은 [docs/ROADMAP.md](docs/ROADMAP.md)에 있습니다. 버전별 변경 이력은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 1. PNETLab에서 자동 장애 주입을 실제로 돌려 보고 결과 기록
-2. Prometheus 형식으로 수치 내보내기
+2. 실제 Prometheus와 Grafana에서 `/metrics`를 읽어 보고 결과 기록
 3. SNMP v3 지원
 4. 읽기 전용 계정으로 실장비 관제 시험
 5. SSO(SAML, OIDC) 연동 검토

@@ -9,16 +9,21 @@
 - 지도의 상태와 응답 지연 이력(장비당 1분에 한 줄)을 `data/metrics.db`에 저장. 서버를 다시 켜면 최근 24시간을 지도 그래프로 복원하고, 상태 이력은 48시간만 보관
 - 토폴로지를 지우면 그 상태 이력도 같이 지움
 - 저장에 실패해도 감시는 멈추지 않음
+- Prometheus 형식 내보내기 `GET /metrics` 추가. 기본은 꺼져 있고, `METRICS_TOKEN`(24자 이상)을 정하면 켜짐. 읽기 전용 토큰으로만 접근, 숫자만 내보냄 ([docs/METRICS.md](docs/METRICS.md))
+- 서버를 실제로 띄워 보는 통합 시험(`tests/test_server.py`)과 시험용 SNMP 응답기를 추가하고 자동 시험(Actions)에 포함
 
 ### 확인한 범위
 - 단위 시험 13개 추가 (저장, 복원 조회, 보존 기간, 삭제)
-- 시험용 토폴로지로 서버를 띄워 재시작 후 복원, 존재하지 않는 장비는 복원하지 않음, 로그인 없이는 거절되는 것을 직접 실행해 확인
-- 확인하지 못한 것: 실제 장비로 오래 돌려 본 결과
+- 통합 시험 29개: 서버를 실제로 띄워 재시작 후 복원, 없는 장비는 복원하지 않음, 로그인 없이는 거절, `/metrics`의 토큰 검사와 값, 라벨 이스케이프, 비밀 값 미포함을 확인 (자동 시험에 포함)
+- `prometheus_client`의 공식 파서로 `/metrics` 출력을 읽어 확인
+- 확인하지 못한 것: 실제 Prometheus 서버와 Grafana, 실제 장비로 오래 돌려 본 결과
 
 ### English
 - The map's status and response-time history (one row per device per minute) is stored in `data/metrics.db`; after a restart the last 24 hours are restored into the map graphs. Status history is kept for 48 hours
 - Deleting a topology also deletes its status history; a storage failure does not stop monitoring
-- Verified: 13 new unit tests, and a manual restart test on a running server with a test topology. Not verified: long runs against real equipment
+- New Prometheus-format export `GET /metrics`: off by default, enabled by setting `METRICS_TOKEN` (24+ characters), read-only bearer-token access, numbers only (docs/METRICS.md, Korean)
+- New integration test that boots the real server, run by GitHub Actions
+- Verified: 13 new unit tests, 29 integration checks, output read by the official `prometheus_client` parser. Not verified: a real Prometheus server or Grafana, long runs against real equipment
 
 ## v17.0 (2026-12-17)
 

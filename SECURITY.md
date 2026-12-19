@@ -42,6 +42,7 @@ FabricOps는 네트워크 장비에 접속하고 설정을 바꿀 수 있는 도
 | 요청 크기 | 본문 최대 12MB(기본값) |
 | 요청 횟수 | 백업, 일괄 명령, 장비 탐색, 핑 등 무거운 기능은 사용자별 분당 횟수 제한 |
 | 응답 헤더 | CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, COOP/CORP, `Permissions-Policy`. API 응답은 `no-store`. HTTPS일 때 HSTS |
+| 수치 내보내기 | `/metrics`는 기본 꺼짐. `METRICS_TOKEN`(24자 이상)을 정했을 때만 열리고, `Authorization: Bearer` 토큰으로만 접근. 토큰 비교는 상수 시간, 틀린 요청은 IP마다 분당 30번까지만 응답. 숫자만 내보내고 접속 정보와 커뮤니티 문자열은 없음 |
 | 밖으로 나가는 요청 | 웹훅, Zabbix 같은 서버 발신 요청은 주소를 검사. 이 서버 자신(루프백)은 기본 거부. 사설 주소는 사내 연동 때문에 기본 허용이며 `OUTBOUND_ALLOW_PRIVATE=false`로 막을 수 있음 |
 
 ### 비밀 값과 기록
@@ -73,6 +74,7 @@ FabricOps는 네트워크 장비에 접속하고 설정을 바꿀 수 있는 도
 | 텔넷 | PNET/EVE 콘솔 연결은 텔넷이라 평문입니다. 랩 환경에서만 쓰세요 |
 | 감사 기록 | 해시 체인은 일부만 고친 경우를 찾아냅니다. 파일을 통째로 다시 쓰면 막지 못합니다. 중요한 환경에서는 기록을 외부로 보내 보관하세요 |
 | 파일 권한 | 600/700 권한은 Linux와 macOS 기준입니다. Windows에서는 폴더 접근 권한을 직접 관리하세요 |
+| `/metrics` 토큰 | HTTP로 읽으면 토큰이 평문으로 갑니다. HTTPS로 읽고, 토큰은 Prometheus 설정 파일에서 파일 권한으로 보호하세요 |
 | 단일 서버 | 서버 이중화와 SSO(SAML, OIDC), LDAP 연동은 없습니다 |
 | 사설 주소 발신 | 웹훅과 Zabbix 주소로 사설 주소를 기본 허용합니다. 사내 연동이 필요 없으면 막으세요 |
 

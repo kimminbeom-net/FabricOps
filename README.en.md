@@ -87,11 +87,12 @@ flowchart LR
 | `backend/agent.py` | Risk checks, what-if, AI agent (optional) |
 | `backend/brain.py` | Built-in statistical engine |
 | `backend/snmp.py` | SNMP v2c collector |
+| `backend/prom.py` | Prometheus-format export ([details](docs/METRICS.md), Korean) |
 | `backend/metrics_db.py` | SNMP metric and map status-history storage (SQLite) |
 | `backend/oids.json`, `oidcfg.py` | SNMP OID config and vendor profiles ([guide](docs/OIDS.md), Korean) |
 | `backend/trainer.py` and 2 more | Failure scenarios, replay evaluation, fault injection |
 | `frontend/` | UI |
-| `tests/` | Tests for metric and status-history storage, OID config and encrypted community storage |
+| `tests/` | Tests for metric and status-history storage, OID config, encrypted community storage, and an integration test that boots the server |
 
 ## How a change gets applied
 
@@ -115,6 +116,7 @@ flowchart LR
 | Interval | 60 seconds by default |
 | Alarms | An alarm fires when a threshold is crossed. Values that are rising slowly but have not yet alarmed are fed to the AI's precursor learning |
 | Storage | `data/metrics.db` (SQLite). 14 days by default, configurable from 1 to 365 days |
+| Export | Prometheus-format `/metrics` (off by default, read-only token). Setup in [docs/METRICS.md](docs/METRICS.md) (Korean) |
 | Per-device OIDs | Chosen by profile. `cisco` and `generic` are included, and you can add your own ([docs/OIDS.md](docs/OIDS.md), Korean) |
 | Community string | Stored encrypted on the server only, never shown again in the UI, API or audit log |
 
@@ -152,14 +154,14 @@ Settings and records are stored as JSON files under `data/`, and SNMP metrics go
 | `oids.json` | SNMP OID profiles you added (optional) | Permanent |
 | `metrics.db` | SNMP metrics, status and response-time history on the map | SNMP metrics: 14 days by default. Status history: 48 hours (the last 24 hours are restored into the map graphs after a restart) |
 
-The `data/` folder is not in the repository. There is no metric export to external tools yet.
+The `data/` folder is not in the repository. Metrics can be exported in Prometheus format ([docs/METRICS.md](docs/METRICS.md), Korean).
 
 ## Scope
 
 | Supported | Not supported |
 |---|---|
 | Monitoring with built-in checks and no Zabbix (if Zabbix is configured it is used first, and built-in checks take over if it fails) | Ansible, NETCONF, RESTCONF (the team project used Ansible, but FabricOps does not) |
-| SNMP v2c, UDP syslog, NetFlow v5/v9, IPFIX, sFlow collection | SNMP v3, SNMP traps, metric export (Prometheus and others) |
+| SNMP v2c, UDP syslog, NetFlow v5/v9, IPFIX, sFlow collection, metric export in Prometheus format | SNMP v3, SNMP traps |
 | Direct SSH and Telnet access for backup and changes | SSO such as SAML and OIDC, LDAP, AD integration |
 | Own accounts, 3 roles, two-factor authentication | Server redundancy, operation at thousands of devices |
 
@@ -199,6 +201,7 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 | Map editing (browser test) | 13/13 |
 | SNMP metric storage (unit tests, restore after restart with a simulated device) | 14/14, restore confirmed |
 | Map status-history storage (unit tests, restore after restarting a running server) | 13/13, restore confirmed |
+| Server integration test (boots the real server; checks `/metrics` and restore after restart) | 29/29 |
 | SNMP OID config loading (unit tests, user-added OID read from a simulated device) | 24/24, read confirmed |
 | Encrypted SNMP community storage (unit tests, including migration of an old plaintext file) | 12/12 |
 | Security (no-login access, lockout, path traversal) | All blocked |
@@ -209,6 +212,7 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 - Changes, fault injection and SNMP polling on physical devices
 - Automated fault injection on PNETLab nodes
 - Long-running metric and status-history storage against real equipment
+- Reading `/metrics` from a real Prometheus server and Grafana (the output format was checked only with the official parser)
 - OID profiles for non-Cisco equipment (`generic`, user-added)
 - Interface error and traffic metrics and threshold alarms on real equipment
 - AI accuracy on real logs
@@ -262,7 +266,7 @@ All settings are listed in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 The reason and completion criteria for each step, and what I deliberately will not do, are in [docs/ROADMAP.md](docs/ROADMAP.md) (Korean). The per-version history is in [CHANGELOG.md](CHANGELOG.md) (Korean, with English for the last two versions).
 
 1. Run automated fault injection on PNETLab and record the results
-2. Export metrics in Prometheus format
+2. Read `/metrics` from a real Prometheus and Grafana and record the result
 3. SNMP v3
 4. Read-only monitoring trial on real equipment
 5. Evaluate SSO (SAML, OIDC)
