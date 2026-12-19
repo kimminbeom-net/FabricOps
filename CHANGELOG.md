@@ -3,6 +3,23 @@
 버전별로 바뀐 것을 적습니다. 각 항목의 확인 범위는 README의 [검증](README.md#검증)과 같은 기준입니다.
 릴리스 페이지: https://github.com/kimminbeom-net/FabricOps/releases
 
+## 다음 릴리스 (아직 릴리스하지 않음)
+
+### 변경
+- 지도의 상태와 응답 지연 이력(장비당 1분에 한 줄)을 `data/metrics.db`에 저장. 서버를 다시 켜면 최근 24시간을 지도 그래프로 복원하고, 상태 이력은 48시간만 보관
+- 토폴로지를 지우면 그 상태 이력도 같이 지움
+- 저장에 실패해도 감시는 멈추지 않음
+
+### 확인한 범위
+- 단위 시험 13개 추가 (저장, 복원 조회, 보존 기간, 삭제)
+- 시험용 토폴로지로 서버를 띄워 재시작 후 복원, 존재하지 않는 장비는 복원하지 않음, 로그인 없이는 거절되는 것을 직접 실행해 확인
+- 확인하지 못한 것: 실제 장비로 오래 돌려 본 결과
+
+### English
+- The map's status and response-time history (one row per device per minute) is stored in `data/metrics.db`; after a restart the last 24 hours are restored into the map graphs. Status history is kept for 48 hours
+- Deleting a topology also deletes its status history; a storage failure does not stop monitoring
+- Verified: 13 new unit tests, and a manual restart test on a running server with a test topology. Not verified: long runs against real equipment
+
 ## v17.0 (2026-12-17)
 
 ### 추가와 변경

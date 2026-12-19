@@ -87,11 +87,11 @@ flowchart LR
 | `backend/agent.py` | Risk checks, what-if, AI agent (optional) |
 | `backend/brain.py` | Built-in statistical engine |
 | `backend/snmp.py` | SNMP v2c collector |
-| `backend/metrics_db.py` | SNMP metric storage (SQLite) |
+| `backend/metrics_db.py` | SNMP metric and map status-history storage (SQLite) |
 | `backend/oids.json`, `oidcfg.py` | SNMP OID config and vendor profiles ([guide](docs/OIDS.md), Korean) |
 | `backend/trainer.py` and 2 more | Failure scenarios, replay evaluation, fault injection |
 | `frontend/` | UI |
-| `tests/` | Tests for metric storage, OID config and encrypted community storage |
+| `tests/` | Tests for metric and status-history storage, OID config and encrypted community storage |
 
 ## How a change gets applied
 
@@ -150,8 +150,7 @@ Settings and records are stored as JSON files under `data/`, and SNMP metrics go
 | `brain/` | Learning results, real syslog record | Permanent (syslog: about the last 200k lines) |
 | `snmp.json`, `snmp_secrets.json` | SNMP targets, community strings (encrypted) | Permanent |
 | `oids.json` | SNMP OID profiles you added (optional) | Permanent |
-| `metrics.db` | SNMP metrics | 14 days by default |
-| Memory | Status and response-time history on the map (last 24 hours) | Lost on restart |
+| `metrics.db` | SNMP metrics, status and response-time history on the map | SNMP metrics: 14 days by default. Status history: 48 hours (the last 24 hours are restored into the map graphs after a restart) |
 
 The `data/` folder is not in the repository. There is no metric export to external tools yet.
 
@@ -199,6 +198,7 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 | Vendor commands (8 vendors) | 42/42 |
 | Map editing (browser test) | 13/13 |
 | SNMP metric storage (unit tests, restore after restart with a simulated device) | 14/14, restore confirmed |
+| Map status-history storage (unit tests, restore after restarting a running server) | 13/13, restore confirmed |
 | SNMP OID config loading (unit tests, user-added OID read from a simulated device) | 24/24, read confirmed |
 | Encrypted SNMP community storage (unit tests, including migration of an old plaintext file) | 12/12 |
 | Security (no-login access, lockout, path traversal) | All blocked |
@@ -208,7 +208,7 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 
 - Changes, fault injection and SNMP polling on physical devices
 - Automated fault injection on PNETLab nodes
-- Long-running metric storage against real equipment
+- Long-running metric and status-history storage against real equipment
 - OID profiles for non-Cisco equipment (`generic`, user-added)
 - Interface error and traffic metrics and threshold alarms on real equipment
 - AI accuracy on real logs
@@ -251,7 +251,7 @@ All settings are listed in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 ### Limitations
 
 - It has not been verified on physical devices.
-- Status and response-time graphs on the map (last 24 hours) live in memory and are lost on restart. SNMP metrics are kept in a file.
+- Time while the server was off shows as a gap in the map's status graph, because the status during that time is unknown.
 - SNMP metrics accumulate in a single SQLite file, so it does not suit large-scale collection.
 - Vendor OIDs can be added through a config file ([docs/OIDS.md](docs/OIDS.md), Korean), but Cisco IOS is the only profile checked on real equipment.
 - Fault injection targets Cisco IOS and NX-OS nodes and has 8 scenarios, all written with IOS commands.
