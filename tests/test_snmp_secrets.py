@@ -20,12 +20,12 @@ def check(name, cond):
 
 
 f = S.SEC_FILE
-S._put_secrets({"t1/n1": "lab-ro", "t1/n2": "other-ro"})
+S._put_secrets({"t1/n1": "ro-test-a", "t1/n2": "other-ro"})
 raw = f.read_text(encoding="utf-8")
-check("파일에 평문 커뮤니티가 없음", "lab-ro" not in raw and "other-ro" not in raw)
+check("파일에 평문 커뮤니티가 없음", "ro-test-a" not in raw and "other-ro" not in raw)
 check("암호문 표시(enc:v1:)로 저장", json.loads(raw)["t1/n1"].startswith("enc:v1:"))
-check("읽으면 원래 값", S._secrets() == {"t1/n1": "lab-ro", "t1/n2": "other-ro"})
-check("같은 값도 저장할 때마다 암호문이 다름", json.loads(raw)["t1/n1"] != (S._put_secrets({"t1/n1": "lab-ro"}), json.loads(f.read_text(encoding="utf-8"))["t1/n1"])[1])
+check("읽으면 원래 값", S._secrets() == {"t1/n1": "ro-test-a", "t1/n2": "other-ro"})
+check("같은 값도 저장할 때마다 암호문이 다름", json.loads(raw)["t1/n1"] != (S._put_secrets({"t1/n1": "ro-test-a"}), json.loads(f.read_text(encoding="utf-8"))["t1/n1"])[1])
 check("파일 권한 600 (POSIX)", sys.platform.startswith("win") or (f.stat().st_mode & 0o777) == 0o600)
 
 # 옛 버전이 남긴 평문 파일은 읽을 때 암호화해서 다시 저장

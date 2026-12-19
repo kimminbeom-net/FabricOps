@@ -32,3 +32,6 @@ jobs:
 
       - name: SNMP community encryption
         run: python -W ignore tests/test_snmp_secrets.py
+
+      - name: Server integration (restart restore, /metrics)
+        run: python -W ignore tests/test_server.py
