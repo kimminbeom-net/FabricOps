@@ -24,7 +24,7 @@ jobs:
       - name: Syntax check
         run: python -W ignore -m compileall -q backend
 
-      - name: SNMP metric storage
+      - name: Metric and status-history storage
         run: python -W ignore tests/test_metrics_db.py
 
       - name: SNMP OID config

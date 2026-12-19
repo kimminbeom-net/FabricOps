@@ -1,6 +1,8 @@
-"""SNMP 수치 저장소 (SQLite, 표준 라이브러리만 사용).
+"""수치 저장소 (SQLite, 표준 라이브러리만 사용).
 
-수집한 값을 data/metrics.db 에 쌓아 두어 서버를 다시 켜도 이력이 남게 한다.
+두 가지를 data/metrics.db 에 쌓아 두어 서버를 다시 켜도 이력이 남게 한다.
+  samples : SNMP 로 수집한 값 (보존 기간은 SNMP 설정의 retention_days)
+  status  : 지도의 상태와 응답 지연 이력 (장비당 1분에 한 줄, 기본 48시간 보관)
 저장에 실패해도 수집과 알람은 멈추지 않는다 (호출하는 쪽에서 예외를 삼킴).
 """
 from __future__ import annotations
@@ -27,7 +29,21 @@ CREATE TABLE IF NOT EXISTS samples (
 );
 CREATE INDEX IF NOT EXISTS ix_samples_node_t ON samples (tid, nid, t);
 CREATE INDEX IF NOT EXISTS ix_samples_t ON samples (t);
+
+CREATE TABLE IF NOT EXISTS status (
+    t     REAL NOT NULL,         -- 기록 시각 (epoch 초)
+    tid   TEXT NOT NULL,
+    nid   TEXT NOT NULL,
+    lat   REAL,                  -- 응답 지연 (ms)
+    cpu   REAL,
+    mem   REAL,
+    state TEXT                   -- up / down / warn 등
+);
+CREATE INDEX IF NOT EXISTS ix_status_node_t ON status (tid, nid, t);
+CREATE INDEX IF NOT EXISTS ix_status_t ON status (t);
 """
+
+STATUS_KEEP_H = 48                                   # 지도 그래프는 24시간이지만 여유를 두고 보관
 
 IF_KEYS = ("oper", "in_bps", "out_bps", "err_per_min", "util_pct")
 
@@ -131,8 +147,57 @@ def delete_node(tid: str, nid: str) -> int:
 
 def stats() -> dict:
     if _CONN is None:
-        return {"rows": 0, "bytes": 0}
+        return {"rows": 0, "bytes": 0, "status_rows": 0}
     with _LOCK:
         rows = _CONN.execute("SELECT COUNT(*) FROM samples").fetchone()[0]
+        srows = _CONN.execute("SELECT COUNT(*) FROM status").fetchone()[0]
     size = _PATH.stat().st_size if _PATH and _PATH.exists() else 0
-    return {"rows": rows, "bytes": size}
+    return {"rows": rows, "bytes": size, "status_rows": srows}
+
+
+# ---------------------------------------------------------------- 지도의 상태 이력
+
+def status_insert_many(rows: list) -> None:
+    """rows: [(t, tid, nid, lat, cpu, mem, state), ...] 를 한 번에 저장"""
+    if _CONN is None or not rows:
+        return
+    with _LOCK:
+        _CONN.executemany("INSERT INTO status (t, tid, nid, lat, cpu, mem, state) VALUES (?,?,?,?,?,?,?)", rows)
+        _CONN.commit()
+
+
+def status_recent(hours: float = 24, per_node: int = 1440) -> dict:
+    """{(tid, nid): [[t, lat, cpu, mem, state], ...]} 오래된 것부터. 서버를 켤 때 메모리 이력을 채우는 데 쓴다."""
+    if _CONN is None:
+        return {}
+    cut = time.time() - hours * 3600
+    with _LOCK:
+        cur = _CONN.execute("SELECT t, tid, nid, lat, cpu, mem, state FROM status WHERE t>=? ORDER BY tid, nid, t", (cut,))
+        data = cur.fetchall()
+    out: dict = {}
+    for t, tid, nid, lat, cpu, mem, state in data:
+        out.setdefault((tid, nid), []).append([int(t), lat, cpu, mem, state])
+    return {k: v[-per_node:] for k, v in out.items()}
+
+
+def status_prune(hours: float = STATUS_KEEP_H) -> int:
+    if _CONN is None:
+        return 0
+    cut = time.time() - hours * 3600
+    with _LOCK:
+        n = _CONN.execute("DELETE FROM status WHERE t<?", (cut,)).rowcount
+        _CONN.commit()
+    return n
+
+
+def status_delete(tid: str, nid: str | None = None) -> int:
+    """토폴로지(또는 그 안의 장비 하나)를 지울 때 이력도 같이 지운다."""
+    if _CONN is None:
+        return 0
+    with _LOCK:
+        if nid is None:
+            n = _CONN.execute("DELETE FROM status WHERE tid=?", (tid,)).rowcount
+        else:
+            n = _CONN.execute("DELETE FROM status WHERE tid=? AND nid=?", (tid, nid)).rowcount
+        _CONN.commit()
+    return n

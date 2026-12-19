@@ -46,6 +46,8 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
+import metrics_db as M   # 수치와 상태 이력 저장 (SQLite)
+
 BASE = Path(__file__).resolve().parent
 FRONT = Path(os.getenv("FRONTEND_DIR", BASE.parent / "frontend"))
 DATA = Path(os.getenv("DATA_DIR", BASE.parent / "data")).resolve()
@@ -1011,7 +1013,12 @@ async def check_topo(t: dict) -> dict:
                 if _d.get(_k) is None:
                     _d[_k] = _v
     STATE[tid] = {"source": source, "error": err, "nodes": final, "metrics": met, "links": links, "t": now_iso()}
-    record_history(tid, final, met)
+    _new = record_history(tid, final, met)
+    if _new:
+        try:
+            await asyncio.to_thread(M.status_insert_many, _new)
+        except Exception as e:                       # 저장에 실패해도 감시는 멈추지 않음
+            print("상태 이력 저장 실패", e)
     await broadcast({"type": "status", "tid": tid, "source": source, "nodes": final, "metrics": met, "links": links,
                      "maint": maint_of(tid), "plan": plan_of(tid)}, tid)
     return STATE[tid]
@@ -1058,15 +1065,35 @@ def impacted_py(t: dict, down: set) -> set:
 HIST: dict = {}   # tid -> nid -> deque[[ts, lat, cpu, mem, state]]  (1분 간격, 24시간)
 
 
-def record_history(tid: str, nodes: dict, met: dict) -> None:
+def record_history(tid: str, nodes: dict, met: dict) -> list:
+    """메모리 이력에 1분 간격으로 쌓고, 이번에 새로 쌓은 줄을 돌려준다 (파일에 저장하는 쪽에서 씀)"""
     now = int(time.time())
     h = HIST.setdefault(tid, {})
+    new = []
     for nid, s in nodes.items():
         d = h.setdefault(nid, deque(maxlen=1440))
         if d and now - d[-1][0] < 55:
             continue
         m = met.get(nid, {})
-        d.append([now, m.get("lat"), m.get("cpu"), m.get("mem"), s.get("state")])
+        row = [now, m.get("lat"), m.get("cpu"), m.get("mem"), s.get("state")]
+        d.append(row)
+        new.append((now, tid, nid, row[1], row[2], row[3], row[4]))
+    return new
+
+
+def restore_history() -> int:
+    """서버를 켤 때 파일에 남은 최근 24시간 이력을 메모리로 되살린다. 실패해도 서버는 그대로 시작."""
+    try:
+        alive = {t["id"]: {n["id"] for n in t.get("nodes", [])} for t in all_topos()}
+        n = 0
+        for (tid, nid), rows in M.status_recent(24, 1440).items():
+            if nid in alive.get(tid, ()):
+                HIST.setdefault(tid, {})[nid] = deque(rows, maxlen=1440)
+                n += len(rows)
+        return n
+    except Exception as e:
+        print("상태 이력 복원 실패", e)
+        return 0
 
 
 async def monitor_loop() -> None:
@@ -1198,6 +1225,7 @@ class SyslogProto(asyncio.DatagramProtocol):
 
 @asynccontextmanager
 async def lifespan(_app):
+    restore_history()
     tasks = [asyncio.create_task(monitor_loop()), asyncio.create_task(escalate_loop()), asyncio.create_task(backup_loop()), asyncio.create_task(housekeeping_loop())]
     tasks += [asyncio.create_task(f()) for f in EXT_START]
     tr = None
@@ -2017,6 +2045,11 @@ async def delete_topo(tid: str, req: Request):
         trash.mkdir(exist_ok=True)
         p.rename(trash / f"{tid}.{int(time.time())}.json")
         STATE.pop(tid, None)
+        HIST.pop(tid, None)
+        try:
+            await asyncio.to_thread(M.status_delete, tid)
+        except Exception as e:
+            print("상태 이력 삭제 실패", e)
         audit(u, "토폴로지 삭제", name)
     return Response(status_code=204)
 
@@ -2420,6 +2453,7 @@ async def housekeeping_loop() -> None:
     while True:
         await asyncio.sleep(3600)
         try:
+            await asyncio.to_thread(M.status_prune)
             if int(time.time() // 3600) % 24:
                 continue
             cut = time.time() - SESSION_LOG_DAYS * 86400
