@@ -187,6 +187,11 @@ What I checked is divided into three levels. A simulated test device is a progra
 - Connecting to nodes and applying config
 - Node status reflected on the map and in alarms, and status changes during failures
 - SNMP v2c polling from a Cisco IOS node (system description, uptime, CPU and memory values)
+- Additional checks on 2026-12-20 with one PNETLab Cisco IOS node (HQ-EDGE1, IOS 15.4)
+  - Importing the lab topology by pasting the response (32 nodes and 70 links: the 27 PNET device nodes plus 5 network objects used by the links (MGMT, DMZ-A, Net, ISP, LEASED), drawn as L2-switch icons)
+  - Interface state, in/out bps, error rate and utilization are collected. The community string never appears in server responses and is stored on disk as ciphertext (`enc:v1:`)
+  - After restarting the server, the SNMP target remained and polling continued without re-entering the community. SNMP history and the map's response-time graph (about 18 minutes) were restored
+  - `/metrics`: 401 without or with a wrong token, 200 with the right one, 12 metric types including HQ-EDGE1 values. No community or token in the body. This was read from a browser, not scraped by a real Prometheus
 
 PNETLab nodes are virtual, so keep this separate from behavior on physical devices.
 
@@ -211,10 +216,10 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 
 - Changes, fault injection and SNMP polling on physical devices
 - Automated fault injection on PNETLab nodes
-- Long-running metric and status-history storage against real equipment
+- Long-running (days or more) metric and status-history storage against real equipment (on 2026-12-20 it ran about 25 minutes, then a restart was used to confirm restore)
 - Reading `/metrics` from a real Prometheus server and Grafana (the output format was checked only with the official parser)
 - OID profiles for non-Cisco equipment (`generic`, user-added)
-- Interface error and traffic metrics and threshold alarms on real equipment
+- Threshold alarms firing on real equipment (reading the values was checked on one PNETLab node; errors were all 0)
 - AI accuracy on real logs
 - Whether command syntax for vendors other than Cisco is correct on real equipment (written from official documentation, checked only on simulated test devices)
 - EVE-NG server integration (only PNETLab was checked)
@@ -266,7 +271,7 @@ All settings are listed in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 The reason and completion criteria for each step, and what I deliberately will not do, are in [docs/ROADMAP.md](docs/ROADMAP.md) (Korean). The per-version history is in [CHANGELOG.md](CHANGELOG.md) (Korean, with English for the last two versions).
 
 1. Run automated fault injection on PNETLab and record the results
-2. Read `/metrics` from a real Prometheus and Grafana and record the result
+2. Read `/metrics` from a real Prometheus and Grafana and record the result (reading it from a browser is already confirmed)
 3. SNMP v3
 4. Read-only monitoring trial on real equipment
 5. Evaluate SSO (SAML, OIDC)

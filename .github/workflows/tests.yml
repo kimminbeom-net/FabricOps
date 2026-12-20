@@ -33,5 +33,8 @@ jobs:
       - name: SNMP community encryption
         run: python -W ignore tests/test_snmp_secrets.py
 
+      - name: Windows launcher accepts documented options
+        run: python -W ignore tests/test_launcher.py
+
       - name: Server integration (restart restore, /metrics)
         run: python -W ignore tests/test_server.py

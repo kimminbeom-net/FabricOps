@@ -10,6 +10,7 @@
 - 토폴로지를 지우면 그 상태 이력도 같이 지움
 - 저장에 실패해도 감시는 멈추지 않음
 - Prometheus 형식 내보내기 `GET /metrics` 추가. 기본은 꺼져 있고, `METRICS_TOKEN`(24자 이상)을 정하면 켜짐. 읽기 전용 토큰으로만 접근, 숫자만 내보냄 ([docs/METRICS.md](docs/METRICS.md))
+- Windows 시작 파일(`start-fabricops.bat`)이 `data\env.txt`의 `METRICS_TOKEN`을 무시하던 문제를 고침 (허용 옵션 목록에 빠져 있었음. PNETLab 실습 확인 중 발견)
 - 서버를 실제로 띄워 보는 통합 시험(`tests/test_server.py`)과 시험용 SNMP 응답기를 추가하고 자동 시험(Actions)에 포함
 - 의존성 취약점 점검(pip-audit)을 요구 사항이 바뀔 때와 매주 자동 실행, Dependabot 업데이트 알림, CodeQL 정적 분석(Python, JavaScript) 추가
 
@@ -17,7 +18,8 @@
 - 단위 시험 13개 추가 (저장, 복원 조회, 보존 기간, 삭제)
 - 통합 시험 29개: 서버를 실제로 띄워 재시작 후 복원, 없는 장비는 복원하지 않음, 로그인 없이는 거절, `/metrics`의 토큰 검사와 값, 라벨 이스케이프, 비밀 값 미포함을 확인 (자동 시험에 포함)
 - `prometheus_client`의 공식 파서로 `/metrics` 출력을 읽어 확인
-- pip-audit은 직접 실행해 "알려진 취약점 없음"을 확인. 확인하지 못한 것: 실제 Prometheus 서버와 Grafana, CodeQL의 첫 실행 결과(Actions에서 처음 돌아야 알 수 있음), 실제 장비로 오래 돌려 본 결과
+- PNETLab의 Cisco IOS 노드 한 대(2026-12-20)로 확인: 인터페이스 수치 수집, 커뮤니티 암호문 저장, 재시작 후 SNMP 대상과 이력 복원, 지도 응답 지연 그래프 복원, `/metrics`의 401과 200 및 비밀 값 미포함 (자세한 범위는 README의 [검증](README.md#검증))
+- pip-audit은 직접 실행해 "알려진 취약점 없음"을 확인. 확인하지 못한 것: 실제 Prometheus 서버와 Grafana, 실제 장비로 며칠 이상 오래 돌려 본 결과, 임계값 알람이 실제 장비에서 울리는지
 
 ### English
 - The map's status and response-time history (one row per device per minute) is stored in `data/metrics.db`; after a restart the last 24 hours are restored into the map graphs. Status history is kept for 48 hours
@@ -25,7 +27,8 @@
 - New Prometheus-format export `GET /metrics`: off by default, enabled by setting `METRICS_TOKEN` (24+ characters), read-only bearer-token access, numbers only (docs/METRICS.md, Korean)
 - New integration test that boots the real server, run by GitHub Actions
 - Added automatic dependency audit (pip-audit), Dependabot update alerts and CodeQL analysis
-- Verified: 13 new unit tests, 29 integration checks, output read by the official `prometheus_client` parser. Not verified: a real Prometheus server or Grafana, long runs against real equipment
+- Fixed: the Windows launcher ignored `METRICS_TOKEN` in `data\env.txt` (it was missing from the allowed-options list; found while checking with PNETLab)
+- Verified: 13 new unit tests, 29 integration checks, output read by the official `prometheus_client` parser. Also checked on 2026-12-20 against one PNETLab Cisco IOS node: interface metrics, encrypted community storage, restore of the SNMP target, history and map graph after a restart, and `/metrics` (401/200, no secrets in the body). Not verified: a real Prometheus server or Grafana, runs of days against real equipment, threshold alarms on real equipment
 
 ## v17.0 (2026-12-17)
 
