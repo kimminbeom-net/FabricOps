@@ -7,6 +7,7 @@ FabricOps 자체는 [PolyForm Noncommercial 1.0.0](LICENSE) 으로 배포되지�
 | 구성 요소 | 위치 | 라이선스 | 출처 |
 |---|---|---|---|
 | xterm.js · addon-fit | `frontend/vendor/` | MIT (전문: `frontend/vendor/XTERM-LICENSE`) | https://github.com/xtermjs/xterm.js |
+| three.js r152 (3D 랙 화면) | `frontend/vendor/three.min.js` | MIT (전문: `frontend/vendor/THREE-LICENSE`) | https://github.com/mrdoob/three.js |
 | Pretendard (글꼴) | `frontend/fonts/` | SIL Open Font License 1.1 (전문: `frontend/fonts/Pretendard-LICENSE.txt`) | https://github.com/orioncactus/pretendard |
 
 ## 설치 시 내려받는 Python 패키지 (`backend/requirements.txt`)

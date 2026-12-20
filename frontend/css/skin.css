@@ -268,3 +268,20 @@ body.rzing *{cursor:col-resize!important}
 #v-agent .agpvi.lock{opacity:.6;cursor:not-allowed}
 .ifl{display:flex;flex-direction:column;gap:6px}.ifr{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:6px 8px;border:1px solid var(--line,#2a3140);border-radius:8px}
 .ifr .ifb{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+
+/* 메뉴 묶음 (접기 · 펴기) */
+nav.side .ngrp{display:flex;flex-direction:column;gap:2px}
+nav.side button.ng{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;cursor:pointer;text-align:left;font:inherit;font-size:12px;font-weight:600;color:var(--side-mute);padding:12px 12px 5px;border-radius:8px}
+nav.side button.ng:hover{color:var(--side-ink)}
+nav.side button.ng:focus-visible{outline:2px solid #ffe600;outline-offset:1px}
+nav.side .ng .ngc{font-style:normal;font-weight:500;opacity:0;transition:opacity .15s}
+nav.side .ngrp.shut .ng .ngc{opacity:.7}
+nav.side .ng .ngd{width:7px;height:7px;border-radius:50%;background:var(--bad)}
+nav.side .ng .ngv{width:15px;height:15px;margin-left:auto;stroke:currentColor;fill:none;stroke-width:2;transition:transform .15s}
+nav.side .ngrp.shut .ng .ngv{transform:rotate(-90deg)}
+nav.side .ngrp.shut>a{display:none}
+body.navmini nav.side .ngrp.shut>a{display:flex}
+body.navmini nav.side button.ng{font-size:0;padding:8px 0 2px;justify-content:center;pointer-events:none}
+body.navmini nav.side button.ng .ngv,body.navmini nav.side button.ng .ngc,body.navmini nav.side button.ng .ngd{display:none}
+@media (prefers-reduced-motion:reduce){nav.side .ng .ngv,nav.side .ng .ngc{transition:none}}
+@media (max-width:760px){nav.side .ngrp{display:contents}nav.side .ngrp.shut>a{display:flex}nav.side button.ng{display:none}}

@@ -1539,6 +1539,12 @@ async def _zbx_http_err(req: Request, e: Exception):
     return JSONResponse({"detail": f"외부 서버 응답 오류 [{n}]: {hint or msg or '자세한 내용 없음'}" + (f" ({msg})" if hint and msg else "")}, status_code=502)
 
 
+@app.exception_handler(json.JSONDecodeError)
+async def bad_json(req: Request, e: json.JSONDecodeError):
+    """요청 본문이 JSON 이 아니면 500 대신 400 (req.json() 을 쓰는 모든 API 공통)"""
+    return JSONResponse({"detail": "요청 본문이 올바른 JSON 이 아닙니다"}, status_code=400)
+
+
 @app.exception_handler(Exception)
 async def _any_err(req: Request, e: Exception):   # 예상 못 한 오류는 내부 내용을 숨기고 기록만
     print("unhandled", req.url.path, type(e).__name__, redact(str(e))[:300])
@@ -3137,6 +3143,8 @@ app.add_middleware(Guard)   # 마지막에 추가한 미들웨어가 가장 바�
 
 import ext  # noqa: E402  업무 기능 (캘린더 · 변경 관리 · 점검 · IPAM · 탐색 · 일괄 명령 · 트래픽 · 장애 보고서)
 app.include_router(ext.router)
+import rack  # noqa: E402  랙 설계 저장소
+app.include_router(rack.router)
 import agent  # noqa: E402,F401  AgenticOps: 읽기 전용 명령 실행기 · 점검 엔진 · AI 에이전트 (라우터는 agent.py 가 등록)
 import brain  # noqa: E402,F401  자체 AI 엔진: 로그 패턴 · 장애 사례 · 징후 학습 · 플레이북 (CPU 만, 외부 전송 없음)
 import snmp  # noqa: E402,F401  SNMP v2c 수집기 (읽기 전용)

@@ -2,7 +2,7 @@
 'use strict';
 const LANG=(()=>{try{return localStorage.getItem('fabricops.lang')||'ko'}catch(e){return'ko'}})();
 const EN={
-'관제':'Monitor','업무':'Work','장비':'Devices','분석':'Analyze','실습':'Lab','시스템':'System',
+'관제':'Monitor','업무':'Work','장비':'Devices','분석':'Analyze','실습':'Lab','시스템':'System','장비 운영':'Operations','분석 · 점검':'Analysis','설계 · 실습':'Design & lab','랙 설계':'Rack design',
 '대시보드':'Dashboard','관제 지도':'Topology map','알람':'Alarms','캘린더':'Calendar','변경 관리':'Change management','인수인계':'Handover','콘솔':'Console','토폴로지':'Topologies','일괄 명령':'Bulk commands','자동 탐색':'Auto discovery','설정 점검':'Compliance','OS · 취약점':'OS & CVEs','IP 관리':'IPAM','트래픽':'Traffic','장애 보고서':'Incident reports','시뮬레이션 랩':'Simulation lab','작업 기록':'Audit log','설정':'Settings',
 '취소':'Cancel','닫기':'Close','저장':'Save','삭제':'Delete','추가':'Add','수정':'Edit','확인':'Acknowledge','복사':'Copy','전체':'All','해제':'Clear','적용':'Apply','지정':'Assign','보기':'View','편집':'Edit','지우기':'Clear','바꾸기':'Replace','가져오기':'Import','오늘':'Today','목록':'List',
 '장애':'Down','정상':'Up','점검':'Maintenance','복구':'Recovered','복구됨':'Recovered','진행 중':'Open','완료':'Done','실패':'Failed','성공':'OK','중복':'Duplicate','예약':'Reserved','사용':'Used','빈 주소':'Free',
