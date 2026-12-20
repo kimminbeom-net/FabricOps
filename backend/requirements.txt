@@ -1,7 +1,7 @@
 # 보안 업데이트 반영 버전 (2026-12): Starlette Range 헤더 DoS(CVE-2025-62727) · AsyncSSH 2.24.2 보안 권고 묶음 등
 fastapi==0.168.1
 starlette>=0.49.1
-uvicorn[standard]==0.57.0
+uvicorn[standard]==0.58.0
 asyncssh==2.24.2
 httpx==0.28.1
 itsdangerous==2.2.0
