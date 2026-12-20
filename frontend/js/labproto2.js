@@ -206,7 +206,7 @@ hooks.push({ global: c => { const L = []; if (c.ldpRid) L.push(`mpls ldp router-
 
 /* ===================================================== BGP RR · EVPN ===================================================== */
 for (const m of ['config-router', 'config-router-af']) ov(m, 'neighbor <ip> route-reflector-client', (a, x) => { const nb = x.c.bgp?.nbrs?.[a.ip]; if (!nb) return '% 먼저 neighbor remote-as 를 설정하세요'; nb.rrc = !x.neg; x.ch() });
-hooks.push({ post: (txt, c) => { for (const [ip, nb] of Object.entries(c.bgp?.nbrs || {})) if (nb.rrc) txt = txt.replace(new RegExp(`^( neighbor ${ip.replace(/\./g, '\\.')} remote-as \\d+)$`, 'm'), `$1\n neighbor ${ip} route-reflector-client`); return txt } });
+hooks.push({ post: (txt, c) => { for (const [ip, nb] of Object.entries(c.bgp?.nbrs || {})) if (nb.rrc) txt = txt.replace(new RegExp(`^( neighbor ${ip.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} remote-as \\d+)$`, 'm'), `$1\n neighbor ${ip} route-reflector-client`); return txt } });
 // EVPN VNI 별 RT (evpn → vni N l2 → route-target import/export/both X|auto)
 ov('config', 'evpn', (a, x) => { x.c.evpn = x.c.evpn || { vni: {} }; x.s.mode = 'config-evpn'; x.s.ctx = {} });
 SPECS['config-evpn'] = [['vni <n> l2', (a, x) => { const E = x.c.evpn; if (x.neg) { delete E.vni[a.n]; x.ch(); return '' } E.vni[a.n] = E.vni[a.n] || { imp: [], exp: [] }; x.s.mode = 'config-evpn-evi'; x.s.ctx = { vni: a.n, up: {} }; x.ch() }]];

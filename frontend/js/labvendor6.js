@@ -117,7 +117,7 @@ vnd6('alteon',{name:'Radware Alteon (메뉴 CLI)',short:'Alteon',os:['Alteon OS'
    if(k==='diff'){if(!S.pd){out.push('No pending changes.');continue}const a=alDump(Object.assign({},c,{_al:A}),s.node.id).split('\n'),b=alDump(Object.assign({},c,{_al:S.pd}),s.node.id).split('\n');out.push(b.filter(x=>!a.includes(x)).join('\n')||'(변경 없음)');continue}
    if(k==='save'){if(S.pd){S.ask={q:'Confirm saving without first applying changes [y/n]: ',yes:()=>'Request will first copy the FLASH "active" config to "backup",\nthen overlay FLASH "active" with new config.\nNew config successfully saved to FLASH.',no:''};return out.join('\n')}S.ask={q:'Request will first copy the FLASH "active" config to "backup",\nthen overlay FLASH "active" with new config.\nConfirm saving to FLASH [y/n]: ',yes:()=>'New config successfully saved to FLASH.',no:''};return out.join('\n')}
    if(k==='ping'){out.push(pingAny(s,t,c,w[1]));continue}if(k==='traceroute'){out.push(traceAny(s,t,c,w[1]));continue}
-   if(k==='lines'||k==='verbose'||k==='pwd'){if(k==='pwd')out.push('/'+S.P.map(x=>x.replace(' ',' ')).join('/'));continue}
+   if(k==='lines'||k==='verbose'||k==='pwd'){if(k==='pwd')out.push('/'+S.P.join('/'));continue}
    if(k==='dump'&&path==='cfg'){out.push(alDump(c,s.node.id));continue}
    if(k==='cur'){out.push(alCur(S.P,S.pd||A,c,s));continue}
    /* 메뉴 이동 */
@@ -365,7 +365,7 @@ vnd6('fortiap',{name:'Fortinet FortiAP',short:'FortiAP',os:['FortiAP'],port:i=>i
   if(/^cfg -c$/.test(raw)){for(const[k,v]of Object.entries(S.fp))if(v==null)delete X.fap[k];else X.fap[k]=v;S.fp={};const V=X.fap;if(V.ADDR_MODE==='STATIC'&&V.AP_IPADDR){const L=maskLen(V.AP_NETMASK||'255.255.255.0');const e=ipOnPort(s,Object.keys(c.ports)[0],V.AP_IPADDR,L??24);if(e)return'Error: '+e;if(V.IPGW){const e2=gwAny(s,V.IPGW);if(e2)return e2}}labChanged(t);return'Config committed. (실장비는 재부팅 후 적용 — 랩은 즉시 반영)'}
   if(/^cw_diag -c (wtp-cfg|ap-cfg)$/.test(raw)){const V=X.fap;return`WTP Configuration\n    name             : ${host4(s)}\n    ip addr          : ${V.ADDR_MODE==='STATIC'?V.AP_IPADDR:'(dhcp)'}\n    netmask          : ${V.AP_NETMASK||'-'}\n    gateway          : ${V.IPGW||'-'}\n    AC discovery type: ${V.AC_DISCOVERY_TYPE||0}\n    AC ip addr 1     : ${V.AC_IPADDR_1||'-'}`}
   if(/^cw_diag -c/.test(raw)||/^cw_diag /.test(raw))return'(랩 모델: 무선 진단 값은 계산하지 않습니다)';
-  if(/^(ifconfig|ip a)/.test(raw))return linux2(s,t,c,raw.replace(/^ifconfig$/,'ifconfig'),S);
+  if(/^(ifconfig|ip a)/.test(raw))return linux2(s,t,c,raw,S);
   if(w[0]==='ping')return pingAny(s,t,c,w.at(-1));if(w[0]==='traceroute')return traceAny(s,t,c,w.at(-1));
   if(/^(reboot|factoryreset)$/.test(raw))return'(랩에서는 재부팅하지 않습니다)';if(/^passwd$/.test(raw))return'(랩에서는 비밀번호를 바꾸지 않습니다)';
   return`${w[0]}: command not found`},

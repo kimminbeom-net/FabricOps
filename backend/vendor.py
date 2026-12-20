@@ -183,7 +183,7 @@ def extra_findings(fam: str, body: str) -> list[dict]:
         if not re.search(r"^ssh version 2", body, re.M):
             out.append({"name": "SSH 버전 2", "sev": "warn", "detail": "이 설정이 있어야 합니다", "fix": dict(zip(("cmds", "rollback", "verify", "note"), FIX["asa"]["SSH 버전 2"]))})
     elif fam == "eos":
-        if re.search(r"^management telnet\s*\n(?:[ \t]+.*\n)*?[ \t]+no shutdown", body + "\n", re.M):
+        if _eos_telnet_on(body):
             out.append({"name": "텔넷 접속 금지", "sev": "crit", "detail": "management telnet 이 켜져 있습니다 (no shutdown)",
                         "fix": dict(zip(("cmds", "rollback", "verify", "note"), FIX["eos"]["텔넷 접속 금지"]))})
     elif fam == "vrp" or fam == "comware":
@@ -224,6 +224,20 @@ def fix_for(fam: str, rule: str, line: str = "") -> dict | None:
 
 LEVEL = {"ios": "check", "nxos": "syntax", "eos": "syntax", "asa": "syntax", "junos": "syntax", "vrp": "syntax", "comware": "syntax", "fortios": "syntax", "panos": "syntax"}
 LEVEL_TEXT = {"check": "", "syntax": "문법 검토만 · 실제 장비에서는 확인하지 못한 조치안입니다. 승인 전에 장비 문서와 비교하세요"}
+
+
+def _eos_telnet_on(body: str) -> bool:
+    """EOS: 'management telnet' 블록 안(들여쓴 줄)에 'no shutdown' 이 있는지 (줄 단위로 한 번만 훑음)"""
+    inblk = False
+    for ln in body.splitlines():
+        if ln.startswith("management telnet"):
+            inblk = True
+        elif inblk and ln[:1] in (" ", "\t"):
+            if ln.strip() == "no shutdown":
+                return True
+        else:
+            inblk = False
+    return False
 
 
 # ---------------------------------------------------------------- 프롬프트

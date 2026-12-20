@@ -824,11 +824,12 @@ async def run_job(j: dict) -> None:
                 await run_anthropic(j, start)
         except RuntimeError as e:   # 모델 서버 꺼짐 · API 오류 → 자체 엔진 결과로라도 답함
             step(j, "note", "언어 모델 연결 실패 → 자체 엔진 결과로 답함", str(e)[:500])
-            j["error"] = str(e)[:500]
+            j["error"] = A.redact(str(e))[:500]
             j["answer"] = ("## 요약\n언어 모델(" + j.get("model", "") + ")에 연결하지 못해 자체 AI 엔진 결과로 답합니다.\n\n## 기본 분석\n" + base["text"] + "\n\n" + bk)
         j["status"] = "done"
     except Exception as e:
-        j["status"], j["error"] = "error", str(e)[:500]
+        print("agent job", j.get("id"), type(e).__name__, A.redact(str(e))[:300])   # 자세한 내용은 서버 로그에만
+        j["status"], j["error"] = "error", f"분석 중 내부 오류 ({type(e).__name__}). 서버 로그를 확인하세요"
     finally:
         j["ended"] = A.now_iso()
         save_jobs()

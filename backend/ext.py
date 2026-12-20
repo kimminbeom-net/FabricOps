@@ -1151,7 +1151,10 @@ async def cve(req: Request, cpe: str, ver: str):
     hit = cache.get(key)
     if hit and time.time() - hit["t"] < 86400:
         return hit["d"]
-    if not re.fullmatch(r"[a-z0-9_\-]+:[a-z0-9_\-.]+", cpe) or not re.fullmatch(r"[a-z0-9_.\-]+", ver):
+    vend, _, prod = cpe.partition(":")
+    ok = set("abcdefghijklmnopqrstuvwxyz0123456789_-")
+    if len(cpe) > 120 or len(ver) > 60 or not vend or not prod or not set(vend) <= ok or not set(prod) <= ok | {"."} \
+            or not ver or not set(ver) <= ok | {"."}:
         raise HTTPException(400, "잘못된 CPE · 버전")
     q = {"virtualMatchString": f"cpe:2.3:o:{cpe}:{ver}", "resultsPerPage": 200}
     hdr = {"apiKey": os.getenv("NVD_API_KEY")} if os.getenv("NVD_API_KEY") else {}

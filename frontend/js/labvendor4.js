@@ -105,7 +105,7 @@ flav('acos',{name:'A10 Networks ACOS',short:'ACOS',os:['ACOS'],port:i=>'ethernet
   if(/^(slb|health|aflex|class-list|ha|vrrp-a|web-service|ntp|syslog-server|snmp-server)\b/i.test(l)){(c._x=c._x||[]).push(l);return{out:''}}
   if(/^show\s+interfaces?\s+brief$/i.test(l))return{line:'show ip interface brief'};
   if(/^show\s+slb\s+(virtual-server|server|service-group)/i.test(l))return{out:'(랩 모델: slb 설정은 문구로만 저장됩니다)\n'+(c._x||[]).filter(x=>/^slb/.test(x)).join('\n')}},
- prompt:(h,sfx,ch,s)=>h+sfx.replace('(config-if)',`(config-if:${(s.ctx?.name||'ethernet1').replace(/^ethernet/i,'ethernet')})`).replace(/^/,'')+ch,
+ prompt:(h,sfx,ch,s)=>h+sfx.replace('(config-if)',`(config-if:${(s.ctx?.name||'ethernet1').replace(/^ethernet/i,()=>'ethernet')})`).replace(/^/,'')+ch,
  conf:(o,t,id)=>o.replace(/^(ip address )(\S+) (\S+)$/gm,(m,a,ip,mask)=>`${a}${ip} ${mask}`)+((t.lab.cfg[id]._x||[]).length?'\n!\n'+t.lab.cfg[id]._x.join('\n'):''),
  help:'ACOS: enable · configure terminal · interface ethernet 1 → ip address 10.0.0.1 255.255.255.0 → enable · interface ve 10 → ip address … · ip route 0.0.0.0 /0 10.0.0.2 · slb server s1 10.1.1.1 · slb virtual-server vs1 10.0.0.100 (문구로 저장) · show interfaces brief · show running-config · write memory'});
 
@@ -185,7 +185,7 @@ flav('asa',{name:'Cisco ASA',short:'ASA',os:['ASA'],port:i=>'GigabitEthernet0/'+
   if(/^access-list \S+ remark /i.test(l))return{out:''};
   if(m=l.match(/^(no\s+)?access-group (\S+) (in|out) interface (\S+)$/i)){const pn=asaPortOf(c,m[4]);if(!pn)return{out:`ERROR: 인터페이스 이름 ${m[4]} 이(가) 없습니다`};return{out:ERR4(run4(s,[`interface ${pn}`,`${m[1]?'no ':''}ip access-group ${m[2]} ${m[3]}`]))}}
   if(m=l.match(/^nat \((\S+),(\S+)\) (?:source )?dynamic (?:any|\S+) interface$/i)){const op=asaPortOf(c,m[2]);if(!op)return{out:`ERROR: 인터페이스 이름 ${m[2]} 이(가) 없습니다`};return{out:ERR4(run4(s,patLines(c,op,null,'1900')))}}
-  if(/^show\s+nameif$/i.test(l))return{out:'Interface                Name                     Security\n'+Object.entries(A.if).map(([k,v])=>`${k.replace('GigabitEthernet','GigabitEthernet').padEnd(25)}${(v.name||'').padEnd(25)}${String(v.sec??0).padStart(3)}`).join('\n')};
+  if(/^show\s+nameif$/i.test(l))return{out:'Interface                Name                     Security\n'+Object.entries(A.if).map(([k,v])=>`${k.padEnd(25)}${(v.name||'').padEnd(25)}${String(v.sec??0).padStart(3)}`).join('\n')};
   if(/^show\s+interfaces?\s+ip\s+brief$/i.test(l))return{line:'show ip interface brief'};
   if(/^show\s+route$/i.test(l))return{line:'show ip route'};
   if(/^show\s+access-lists?$/i.test(l))return{line:'show access-lists'};

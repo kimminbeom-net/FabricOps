@@ -96,7 +96,7 @@ if not IS_WIN:
         os.chmod(DATA, 0o700)
     except Exception:
         pass
-ID_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,80}$")
+ID_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.\-]{0,79}$")   # 첫 글자는 영숫자·_ (".", ".." 불가)
 ROLE_N = {"viewer": 1, "operator": 2, "admin": 3}
 MANAGED = {"router", "l3switch", "l2switch", "firewall", "nexus", "l4", "server"}
 
@@ -281,7 +281,26 @@ try:
 except Exception:   # pragma: no cover
     _rx = None
 RX_TIMEOUT = float(os.getenv("REGEX_TIMEOUT", "0.5"))
-_NESTED_Q = re.compile(r"\((?:[^()\\]|\\.)*[+*}](?:[^()\\]|\\.)*\)[+*{]")
+def _nested_q_has(p: str) -> bool:
+    """(a+)+ 처럼 반복이 든 괄호를 다시 반복하는 패턴 (정규식 폭주 방지). 한 번 훑는 방식이라 입력이 길어도 선형 시간"""
+    stack, i, n = [], 0, len(p)
+    while i < n:
+        ch = p[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if ch == "(":
+            stack.append(False)
+        elif ch in "+*}" and stack:
+            stack[-1] = True
+        elif ch == ")" and stack:
+            has = stack.pop()
+            if has and p[i + 1:i + 2] and p[i + 1] in "+*{":
+                return True
+            if has and stack:
+                stack[-1] = True
+        i += 1
+    return False
 
 
 def rx_check(p: str, what: str = "정규식") -> str:
@@ -292,7 +311,7 @@ def rx_check(p: str, what: str = "정규식") -> str:
         (_rx or re).compile(p)
     except Exception as e:
         raise HTTPException(400, f"{what} 오류: {str(e)[:120]}")
-    if _rx is None and _NESTED_Q.search(p):
+    if _rx is None and _nested_q_has(p):
         raise HTTPException(400, f"{what}에 중첩 반복(예: (a+)+)이 있어 서버를 멈출 수 있습니다")
     return p
 
@@ -304,7 +323,7 @@ def rx_search(p: str, s: str, flags: int = 0):
     if _rx is not None:
         f = (_rx.I if flags & re.I else 0) | (_rx.M if flags & re.M else 0) | (_rx.S if flags & re.S else 0)
         return _rx.search(p, s, f, timeout=RX_TIMEOUT)
-    if _NESTED_Q.search(p):
+    if _nested_q_has(p):
         raise ValueError("nested quantifier")
     return re.search(p, s, flags)
 
@@ -362,18 +381,27 @@ def check_graph(t, what: str = "토폴로지") -> dict:
 
 
 def safe_id(s: str) -> str:
-    if not ID_RE.match(s or ""):
+    if not ID_RE.fullmatch(s or "") or ".." in s:
         raise HTTPException(400, "bad id")
     return s
 
 
+def inside(base: Path, *parts: str) -> Path:
+    """base 아래 경로만 허용 (.. · 절대경로로 밖으로 나가는 것을 막음). 모든 데이터 폴더 경로는 이 함수를 거침"""
+    root = os.path.normpath(str(base))
+    full = os.path.normpath(os.path.join(root, *[str(x) for x in parts]))
+    if full != root and not full.startswith(root + os.sep):
+        raise HTTPException(400, "bad path")
+    return Path(full)
+
+
 def lab_path(lid: str) -> Path:
     LAB_DIR.mkdir(parents=True, exist_ok=True)
-    return LAB_DIR / f"{safe_id(lid)}.json"
+    return inside(LAB_DIR, f"{safe_id(lid)}.json")
 
 
 def topo_path(tid: str) -> Path:
-    return TOPO_DIR / f"{safe_id(tid)}.json"
+    return inside(TOPO_DIR, f"{safe_id(tid)}.json")
 
 
 def load_topo(tid: str) -> dict:
@@ -1375,6 +1403,17 @@ OUT_ALLOW_PRIVATE = os.getenv("OUTBOUND_ALLOW_PRIVATE", "true").lower() != "fals
 OUT_ALLOW_LOOPBACK = os.getenv("OUTBOUND_ALLOW_LOOPBACK", "false").lower() == "true"
 
 
+def _strip_legacy(u: str) -> str:
+    """주소 끝의 '/legacy' 또는 '/legacy/…' 를 뗌 (정규식을 쓰지 않아 긴 입력에도 선형 시간)"""
+    s = str(u or "").rstrip("/")
+    i = s.find("/legacy")
+    while i >= 0:
+        if i + 7 == len(s) or s[i + 7] == "/":
+            return s[:i]
+        i = s.find("/legacy", i + 1)
+    return s
+
+
 def check_url(u: str, what: str = "주소") -> str:
     """http(s) 만, 클라우드 메타데이터 · 링크 로컬 · 0.0.0.0 · 멀티캐스트는 항상 거부 (서버를 통한 내부망 탐색 방지)"""
     pu = urlparse(str(u or ""))
@@ -2033,7 +2072,7 @@ async def save_topo(tid: str, req: Request):
     t["id"] = safe_id(tid)
     p = topo_path(tid)
     if p.exists():
-        bak = DATA / "history" / tid
+        bak = inside(DATA / "history", safe_id(tid))
         bak.mkdir(parents=True, exist_ok=True)
         (bak / f"{int(time.time())}.json").write_text(p.read_text(encoding="utf-8"), encoding="utf-8")
     jwrite(p, t)
@@ -2049,7 +2088,7 @@ async def delete_topo(tid: str, req: Request):
         name = jread(p, {}).get("name", tid)
         trash = DATA / "trash"
         trash.mkdir(exist_ok=True)
-        p.rename(trash / f"{tid}.{int(time.time())}.json")
+        p.rename(inside(trash, f"{safe_id(tid)}.{int(time.time())}.json"))
         STATE.pop(tid, None)
         HIST.pop(tid, None)
         try:
@@ -2138,7 +2177,7 @@ async def save_lab(lid: str, req: Request):
     t["id"] = lid
     t["owner"] = (old or {}).get("owner") or u   # 소유자는 처음 만든 사람으로 고정 (본문으로 바꿀 수 없음)
     if old and json.dumps(old, sort_keys=True) != json.dumps(t, sort_keys=True):
-        hd = DATA / "history" / "labs" / lid   # 다른 사람이 덮어써도 되돌릴 수 있게 직전 버전 보관 (최근 20개)
+        hd = inside(DATA / "history" / "labs", safe_id(lid))   # 다른 사람이 덮어써도 되돌릴 수 있게 직전 버전 보관 (최근 20개)
         hd.mkdir(parents=True, exist_ok=True)
         (hd / f"{int(time.time() * 1000)}.json").write_text(json.dumps(old, ensure_ascii=False), encoding="utf-8")
         for q in sorted(hd.glob("*.json"))[:-20]:
@@ -2157,7 +2196,7 @@ async def del_lab(lid: str, req: Request):
             raise HTTPException(403, f"다른 사람({owner})의 랩은 만든 사람이나 관리자만 지울 수 있습니다")
         trash = DATA / "trash" / "labs"
         trash.mkdir(parents=True, exist_ok=True)
-        p.rename(trash / f"{lid}.{int(time.time())}.json")
+        p.rename(inside(trash, f"{safe_id(lid)}.{int(time.time())}.json"))
         audit(u, "시뮬레이션 랩 삭제", lid)
     return {"ok": True}
 
@@ -2194,7 +2233,8 @@ async def zabbix_ack(eventids: list[str], note: str = "") -> str | None:
                                            **({"message": note[:2000]} if note else {})})
         return None
     except Exception as e:
-        return str(e)[:160]
+        print("zabbix ack", type(e).__name__, redact(str(e))[:200])   # 자세한 내용은 서버 로그에만
+        return f"Zabbix 확인 처리에 실패했습니다 ({type(e).__name__}). Zabbix 설정과 연결을 확인하세요"
 
 
 async def _body(req: Request) -> dict:
@@ -2411,7 +2451,7 @@ def mask_cfg(txt: str) -> str:
 
 
 def bk_dir(tid: str, nid: str) -> Path:
-    d = DATA / "backups" / safe_id(tid) / safe_id(nid)
+    d = inside(DATA / "backups", safe_id(tid), safe_id(nid))
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -2426,7 +2466,7 @@ async def list_bk(tid: str, nid: str, req: Request):
 @app.get("/api/backups/{tid}/{nid}/{name}")
 async def get_bk(tid: str, nid: str, name: str, req: Request):
     u = need(req)
-    p = bk_dir(tid, nid) / f"{safe_id(name)}.txt"
+    p = inside(bk_dir(tid, nid), f"{safe_id(name)}.txt")
     if not p.exists():
         raise HTTPException(404, "not found")
     body = bk_read(p)
@@ -2604,7 +2644,7 @@ def eve_cfg() -> dict:
 
 async def eve_session(c: dict) -> httpx.AsyncClient:
     # PNETLab 4.x 는 EVE 호환 API 를 /legacy/api 아래에 두는 경우가 있어 두 경로를 모두 시도한다.
-    root = re.sub(r"/legacy(/.*)?$", "", c["url"].rstrip("/"))
+    root = _strip_legacy(c["url"])
     last = None
     for prefix in ("", "/legacy"):
         h = httpx.AsyncClient(base_url=root + prefix, timeout=15, verify=bool(c.get("verify")))
@@ -2788,7 +2828,7 @@ async def eve_import(req: Request):
 
 # ---------------------------------------------------------------- PNETLab 4.x (캡차 로그인)
 def pnet_root(u: str) -> str:
-    return re.sub(r"/legacy(/.*)?$", "", str(u or "").strip().rstrip("/"))
+    return _strip_legacy(str(u or "").strip())
 
 
 def pnet_ifaces(nd: dict) -> list:
@@ -3054,7 +3094,7 @@ async def console(ws: WebSocket, tid: str, nid: str):
             await ws.close()
             return
         audit(user, "콘솔 접속 (telnet)", n["name"], True, host=f"{host}:{port}")
-        rec = (DATA / "sessions" / f"{datetime.now():%Y%m%d-%H%M%S}-{safe_id(nid)}-{user}.log").open("a", encoding="utf-8")
+        rec = inside(DATA / "sessions", f"{datetime.now():%Y%m%d-%H%M%S}-{safe_id(nid)}-{re.sub(r'[^A-Za-z0-9_.-]', '_', str(user))}.log").open("a", encoding="utf-8")
         t0 = time.time()
         try:
             await telnet_bridge(ws, host, port, rec, ctl)
@@ -3089,7 +3129,7 @@ async def console(ws: WebSocket, tid: str, nid: str):
         await ws.close()
         return
     audit(user, "콘솔 접속", n["name"], True, host=f"{host}:{port}", as_user=username)
-    rec = (DATA / "sessions" / f"{datetime.now():%Y%m%d-%H%M%S}-{safe_id(nid)}-{user}.log").open("a", encoding="utf-8")
+    rec = inside(DATA / "sessions", f"{datetime.now():%Y%m%d-%H%M%S}-{safe_id(nid)}-{re.sub(r'[^A-Za-z0-9_.-]', '_', str(user))}.log").open("a", encoding="utf-8")
     try:
         proc = await conn.create_process(term_type="xterm-256color", term_size=(cols, rows), encoding="utf-8", errors="replace")
         await ctl(type="ready")

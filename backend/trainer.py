@@ -448,7 +448,8 @@ async def api_campaign(req: Request):
                             camp["state"] = "halted"   # 원복 실패 시 더 진행하지 않음
                             return
                     except Exception as e:
-                        camp["runs"].append({"scn": sc["id"], "name": n["name"], "status": "error", "error": str(e)[:120]})
+                        camp["runs"].append({"scn": sc["id"], "name": n["name"], "status": "error", "error": f"실행 실패 ({type(e).__name__})"})
+                        A.audit(u, "장애 주입 실패", f"{n['name']}: {A.redact(str(e))[:200]}", False)
                     finally:
                         RUNNING["nodes"].discard(n["id"])
                     camp["done"] += 1

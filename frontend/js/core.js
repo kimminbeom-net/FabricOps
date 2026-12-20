@@ -134,14 +134,15 @@ addEventListener('pointerdown',e=>{if(!e.target.closest('#menu'))$('#menu').hidd
 
 /* ---------------- 라우팅 ---------------- */
 const VIEWS={dashboard:'대시보드',map:'관제 지도',sim:'시뮬레이션',inventory:'장비',alarms:'알람',console:'콘솔',topologies:'토폴로지',audit:'기록',settings:'설정'};
-const curView=()=>VIEWS[location.hash.slice(1)]?location.hash.slice(1):'dashboard';
+const curView=()=>{const h=location.hash.slice(1);return Object.prototype.hasOwnProperty.call(VIEWS,h)?h:'dashboard'};   // 해시는 사용자가 바꿀 수 있으므로 'constructor' 같은 상속 이름은 받지 않음
 function route(){const v=curView();
  const sec=v==='sim'?'map':v;
  $$('.view').forEach(e=>e.hidden=e.id!=='v-'+sec);
  $$('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  setCtx(v==='sim'?'sim':'mon');route._last=v;
- ({dashboard:()=>renderDashboard(),map:()=>requestAnimationFrame(()=>{render();if(!S.fitted)fit();renderSide()}),sim:()=>requestAnimationFrame(()=>{render();if(!S.fitted)fit();renderSide()}),inventory:()=>renderInventory(),alarms:()=>renderAlarmsView(),console:()=>requestAnimationFrame(fitActive),topologies:()=>renderTopos(),audit:()=>loadAudit(),settings:()=>renderSettings()})[v]?.();
- window.EXTV?.[v]?.();
+ const own=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:null;
+ own({dashboard:()=>renderDashboard(),map:()=>requestAnimationFrame(()=>{render();if(!S.fitted)fit();renderSide()}),sim:()=>requestAnimationFrame(()=>{render();if(!S.fitted)fit();renderSide()}),inventory:()=>renderInventory(),alarms:()=>renderAlarmsView(),console:()=>requestAnimationFrame(fitActive),topologies:()=>renderTopos(),audit:()=>loadAudit(),settings:()=>renderSettings()},v)?.();
+ own(window.EXTV,v)?.();
 }
 addEventListener('hashchange',route);
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};

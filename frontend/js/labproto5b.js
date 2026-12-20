@@ -120,7 +120,7 @@ function trace6(t, srcId, dst, pk0, failN, failL, ctx = {}) {
     if (!nx) { st.drop = `ND 실패 — ${outX.name} 와 같은 링크에 ${U(tgt)} 를 가진 장비가 없음 (주소 · VLAN · 상대 인터페이스의 ipv6 설정 확인)`; return fin(false, st.drop, cur) }
     if (outX.tunX) { const T = outX.tunX.tun, PT = nx.x.tunX?.tun; const lab = outX.ref.m6 === 'ipv6ip' ? '[IPv6-in-IPv4]' : T.ipsec ? '[IPsec]' : T.mode === 'mgre' ? '[DMVPN]' : '[GRE]';
       st.route += ` · 터널 ${outX.name} 캡슐화 ${lab.slice(1, -1)} ${T.srcIp} → ${PT?.srcIp || '?'}`;
-      const u = T.u6 ? sub6(trace6(t, bs(cur), PT?.srcIp, { proto: T.ipsec ? 'esp' : 'gre', src: T.srcIp }, failN, failL, { vrf: outX.ref.tvrf || '' }), lab.replace(']', ' · IPv6 underlay]')) : under(bs(cur), PT?.srcIp, T.srcIp, T.ipsec ? 'esp' : 'gre', lab, outX.ref.tvrf || ''); if (!u.ok) { st.drop = `터널 underlay(IPv4) 실패 — ${u.why}`; return fin(false, st.drop, cur) }
+      const u = T.u6 ? sub6(trace6(t, bs(cur), PT?.srcIp, { proto: T.ipsec ? 'esp' : 'gre', src: T.srcIp }, failN, failL, { vrf: outX.ref.tvrf || '' }), lab.slice(0, -1) + ' · IPv6 underlay]') : under(bs(cur), PT?.srcIp, T.srcIp, T.ipsec ? 'esp' : 'gre', lab, outX.ref.tvrf || ''); if (!u.ok) { st.drop = `터널 underlay(IPv4) 실패 — ${u.why}`; return fin(false, st.drop, cur) }
       addNodes([bs(nx.id)]); cur = nx.id; inX = nx.x; continue }
     const l2e = addL2(outX.dom, cur, nx.id); if (l2e) { st.drop = l2e; return fin(false, l2e, cur) }
     addNodes([bs(nx.id)]); cur = nx.id; inX = nx.x
