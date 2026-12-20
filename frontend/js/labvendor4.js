@@ -105,7 +105,7 @@ flav('acos',{name:'A10 Networks ACOS',short:'ACOS',os:['ACOS'],port:i=>'ethernet
   if(/^(slb|health|aflex|class-list|ha|vrrp-a|web-service|ntp|syslog-server|snmp-server)\b/i.test(l)){(c._x=c._x||[]).push(l);return{out:''}}
   if(/^show\s+interfaces?\s+brief$/i.test(l))return{line:'show ip interface brief'};
   if(/^show\s+slb\s+(virtual-server|server|service-group)/i.test(l))return{out:'(랩 모델: slb 설정은 문구로만 저장됩니다)\n'+(c._x||[]).filter(x=>/^slb/.test(x)).join('\n')}},
- prompt:(h,sfx,ch,s)=>h+sfx.replace('(config-if)',`(config-if:${(s.ctx?.name||'ethernet1').replace(/^ethernet/i,()=>'ethernet')})`).replace(/^/,'')+ch,
+ prompt:(h,sfx,ch,s)=>h+sfx.replace('(config-if)',`(config-if:${(n=>/^ethernet/i.test(n)?'ethernet'+n.slice(8):n)(s.ctx?.name||'ethernet1')})`).replace(/^/,'')+ch,
  conf:(o,t,id)=>o.replace(/^(ip address )(\S+) (\S+)$/gm,(m,a,ip,mask)=>`${a}${ip} ${mask}`)+((t.lab.cfg[id]._x||[]).length?'\n!\n'+t.lab.cfg[id]._x.join('\n'):''),
  help:'ACOS: enable · configure terminal · interface ethernet 1 → ip address 10.0.0.1 255.255.255.0 → enable · interface ve 10 → ip address … · ip route 0.0.0.0 /0 10.0.0.2 · slb server s1 10.1.1.1 · slb virtual-server vs1 10.0.0.100 (문구로 저장) · show interfaces brief · show running-config · write memory'});
 

@@ -907,9 +907,9 @@ async def run_local(j: dict, c: dict, start: str) -> None:
     j["answer"] = (j.get("answer") or "") + "\n\n(도구 호출 한도에 닿아 분석을 멈췄습니다.)"
 
 
-def new_job(tid: str, by: str, trigger: str, ev: dict | None, question: str) -> dict:
+def new_job(tid: str, by: str, trigger: str, ev: dict | None, question: str, jid: str = "") -> dict:
     A.load_topo(tid)
-    j = {"id": uuid.uuid4().hex[:12], "tid": tid, "t": A.now_iso(), "by": by, "trigger": trigger, "event": ev, "question": question[:2000],
+    j = {"id": jid or uuid.uuid4().hex[:12], "tid": tid, "t": A.now_iso(), "by": by, "trigger": trigger, "event": ev, "question": question[:2000],
          "title": (ev.get("name", "") + " · " + ev.get("msg", "")[:80]) if ev else (question[:80] or "예방 점검"),
          "status": "running", "steps": [], "answer": "", "proposals": [], "usage": {"in": 0, "out": 0}, "model": "", "cmd_count": 0}
     jobs().append(j)
@@ -1092,9 +1092,10 @@ async def api_run(req: Request):
         ev = next((e for e in A.EVENTS if e["id"] == b["event"]), None)
         if not ev:
             raise HTTPException(404, "알람을 찾을 수 없습니다")
-    j = new_job(tid, u, "manual", ev, str(b.get("question") or ""))
-    A.audit(u, "AI 분석 시작", j["title"], job=j["id"])
-    return {"id": j["id"]}
+    jid = uuid.uuid4().hex[:12]   # 작업 객체와 따로 만들어 응답에는 이 값만 보냄 (작업 안의 오류 문구가 섞이지 않게)
+    j = new_job(tid, u, "manual", ev, str(b.get("question") or ""), jid)
+    A.audit(u, "AI 분석 시작", j["title"], job=jid)
+    return {"id": jid}
 
 
 @router.get("/api/agent/jobs")
