@@ -8,3 +8,8 @@ backend/.venv/
 *.log
 .DS_Store
 Thumbs.db
+
+# 시험 중 화면 캡처 · 내려받은 파일 (저장소에 넣지 않음)
+/*.png
+/rkfail_*.png
+tests/**/*.png
