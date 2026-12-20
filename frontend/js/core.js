@@ -140,8 +140,9 @@ function route(){const v=curView();
  $$('.view').forEach(e=>e.hidden=e.id!=='v-'+sec);
  $$('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  setCtx(v==='sim'?'sim':'mon');route._last=v;
- new Map(Object.entries({dashboard:()=>renderDashboard(),map:()=>requestAnimationFrame(()=>{render();if(!S.fitted)fit();renderSide()}),sim:()=>requestAnimationFrame(()=>{render();if(!S.fitted)fit();renderSide()}),inventory:()=>renderInventory(),alarms:()=>renderAlarmsView(),console:()=>requestAnimationFrame(fitActive),topologies:()=>renderTopos(),audit:()=>loadAudit(),settings:()=>renderSettings()})).get(v)?.();
- {const X=window.EXTV;if(X&&Object.prototype.hasOwnProperty.call(X,v)&&typeof X[v]==='function')X[v]()}
+ const RT=new Map(Object.entries({dashboard:()=>renderDashboard(),map:()=>requestAnimationFrame(()=>{render();if(!S.fitted)fit();renderSide()}),sim:()=>requestAnimationFrame(()=>{render();if(!S.fitted)fit();renderSide()}),inventory:()=>renderInventory(),alarms:()=>renderAlarmsView(),console:()=>requestAnimationFrame(fitActive),topologies:()=>renderTopos(),audit:()=>loadAudit(),settings:()=>renderSettings()}));
+ const fn=RT.get(v);if(typeof fn==='function')fn();
+ {const X=window.EXTV;const xf=X&&Object.prototype.hasOwnProperty.call(X,v)?X[v]:null;if(typeof xf==='function')xf.call(X)}
 }
 addEventListener('hashchange',route);
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
