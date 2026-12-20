@@ -205,7 +205,7 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 | SNMP OID config loading (unit tests, user-added OID read from a simulated device) | 24/24, read confirmed |
 | Encrypted SNMP community storage (unit tests, including migration of an old plaintext file) | 12/12 |
 | Security (no-login access, lockout, path traversal) | All blocked |
-| Dependency vulnerabilities (pip-audit, 2026-12-17) | None |
+| Dependency vulnerabilities (pip-audit, 2026-12-20) | None. Checked automatically whenever the requirements change and every week |
 
 ### 3. Not verified yet
 

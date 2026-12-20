@@ -11,18 +11,20 @@
 - 저장에 실패해도 감시는 멈추지 않음
 - Prometheus 형식 내보내기 `GET /metrics` 추가. 기본은 꺼져 있고, `METRICS_TOKEN`(24자 이상)을 정하면 켜짐. 읽기 전용 토큰으로만 접근, 숫자만 내보냄 ([docs/METRICS.md](docs/METRICS.md))
 - 서버를 실제로 띄워 보는 통합 시험(`tests/test_server.py`)과 시험용 SNMP 응답기를 추가하고 자동 시험(Actions)에 포함
+- 의존성 취약점 점검(pip-audit)을 요구 사항이 바뀔 때와 매주 자동 실행, Dependabot 업데이트 알림, CodeQL 정적 분석(Python, JavaScript) 추가
 
 ### 확인한 범위
 - 단위 시험 13개 추가 (저장, 복원 조회, 보존 기간, 삭제)
 - 통합 시험 29개: 서버를 실제로 띄워 재시작 후 복원, 없는 장비는 복원하지 않음, 로그인 없이는 거절, `/metrics`의 토큰 검사와 값, 라벨 이스케이프, 비밀 값 미포함을 확인 (자동 시험에 포함)
 - `prometheus_client`의 공식 파서로 `/metrics` 출력을 읽어 확인
-- 확인하지 못한 것: 실제 Prometheus 서버와 Grafana, 실제 장비로 오래 돌려 본 결과
+- pip-audit은 직접 실행해 "알려진 취약점 없음"을 확인. 확인하지 못한 것: 실제 Prometheus 서버와 Grafana, CodeQL의 첫 실행 결과(Actions에서 처음 돌아야 알 수 있음), 실제 장비로 오래 돌려 본 결과
 
 ### English
 - The map's status and response-time history (one row per device per minute) is stored in `data/metrics.db`; after a restart the last 24 hours are restored into the map graphs. Status history is kept for 48 hours
 - Deleting a topology also deletes its status history; a storage failure does not stop monitoring
 - New Prometheus-format export `GET /metrics`: off by default, enabled by setting `METRICS_TOKEN` (24+ characters), read-only bearer-token access, numbers only (docs/METRICS.md, Korean)
 - New integration test that boots the real server, run by GitHub Actions
+- Added automatic dependency audit (pip-audit), Dependabot update alerts and CodeQL analysis
 - Verified: 13 new unit tests, 29 integration checks, output read by the official `prometheus_client` parser. Not verified: a real Prometheus server or Grafana, long runs against real equipment
 
 ## v17.0 (2026-12-17)
