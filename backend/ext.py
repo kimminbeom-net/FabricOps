@@ -402,6 +402,8 @@ async def nreq(method: str, path: str, token: str, body: dict | None = None) -> 
 
 
 async def n_schema(c: dict) -> tuple[str, dict]:
+    if not c.get("token") or not c.get("database_id"):
+        raise HTTPException(400, "노션 토큰과 데이터베이스 ID 를 먼저 저장하세요 (설정 → 노션 연동 → 저장)")
     db = await nreq("GET", f"/v1/databases/{_nid(c['database_id'])}", c["token"])
     dss = db.get("data_sources") or []
     if dss:
@@ -1710,6 +1712,8 @@ async def incidents(req: Request, tid: str = "", days: int = 7):
 @router.put("/api/incidents/{eid}")
 async def incident_note(eid: str, req: Request):
     u = A.need(req, "operator")
+    if not re.match(r"^[A-Za-z0-9_.:-]{1,64}$", eid):
+        raise HTTPException(400, "bad event id")
     b = await req.json()
     items = col_all("inc")
     it = next((x for x in items if x.get("ev") == eid), None) or {"id": uuid.uuid4().hex[:12], "ev": eid, "created": ms()}
