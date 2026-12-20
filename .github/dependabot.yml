@@ -1,0 +1,12 @@
+# 의존성 업데이트를 PR로 알려 줌 (자동으로 합치지는 않음. PR마다 tests 워크플로가 먼저 돌아감)
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
