@@ -106,3 +106,11 @@ FabricOps는 네트워크 장비에 접속하고 설정을 바꿀 수 있는 도
 **Known limits.** SNMP v2c and telnet console links are plaintext; the audit hash chain detects partial edits but not a full rewrite; 600/700 file modes apply on Linux and macOS only; no SSO or LDAP; private addresses are allowed for outbound webhooks by default.
 
 **Not verified.** No third-party penetration test or audit; only some of the controls have automated tests; not tested on physical devices or production networks.
+
+## 랙 설계 데이터
+
+- 랙 · 장비 · 케이블은 서버(`backend/rack.py`)와 화면(`rackcore.js`의 `sanitizeRack`)이 같은 허용 목록으로 정리한 값만 저장하고 그립니다. 화면에 넣는 글자는 모두 이스케이프합니다.
+- 자재 목록 CSV는 수식으로 실행되지 않도록 `= + - @`로 시작하는 칸 앞에 `'`를 붙입니다.
+- 점검 방법: 시험 서버를 띄우고 `tests/security_probe.py`, `tests/rack_api_security.py`, `tests/rack_xss_e2e.py`를 실행하세요. 시험용 사용자(vtest, otest)를 만들고 데이터를 바꾸므로 운영 서버에서는 돌리지 마세요.
+- 도메인 이름으로 접속한다면 `ALLOWED_HOSTS`에 그 이름을 넣으세요 (DNS rebinding 방지). Windows 시작 파일은 이 PC 전용(127.0.0.1)일 때 자동으로 정합니다.
+

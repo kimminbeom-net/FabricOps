@@ -5,7 +5,7 @@
 [![tests](https://github.com/kimminbeom-net/FabricOps/actions/workflows/tests.yml/badge.svg)](https://github.com/kimminbeom-net/FabricOps/actions/workflows/tests.yml)
 
 A web tool that monitors network devices on a map and manages configuration changes through approval, backup, verification and rollback.
-It also includes a simulation lab for practicing failures without touching real equipment.
+It also includes a simulation lab for practicing failures without touching real equipment, and a rack design view for planning equipment layout, power and cabling in a server room rack.
 
 ![FabricOps monitoring map](docs/images/map.png)
 
@@ -33,11 +33,11 @@ I used an AI tool (Claude) during implementation. I defined the requirements, ma
 | Item | Details |
 |---|---|
 | Type | Web tool for network monitoring and change management (personal project) |
-| What it does | Device status checks, alerts, config backup, change approval, failure simulation |
-| Integrations | SNMP v2c, syslog, NetFlow, PNETLab, EVE-NG, Zabbix (optional) |
+| What it does | Device status checks, alerts, config backup, change approval, config and vulnerability checks, scheduling and handover, failure simulation, rack design |
+| Integrations | SNMP v2c, syslog, NetFlow, sFlow, PNETLab, EVE-NG, Zabbix (optional), Notion (optional), NVD vulnerability lookup |
 | Devices | Centered on Cisco IOS and NX-OS. The simulation lab also has CLIs for Arista, Junos, Huawei and others |
 | Runs on | One server, Windows or Docker |
-| Stack | Python 3.12, FastAPI, asyncssh, httpx, JavaScript (no build tools) |
+| Stack | Python 3.12, FastAPI, asyncssh, httpx, JavaScript (no build tools), three.js (rack 3D) |
 | Verified level | Checked up to a PNETLab lab. Not yet checked on physical devices |
 
 ## Why I built it
@@ -60,11 +60,19 @@ The default example topology is demo data based on the PacketON diagram. It is n
 
 | Area | What it does |
 |---|---|
-| Monitoring | Device status, links, zones and impact range on a map<br>ICMP and management-port checks every 10 seconds by default, declaring an outage only after 2 consecutive failures (interval and count are set by environment variables)<br>Alerts and escalation through Slack, Teams, Discord, Telegram, email and webhooks<br>Downstream devices cut off by an upstream failure are grouped into one cause |
-| Operations | SSH and Telnet console in the browser<br>Daily config backup, alerts on changed lines, standard config checks (no Telnet, SSH v2, NTP, AAA and others)<br>Run the same command on many devices (read commands for operators, config commands for admins only) |
+| Monitoring | Device status, links, zones and impact range on a map<br>ICMP and management-port checks every 10 seconds by default, declaring an outage only after 2 consecutive failures (interval and count are set by environment variables)<br>Alerts and escalation through Slack, Teams, Discord, Telegram, email and webhooks<br>Downstream devices cut off by an upstream failure are grouped into one cause<br>A "check now" list on the dashboard that puts outages, unacknowledged alarms, overloads and devices in maintenance in priority order. A wallboard view for wall monitors<br>Incident reports that put each outage, its cascading impact, the last config change and change job, and syslog on one timeline, with cause, action and prevention notes |
+| Operations | SSH and Telnet console in the browser<br>Daily config backup, alerts on changed lines<br>Run the same command on many devices (read commands for operators, config commands for admins only)<br>Auto discovery that reads CDP and LLDP neighbors to find devices and links (with port names) missing from the map, so you can pick and add them<br>Asset records per device: serial, install date and maintenance contract expiry. Expiry shows on the dashboard from 60 days before |
 | Map editing | Drag a device's 8-direction handles to connect links and assign ports<br>IP and MAC appear only when you click a device |
+| Analysis and checks | Standard config checks that compare the latest backups with rules (no Telnet, SSH v2, NTP, AAA and others) in a device-by-rule table. Rules can be added as regular expressions<br>OS versions and life cycle (EoS, EoL, recommended version), with NVD public vulnerability (CVE) lookup<br>IP management that collects management IPs and interface addresses from config backups to show usage per subnet, duplicate IPs and free IPs<br>Traffic: NetFlow v5/v9, IPFIX and sFlow collection with top talkers, sources, destinations, ports and protocols (kept for 2 hours) |
+| Work | Calendar with month, week, day and list views and repeating events. Devices in a work event go into maintenance mode automatically for that time, contract expiry and end-of-life dates appear on their own, and on-call shifts are tracked<br>Two-way sync with a Notion database (every 1 to 30 minutes; the later edit wins)<br>Change management: change plan, approval, backup, apply, verify and rollback ([How a change gets applied](#how-a-change-gets-applied))<br>Handover notes with @name mentions, alarm owners, and personal alert channels per person |
+| Rack design | Drag racks onto a server room floor plan, and drag equipment from a catalog (about 60 models) onto the front or rear of a rack<br>Drag a port onto another port to connect a cable; click a connected port to disconnect it. Add or remove port groups per device<br>5-stage validation (bounds, U overlap and depth, power and A/B redundancy, cable type and length, cooling and weight) with one-click fixes<br>3D view with mounting rails to EIA-310 dimensions, cables routed through horizontal managers and side lanes, and moving up and down while zoomed in<br>Export front/rear SVG, wiring diagram, BOM CSV, labels and an inspection report. Link a rack item to a monitored device and its outage shows on the rack LED |
 | Simulation lab | Computes STP, VLAN, OSPF, BGP, HSRP, NAT and ACL in a space separate from monitoring<br>Per-vendor CLI<br>Packet trace showing the path, ACL and NAT at each hop |
 | Integration and learning | Import PNETLab and EVE-NG labs onto the map and open the real consoles<br>56 failure scenarios, fault injection into lab nodes (8 scenarios)<br>Built-in statistical engine that learns log patterns and pre-failure signs, plus replay evaluation |
+| Interface | Menu in 6 collapsible groups (Monitor, Operations, Analysis, Work, Design & lab, System)<br>Ctrl K search (devices, IPs, vendors, commands) and keyboard shortcuts, English UI, phone layout |
+
+![FabricOps rack design](docs/images/rack.png)
+
+Catalog dimensions and power figures are reference values. Check them against the vendor's datasheet and edit them per device before real use.
 
 The full feature list is in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 
@@ -90,9 +98,12 @@ flowchart LR
 | `backend/prom.py` | Prometheus-format export ([details](docs/METRICS.md), Korean) |
 | `backend/metrics_db.py` | SNMP metric and map status-history storage (SQLite) |
 | `backend/oids.json`, `oidcfg.py` | SNMP OID config and vendor profiles ([guide](docs/OIDS.md), Korean) |
+| `backend/rack.py` | Storage, permissions and edit-conflict checks for racks, equipment and cables |
+| `frontend/js/rackcore.js` | Rack engine (validation, auto placement, BOM, data sanitising). Runs in the browser and in Node |
+| `frontend/js/rack.js`, `rack3d.js` | Rack design view and 3D view |
 | `backend/trainer.py` and 2 more | Failure scenarios, replay evaluation, fault injection |
 | `frontend/` | UI |
-| `tests/` | Tests for metric and status-history storage, OID config, encrypted community storage, and an integration test that boots the server |
+| `tests/` | Tests for metric and status-history storage, OID config, encrypted community storage, an integration test that boots the server, and rack engine, UI and security tests |
 
 ## How a change gets applied
 
@@ -152,6 +163,7 @@ Settings and records are stored as JSON files under `data/`, and SNMP metrics go
 | `brain/` | Learning results, real syslog record | Permanent (syslog: about the last 200k lines) |
 | `snmp.json`, `snmp_secrets.json` | SNMP targets, community strings (encrypted) | Permanent |
 | `oids.json` | SNMP OID profiles you added (optional) | Permanent |
+| `x_racks.json`, `x_rackcat.json` | Rack designs, user-added rack equipment | Permanent |
 | `metrics.db` | SNMP metrics, status and response-time history on the map | SNMP metrics: 14 days by default. Status history: 48 hours (the last 24 hours are restored into the map graphs after a restart) |
 
 The `data/` folder is not in the repository. Metrics can be exported in Prometheus format ([docs/METRICS.md](docs/METRICS.md), Korean).
@@ -209,7 +221,11 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 | Server integration test (boots the real server; checks `/metrics` and restore after restart) | 29/29 |
 | SNMP OID config loading (unit tests, user-added OID read from a simulated device) | 24/24, read confirmed |
 | Encrypted SNMP community storage (unit tests, including migration of an old plaintext file) | 12/12 |
+| Rack engine (validation, auto placement, BOM, data sanitising) | 43/43 |
+| Rack design view (browser tests, live and demo mode each) | 28/28 |
+| Rack API attack tests (values outside the allow-list, bad rev, path tampering, permissions) | 19/19 |
 | Security (no-login access, lockout, path traversal) | All blocked |
+| Security (attacked a test server myself on 2026-12-20: no-login access and per-role writes on every API route, cross-site requests, HTML injection through rack data, CSV formula injection) | All blocked after fixing what was found ([CHANGELOG.md](CHANGELOG.md), Korean) |
 | Dependency vulnerabilities (pip-audit, 2026-12-20) | None. Checked automatically whenever the requirements change and every week |
 
 ### 3. Not verified yet
@@ -225,6 +241,8 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 - EVE-NG server integration (only PNETLab was checked)
 - Fault injection on NX-OS nodes
 - Real calls to Ollama and the Claude API
+- Whether rack catalog dimensions and power match real equipment specs (reference values)
+- The rack 3D view on a PC with a GPU and on a trackpad (checked only with browser tests on a machine without a GPU)
 
 ## Getting started
 
@@ -264,7 +282,8 @@ All settings are listed in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 - SNMP metrics accumulate in a single SQLite file, so it does not suit large-scale collection.
 - Vendor OIDs can be added through a config file ([docs/OIDS.md](docs/OIDS.md), Korean), but Cisco IOS is the only profile checked on real equipment.
 - Fault injection targets Cisco IOS and NX-OS nodes and has 8 scenarios, all written with IOS commands.
-- Some sentences generated by the server stay in Korean even in the English UI.
+- Some sentences generated by the server stay in Korean even in the English UI. In the rack design view only the menu names switch to English.
+- The rack 3D view does not draw cables that go to another rack, and it assumes the front-to-rear rail spacing is the rack depth minus 200 mm.
 
 ### Next steps
 
