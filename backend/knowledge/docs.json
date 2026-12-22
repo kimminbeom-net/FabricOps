@@ -1,0 +1,491 @@
+{
+ "note": "공식 문서 목록. 원문은 저작권 때문에 넣지 않았고, 쪽 번호는 2026년 12월에 받은 PDF 기준",
+ "docs": [
+  {
+   "id": "asa-922-general-config",
+   "cat": "방화벽",
+   "vendor": "Cisco",
+   "product": "ASA 9.22",
+   "title": "ASA General Operations CLI Configuration Guide",
+   "url": "",
+   "pages": 1620
+  },
+  {
+   "id": "asa-922-firewall-config",
+   "cat": "방화벽",
+   "vendor": "Cisco",
+   "product": "ASA 9.22",
+   "title": "ASA Firewall CLI Configuration Guide",
+   "url": "",
+   "pages": 464
+  },
+  {
+   "id": "asa-922-vpn-config",
+   "cat": "방화벽",
+   "vendor": "Cisco",
+   "product": "ASA 9.22",
+   "title": "ASA VPN CLI Configuration Guide",
+   "url": "",
+   "pages": 330
+  },
+  {
+   "id": "ref-cli",
+   "cat": "방화벽",
+   "vendor": "Cisco",
+   "product": "ASA 9.22",
+   "title": "Using the Command-Line Interface",
+   "url": "",
+   "pages": 10
+  },
+  {
+   "id": "management-center-admin-76",
+   "cat": "방화벽",
+   "vendor": "Cisco",
+   "product": "FMC 7.6",
+   "title": "Secure Firewall Management Center Administration Guide",
+   "url": "",
+   "pages": 1166
+  },
+  {
+   "id": "management-center-device-config-76",
+   "cat": "방화벽",
+   "vendor": "Cisco",
+   "product": "FMC 7.6",
+   "title": "Secure Firewall Management Center Device Configuration Guide",
+   "url": "",
+   "pages": 2750
+  },
+  {
+   "id": "b_ise_admin_3_4",
+   "cat": "인증",
+   "vendor": "Cisco",
+   "product": "ISE 3.4",
+   "title": "Identity Services Engine Administrator Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/security/ise/3-4/admin_guide/b_ise_admin_3_4.html",
+   "pages": 1612
+  },
+  {
+   "id": "b_1718_9300_cr",
+   "cat": "스위치",
+   "vendor": "Cisco",
+   "product": "Catalyst 9300 IOS XE 17.18",
+   "title": "Command Reference",
+   "url": "",
+   "pages": 2650
+  },
+  {
+   "id": "b_1718_int_and_hw_9300_cg",
+   "cat": "스위치",
+   "vendor": "Cisco",
+   "product": "Catalyst 9300 IOS XE 17.18",
+   "title": "Interface and Hardware Components Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-18/configuration_guide/int_hw/b_1718_int_and_hw_9300_cg.html",
+   "pages": 186
+  },
+  {
+   "id": "b_1718_ip_9300_cg",
+   "cat": "스위치",
+   "vendor": "Cisco",
+   "product": "Catalyst 9300 IOS XE 17.18",
+   "title": "IP Addressing Services Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-18/configuration_guide/ip/b_1718_ip_9300_cg.html",
+   "pages": 246
+  },
+  {
+   "id": "b_1718_lyr2_9300_cg",
+   "cat": "스위치",
+   "vendor": "Cisco",
+   "product": "Catalyst 9300 IOS XE 17.18",
+   "title": "Layer 2 Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-18/configuration_guide/lyr2/b_1718_lyr2_9300_cg.html",
+   "pages": 298
+  },
+  {
+   "id": "b_1718_nmgmt_9300_cg",
+   "cat": "스위치",
+   "vendor": "Cisco",
+   "product": "Catalyst 9300 IOS XE 17.18",
+   "title": "Network Management Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-18/configuration_guide/nmgmt/b_1718_nmgmt_9300_cg.html",
+   "pages": 290
+  },
+  {
+   "id": "b_1718_qos_9300_cg",
+   "cat": "스위치",
+   "vendor": "Cisco",
+   "product": "Catalyst 9300 IOS XE 17.18",
+   "title": "Quality of Service Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-18/configuration_guide/qos/b_1718_qos_9300_cg.html",
+   "pages": 144
+  },
+  {
+   "id": "b_1718_rtng_9300_cg",
+   "cat": "스위치",
+   "vendor": "Cisco",
+   "product": "Catalyst 9300 IOS XE 17.18",
+   "title": "IP Routing Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-18/configuration_guide/rtng/b_1718_rtng_9300_cg.html",
+   "pages": 468
+  },
+  {
+   "id": "b_1718_sec_9300_cg",
+   "cat": "스위치",
+   "vendor": "Cisco",
+   "product": "Catalyst 9300 IOS XE 17.18",
+   "title": "Security Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-18/configuration_guide/sec/b_1718_sec_9300_cg.html",
+   "pages": 956
+  },
+  {
+   "id": "b_1718_stck_mgr_ha_9300_cg",
+   "cat": "스위치",
+   "vendor": "Cisco",
+   "product": "Catalyst 9300 IOS XE 17.18",
+   "title": "Stacking and High Availability Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-18/configuration_guide/stck_mgr_ha/b_1718_stck_mgr_ha_9300_cg.html",
+   "pages": 122
+  },
+  {
+   "id": "b_1718_sys_mgmt_9300_cg",
+   "cat": "스위치",
+   "vendor": "Cisco",
+   "product": "Catalyst 9300 IOS XE 17.18",
+   "title": "System Management Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-18/configuration_guide/sys_mgmt/b_1718_sys_mgmt_9300_cg.html",
+   "pages": 398
+  },
+  {
+   "id": "b_1718_vlan_9300_cg",
+   "cat": "스위치",
+   "vendor": "Cisco",
+   "product": "Catalyst 9300 IOS XE 17.18",
+   "title": "VLAN Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-18/configuration_guide/vlan/b_1718_vlan_9300_cg.html",
+   "pages": 126
+  },
+  {
+   "id": "b-ip-routing",
+   "cat": "라우터",
+   "vendor": "Cisco",
+   "product": "IOS XE 17",
+   "title": "IP Routing Configuration Guide, Cisco IOS XE 17.x",
+   "url": "https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing.pdf",
+   "pages": 3706
+  },
+  {
+   "id": "b-ip-addressing",
+   "cat": "라우터",
+   "vendor": "Cisco",
+   "product": "IOS XE 17",
+   "title": "IP Addressing Configuration Guide, Cisco IOS XE 17.x",
+   "url": "",
+   "pages": 1640
+  },
+  {
+   "id": "b-security-vpn",
+   "cat": "라우터",
+   "vendor": "Cisco",
+   "product": "IOS XE 17",
+   "title": "Security and VPN Configuration Guide, Cisco IOS XE 17.x",
+   "url": "",
+   "pages": 3626
+  },
+  {
+   "id": "b-mpls",
+   "cat": "라우터",
+   "vendor": "Cisco",
+   "product": "IOS XE 17",
+   "title": "MPLS Configuration Guide, Cisco IOS XE 17.x",
+   "url": "",
+   "pages": 2450
+  },
+  {
+   "id": "b-quality-of-service",
+   "cat": "라우터",
+   "vendor": "Cisco",
+   "product": "IOS XE 17",
+   "title": "Quality of Service Configuration Guide, Cisco IOS XE 17.x",
+   "url": "",
+   "pages": 1154
+  },
+  {
+   "id": "b-high-availability",
+   "cat": "라우터",
+   "vendor": "Cisco",
+   "product": "IOS XE 17",
+   "title": "High Availability Configuration Guide, Cisco IOS XE 17.x",
+   "url": "https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ha/b-high-availability.pdf",
+   "pages": 66
+  },
+  {
+   "id": "m_sec-conn-dmvpn-dmvpn-0",
+   "cat": "라우터",
+   "vendor": "Cisco",
+   "product": "IOS XE 17",
+   "title": "Dynamic Multipoint VPN",
+   "url": "",
+   "pages": 46
+  },
+  {
+   "id": "m_issu-and-sso-dhcp-high-availability-features",
+   "cat": "라우터",
+   "vendor": "Cisco",
+   "product": "IOS XE 17",
+   "title": "ISSU and SSO DHCP High Availability Features",
+   "url": "",
+   "pages": 10
+  },
+  {
+   "id": "cisco-nexus-9000-series-nx-os-interfaces-configuration-guide-release-106x",
+   "cat": "데이터센터",
+   "vendor": "Cisco",
+   "product": "Nexus 9000 NX-OS 10.6",
+   "title": "Interfaces Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/interfaces/cisco-nexus-9000-series-nx-os-interfaces-configuration-guide-release-106x.html",
+   "pages": 524
+  },
+  {
+   "id": "cisco-nexus-9000-series-nx-os-layer-2-switching-configuration-guide-106x",
+   "cat": "데이터센터",
+   "vendor": "Cisco",
+   "product": "Nexus 9000 NX-OS 10.6",
+   "title": "Layer 2 Switching Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/layer-2-switching/cisco-nexus-9000-series-nx-os-layer-2-switching-configuration-guide-106x.html",
+   "pages": 234
+  },
+  {
+   "id": "cisco-nexus-9000-series-nx-os-multicast-routing-configuration-guide-106x",
+   "cat": "데이터센터",
+   "vendor": "Cisco",
+   "product": "Nexus 9000 NX-OS 10.6",
+   "title": "Multicast Routing Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/multicast/cisco-nexus-9000-series-nx-os-multicast-routing-configuration-guide-106x.html",
+   "pages": 248
+  },
+  {
+   "id": "cisco-nexus-9000-series-nx-os-quality-of-service-configuration-guide-106x",
+   "cat": "데이터센터",
+   "vendor": "Cisco",
+   "product": "Nexus 9000 NX-OS 10.6",
+   "title": "Quality of Service Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/qos/cisco-nexus-9000-series-nx-os-quality-of-service-configuration-guide-106x.html",
+   "pages": 250
+  },
+  {
+   "id": "cisco-nexus-9000-series-nx-os-software-upgrade-and-downgrade-guide-106x",
+   "cat": "데이터센터",
+   "vendor": "Cisco",
+   "product": "Nexus 9000 NX-OS 10.6",
+   "title": "Software Upgrade and Downgrade Guide",
+   "url": "",
+   "pages": 156
+  },
+  {
+   "id": "cisco-nexus-9000-series-nx-os-troubleshooting-guide-106x",
+   "cat": "데이터센터",
+   "vendor": "Cisco",
+   "product": "Nexus 9000 NX-OS 10.6",
+   "title": "Troubleshooting Guide",
+   "url": "",
+   "pages": 222
+  },
+  {
+   "id": "cisco-nexus-9000-series-nx-os-high-availability-and-redundancy-guide-106x",
+   "cat": "데이터센터",
+   "vendor": "Cisco",
+   "product": "Nexus 9000 NX-OS 10.6",
+   "title": "High Availability and Redundancy Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/high-availability/cisco-nexus-9000-series-nx-os-high-availability-and-redundancy-guide-106x.html",
+   "pages": 58
+  },
+  {
+   "id": "cisco-nexus-9000-series-nx-os-unicast-routing-configuration-guide",
+   "cat": "데이터센터",
+   "vendor": "Cisco",
+   "product": "Nexus 9000 NX-OS 10.6",
+   "title": "Unicast Routing Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/unicast-routing-configuration/cisco-nexus-9000-series-nx-os-unicast-routing-configuration-guide.html",
+   "pages": 744
+  },
+  {
+   "id": "cisco-nexus-9000-series-nx-os-vxlan-configuration-guide-release-106x",
+   "cat": "데이터센터",
+   "vendor": "Cisco",
+   "product": "Nexus 9000 NX-OS 10.6",
+   "title": "VXLAN Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/vxlan/cisco-nexus-9000-series-nx-os-vxlan-configuration-guide-release-106x.html",
+   "pages": 940
+  },
+  {
+   "id": "cisco-apic-basic-configuration-guide-61x",
+   "cat": "데이터센터",
+   "vendor": "Cisco",
+   "product": "ACI 6.1",
+   "title": "APIC Basic Configuration Guide, Release 6.1(x)",
+   "url": "",
+   "pages": 316
+  },
+  {
+   "id": "cisco-apic-layer-3-networking-configuration-guide-61x",
+   "cat": "데이터센터",
+   "vendor": "Cisco",
+   "product": "ACI 6.1",
+   "title": "APIC Layer 3 Networking Configuration Guide, Release 6.1(x)",
+   "url": "",
+   "pages": 646
+  },
+  {
+   "id": "b_wl_17_15_cg",
+   "cat": "무선",
+   "vendor": "Cisco",
+   "product": "Catalyst 9800 IOS XE 17.15",
+   "title": "Wireless Controller Software Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/17-15/config-guide/b_wl_17_15_cg.html",
+   "pages": 2814
+  },
+  {
+   "id": "c9800-best-practices",
+   "cat": "무선",
+   "vendor": "Cisco",
+   "product": "Catalyst 9800",
+   "title": "Cisco Catalyst 9800 Series Configuration Best Practices",
+   "url": "",
+   "pages": 147
+  },
+  {
+   "id": "systems-interfaces-guide-17-x",
+   "cat": "SD-WAN",
+   "vendor": "Cisco",
+   "product": "SD-WAN 17",
+   "title": "Catalyst SD-WAN Systems and Interfaces Configuration Guide",
+   "url": "",
+   "pages": 944
+  },
+  {
+   "id": "policies-book-xe",
+   "cat": "SD-WAN",
+   "vendor": "Cisco",
+   "product": "SD-WAN 17",
+   "title": "Catalyst SD-WAN Policies Configuration Guide",
+   "url": "https://www.cisco.com/c/en/us/td/docs/routers/sdwan/configuration/policies/ios-xe-17/policies-book-xe.html",
+   "pages": 386
+  },
+  {
+   "id": "13699-29",
+   "cat": "장애 해결",
+   "vendor": "Cisco",
+   "product": "IOS",
+   "title": "Troubleshoot OSPF Neighbor Problems",
+   "url": "",
+   "pages": 6
+  },
+  {
+   "id": "22166-bgp-trouble-main",
+   "cat": "장애 해결",
+   "vendor": "Cisco",
+   "product": "IOS",
+   "title": "Troubleshoot Common BGP Issues",
+   "url": "",
+   "pages": 9
+  },
+  {
+   "id": "218027-troubleshoot-border-gateway-protocol-bas",
+   "cat": "장애 해결",
+   "vendor": "Cisco",
+   "product": "IOS",
+   "title": "Troubleshoot Border Gateway Protocol Basic Issues",
+   "url": "",
+   "pages": 14
+  },
+  {
+   "id": "221191-troubleshoot-layer-2-loops",
+   "cat": "장애 해결",
+   "vendor": "Cisco",
+   "product": "Catalyst 9000",
+   "title": "Troubleshoot Layer-2 Loops on Catalyst 9000 Series Switches",
+   "url": "",
+   "pages": 25
+  },
+  {
+   "id": "28943-170",
+   "cat": "장애 해결",
+   "vendor": "Cisco",
+   "product": "Catalyst",
+   "title": "Troubleshoot STP Issues on Catalyst Switches",
+   "url": "",
+   "pages": 23
+  },
+  {
+   "id": "81824-common-ipsec-trouble",
+   "cat": "장애 해결",
+   "vendor": "Cisco",
+   "product": "IOS, ASA",
+   "title": "Troubleshoot Common L2L and Remote Access IPsec VPN Issues",
+   "url": "",
+   "pages": 65
+  },
+  {
+   "id": "115934-technote-ikev2-00",
+   "cat": "장애 해결",
+   "vendor": "Cisco",
+   "product": "IOS",
+   "title": "Troubleshoot IOS IKEv2 Debugs for Site-to-Site VPN with PSKs",
+   "url": "",
+   "pages": 31
+  },
+  {
+   "id": "13608-21",
+   "cat": "장애 해결",
+   "vendor": "Cisco",
+   "product": "IOS",
+   "title": "Harden IOS Devices",
+   "url": "",
+   "pages": 80
+  },
+  {
+   "id": "vmware-vsphere-8-0",
+   "cat": "가상화",
+   "vendor": "Broadcom",
+   "product": "vSphere 8.0",
+   "title": "VMware vSphere 8.0",
+   "url": "",
+   "pages": 3466
+  },
+  {
+   "id": "vmware-vsphere-9-0",
+   "cat": "가상화",
+   "vendor": "Broadcom",
+   "product": "vSphere 9.0",
+   "title": "VMware vSphere 9.0",
+   "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0.html",
+   "pages": 2241
+  },
+  {
+   "id": "vmware-vsan-8-0",
+   "cat": "가상화",
+   "vendor": "Broadcom",
+   "product": "vSAN 8.0",
+   "title": "VMware vSAN 8.0",
+   "url": "https://techdocs.broadcom.com/content/dam/broadcom/techdocs/us/en/pdf/vmware/vsan/vsan/vmware-vsan-8-0.pdf",
+   "pages": 315
+  },
+  {
+   "id": "vmware-nsx-4-2",
+   "cat": "가상화",
+   "vendor": "Broadcom",
+   "product": "NSX 4.2",
+   "title": "VMware NSX 4.2",
+   "url": "https://techdocs.broadcom.com/us/en/vmware-cis/nsx/vmware-nsx/4-2.html",
+   "pages": 1825
+  },
+  {
+   "id": "vmware-cloud-foundation-9-0",
+   "cat": "가상화",
+   "vendor": "Broadcom",
+   "product": "VCF 9.0",
+   "title": "VMware Cloud Foundation 9.0",
+   "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0.html",
+   "pages": 7629
+  }
+ ]
+}

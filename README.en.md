@@ -66,6 +66,7 @@ The default example topology is demo data based on the PacketON diagram. It is n
 | Analysis and checks | Standard config checks that compare the latest backups with rules (no Telnet, SSH v2, NTP, AAA and others) in a device-by-rule table. Rules can be added as regular expressions<br>OS versions and life cycle (EoS, EoL, recommended version), with NVD public vulnerability (CVE) lookup<br>IP management that collects management IPs and interface addresses from config backups to show usage per subnet, duplicate IPs and free IPs<br>Traffic: NetFlow v5/v9, IPFIX and sFlow collection with top talkers, sources, destinations, ports and protocols (kept for 2 hours) |
 | Work | Calendar with month, week, day and list views and repeating events. Devices in a work event go into maintenance mode automatically for that time, contract expiry and end-of-life dates appear on their own, and on-call shifts are tracked<br>Two-way sync with a Notion database (every 1 to 30 minutes; the later edit wins)<br>Change management: change plan, approval, backup, apply, verify and rollback ([How a change gets applied](#how-a-change-gets-applied))<br>Handover notes with @name mentions, alarm owners, and personal alert channels per person |
 | Rack design | Drag racks onto a server room floor plan, and drag equipment from a catalog (about 60 models) onto the front or rear of a rack<br>Drag a port onto another port to connect a cable; click a connected port to disconnect it. Add or remove port groups per device<br>5-stage validation (bounds, U overlap and depth, power and A/B redundancy, cable type and length, cooling and weight) with one-click fixes<br>3D view with mounting rails to EIA-310 dimensions, cables routed through horizontal managers and side lanes, and moving up and down while zoomed in<br>Export front/rear SVG, wiring diagram, BOM CSV, labels and an inspection report. Link a rack item to a monitored device and its outage shows on the rack LED |
+| In-house AI | A chat that opens from any screen. It finds evidence in device status, incident reports, changes, handover notes, config backups and uploaded documents, and answers with numbered sources<br>Uses an in-house model server (Ollama) only and rejects models that run externally. Nothing to install on staff PCs<br>**AI summary** on the dashboard: separates root failures from devices cut off by them and adds the config changes and logs just before. The current screen can also be used as evidence<br>Button guide: ask how to do something and it opens the screen and marks the button to press (55 guides, no model involved)<br>Add vendor documents (PDF) and Korean questions find the English source with page numbers<br>Field-term glossary, secret masking, one-at-a-time queue, flags for IPs not found in the evidence, accuracy test ([docs/ASSIST.md](docs/ASSIST.md), Korean) |
 | Simulation lab | Computes STP, VLAN, OSPF, BGP, HSRP, NAT and ACL in a space separate from monitoring<br>Per-vendor CLI<br>Packet trace showing the path, ACL and NAT at each hop |
 | Integration and learning | Import PNETLab and EVE-NG labs onto the map and open the real consoles<br>56 failure scenarios, fault injection into lab nodes (8 scenarios)<br>Built-in statistical engine that learns log patterns and pre-failure signs, plus replay evaluation |
 | Interface | Menu in 6 collapsible groups (Monitor, Operations, Analysis, Work, Design & lab, System)<br>Ctrl K search (devices, IPs, vendors, commands) and keyboard shortcuts, English UI, phone layout |
@@ -99,6 +100,9 @@ flowchart LR
 | `backend/metrics_db.py` | SNMP metric and map status-history storage (SQLite) |
 | `backend/oids.json`, `oidcfg.py` | SNMP OID config and vendor profiles ([guide](docs/OIDS.md), Korean) |
 | `backend/rack.py` | Storage, permissions and edit-conflict checks for racks, equipment and cables |
+| `backend/assist.py`, `kb.py` | In-house AI: model server, failure evidence, queue, answer checks, accuracy test / in-house record search and secret masking |
+| `backend/library.py`, `docparse.py`, `howto.py` | Vendor document search (SQLite FTS5) / PDF reading in a separate process / button guide |
+| `backend/knowledge/` | In-house AI base knowledge (586 topics: fundamentals, config examples, network, security, wireless, data center, VMware, servers, cloud, Korean vendors and regulations, automation, log messages, field checklists, design and operations), a page index of 54 vendor documents, field terms, 68 test questions |
 | `frontend/js/rackcore.js` | Rack engine (validation, auto placement, BOM, data sanitising). Runs in the browser and in Node |
 | `frontend/js/rack.js`, `rack3d.js` | Rack design view and 3D view |
 | `backend/trainer.py` and 2 more | Failure scenarios, replay evaluation, fault injection |
@@ -164,6 +168,7 @@ Settings and records are stored as JSON files under `data/`, and SNMP metrics go
 | `snmp.json`, `snmp_secrets.json` | SNMP targets, community strings (encrypted) | Permanent |
 | `oids.json` | SNMP OID profiles you added (optional) | Permanent |
 | `x_racks.json`, `x_rackcat.json` | Rack designs, user-added rack equipment | Permanent |
+| `assist/` | In-house AI settings, uploaded documents, company terms, feedback, accuracy results | Permanent (last 20 accuracy runs) |
 | `metrics.db` | SNMP metrics, status and response-time history on the map | SNMP metrics: 14 days by default. Status history: 48 hours (the last 24 hours are restored into the map graphs after a restart) |
 
 The `data/` folder is not in the repository. Metrics can be exported in Prometheus format ([docs/METRICS.md](docs/METRICS.md), Korean).
@@ -185,6 +190,7 @@ No trained AI model is built in.
 |---|---|
 | Default: built-in statistical engine | Groups logs into patterns and warns early from the share of patterns that often appeared before outages. Finds similar past outages by TF-IDF similarity. Uses CPU only and sends no data outside |
 | Optional: language model connection | A local model such as Ollama, or the Claude API (default model `claude-sonnet-5-5`), can be connected. Both are off by default |
+| Optional: in-house AI chat | Answers with an open model on an in-house server plus search results from in-house records. The model itself was not trained here. Read and answer only; it cannot reach devices or change settings |
 
 On synthetic logs I generated myself (70k to 140k lines, data not used for learning, warning threshold 0.5), the hit rate was 23 to 28 percent, about 86 percent of warnings were correct, and there was about one false alarm per day.
 These numbers show whether the engine learns the scenario structure, not accuracy on a real network. Details are in [docs/REPORT_v16.md](docs/REPORT_v16.md) (Korean).
@@ -223,6 +229,12 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 | Encrypted SNMP community storage (unit tests, including migration of an old plaintext file) | 12/12 |
 | Rack engine (validation, auto placement, BOM, data sanitising) | 43/43 |
 | Rack design view (browser tests, live and demo mode each) | 28/28 |
+| In-house AI server (permissions, masking, external model blocking, queue, disconnects, scoring), with a fake model server | 93/93 |
+| In-house AI view (browser tests, fake model server) | 20/20 |
+| Button guide: every guided button exists on the real screen | 55/55 |
+| Device counts by state match across the device, dashboard and map views | 15/15 |
+| In-house AI search: right source ranked first for 60 test questions (same author wrote both, so easier than real questions) | 60/60 |
+| In-house AI search: first run on 236 differently worded questions written after the topics. Missing words were added afterwards | 207/236 |
 | Rack API attack tests (values outside the allow-list, bad rev, path tampering, permissions) | 19/19 |
 | Security (no-login access, lockout, path traversal) | All blocked |
 | Security (attacked a test server myself on 2026-12-20: no-login access and per-role writes on every API route, cross-site requests, HTML injection through rack data, CSV formula injection) | All blocked after fixing what was found ([CHANGELOG.md](CHANGELOG.md), Korean) |
@@ -240,7 +252,10 @@ PNETLab nodes are virtual, so keep this separate from behavior on physical devic
 - Whether command syntax for vendors other than Cisco is correct on real equipment (written from official documentation, checked only on simulated test devices)
 - EVE-NG server integration (only PNETLab was checked)
 - Fault injection on NX-OS nodes
-- Real calls to Ollama and the Claude API
+- Real calls to Ollama and the Claude API from AI analysis
+- In-house AI answer accuracy and speed (only confirmed that `qwen3.5:4b` runs in Ollama from the command prompt; the accuracy test has not been run yet)
+- Several people using the in-house AI together with a real model
+- Search accuracy with real vendor PDFs (only checked with test PDFs written for this project)
 - Whether rack catalog dimensions and power match real equipment specs (reference values)
 - The rack 3D view on a PC with a GPU and on a trackpad (checked only with browser tests on a machine without a GPU)
 

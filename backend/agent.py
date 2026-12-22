@@ -981,6 +981,8 @@ async def put_cfg(req: Request):
         m = str(b["local_model"] or "").strip()
         if m and not re.fullmatch(r"[\w.\-:/]{1,120}", m):
             raise HTTPException(400, "로컬 모델 이름 형식이 아닙니다 (예: qwen2.5:7b)")
+        if re.search(r"(?i)[:\-]cloud$", m):   # Ollama 의 cloud 모델은 이 PC 가 아니라 외부 서버에서 돎
+            raise HTTPException(400, "cloud 모델은 데이터가 외부 서버로 나가므로 로컬 모델로 쓸 수 없습니다")
         c["local_model"] = m
     for k in ("mgmt_regex", "ext_regex"):
         if k in b:

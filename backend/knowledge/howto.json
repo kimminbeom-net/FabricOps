@@ -1,0 +1,991 @@
+[
+ {
+  "id": "map",
+  "title": "관제 지도에서 장비 위치와 연결 보기",
+  "keys": "지도 토폴로지 구성도 연결 위치 그림",
+  "role": "viewer",
+  "steps": [
+   "왼쪽 메뉴에서 관제 지도를 엽니다.",
+   "전체 보기를 누르면 한 화면에 들어옵니다. 휠로 확대하고 장비를 두 번 누르면 콘솔이 열립니다."
+  ],
+  "path": [
+   [
+    "view",
+    "map"
+   ]
+  ],
+  "hi": "#fitB"
+ },
+ {
+  "id": "map-site",
+  "title": "지도에서 특정 구역이나 지점으로 바로 이동",
+  "keys": "구역 지점 본사 이동 찾아가기 위치",
+  "role": "viewer",
+  "steps": [
+   "관제 지도를 엽니다.",
+   "위쪽 구역으로 이동 목록에서 구역을 고릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "map"
+   ]
+  ],
+  "hi": "#siteSel"
+ },
+ {
+  "id": "map-edit",
+  "title": "지도에 장비나 링크를 추가하고 편집",
+  "keys": "장비추가 추가 편집 그리기 링크 선 연결 배치 옮기기 삭제 등록",
+  "role": "admin",
+  "steps": [
+   "관제 지도에서 편집을 누릅니다.",
+   "나타난 도구에서 장비를 고르거나 링크를 연결합니다.",
+   "끝나면 저장하고 끝내기를 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "map"
+   ]
+  ],
+  "hi": "#editB"
+ },
+ {
+  "id": "wall",
+  "title": "벽면 모니터용 큰 화면(월보드) 켜기",
+  "keys": "월보드 전체화면 모니터 벽 큰화면 상황판 티비",
+  "role": "viewer",
+  "steps": [
+   "대시보드를 엽니다.",
+   "월보드를 누릅니다. 단축키는 W, 끝낼 때는 Esc 입니다."
+  ],
+  "path": [
+   [
+    "view",
+    "dashboard"
+   ]
+  ],
+  "hi": "[data-wall]"
+ },
+ {
+  "id": "alarm-ack",
+  "title": "알람 확인 처리하기",
+  "keys": "알람 확인 처리 끄기 읽음 미확인 없애기 해제 멈추기",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 알람을 엽니다.",
+   "한 건은 그 줄의 확인을, 전부는 미확인 모두 확인을 누릅니다. 확인할 때 조치 메모를 남길 수 있습니다."
+  ],
+  "path": [
+   [
+    "view",
+    "alarms"
+   ],
+   [
+    "tab",
+    "[data-atab=\"list\"]"
+   ]
+  ],
+  "hi": "#ackAllB"
+ },
+ {
+  "id": "alarm-root",
+  "title": "원인 알람만 골라 보기",
+  "keys": "원인 근본 연쇄 필터 추려 알람 많",
+  "role": "viewer",
+  "steps": [
+   "알람 화면을 엽니다.",
+   "원인만을 누르면 다른 장비 때문에 함께 끊긴 알람을 숨깁니다."
+  ],
+  "path": [
+   [
+    "view",
+    "alarms"
+   ],
+   [
+    "tab",
+    "[data-atab=\"list\"]"
+   ]
+  ],
+  "hi": "[data-root]"
+ },
+ {
+  "id": "avail",
+  "title": "가용률과 장애 시간(MTTR) 리포트 보기",
+  "keys": "가용성 가용률 리포트 보고서 통계 장애시간 mttr 월간",
+  "role": "viewer",
+  "steps": [
+   "알람 화면을 엽니다.",
+   "가용성 리포트를 누릅니다. 장비와 벤더별 장애 횟수, 장애 시간, 가용률이 나옵니다."
+  ],
+  "path": [
+   [
+    "view",
+    "alarms"
+   ]
+  ],
+  "hi": "[data-atab=\"rep\"]"
+ },
+ {
+  "id": "syslog",
+  "title": "장비가 보낸 syslog 검색",
+  "keys": "syslog 시스로그 로그 검색 수신 장비로그",
+  "role": "viewer",
+  "steps": [
+   "알람 화면을 엽니다.",
+   "Syslog 를 누르고 장비 이름이나 문구로 찾습니다."
+  ],
+  "path": [
+   [
+    "view",
+    "alarms"
+   ]
+  ],
+  "hi": "[data-atab=\"log\"]"
+ },
+ {
+  "id": "incident",
+  "title": "장애 보고서 쓰기",
+  "keys": "장애보고서 보고서 작성 원인 조치 재발방지 기록 타임라인",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 장애 보고서를 엽니다.",
+   "기간을 고르고 장애를 연 뒤 원인, 조치, 재발 방지를 적습니다. 적은 내용은 사내 AI 가 다음 장애 때 근거로 씁니다."
+  ],
+  "path": [
+   [
+    "view",
+    "incidents"
+   ]
+  ],
+  "hi": "[data-id=\"7\"]"
+ },
+ {
+  "id": "dev-list",
+  "title": "장비 목록에서 찾기와 상태별로 거르기",
+  "keys": "장비목록 목록 인벤토리 자산 찾기 필터 검색 상태별",
+  "role": "viewer",
+  "steps": [
+   "왼쪽 메뉴에서 장비를 엽니다.",
+   "검색 칸에 이름, IP, 모델을 적거나 상태 목록으로 거릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "inventory"
+   ],
+   [
+    "tab",
+    "[data-itab=\"mine\"]"
+   ]
+  ],
+  "hi": "#invQ"
+ },
+ {
+  "id": "dev-csv",
+  "title": "장비 목록을 엑셀(CSV)로 내보내기",
+  "keys": "엑셀 csv 내보내기 다운로드 장비목록 받기 저장",
+  "role": "viewer",
+  "steps": [
+   "장비 화면을 엽니다.",
+   "CSV 내보내기를 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "inventory"
+   ],
+   [
+    "tab",
+    "[data-itab=\"mine\"]"
+   ]
+  ],
+  "hi": "#csvB"
+ },
+ {
+  "id": "dev-imp",
+  "title": "장비를 엑셀(CSV)로 한꺼번에 등록",
+  "keys": "일괄등록 대량 엑셀 csv 가져오기 한꺼번에 등록 여러대",
+  "role": "admin",
+  "steps": [
+   "왼쪽 메뉴에서 토폴로지를 엽니다.",
+   "장비 CSV 일괄 등록을 누르고 엑셀에서 복사한 표를 붙여 넣습니다. 이름이 같은 장비의 IP, 벤더, 모델이 바뀝니다."
+  ],
+  "path": [
+   [
+    "view",
+    "topologies"
+   ]
+  ],
+  "hi": "#csvImpB"
+ },
+ {
+  "id": "dev-asset",
+  "title": "시리얼, 도입일, 유지보수 만료일 넣기",
+  "keys": "자산 시리얼 유지보수 계약 만료 도입일 보증",
+  "role": "admin",
+  "steps": [
+   "장비를 눌러 상세 창을 엽니다.",
+   "정보 탭 아래 자산 항목에서 수정을 누릅니다. 만료 60일 전부터 대시보드에 나옵니다."
+  ],
+  "path": [
+   [
+    "dev",
+    ""
+   ],
+   [
+    "tab",
+    ".drawer [data-tab=\"info\"]"
+   ]
+  ],
+  "hi": "#assetEdit"
+ },
+ {
+  "id": "console",
+  "title": "장비에 접속하기(웹 콘솔, SSH)",
+  "keys": "접속 콘솔 ssh 텔넷 터미널 들어가 로그인 cli 명령어 입력",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 콘솔을 엽니다.",
+   "위쪽 목록에서 장비를 고르고 새 세션을 누릅니다. 지도에서 장비를 두 번 눌러도 됩니다."
+  ],
+  "path": [
+   [
+    "view",
+    "console"
+   ]
+  ],
+  "hi": "#nsB"
+ },
+ {
+  "id": "ping",
+  "title": "장비에 ping 보내기",
+  "keys": "핑 ping 응답 확인 통신 살아 보내기",
+  "role": "operator",
+  "steps": [
+   "장비를 눌러 상세 창을 엽니다.",
+   "정보 탭에서 Ping 을 누릅니다."
+  ],
+  "path": [
+   [
+    "dev",
+    ""
+   ],
+   [
+    "tab",
+    ".drawer [data-tab=\"info\"]"
+   ]
+  ],
+  "hi": "#dPing"
+ },
+ {
+  "id": "backup",
+  "title": "장비 설정 백업하기와 이전 설정 비교",
+  "keys": "백업 설정백업 컨피그 저장 비교 diff 이전설정 러닝컨피그 백업하기 장비백업",
+  "role": "operator",
+  "steps": [
+   "장비를 눌러 상세 창을 엽니다.",
+   "설정 백업 탭에서 지금 백업을 누릅니다. 이전 백업을 고르면 달라진 줄을 비교합니다."
+  ],
+  "path": [
+   [
+    "dev",
+    ""
+   ],
+   [
+    "tab",
+    ".drawer [data-tab=\"bk\"]"
+   ]
+  ],
+  "hi": ".drawer [data-tab=\"bk\"]"
+ },
+ {
+  "id": "backup-all",
+  "title": "모든 장비 설정 한꺼번에 백업",
+  "keys": "전체백업 모든 전장비 일괄백업 한꺼번에 백업",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 설정 점검을 엽니다.",
+   "백업 먼저 받기를 누르면 계정이 등록된 장비를 차례로 백업합니다."
+  ],
+  "path": [
+   [
+    "view",
+    "compliance"
+   ]
+  ],
+  "hi": "#cpBk"
+ },
+ {
+  "id": "backup-time",
+  "title": "매일 자동 백업 시간 정하기",
+  "keys": "자동백업 예약 매일 시간 스케줄 정기 백업시각",
+  "role": "admin",
+  "steps": [
+   "왼쪽 메뉴에서 설정을 엽니다.",
+   "서버 알림과 자동 작업에서 자동 백업 시각을 고르고 저장을 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "settings"
+   ]
+  ],
+  "hi": "#sBk"
+ },
+ {
+  "id": "dev-trend",
+  "title": "장비의 24시간 추이(CPU, 응답 시간) 그래프",
+  "keys": "추이 그래프 24시간 cpu 메모리 응답시간 변화",
+  "role": "viewer",
+  "steps": [
+   "장비를 눌러 상세 창을 엽니다.",
+   "추이 탭을 누릅니다."
+  ],
+  "path": [
+   [
+    "dev",
+    ""
+   ],
+   [
+    "tab",
+    ".drawer [data-tab=\"trend\"]"
+   ]
+  ],
+  "hi": ".drawer [data-tab=\"trend\"]"
+ },
+ {
+  "id": "dev-if",
+  "title": "장비의 인터페이스(포트) 상태와 트래픽 보기",
+  "keys": "인터페이스 포트 상태 트래픽 오류 업다운",
+  "role": "viewer",
+  "steps": [
+   "장비를 눌러 상세 창을 엽니다.",
+   "인터페이스 탭을 누릅니다. 수치는 SNMP 나 Zabbix 를 연결해야 나옵니다."
+  ],
+  "path": [
+   [
+    "dev",
+    ""
+   ],
+   [
+    "tab",
+    ".drawer [data-tab=\"if\"]"
+   ]
+  ],
+  "hi": ".drawer [data-tab=\"if\"]"
+ },
+ {
+  "id": "maint",
+  "title": "점검 모드로 알림 멈추기",
+  "keys": "점검 점검모드 알림끄기 작업중 유지보수 알람안오게 예약",
+  "role": "operator",
+  "steps": [
+   "장비를 눌러 상세 창을 엽니다.",
+   "위쪽 점검을 누르고 시간을 정합니다. 그동안 알림이 가지 않고 시간이 지나면 풀립니다."
+  ],
+  "path": [
+   [
+    "dev",
+    ""
+   ],
+   [
+    "tab",
+    ".drawer [data-tab=\"info\"]"
+   ]
+  ],
+  "hi": "#dMaint"
+ },
+ {
+  "id": "impact",
+  "title": "장비가 죽으면 어디까지 끊기는지 계산",
+  "keys": "영향 죽으면 끊기 영향분석 고립 파급 장애가정 시뮬레이션",
+  "role": "viewer",
+  "steps": [
+   "AI 운영의 장애 가정을 엽니다.",
+   "장비를 고르고 영향 계산을 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "agent"
+   ],
+   [
+    "tab",
+    "[data-agt=\"whatif\"]"
+   ]
+  ],
+  "hi": "#agWRun"
+ },
+ {
+  "id": "bulk",
+  "title": "여러 장비에 명령 한꺼번에 실행",
+  "keys": "일괄명령 여러장비 동시 명령 한꺼번에 show 실행 전체장비",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 일괄 명령을 엽니다.",
+   "장비를 고르고 명령을 적은 뒤 실행을 누릅니다. 기본은 조회 명령만 됩니다."
+  ],
+  "path": [
+   [
+    "view",
+    "bulk"
+   ]
+  ],
+  "hi": "#bkRun"
+ },
+ {
+  "id": "discover",
+  "title": "CDP와 LLDP로 빠진 장비 찾기",
+  "keys": "자동탐색 탐색 cdp lldp 이웃 빠진장비 스캔 찾아서추가",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 자동 탐색을 엽니다.",
+   "이웃 탐색 시작을 누르고, 찾은 장비 중 지도에 넣을 것을 고릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "discover"
+   ]
+  ],
+  "hi": "#dsRun"
+ },
+ {
+  "id": "topo-new",
+  "title": "새 토폴로지(고객사) 만들기",
+  "keys": "토폴로지 새로만들기 고객사 새지도 추가 생성",
+  "role": "admin",
+  "steps": [
+   "왼쪽 메뉴에서 토폴로지를 엽니다.",
+   "새 토폴로지를 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "topologies"
+   ]
+  ],
+  "hi": "#newTB"
+ },
+ {
+  "id": "pnet",
+  "title": "PNETLab이나 EVE-NG 랩 가져오기",
+  "keys": "pnetlab pnet eve-ng eve 랩 가져오기 불러오기 연동",
+  "role": "admin",
+  "steps": [
+   "토폴로지 화면을 엽니다.",
+   "PNETLab · EVE-NG 가져오기를 누르고 서버 주소와 계정을 넣습니다."
+  ],
+  "path": [
+   [
+    "view",
+    "topologies"
+   ]
+  ],
+  "hi": "#eveImpB"
+ },
+ {
+  "id": "risk",
+  "title": "설정 약점과 단일 장애점 점검",
+  "keys": "위험점검 취약 약점 단일장애점 spof 보안점검 진단",
+  "role": "viewer",
+  "steps": [
+   "AI 운영의 위험 점검을 엽니다.",
+   "다시 점검을 누릅니다. 설정 약점은 백업이 있어야 나옵니다."
+  ],
+  "path": [
+   [
+    "view",
+    "agent"
+   ],
+   [
+    "tab",
+    "[data-agt=\"risk\"]"
+   ]
+  ],
+  "hi": "#agRe"
+ },
+ {
+  "id": "comp",
+  "title": "설정 표준 점검 결과와 규칙 관리",
+  "keys": "표준점검 컴플라이언스 규칙 텔넷금지 점검규칙 기준 준수",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 설정 점검을 엽니다.",
+   "규칙 관리를 누르면 점검 규칙을 추가하고 고칠 수 있습니다."
+  ],
+  "path": [
+   [
+    "view",
+    "compliance"
+   ]
+  ],
+  "hi": "#cpRules"
+ },
+ {
+  "id": "ver",
+  "title": "OS 버전 모으기와 취약점(CVE) 확인",
+  "keys": "버전 os cve 취약점 펌웨어 eol eos 수명주기 패치",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 OS · 취약점을 엽니다.",
+   "버전 수집을 누르면 장비마다 버전을 모읍니다. 그다음 버전별 취약점을 조회할 수 있습니다."
+  ],
+  "path": [
+   [
+    "view",
+    "versions"
+   ]
+  ],
+  "hi": "#vCol"
+ },
+ {
+  "id": "ipam",
+  "title": "IP 대역 사용 현황과 중복 IP 보기",
+  "keys": "ip관리 ipam 대역 중복 빈아이피 서브넷 남은 주소",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 IP 관리를 엽니다.",
+   "대역 추가로 관리할 대역을 넣으면 사용률, 중복 IP, 빈 IP 가 나옵니다."
+  ],
+  "path": [
+   [
+    "view",
+    "ipam"
+   ]
+  ],
+  "hi": "#ipAdd"
+ },
+ {
+  "id": "traffic",
+  "title": "누가 트래픽을 많이 쓰는지 보기",
+  "keys": "트래픽 사용량 대역폭 많이 쓰는 netflow sflow 상위 회선",
+  "role": "viewer",
+  "steps": [
+   "왼쪽 메뉴에서 트래픽을 엽니다.",
+   "출발지, 목적지, 포트별로 바꿔 봅니다. 장비가 NetFlow 나 sFlow 를 이 서버로 보내야 합니다."
+  ],
+  "path": [
+   [
+    "view",
+    "traffic"
+   ]
+  ],
+  "hi": "[data-fb=\"src\"]"
+ },
+ {
+  "id": "snmp",
+  "title": "SNMP 수집 설정(CPU, 메모리, 트래픽)",
+  "keys": "snmp 수집 커뮤니티 cpu메모리 모니터링 등록",
+  "role": "operator",
+  "steps": [
+   "AI 운영의 자체 AI 엔진을 엽니다.",
+   "SNMP 수집을 누르고 장비와 커뮤니티를 등록합니다."
+  ],
+  "path": [
+   [
+    "view",
+    "agent"
+   ],
+   [
+    "tab",
+    "[data-agt=\"brain\"]"
+   ]
+  ],
+  "hi": "[data-bsub=\"snmp\"]"
+ },
+ {
+  "id": "chg",
+  "title": "변경 작업 요청 올리기",
+  "keys": "변경 작업계획서 변경요청 승인요청 설정변경 적용 작업신청",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 변경 관리를 엽니다.",
+   "변경 요청 작성을 누르고 대상 장비, 적용 명령, 롤백 명령, 검증 방법을 적습니다. 관리자가 승인해야 실행됩니다."
+  ],
+  "path": [
+   [
+    "view",
+    "changes"
+   ]
+  ],
+  "hi": "#chgNew"
+ },
+ {
+  "id": "chg-ok",
+  "title": "승인 대기 중인 변경 승인하기",
+  "keys": "승인 결재 승인대기 반려 허가",
+  "role": "admin",
+  "steps": [
+   "변경 관리를 엽니다.",
+   "승인 대기를 누르고 요청을 연 뒤 승인이나 반려를 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "changes"
+   ]
+  ],
+  "hi": "[data-cf=\"review\"]"
+ },
+ {
+  "id": "cal",
+  "title": "캘린더에 작업 일정이나 당직 넣기",
+  "keys": "캘린더 일정 당직 달력 스케줄 작업일정 등록 추가",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 캘린더를 엽니다.",
+   "일정 추가를 누르고 종류에서 작업이나 당직을 고릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "calendar"
+   ]
+  ],
+  "hi": "[data-cal=\"new\"]"
+ },
+ {
+  "id": "notion",
+  "title": "노션 캘린더 연결",
+  "keys": "노션 notion 연동 동기화 연결",
+  "role": "admin",
+  "steps": [
+   "왼쪽 메뉴에서 설정을 엽니다.",
+   "노션 캘린더 연동에 토큰과 데이터베이스 주소를 넣고 저장한 뒤 연결 확인을 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "settings"
+   ]
+  ],
+  "hi": "#nTok"
+ },
+ {
+  "id": "note",
+  "title": "교대 인수인계 쓰기",
+  "keys": "인수인계 메모 교대 전달 공유 언급",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 인수인계를 엽니다.",
+   "새 인수인계를 누릅니다. 내용에 @이름 을 쓰면 그 사람에게 알림이 갑니다."
+  ],
+  "path": [
+   [
+    "view",
+    "notes"
+   ]
+  ],
+  "hi": "#ntNew"
+ },
+ {
+  "id": "rack-new",
+  "title": "랙 새로 만들기",
+  "keys": "랙 전산실 만들기 추가 랙설계 새랙 rack",
+  "role": "operator",
+  "steps": [
+   "왼쪽 메뉴에서 랙 설계를 엽니다.",
+   "랙 만들기(랙이 있으면 랙 추가)를 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "rack"
+   ]
+  ],
+  "hi": "[data-act=\"new\"]"
+ },
+ {
+  "id": "sim",
+  "title": "연습용 랩(시뮬레이션) 만들기",
+  "keys": "시뮬레이션 랩 실습 연습 가상 공부 만들기",
+  "role": "viewer",
+  "steps": [
+   "왼쪽 메뉴에서 시뮬레이션 랩을 엽니다.",
+   "새 랩을 누르고 빈 랩이나 예제를 고릅니다. 실제 장비에는 영향이 없습니다."
+  ],
+  "path": [
+   [
+    "view",
+    "sim"
+   ]
+  ],
+  "hi": "#labNewB"
+ },
+ {
+  "id": "audit",
+  "title": "누가 언제 무엇을 했는지 기록 보기",
+  "keys": "작업기록 감사로그 이력 누가 언제 기록 추적",
+  "role": "viewer",
+  "steps": [
+   "왼쪽 메뉴에서 작업 기록을 엽니다.",
+   "사용자, 작업, 장비 이름으로 찾습니다."
+  ],
+  "path": [
+   [
+    "view",
+    "audit"
+   ]
+  ],
+  "hi": "#auQ"
+ },
+ {
+  "id": "user",
+  "title": "사용자 계정 추가와 권한 정하기",
+  "keys": "사용자 계정 추가 직원 권한 역할 아이디 만들기 운영자 조회전용",
+  "role": "admin",
+  "steps": [
+   "왼쪽 메뉴에서 설정을 엽니다.",
+   "사용자 추가를 누르고 관리자, 운영자, 조회 전용 중에서 고릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "settings"
+   ]
+  ],
+  "hi": "#addUser"
+ },
+ {
+  "id": "pw",
+  "title": "내 비밀번호 바꾸기",
+  "keys": "비밀번호 변경 암호 패스워드 바꾸기 내계정",
+  "role": "viewer",
+  "steps": [
+   "왼쪽 메뉴에서 설정을 엽니다.",
+   "비밀번호 변경을 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "settings"
+   ]
+  ],
+  "hi": "#pwB"
+ },
+ {
+  "id": "tfa",
+  "title": "2단계 인증 켜기",
+  "keys": "2단계 인증 otp 이중인증 보안 로그인 2fa",
+  "role": "viewer",
+  "steps": [
+   "왼쪽 메뉴에서 설정을 엽니다.",
+   "2단계 인증을 누르고 인증 앱으로 QR 코드를 찍습니다."
+  ],
+  "path": [
+   [
+    "view",
+    "settings"
+   ]
+  ],
+  "hi": "#tfaB"
+ },
+ {
+  "id": "notify",
+  "title": "장애 알림을 슬랙, 팀즈, 메일, 텔레그램으로 받기",
+  "keys": "알림 슬랙 slack 팀즈 teams 메일 이메일 텔레그램 디스코드 채널 웹훅 문자",
+  "role": "admin",
+  "steps": [
+   "왼쪽 메뉴에서 설정을 엽니다.",
+   "채널 추가에서 받을 곳을 고르고 주소를 넣습니다.",
+   "저장한 뒤 테스트 발송으로 확인합니다."
+  ],
+  "path": [
+   [
+    "view",
+    "settings"
+   ]
+  ],
+  "hi": "#addCh"
+ },
+ {
+  "id": "notify-esc",
+  "title": "아무도 확인 안 하면 다시 알리기(에스컬레이션)",
+  "keys": "에스컬레이션 재알림 다시알림 미확인 반복",
+  "role": "admin",
+  "steps": [
+   "설정을 엽니다.",
+   "에스컬레이션 시간을 고르고 저장을 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "settings"
+   ]
+  ],
+  "hi": "#sEsc"
+ },
+ {
+  "id": "sound",
+  "title": "알림 소리 켜고 끄기",
+  "keys": "소리 음소거 경고음 시끄러 알림음 조용",
+  "role": "viewer",
+  "steps": [
+   "화면 맨 위 스피커 모양을 누릅니다. 다시 누르면 켜집니다."
+  ],
+  "path": [],
+  "hi": "#soundB"
+ },
+ {
+  "id": "theme",
+  "title": "밝은 화면과 어두운 화면 바꾸기",
+  "keys": "테마 다크모드 어두운 밝은 화이트 색 화면색",
+  "role": "viewer",
+  "steps": [
+   "화면 맨 위 반원 모양을 누릅니다."
+  ],
+  "path": [],
+  "hi": "#themeB"
+ },
+ {
+  "id": "lang",
+  "title": "화면을 영어로 바꾸기",
+  "keys": "영어 english 언어 한국어 번역",
+  "role": "viewer",
+  "steps": [
+   "왼쪽 메뉴에서 설정을 엽니다.",
+   "언어에서 English 를 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "settings"
+   ]
+  ],
+  "hi": "[data-lang=\"en\"]"
+ },
+ {
+  "id": "zbx",
+  "title": "Zabbix 연결하기",
+  "keys": "zabbix 자빅스 연동 연결 토큰",
+  "role": "admin",
+  "steps": [
+   "왼쪽 메뉴에서 설정을 엽니다.",
+   "Zabbix 주소와 API 토큰을 넣고 연결 확인 후 저장을 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "settings"
+   ]
+  ],
+  "hi": "~연결 확인 후 저장"
+ },
+ {
+  "id": "search",
+  "title": "장비나 메뉴 빨리 찾기",
+  "keys": "빠른검색 단축키 찾기 검색창 바로가기 메뉴찾기",
+  "role": "viewer",
+  "steps": [
+   "화면 맨 위 검색을 누르거나 Ctrl K 를 누릅니다.",
+   "장비 이름, IP, 메뉴 이름을 적고 Enter 를 누릅니다."
+  ],
+  "path": [],
+  "hi": "#searchB"
+ },
+ {
+  "id": "keys",
+  "title": "단축키 목록 보기",
+  "keys": "단축키 키보드 도움말",
+  "role": "viewer",
+  "steps": [
+   "왼쪽 메뉴에서 설정을 엽니다.",
+   "단축키 보기를 누릅니다. 어디서나 ? 키로도 열립니다."
+  ],
+  "path": [
+   [
+    "view",
+    "settings"
+   ]
+  ],
+  "hi": "#keysB"
+ },
+ {
+  "id": "ai-doc",
+  "title": "사내 AI에 회사 문서 넣기",
+  "keys": "ai 문서 올리기 가르치기 학습 자료 넣기 업로드 지식",
+  "role": "operator",
+  "steps": [
+   "AI 운영의 사내 AI를 엽니다.",
+   "문서 올리기를 누르고 txt, md, csv 파일을 고릅니다. 바로 다음 질문부터 근거로 씁니다."
+  ],
+  "path": [
+   [
+    "view",
+    "agent"
+   ],
+   [
+    "tab",
+    "[data-agt=\"asst\"]"
+   ]
+  ],
+  "hi": "label:has(#aiFi)"
+ },
+ {
+  "id": "ai-lib",
+  "title": "사내 AI에 제조사 공식 문서(PDF) 넣기",
+  "keys": "공식문서 pdf 시스코 cisco broadcom 매뉴얼 가이드 업로드 넣기 학습",
+  "role": "admin",
+  "steps": [
+   "AI 운영의 사내 AI를 엽니다.",
+   "공식 문서에서 PDF 넣기를 누릅니다. 제조사와 제품은 비워 두면 자동으로 나눕니다.",
+   "문서가 많으면 서버 PC의 data/assist/library 폴더에 그대로 복사하고 폴더에서 찾기를 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "agent"
+   ],
+   [
+    "tab",
+    "[data-agt=\"asst\"]"
+   ]
+  ],
+  "hi": "label:has(#aiLf)"
+ },
+ {
+  "id": "ai-test",
+  "title": "사내 AI 정답률 시험하기",
+  "keys": "정답률 시험 테스트 ai평가 정확도",
+  "role": "admin",
+  "steps": [
+   "AI 운영의 사내 AI를 엽니다.",
+   "맨 아래 정답률 시험에서 문제 수를 고르고 시험 시작을 누릅니다."
+  ],
+  "path": [
+   [
+    "view",
+    "agent"
+   ],
+   [
+    "tab",
+    "[data-agt=\"asst\"]"
+   ]
+  ],
+  "hi": "#aiEg"
+ },
+ {
+  "id": "inject",
+  "title": "장애를 일부러 내서 연습하기(장애 주입)",
+  "keys": "장애주입 훈련 연습 일부러 주입 시나리오",
+  "role": "operator",
+  "steps": [
+   "AI 운영의 자체 AI 엔진을 엽니다.",
+   "장애 학습 · 주입을 누르고 시나리오를 고릅니다. 연습용 랩 장비에서만 쓰세요."
+  ],
+  "path": [
+   [
+    "view",
+    "agent"
+   ],
+   [
+    "tab",
+    "[data-agt=\"brain\"]"
+   ]
+  ],
+  "hi": "[data-bsub=\"train\"]"
+ }
+]

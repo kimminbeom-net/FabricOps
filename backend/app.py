@@ -2054,6 +2054,7 @@ async def del_user(u: str, req: Request):
     if us.pop(u, None) is not None:
         jwrite(USERS_FILE, us)
         bump_epoch(u)
+        chats.drop(u)
         audit(me, "사용자 삭제", u)
     return Response(status_code=204)
 
@@ -3190,4 +3191,7 @@ import brain  # noqa: E402,F401  자체 AI 엔진: 로그 패턴 · 장애 사�
 import snmp  # noqa: E402,F401  SNMP v2c 수집기 (읽기 전용)
 import prom  # noqa: E402,F401  Prometheus 형식 내보내기 (읽기 전용 토큰, 기본은 꺼짐)
 import trainer  # noqa: E402,F401  장애 시나리오 학습 · 재생 평가 · 랩 장애 주입 (라우터는 trainer.py 가 등록)
+import assist  # noqa: E402,F401  사내 AI: 사내 기록 검색 + 사내 모델 서버로 질문 답변 (기본은 꺼짐, 라우터는 assist.py 가 등록)
+import chats  # noqa: E402  사내 AI 대화 보관 (자기 것만 볼 수 있음)
+app.include_router(chats.router)
 app.mount("/", StaticFiles(directory=FRONT, html=True), name="front")

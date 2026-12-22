@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/skin.css">
 <link rel="stylesheet" href="css/work.css">
 <link rel="stylesheet" href="css/rack.css">
+<link rel="stylesheet" href="css/assist.css">
 </head>
 <body>
 <!-- 장비 아이콘 (지도 · 목록 · 상세에서 같이 씀) -->
@@ -75,6 +76,7 @@
  <button class="search-b" id="searchB" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>장비 · 명령 검색</span><kbd>Ctrl K</kbd></button>
  <span class="sp"></span>
  <button class="pill" id="alarmPill" type="button" title="미확인 알람"><span class="dot" id="alDot"></span>알람 <b id="alarmN">0</b></button>
+ <button class="pill" id="asstB" type="button" title="사내 AI 에게 묻기 (Alt+A)" aria-expanded="false" aria-controls="aiP" hidden>AI</button>
  <button class="ib" id="soundB" type="button" title="알림 소리" aria-label="알림 소리 켜기/끄기"></button>
  <button class="ib" id="themeB" type="button" title="테마 바꾸기" aria-label="테마 바꾸기"></button>
  <span class="pill hide-s"><b id="clock">--:--:--</b></span>
@@ -186,6 +188,7 @@
 <script src="js/rack.js"></script>
 <script src="js/rack3d.js"></script>
 <script src="js/agent.js"></script>
+<script src="js/assist.js"></script>
 <script src="js/i18n_train.js"></script>
 <script src="js/train.js"></script>
 <script src="js/navtip.js"></script>

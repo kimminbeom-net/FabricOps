@@ -28,5 +28,6 @@ async function boot(afterLogin){
  clearInterval(pollT);
  if(S.mode==='live'){connectEvents();pollT=setInterval(()=>{if(evWS?.readyState!==1)loadLive()},15000)}
  else pollT=setInterval(demoTick,4000);
+ aiStatus();
 }
 boot();

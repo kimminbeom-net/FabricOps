@@ -36,5 +36,11 @@ jobs:
       - name: Windows launcher accepts documented options
         run: python -W ignore tests/test_launcher.py
 
+      - name: In-house AI (search, permissions, masking, queue, no external model)
+        run: python -W ignore tests/test_assist.py
+
+      - name: Rack design rules
+        run: node tests/rackcore_test.js
+
       - name: Server integration (restart restore, /metrics)
         run: python -W ignore tests/test_server.py

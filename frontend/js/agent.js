@@ -12,13 +12,13 @@ function mdLite(s){const L=esc(s||'').split('\n');let h='',ul=false;
  return h+(ul?'</ul>':'')}
 async function renderAgent(){const el=$('#v-agent');if(S.mode!=='live'){el.innerHTML=`<div class="vh"><h2>AI 운영</h2></div>`+liveOnly('AI 운영');return}
  if(!AG.cfg){try{AG.cfg=await api('agent/config')}catch(e){AG.cfg={key_set:false}}}
- const C=AG.cfg,tabs={brain:'자체 AI',risk:'위험 점검',whatif:'장애 가정',ai:'AI 분석',exec:'읽기 명령',set:'설정'};
+ const C=AG.cfg,tabs={asst:'사내 AI',brain:'자체 AI 엔진',risk:'위험 점검',whatif:'장애 가정',ai:'AI 분석',exec:'읽기 명령',set:'설정'};
  el.innerHTML=`<div class="vh"><h2>AI 운영<small>장애 감지 → 원인 추론 → 예방 조치 제안. AI 는 읽기만 하고, 변경은 사람이 승인해야 실행됩니다</small></h2>${topoBar('ag')}
  ${agEngChip(C)}${C.auto?'<span class="chip info">자동 분석 켜짐</span>':''}</div>
  <div class="seg" style="margin-bottom:12px" id="agTabs">${Object.entries(tabs).map(([k,v])=>`<button type="button" data-agt="${k}" class="${AG.tab===k?'on':''}">${v}</button>`).join('')}</div><div id="agBody"><p class="mute">불러오는 중…</p></div>`;
  wireTopo(el,()=>{AG.ins=null;AG.wres=null;AG.job=null;renderAgent()});
  el.onclick=agClick;el.onchange=agChange;
- ({brain:agBrain,risk:agRisk,whatif:agWhat,ai:agAI,exec:agExec,set:agSet}[AG.tab]||agRisk)()}
+ ({asst:agAsst,brain:agBrain,risk:agRisk,whatif:agWhat,ai:agAI,exec:agExec,set:agSet}[AG.tab]||agRisk)()}
 function agEngChip(C){const a=C.active||'internal';
  if(a==='local')return `<span class="chip ok" title="사내 모델 서버 ${esc(C.local_url||'')}">로컬 모델 · ${esc(C.local_model||'')}</span>`;
  if(a==='anthropic')return `<span class="chip warn" title="외부 API 로 데이터가 나갑니다">Anthropic · ${esc(C.model||C.default_model||'')}</span>`;
