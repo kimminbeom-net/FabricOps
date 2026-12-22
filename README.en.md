@@ -11,11 +11,19 @@ It also has an AI chat that runs on an in-house model, a rack designer, and a si
 
 This is demo mode. The topology is an example based on my team project's diagram, not real equipment.
 
+| | |
+|---|---|
+| Type | Personal project, a web app that runs on one server (Windows, Docker) |
+| Stack | Python 3.12, FastAPI, asyncssh, SQLite, JavaScript, three.js |
+| Works with | SNMP v2c, syslog, NetFlow, sFlow, PNETLab, EVE-NG, Ollama, Zabbix, Notion |
+| Devices | Mainly Cisco IOS and NX-OS |
+| Checked on | PNETLab. Not on physical devices yet |
+
 ## Why I made it
 
-I was the PM of a team project called PacketON, where we built a network for a distribution company. My part was the HQ office network, the internet and VPN edges, and the WEB/WAS/DB servers.
+I was the PM of a team project called PacketON, where we built a network for a distribution company. My part was the HQ office network, the internet and VPN edges, and the WEB/WAS/DB servers, and I also looked after operations for the whole topology.
 
-Once it was built, running it was the next problem. One dead upstream device sets off a flood of alerts, config backups and change approvals live in separate places, and there is nowhere to practice handling an outage. I made this to work through those one at a time.
+Once it was built, running it was the next problem. One dead upstream device sets off a flood of alerts, config backups and change approvals live in separate places, and there is nowhere to practice handling an outage. During one, time goes into digging through manuals and old records, and company network details can't be pasted into an outside AI. I made this to work through those one at a time.
 
 I used an AI tool (Claude) for the implementation. I decided the requirements and design and checked the behavior myself.
 
@@ -23,25 +31,52 @@ I used an AI tool (Claude) for the implementation. I decided the requirements an
 
 ### Monitoring
 
-Devices are checked every 10 seconds, and two missed checks in a row count as an outage. Devices that went down because of an upstream failure are grouped under that one cause. Alerts can go to Slack, Teams, Discord, Telegram or email.
+Devices are checked every 10 seconds by ICMP and management port. To avoid false alarms from a single drop, only two missed checks in a row count as an outage. Devices that went down because of an upstream failure are grouped under that one cause, and the map shows how far it reaches.
 
-It takes in SNMP, syslog, NetFlow and sFlow, and you can open an SSH or Telnet console in the browser.
+![Dashboard](docs/images/dashboard.png)
+
+- The dashboard lists outages, unacknowledged alarms and overloaded devices in order of urgency.
+- Alerts go to Slack, Teams, Discord, Telegram, email or a webhook, and repeat if nobody acknowledges them within a set time.
+- SNMP reads CPU, memory, interface traffic and errors every 60 seconds. Values are kept for 14 days by default and can be exported in Prometheus format.
+- Each outage gets a report with its knock-on effects, the config changes just before, and logs in time order. You write the cause and prevention notes.
+- It reads CDP and LLDP neighbors to find devices and links missing from the map.
+- SSH and Telnet consoles open in the browser.
 
 ### Change management
 
-You write a change plan, an admin approves it, and it runs as backup, apply, verify. If the commands or target devices change after approval, it won't run. Rollback is never automatic; an operator starts it.
+A change plan holds the target devices, the commands, how to verify, and the rollback commands.
 
-Configs are backed up daily, and you get an alert when lines change.
+```mermaid
+flowchart LR
+    A["Change plan"] --> B["Admin approval"] --> C["Backup"] --> D["Apply"] --> E["Verify"] --> F["Record"]
+    F -. "if needed" .-> G["Rollback"]
+```
+
+If the commands or target devices change after approval, it won't run until it is approved again. Rollback is never automatic; an operator starts it.
+
+Configs are backed up daily, and you get an alert when lines change. Backups are also compared with rules such as no Telnet, SSH v2, NTP and AAA, and shown in a table per device.
 
 ### In-house AI
 
 A chat that looks up device status, past outages and documents before answering. It only uses Ollama on an in-house server and refuses models that run externally. I didn't train a model; it attaches the material it finds to the question (RAG).
 
-586 networking topics are built in, so it works without adding manuals. If you add vendor PDFs, it can find the English source for a Korean question and give the page number. The PDFs aren't in the repository for copyright reasons.
+It is built for questions in Korean, such as:
+
+- What is down right now, and what should I do first?
+- If GS-CORE-1 dies, what gets cut off?
+- An OSPF neighbor is stuck in EXSTART
+- Show me an HSRP config example
+- Explain what is on this screen
+
+Device status and impact range are computed by the server and handed to the model, so it doesn't make up numbers. Answers carry source numbers, and anything without evidence, or an IP that isn't in the sources, is flagged. Passwords and community strings are masked first.
 
 ![Evidence search](docs/images/ai-search.png)
 
 This screen shows what material the AI would read for a question. It understands Korean field slang too.
+
+586 networking topics are built in, so it works without adding manuals. They are summaries rather than copied text, covering switching, routing, security, wireless, data center, VMware, servers, cloud, and Korean vendors and regulations. 350 of them carry a source page or address.
+
+There is also a page index of 54 Cisco and VMware documents, so it can tell you which page to read. If you add the PDFs yourself, it finds the English source for a Korean question. The PDFs aren't in the repository for copyright reasons.
 
 Ask something like "where do I back up configs?" and it marks the button to press.
 
@@ -51,15 +86,46 @@ The AI can't log in to devices or change configs. More in [docs/ASSIST.md](docs/
 
 ### Rack design
 
-Place racks on a floor plan and drag equipment into them. Drag one port to another to connect a cable. It warns about U overlaps, power and cable length. There is a 3D view, and you can export a wiring diagram and a parts list.
+Place racks on a floor plan and drag in equipment from a catalog of about 60 models. Drag one port to another to connect a cable.
 
 ![Rack design](docs/images/rack.png)
 
+It checks U overlaps, depth, power and A/B redundancy, cable type and length, cooling and weight, and fixes what it can with one click. There is a 3D view, and you can export front views, a wiring diagram, a parts list and labels. Catalog dimensions and power are reference values, so check the vendor datasheet before real use.
+
 ### Simulation lab
 
-Works out STP, OSPF, BGP, HSRP, NAT and ACL behavior in a space separate from monitoring. It has per-vendor CLIs, packet tracing and 56 failure scenarios. You can also import PNETLab or EVE-NG labs and open their real consoles.
+Build a lab separate from monitoring and see how STP, VLAN, OSPF, BGP, HSRP, NAT and ACL work out. You configure it with per-vendor CLIs and trace which ACL and NAT a packet passes at each hop.
 
-There are also config checks, CVE lookup, IP management, a calendar, handover notes and Notion sync. The full list is in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
+There are 56 failure scenarios to practice with, and you can import PNETLab or EVE-NG labs onto the map and open their real consoles.
+
+### Also included
+
+- OS versions and end-of-support dates, public vulnerability (CVE) lookup
+- IP usage per subnet, duplicate IP checks
+- Top conversations and ports from NetFlow and sFlow
+- Work calendar and on-call shifts, two-way Notion sync
+- Handover notes, maintenance contract reminders
+- A statistical engine that looks for warning signs in log patterns
+
+The full list is in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
+
+## Things I fixed along the way
+
+- Devices that had never responded were counted as healthy, because the count was "total minus outages". Now only devices that actually responded count, and every screen uses the same calculation.
+- SNMP values lived only in memory and vanished on restart. They now go to SQLite and are restored.
+- Other secrets were encrypted, but SNMP community strings sat in a plaintext file. They are encrypted now, and old files are migrated.
+- Attacking a test server showed that HTML could be injected into the rack view and formulas into exported CSV files. Both are blocked and have tests.
+- A FortiGate question brought up Cisco and VMware documents as evidence. When a question names a vendor, other vendors' documents are now left out.
+
+## Safety rules
+
+An operations tool shouldn't cause an outage, so these are enforced in code, not settings.
+
+- Change jobs don't run without admin approval. Config an admin enters directly through the console or bulk commands has no approval step, but it is written to the audit log.
+- Fault injection is admin only, lab nodes only, and always restores afterwards. It never runs `write memory`.
+- External AI can't be enabled from the UI, only through a server environment variable.
+- It listens on `127.0.0.1` by default. There are three roles (admin, operator, viewer) and two-factor authentication.
+- Each audit entry is chained to the previous one's hash, so edits show up.
 
 ## Running it
 
@@ -72,7 +138,7 @@ cp .env.example .env    # fill in ADMIN_PASSWORD and SECRET_KEY
 docker compose up -d --build
 ```
 
-On the devices, point logging and SNMP at this server.
+On the devices, point logging and SNMP at this server. Avoid default community strings such as `public`, and keep it read-only.
 
 ```
 logging host <FabricOps IP>
@@ -105,7 +171,18 @@ File roles, safety rules and storage are described in [docs/ARCHITECTURE.md](doc
 
 In PNETLab I checked lab import, console access, applying config, outage detection, and SNMP polling from a Cisco IOS node.
 
-Other features were checked with simulated devices and automated tests. All test items and results are in [docs/VERIFICATION.md](docs/VERIFICATION.md) (Korean).
+Other features were checked with simulated devices and automated tests. Some of the results:
+
+| Test | Result |
+|---|---|
+| SNMP packets compared with pysnmp | 36/36 |
+| Lab fault injection | 23/23 |
+| Integration test on a running server | 29/29 |
+| Rack engine | 43/43 |
+| In-house AI server (with a fake model server) | 93/93 |
+| In-house AI search, 236 unseen questions | right source first for 207 |
+
+The full list is in [docs/VERIFICATION.md](docs/VERIFICATION.md) (Korean). Unit tests run in GitHub Actions on every push.
 
 Not checked yet:
 
@@ -117,7 +194,13 @@ Not checked yet:
 
 ## Next
 
-I plan to run automated fault injection in PNETLab, measure the AI's accuracy, and add SNMP v3. Reasons and order are in [docs/ROADMAP.md](docs/ROADMAP.md), and past changes in [CHANGELOG.md](CHANGELOG.md) (both mostly Korean).
+1. Run automated fault injection in PNETLab and record the results
+2. Measure the in-house AI's accuracy and speed with a real model
+3. Connect a real Prometheus and Grafana
+4. SNMP v3
+5. Monitor real equipment with a read-only account
+
+Reasons and completion criteria are in [docs/ROADMAP.md](docs/ROADMAP.md), and past changes in [CHANGELOG.md](CHANGELOG.md) (both mostly Korean).
 
 ## License
 
