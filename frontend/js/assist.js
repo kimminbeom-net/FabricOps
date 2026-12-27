@@ -45,11 +45,14 @@ const aiKo=s=>s.split(/(`[^`]*`)/).map((x,i)=>i%2?x:x.replace(/\(\s*((?:\[\d{1,2
 function aiDed(L){const n=Math.min(...L.filter(x=>x.trim()).map(x=>x.match(/^\s*/)[0].length));return n>0&&n<99?L.map(x=>x.slice(n)):L}
 function aiInline(s,ns){return aiKo(s).replace(/`([^`\n]+)`/g,(m,c)=>`<code class="ai-cmd" tabindex="0" role="button" title="누르면 복사">${c}</code>`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
  .replace(/ ?\[(\d{1,2})\]/g,(m,n)=>ns.has(+n)?`<button type="button" class="ai-ref" data-ref="${n}" aria-label="자료 ${n} 보기">${n}</button>`:'')}
-function aiMd(txt,ns=new Set()){const out=[];let list='',code=null;const end=()=>{if(list){out.push(`</${list}>`);list=''}};
+function aiMd(txt,ns=new Set()){const out=[];let list='',code=null;const end=()=>{if(list){out.push(list==='table'?'</tbody></table></div>':`</${list}>`);list=''}};
  for(const raw of esc((txt||'').replace(/<\/?(?:자료|doc)>/g,'자료')).split('\n')){
   if(/^\s*```/.test(raw)){if(code){out.push(`<pre class="ai-pre">${aiDed(code).join('\n')}</pre>`);code=null}else{end();code=[]}continue}
   if(code){code.push(raw);continue}
   let m;if(m=raw.match(/^`(.+)` :: (.*)$/)){end();out.push(`<div class="ai-cr"><code class="ai-cmd" tabindex="0" role="button" title="누르면 복사">${m[1]}</code>${m[2]?`<span>${aiKo(m[2])}</span>`:''}</div>`);continue}
+  if(/^\s*\|.*\|\s*$/.test(raw)){if(/^[\s|:-]+$/.test(raw))continue;if(list!=='table'){end();out.push('<div class="ai-tb"><table><tbody>');list='table'}      // 표: 첫 줄이 머리, 첫 칸이 무엇을 견주는지
+   const c=raw.trim().slice(1,-1).split('|').map(x=>aiInline(x.trim(),ns)),h=out[out.length-1].endsWith('<tbody>');out.push(`<tr>${c.map((x,i)=>h||!i?`<th scope="${h?'col':'row'}">${x}</th>`:`<td>${x}</td>`).join('')}</tr>`);continue}
+  if(list==='table')end();
   const l=aiInline(raw,ns);
   if(m=l.match(/^\s*(\d+)[.)]\s+(.*)$/)){if(list!=='ol'){end();out.push(`<ol start="${+m[1]}">`);list='ol'}out.push(`<li>${m[2]}</li>`);continue}
   if(m=l.match(/^\s*[-*•]\s+(.*)$/)){if(list==='ol'){out.push(`<div class="ai-sub">${m[1]}</div>`);continue}if(list!=='ul'){end();out.push('<ul>');list='ul'}out.push(`<li>${m[1]}</li>`);continue}
@@ -193,7 +196,7 @@ async function aiClick(e){const c=e.target.closest('.ai-cmd');if(c)return aiCopy
  if('ainog'in t.dataset){const q=AI.msgs[AI.msgs.indexOf(m)-1]?.content;AI.msgs=AI.msgs.slice(0,-2);return aiAsk(q,true)}
  if('ail'in t.dataset){const q=AI.msgs[AI.msgs.indexOf(m)-1]?.content;return AI.busy?toast('warn','사내 AI','앞 질문에 답하는 중입니다'):aiAsk(q,true,true)}
  if(t.dataset.ref){const s=a.querySelector(`.ai-s[data-n="${+t.dataset.ref}"]`);if(s){const o=s.closest('.ai-more');if(o)o.open=true;s.open=true;s.scrollIntoView({block:'nearest'})}return}
- if('aic'in t.dataset)return aiCopy(m.content);
+ if('aic'in t.dataset)return aiCopy(m.content.replace(/^\s*\|(.*)\|\s*$/gm,(x,r)=>r.split('|').map(c=>c.trim()).join('\t')));
  if(t.dataset.fb){m.fb=t.dataset.fb;aiLive(m);try{await api('assist/feedback',{method:'POST',body:JSON.stringify({good:m.fb==='good',q:AI.msgs[AI.msgs.indexOf(m)-1]?.content,a:m.content})});aiSave(aiTab())}catch(err){m.fb='';aiLive(m);toast('warn','평가 저장 실패',err.message)}}}
 
 /* ---------- 관리 화면 ---------- */

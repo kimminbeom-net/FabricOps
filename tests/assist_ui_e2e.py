@@ -121,6 +121,28 @@ async def main():
             await pg.click("#aiNew")
         await step("카드로 바로 답하기 · 명령 복사 · 함께 볼 카드 · AI 에게 풀어 달라고 하기", card)
 
+        async def versus():
+            async def q(x):
+                await pg.click("#aiNew")
+                await pg.fill("#aiQ", x)
+                await pg.keyboard.press("Enter")
+                await pg.wait_for_selector(".ai-a footer", timeout=20000)
+                return await pg.text_content(".ai-a")
+            t = await q("OSPF 와 BGP의 차이가 뭐야")
+            rows = await pg.evaluate("[...document.querySelectorAll('.ai-a .ai-tb tr')].filter(r=>!r.closest('.ai-s')).map(r=>[...r.cells].map(c=>c.innerText.trim()))")
+            assert "OSPF와 BGP 차이" in t.replace("OSPF 와", "OSPF와") and rows[0] == ["비교", "OSPF", "BGP"] and len(rows) >= 6 and all(len(r) == 3 for r in rows) and "RIP" not in t.split("함께 볼")[0], rows
+            assert await pg.evaluate("(e=>e.scrollWidth<=e.clientWidth+1)(document.querySelector('.ai-tb'))")      # 440px 창에서 옆으로 밀리지 않음
+            await shot("asst_versus")
+            await pg.click(".ai-a [data-aic]")
+            assert "비교\tOSPF\tBGP" in (await pg.evaluate("navigator.clipboard.readText()"))
+            await q("HSRP랑 VRRP랑 GLBP 차이")
+            await shot("asst_versus3")
+            t = await q("arp랑 dns 차이")
+            assert "ARP" in t and "DNS" in t and "하나씩 보여" in t, t[:200]
+            await shot("asst_versus2")
+            await pg.click("#aiNew")
+        await step("A 와 B 차이: 비교표 · 표 복사 · 없으면 둘을 하나씩", versus)
+
         async def ask():
             await by_model("OSPF 네이버가 EXSTART에서 멈추는 원인을 알려줘")
             await pg.wait_for_selector(".ai-a footer", timeout=20000)
@@ -246,6 +268,7 @@ async def main():
             await pg.click("#aiX")
             await pg.click("#asstB")
             assert abs(await w() - w1) < 2      # 닫았다 열어도 그대로
+            await pg.wait_for_selector("#aiQ:focus")      # 창을 열면 커서가 입력칸으로 가므로 그 뒤에
             await pg.focus("#aiRz")
             await pg.keyboard.press("ArrowRight")
             assert abs(await w() - w1 + 24) < 2

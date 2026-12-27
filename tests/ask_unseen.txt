@@ -83,7 +83,7 @@ exstart가 뭔 상태야 | b-ospfstate ospf-exstart
 crc가 뭐야 | b-frame ts-errcount duplex
 라우팅 테이블이랑 실제 포워딩이 다를 수 있어? | b-cef
 회선 두 개인데 왜 하나만 써 ecmp | b-ecmp etherchannel-lb
-l4 스위치랑 l7 차이 | b-lb b-l2l3
+l4 스위치랑 l7 차이 | b-lb b-l2l3 v-l4l7
 링크로컬 주소가 뭐야 ipv6 | b-ipv6nd b-ipv6addr
 스토리지 존 설정이 뭐하는거야 | b-san mds-zone
 sha256이 암호화야? | b-crypto

@@ -76,7 +76,7 @@ asa 원격 근무자용 vpn 만들기 | c-asavpn
 서버가 rst 보냈다는데 | b-tcphand
 mtu가 뭔데 1500이야 | b-frame b-mss
 방화벽 두 대인데 하나는 놀아 | b-haact
-vlan이랑 vrf 헷갈려 | b-vrfwhat
+vlan이랑 vrf 헷갈려 | b-vrfwhat v-vlan-vrf
 sfp랑 sfp+ 같이 써도 돼? | b-optic
 aes256이 뭐야 | b-crypto
 ca가 뭐하는 데야 | b-pki

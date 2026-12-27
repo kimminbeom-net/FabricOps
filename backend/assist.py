@@ -569,12 +569,31 @@ def plain(q: str, src: list[dict], cards: list[dict], follow: bool) -> bool:
     return not (cards and own >= cards[0]["bm"] * 0.5 and cards[0]["ask"] not in ("cmd", "what"))
 
 
-def sure(cards: list[dict]) -> bool:
+def sure(cards: list[dict], q: str = "") -> bool:
     """첫 카드가 질문의 주제를 다 담고 있고 둘째와 차이가 나는가"""
+    if cards and cards[0].get("vs"):
+        return True
     if not cards or cards[0]["cover"] < 0.6 or not cards[0]["fit"]:
+        return False
+    if any(not (t := set(K.qtoks(x))) or not t & cards[0]["head"] or any(w[0] < "가" and w not in cards[0]["head"] for w in t) for x in K.sides(q)):      # 'A 와 B 차이'인데 한쪽만 다룬 카드
         return False
     gap = cards[1]["raw"] / cards[0]["raw"] if len(cards) > 1 else 0
     return gap < 0.85 or (cards[0]["cover"] >= 0.95 and gap < 0.95)
+
+
+def both(q: str, cards: list[dict]) -> list[dict]:
+    """'A 와 B 차이'인데 둘을 견준 카드가 없으면, 엉뚱한 카드 대신 A 카드와 B 카드를 하나씩"""
+    L = K.sides(q)
+    if len(L) != 2 or sure(cards, q):
+        return []
+    out = []
+    for x in L:
+        t = set(K.qtoks(x))
+        c = next((c for c in K.IDX.search(x + " 뭐야", 4, kinds={"base"}, loose=True) if not c["id"].startswith("base:v-") and c["cover"] >= 0.6 and c["fit"] and t and t <= c["head"]), None)
+        if not c or any(c["id"] == o["id"] for o in out):
+            return []
+        out.append(c)
+    return out
 
 
 PICK = "질문에 가장 알맞은 카드 하나를 고르세요. 번호 하나만 숫자로 답하고 설명은 쓰지 마세요. 알맞은 카드가 없으면 0 이라고만 답하세요."
@@ -647,7 +666,7 @@ async def api_chat(req: Request):
     tk = GATE.enter(u)      # 근거를 찾기 전에 자리를 잡아 같은 사람이 여러 개를 동시에 보내지 못하게
 
     async def go():
-        ans, cards, src = "", [], []
+        ans, cards, src, duo = "", [], [], False
         try:
             prev = next((h["content"] for h in reversed(hist) if h["role"] == "user"), "")
             how = [] if b.get("noguide") is True else H.find(q)
@@ -658,19 +677,25 @@ async def api_chat(req: Request):
                     return
             near = await SM.query(c, q)
             src, terms = await gather(q, tid, prev[:300], sc, near)
-            follow = bool(prev) and bool(FOLLOW.match(q) or (len(q) < 18 and not terms and not re.search(r"[A-Za-z0-9]", q)))
+            follow = bool(prev) and not K.sides(q) and bool(FOLLOW.match(q) or (len(q) < 18 and not terms and not re.search(r"[A-Za-z0-9]", q)))
             cards = await run_in_threadpool(lambda: K.IDX.search(prev[:300] + " " + q if follow else q, 9, kinds={"base"}, extra=" ".join(b for _, b in terms), loose=True, near=near))
+            if two := await run_in_threadpool(both, q, cards):
+                duo, cards = True, two + [x for x in cards if x["id"] not in {y["id"] for y in two}]
+            if cards and cards[0]["vs"]:      # 같은 둘을 짧게 다룬 카드는 함께 볼 카드에서 뺌
+                t0 = K.about(cards[0]["title"])
+                cards = cards[:1] + [x for x in cards[1:] if K.about(x["title"]) != t0]
             mo = await more(q, src, terms)
 
             def card(note: str = "", choose: bool = False):      # 카드를 그대로 답으로. 첫 카드가 답이고 나머지는 함께 볼 자료
                 sh = [{k: s.get(k, "") for k in ("kind", "title", "text", "ref")} | {"n": i, "label": K.KIND["base"], "view": "", "node": "", "t": "", "md": K.article(s["text"])} for i, s in enumerate(cards[:6], 1)]
                 sh += [{k: s.get(k, "") for k in ("kind", "title", "text", "view", "node", "t")} | {"n": len(sh) + i, "label": K.KIND[s["kind"]], "ref": {}} for i, s in enumerate([x for x in src if x["kind"] in OWN][:3], 1)]      # 관련된 우리 회사 기록도 함께
                 yield _line({"type": "src", "src": sh, "terms": terms, "more": mo})
-                if not choose:
-                    yield _line({"type": "tok", "t": f"## {cards[0]['title']}\n" + sh[0]["md"]})
-                yield _line({"type": "done", "stat": NOSTAT, "used": [] if choose else [1], "bad": [], "ips": [], "direct": True, "choose": choose, "note": note, "long": long})
-            free = b.get("noguide") is not True and not long and plain(q, src, cards, follow)
-            if free and sure(cards):
+                n = 0 if choose else 2 if duo else 1
+                if n:
+                    yield _line({"type": "tok", "t": ("둘을 나란히 비교한 카드는 아직 없어 하나씩 보여 드립니다.\n" if duo else "") + "\n".join(f"## {x['title']}\n{x['md']}" for x in sh[:n])})
+                yield _line({"type": "done", "stat": NOSTAT, "used": list(range(1, n + 1)), "bad": [], "ips": [], "direct": True, "choose": choose, "note": note, "long": long})
+            free = b.get("noguide") is not True and (not long or (b.get("long") is not True and bool(cards) and cards[0]["vs"])) and plain(q, src, cards, follow)
+            if free and (duo or sure(cards, q)):
                 for x in card():
                     yield x
                 return
@@ -681,7 +706,7 @@ async def api_chat(req: Request):
                 yield found
             if not c["model"]:
                 if cards and not SCREEN.search(q) and not any(s["kind"] == "live" for s in src):      # 화면을 읽어 줄 모델이 없으니, 화면을 콕 집어 묻지 않았으면 카드로
-                    for x in card("nomodel", not sure(cards)):
+                    for x in card("nomodel", not (duo or sure(cards, q))):
                         yield x
                 else:
                     yield _line({"type": "err", "msg": "연결된 모델이 없어 찾은 자료만 보여 드립니다"})
@@ -712,7 +737,7 @@ async def api_chat(req: Request):
                     yield _line({"type": "done", "stat": v, "long": long, **verify(ans, src, q)})
         except ModelError as e:
             if not ans and cards and cards[0]["cover"] >= 0.15 and not SCREEN.search(q) and not any(x["kind"] == "live" for x in src):      # 모델 서버가 죽어도 지식 카드로는 답함
-                for x in card(str(e), not sure(cards)):
+                for x in card(str(e), not (duo or sure(cards, q))):
                     yield x
             else:
                 yield _line({"type": "err", "msg": str(e)})
@@ -1142,7 +1167,7 @@ async def _eval(job: dict, qs: list[dict]):
                     msgs = prompt(x["q"], src, terms, [], 0) if m == "kb" else [{"role": "user", "content": x["q"]}]
                     ans, st = "", {}
                     cards = await run_in_threadpool(lambda q=x["q"], t=terms: K.IDX.search(q, 9, kinds={"base"}, extra=" ".join(b for _, b in t), loose=True)) if m == "kb" else []
-                    if sure(cards) and plain(x["q"], [], cards, False):      # 실제 채팅과 같게: 확실한 카드가 있으면 모델을 부르지 않음
+                    if sure(cards, x["q"]) and plain(x["q"], [], cards, False):      # 실제 채팅과 같게: 확실한 카드가 있으면 모델을 부르지 않음
                         ans, src = f"## {cards[0]['title']}\n" + K.article(cards[0]["text"]), [{"id": cards[0]["id"]}]
                     async for k, v in (generate(c, msgs, min(400, c["answer"])) if not ans else _none()):
                         if k == "tok":

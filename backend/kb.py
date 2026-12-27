@@ -281,6 +281,64 @@ def _want(i: str, ask: str) -> float:
     return 0.92 if c in ("b-", "c-", "q-") else 1.0
 
 
+# ---------------------------------------------------------------- 'A 와 B 차이'
+DIFF = re.compile(r"차이\S*|다른\s*(?:점|가|거|건)\S*|뭐가\s*(?:달라\S*|다르\S*|다른\S*|다름\S*|틀려|(?:더\s*)?(?:좋|나[아은을]|낫|빨|빠르|안전)\S*|더\s*\S+)|어떻게\s*(?:달라\S*|다르\S*|다른\S*)|달라\S*|다르\S*|다름\S*|비교\S*|구분\S*|구별\S*|같은\s*(?:거|건|것)\S*|호환\S*|(?:써야|쓰는|써야만)\s*(?:하는|되는|할)?\s*이유\S*|(?:둘\s*)?중에?\s*(?:에서\s*)?(?:뭐|뭘|무엇|어떤|어느|어떻게)\S*(?:\s*(?:거|걸|게)?\s*(?:써|쓰|골라|고르|선택|좋|나[아은을]|해야)\S*)?(?:\s*(?:해|돼|되|하나|하는|할|될까)\S*)?|(?:언제|뭘|뭐|어떤\s*거?|어느\s*거?)\s*(?:를|을)?\s*(?:써|쓰|골라|고르|선택)\S*|(?<![a-z])(?:vs\.?|versus|differences?|diff|compare)(?![a-z])", re.I)
+_LINK = re.compile(r"\s*(?:(?<=[가-힣A-Za-z0-9+)])(?:이랑|랑|하고|과|와)(?=\s)|\s(?:이랑|랑|하고|과|와|및|또는|이나|아니면|and|or|between)(?=\s)|(?<![a-z])vs\.?(?![a-z])|[,/&]|\s말고\s)\s*", re.I)
+_FILL = re.compile(r"(?<![가-힣])(?:말고|대신|의|은|는|이|가|을|를|과|와|랑|이랑|하고|도|좀|그|각각|서로|둘|두|둘의|사이|간|간의|점|점이|에|에서|대해|대한|알려\S*|설명\S*|정리\S*|가르쳐\S*|말해\S*|보여\S*|뭐\S*|뭔\S*|무엇\S*|어떤|어떻게\S*|왜|쉽게|간단히|간단하게|자세히|표로|한눈에|있어\S*|있나\S*|인가\S*|이야|야|임|요|해줘|줘|주세요|궁금\S*|모르겠\S*|헷갈\S*|헷깔\S*|기가비트|1기가|10기가|장단점\S*|특징\S*|개념\S*|우리|회사\S*|사내\S*|사무실\S*|지점\S*|본사\S*|서버실\S*|전산실\S*|보통|요즘|실무\S*|네트워크|프로토콜|방식|기능|장비|제품|방법|기술|인증|vpn|포트|스위치|주소|서버|케이블|모드|버전|레코드|백업|cisco|시스코)(?![가-힣A-Za-z0-9])", re.I)
+
+
+def _name(a: str):
+    """이름 하나를 찾는 식. 띄어쓰기는 있어도 없어도 되고, SFP 가 SFP+ 나 SFP28 안에서 맞지 않게 함"""
+    r = r"[\s-]*".join(re.escape(x) for x in a.lower().split())
+    return re.compile((r"(?<![a-z0-9])" if a[0].isascii() else r"(?<![가-힣])" if len(a) < 3 else "") + r + (r"(?![a-z0-9+]|[.-]\d)" if a[-1].isascii() else ""), re.I | re.A)
+
+
+def names(keys: str) -> list:
+    """비교 카드의 찾을 말: 'OSPF, 오스피에프 / BGP, 비지피' → 편마다 이름 식 (긴 이름부터)"""
+    al = [(n, x.strip()) for n, side in enumerate(keys.split(" / ")) for x in side.split(",") if x.strip()]
+    return [(n, len(x), _name(x)) for n, x in sorted(al, key=lambda y: -len(y[1]))]
+
+
+def sides(q: str) -> list[str]:
+    """차이를 묻는 말에서 견주는 이름들. 'OSPF 와 BGP 차이가 뭐야' → [OSPF, BGP]"""
+    if not DIFF.search(q):
+        return []
+    a = DIFF.sub(" ", re.sub(r"(?<![a-z])vs\.?(?![a-z])", ",", q, flags=re.I)) + " "
+    L = [re.sub(r"\s+", " ", re.sub(r"(?:이랑|랑|의|은|는|이|가|을|를)$", "", _tail(x).strip())).strip(" ?.!") for x in _LINK.split(a)]
+    L = [x for x in L if x]
+    if len(L) == 1:      # 'HSRP VRRP 차이' 처럼 띄어 쓰기만 한 것
+        w = [x for x in L[0].split() if not re.fullmatch(r"방식|종류|버전|기능|모드|설정|명령어?|구성|방법|제품|장비|서로|각각", x)]
+        L = w if len(w) == 2 else []
+    return L if 2 <= len(L) <= 4 and all(len(x) <= 30 for x in L) else []
+
+
+def _tail(x: str) -> str:
+    return re.sub(r"(?:\s|^)(?:의|은|는|이|가|점이|점|좀|알려\S*|설명\S*|정리\S*|가르쳐\S*|뭐\S*|뭔\S*|무엇\S*|왜|쉽게|간단히|간단하게|자세히|표로|해줘|줘|주세요|인가\S*|있어\S*|야|요|[?.!]+)(?=\s|$)", " ", x)
+
+
+def versus(q: str, items: list) -> dict:
+    """비교 카드마다 이 질문이 그 카드가 견주는 둘을 묻는 것인지. 값은 카드에 없는 남은 말의 길이 (0 이면 딱 그것만 물음)"""
+    ask, out = bool(DIFF.search(q)), {}
+    for it in items:
+        if not it.get("vs"):
+            continue
+        rest, seen, size = q, set(), 0
+        for n, w, rx in it["vs"]:
+            r2 = rx.sub(" \0 ", rest)
+            if r2 != rest:
+                rest = r2
+                seen.add(n)
+                size += w
+        if len(seen) < 2:
+            continue
+        rest = _FILL.sub(" ", DIFF.sub(" ", re.sub(r"\0\s*(?:이랑|랑|이|가|은|는|을|를|의|과|와|하고|이나|나|도|로|으로)?(?![가-힣])", " ", rest).replace("\0", " ")))
+        ws = re.findall(r"[가-힣]+|[A-Za-z0-9]+", _bare(rest))
+        left = sum(len(w) for w in ws if (w.lower() not in it["head"] if w[0] < "가" else w not in it["low"] and w[:max(2, len(w) - 1)] not in it["low"]))
+        if ask or not ws:
+            out[it["id"]] = (left, -size)
+    return out
+
+
 # ---------------------------------------------------------------- 지식 카드 → 읽기 좋은 글 (모델을 거치지 않고 그대로 보여 줄 때)
 _VERB = r"(?:permit|deny|show|display|debug|undebug|clear|reset|diagnose|execute|get|test|ip|ipv6|no|switchport|spanning-tree|channel-group|standby|vrrp|neighbor|network|router|interface|vlan|aaa|snmp-server|logging|ntp|crypto|service-policy|copy|write|reload|install|request|set|commit|rollback|esxcli|vim-cmd|kubectl|docker|systemctl|journalctl|nmcli|firewall-cmd|openssl|ping|traceroute|tracert|nslookup|dig|netstat|ipconfig|gpupdate|gpresult|dcdiag|repadmin|w32tm|chkdsk|sfc|tcpdump|iperf3|packet-tracer|capture|failover)"
 _INLINE = re.compile(r"(?<![\w`./\-])(" + _VERB + r"(?: [A-Za-z0-9<][^\s가-힣,()`]*(?:<[^<>]{1,24}>)?){1,9})(?=[\s,.()]|$)")
@@ -289,6 +347,8 @@ _ROWS = re.compile(r"^(.*?\S) :: (.*)$")
 
 def _code(ln: str) -> bool:
     """명령이나 설정 줄인가. 한글은 <바꿀 값> 과 따옴표 안에만 있을 수 있음"""
+    if ln.startswith("|"):
+        return False
     a = ln.split(" :: ")[0]
     return bool(a.strip()) and not _HAN.search(re.sub(r"<[^<>]*>|\"[^\"]*\"", "", a)) and not re.fullmatch(r"[A-Z][^=]*:|[A-Z][A-Za-z ,/]*", a.strip())
 
@@ -304,6 +364,10 @@ def article(text: str) -> str:
     lst = lambda x: re.match(r"\s*(?:- |\d+[.)] )", x)
     while i < len(L):
         ln = L[i]
+        if ln.startswith("|"):      # 비교표는 그대로
+            out.append(ln)
+            i += 1
+            continue
         if _code(ln) and not (lst(ln) and not (i and _code(L[i - 1]))):
             j = i
             while j < len(L) and _code(L[j]):
@@ -450,7 +514,7 @@ def _examples() -> list[tuple[str, list[str]]]:
 def kd_fit(it: dict, mk: set, ask: str) -> bool:
     """물어본 장비의 카드인가. 화웨이를 물었는데 Cisco 명령을 답으로 내지 않게, 그 반대도"""
     m = it.get("mk") or set()
-    if it["kind"] != "base" or (it["id"][5:7] == "b-" and (ask == "what" or not mk & OTHER)):
+    if it["kind"] != "base" or it.get("vs") or (it["id"][5:7] == "b-" and (ask == "what" or not mk & OTHER)):
         return True
     return bool(m & mk) if mk & OTHER else not m or bool(m & mk)
 
@@ -508,7 +572,7 @@ class Index:
         for w in dtoks(it.get("keys", "")):
             tf[w] += 3
         tt = about(it["title"]) if it["kind"] == "base" else frozenset()
-        return {**it, "tf": tf, "len": sum(tf.values()) or 1, "head": frozenset(dtoks(it["title"] + " " + it.get("keys", ""))), "tt": tt, "ta": tt | frozenset(qtoks(it["title"]))}
+        return {**it, "vs": names(it["keys"]) if it["id"].startswith("base:v-") else None, "low": (it["title"] + it["text"]).lower() if it["id"].startswith("base:v-") else "", "tf": tf, "len": sum(tf.values()) or 1, "head": frozenset(dtoks(it["title"] + " " + it.get("keys", ""))), "tt": tt, "ta": tt | frozenset(qtoks(it["title"]))}
 
     def build(self) -> None:
         tok = A.F.CTX_USER.set(None)                    # 색인은 전체 자료로 만들고, 찾을 때 사용자 권한으로 거름
@@ -600,6 +664,8 @@ class Index:
         like = {"base:" + i: v for i, v in self._alike(q, mk).items()} if not kinds or "base" in kinds else {}
         for i, v in (near or {}).items():      # 뜻으로 찾은 것 (켰을 때만)
             like[i] = max(like.get(i, 0.0), v)
+        vs = versus(q, self.items) if not kinds or "base" in kinds else {}
+        best = min(vs, key=lambda i: vs[i]) if vs else ""
         for it in self.items:
             if kinds and it["kind"] not in kinds:
                 continue
@@ -613,7 +679,7 @@ class Index:
                 if f:
                     s += qw * idf[w] * f * 2.2 / (f + 1.2 * (0.35 + 0.65 * it["len"] / self.avg))
             al = like.get(it["id"], 0.0)
-            if s <= 0 and al < 0.5:
+            if s <= 0 and al < 0.5 and it["id"] != best:
                 continue
             kd, bm = it["kind"], 0.0
             ca, ck = cover(sa, ta, it), cover(sk, tk_, it)
@@ -632,6 +698,13 @@ class Index:
                 s *= (1.5 if m & mk else 0.25 if m else 0.42 if mk & OTHER else 0.9) if mk else (0.6 if m & OTHER else 0.82 if m else 1.0)
                 bm = s
                 s += top * P_ALIKE * al ** 2 * (0.4 if mk and m and not m & mk else 1.0)
+                if it.get("vs") and it["id"] not in vs:      # 둘을 함께 묻지 않았으면 비교 카드는 뒤로
+                    s *= 0.35 if ask in ("sym", "cmd", "cfg") else 0.5
+                elif it["id"] == best and vs[best][0] <= 2:      # 딱 이 둘을 물음
+                    s += top * 6
+                    ca = ck = 1.0
+                elif it["id"] in vs and vs[it["id"]][0] <= 2:
+                    s += top * 0.8
             elif near:
                 bm = s
                 s += top * P_ALIKE * 0.6 * al ** 2
@@ -646,7 +719,7 @@ class Index:
             if per[src] >= 2:
                 continue
             per[src] += 1
-            res.append({x: it[x] for x in ("id", "kind", "title", "text", "ref", "keys") if x in it} | {"t": it.get("t", ""), "view": it.get("view", ""), "node": it.get("node", ""), "score": round(min(1, rel), 3), "raw": s, "bm": bm, "cover": round(cv, 3), "ask": ask, "fit": kd_fit(it, mk, ask)})
+            res.append({x: it[x] for x in ("id", "kind", "title", "text", "ref", "keys") if x in it} | {"t": it.get("t", ""), "view": it.get("view", ""), "node": it.get("node", ""), "score": round(min(1, rel), 3), "raw": s, "bm": bm, "cover": round(cv, 3), "ask": ask, "fit": kd_fit(it, mk, ask), "vs": it["id"] == best and vs[best][0] <= 2, "head": it["head"]})
             if len(res) >= k:
                 break
         return res

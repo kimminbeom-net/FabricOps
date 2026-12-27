@@ -117,7 +117,7 @@ Device status and impact range are computed by the server and handed to the mode
 
 This screen shows what material the AI would read for a question. It understands Korean field slang too.
 
-836 knowledge cards are built in, so it works without adding manuals. They cover command sheets by vendor, sample configs, what to check for each symptom, basic concepts, and running a server room or an air-gapped network. When a card clearly matches the question, as with "show me the BGP commands", the card itself is the answer and the model doesn't rewrite it. That is faster, and a small model gets no chance to change the facts. Where no model is allowed, the cards work on their own.
+1,030 knowledge cards are built in, so it works without adding manuals. They cover command sheets by vendor, sample configs, what to check for each symptom, basic concepts, and running a server room or an air-gapped network. When a card clearly matches the question, as with "show me the BGP commands", the card itself is the answer and the model doesn't rewrite it. Questions such as "OSPF vs BGP" get a side-by-side table. That is faster, and a small model gets no chance to change the facts. Where no model is allowed, the cards work on their own.
 
 The cards are summaries rather than copied text, and 360 of them carry a source page or address.
 
@@ -251,7 +251,7 @@ Not checked yet:
 - For the start-at-boot mode I confirmed that it starts, but not the installer that needs administrator rights or an actual reboot.
 - The in-house AI's accuracy has not been measured with a real model. A 4B model can get facts wrong while rewording them, which is why matching cards are shown as they are.
 - The in-house AI is slow. Two runs on a PC with 4 GB of graphics memory took 97 and 157 seconds. I worked on speed after that but haven't measured again.
-- 476 of the 836 knowledge cards have not been compared with vendor documentation page by page.
+- 666 of the 1,030 knowledge cards have not been compared with vendor documentation page by page.
 
 ## Next
 

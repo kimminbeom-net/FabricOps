@@ -78,15 +78,15 @@ as가 뭔지 쉽게 | b-as b-bgp
 로컬 프리퍼런스 높은 게 좋은 거야? | b-bgpattr bgp-path
 오스피에프가 무슨 프로토콜이야 | b-ospf
 로딩 상태에서 멈추면 ospf | b-ospfstate ospf-loading
-bgp랑 ospf 뭐가 달라 | b-igpcmp b-routing
+bgp랑 ospf 뭐가 달라 | b-igpcmp b-routing v-ospf-bgp
 블로킹 포트는 왜 있는 거야 | b-stpstate b-stphow
 syn ack가 뭐야 | b-tcphand
 패킷에 ttl 64면 뭐야 | b-frame
-공유기랑 스위치 차이 | b-l2l3
+공유기랑 스위치 차이 | b-l2l3 v-iprouter
 왜 관리 ip를 루프백으로 해 | b-loopback
 ipv6에서 mac은 어떻게 알아내 | b-ipv6nd
 vxlan은 l2야 l3야 | b-vxlan vxlan-basic
-나스랑 san 뭐가 달라 | b-san
+나스랑 san 뭐가 달라 | b-san v-san-nas
 공개키 암호화 설명 | b-crypto
 중간 인증서 빠졌다는데 무슨 말이야 | b-pki tls-error
 ip 60개 필요한데 몇 비트로 잘라 | b-subnettable subnet-calc

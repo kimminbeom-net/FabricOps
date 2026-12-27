@@ -486,12 +486,21 @@ def run(f):
         assert set(w)<=set(ids),w
         r=K.IDX.search(q,9,kinds={'base'},extra=' '.join(t for _,t in K.terms_in(q)),loose=True); i=[x['id'][5:] for x in r]
         n+=1; a+=bool(i) and i[0] in w; b+=any(x in w for x in i[:3]); k+=any(x in w for x in i[:6])
-        if S.sure(r): d+=1; ok+=i[0] in w
+        if S.sure(r,q): d+=1; ok+=i[0] in w
     return n,a,b,k,d,ok
 ex=K._examples(); exq={re.sub(r'\\s','',q.lower()) for q,_ in ex}
-print('EX', len(ex), all(set(I)<=set(ids) for _,I in ex), len(set(ids)-{i for _,I in ex for i in I}), sum(re.sub(r'\\s','',q.lower()) in exq for q,_ in load('ask_unseen3.txt')))
+print('EX', len(ex), all(set(I)<=set(ids) for _,I in ex), len({i for i in ids if i[:2]!='v-'}-{i for _,I in ex for i in I}), sum(re.sub(r'\\s','',q.lower()) in exq for q,_ in load('ask_unseen3.txt')))
 n,a,b,k,d,ok=run('ask_topics.txt'); print('ALL', *(run('ask_topics2.txt')), *(run('ask_unseen.txt')))
 print('NEW', *run('ask_unseen3.txt'))
+def ans(q):      # 실제 채팅이 바로 보여 줄 카드
+    r=K.IDX.search(q,9,kinds={'base'},extra=' '.join(t for _,t in K.terms_in(q)),loose=True)
+    return '+' if S.both(q,r) else r[0]['id'][5:] if r and r[0]['vs'] else '-'
+no=[(q,w,ans(q)) for q,w in load('ask_compare.txt') if ans(q)!=w[0]]
+V=[x for x in K._base() if x['id'].startswith('base:v-')]; far=[]
+for x in V:      # 비교 카드마다 두 이름으로 네 가지 말투
+    c1,c2=[s.split(',')[0].strip() for s in x['keys'].split(' / ')[:2]]
+    far+=[(q,ans(q)) for q in (f'{c1}랑 {c2} 차이',f'{c2} vs {c1}',f'{c1}하고 {c2} 뭐가 달라?',f'{c2} 와 {c1} 비교해줘') if ans(q)!=x['id'][5:]]
+print('CMP', len(V), len(no), len(far), len(load('ask_compare.txt'))); print('CMPX', no, far[:12])
 K.IDX.ex,K.IDX.inv=[],{}
 print('BARE', *run('ask_topics.txt'), *run('ask_topics2.txt'))
 f=LB.pages_find('ASA 원격 접속 VPN split tunnel 설정'); g=LB.pages_find('FTD 패킷 캡처')
@@ -510,13 +519,14 @@ print('PG', bool(f) and f[0]['doc']=='asa-922-vpn-config' and 1<=f[0]['page']<=D
     print("   ", " ".join(tp), pg)
     v = [int(x) for x in tp[1:]] or [0] * 8
     check("공식 문서 목록은 여러 명이 동시에 불러도 54개, 받은 파일 이름으로도 알아봄", "MAN True True" in r2.stdout, r2.stdout[-300:])
-    check("지식 카드 830장 이상, 겹침 없고 길이가 알맞음", v[0] >= 830 and v[1] == v[2] == 0, tp or r2.stderr[-600:])
+    check("지식 카드 1,000장 이상, 겹침 없고 길이가 알맞음", v[0] >= 1000 and v[1] == v[2] == 0, tp or r2.stderr[-600:])
     check("출처의 문서와 쪽 번호가 실제 범위 안", bool(tp) and v[3] == v[4] == 0, tp)
-    g = {x.split()[0]: x.split()[1:] for x in r2.stdout.splitlines() if x.split() and x.split()[0] in ("EX", "ALL", "NEW", "BARE")}
+    g = {x.split()[0]: x.split()[1:] for x in r2.stdout.splitlines() if x.split() and x.split()[0] in ("EX", "ALL", "NEW", "BARE", "CMP")}
     for x in g.items():
         print("   ", x)
     m = {t: [int(y) for y in z if y.isdigit()] for t, z in g.items()}
     check("질문 예시 3,000개 이상, 없는 카드를 가리키지 않음, 시험용 질문은 예시에 없음", m["EX"][0] >= 3000 and g["EX"][1] == "True" and m["EX"][1] <= 1 and m["EX"][2] == 0, g["EX"])
+    check("비교 카드 180장 이상, 두 이름을 네 가지 말투로 물으면 모두 바로 나오고 비교가 아닌 질문에는 안 나옴", m["CMP"][0] >= 180 and m["CMP"][1] == m["CMP"][2] == 0, next((x for x in r2.stdout.splitlines() if x.startswith("CMPX")), r2.stderr[-500:]))
     check("아는 질문 836개는 98% 이상 첫째로, 바로 답한 것은 99% 이상 맞음", v[6] >= 0.98 * v[5] and all(m["ALL"][i + 1] >= 0.98 * m["ALL"][i] and m["ALL"][i + 5] >= 0.99 * m["ALL"][i + 4] for i in (0, 6)), (tp, g["ALL"]))
     check("질문 예시를 빼고 낱말만으로도 90% 이상 첫째", all(m["BARE"][i + 1] >= 0.9 * m["BARE"][i] for i in (0, 6)), g["BARE"])
     x = m["NEW"]

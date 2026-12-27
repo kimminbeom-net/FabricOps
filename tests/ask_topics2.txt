@@ -200,14 +200,14 @@ bgp active 상태가 무슨 뜻이야 | b-bgpstate bgp-idle
 bgp 상태 종류 | b-bgpstate
 bgp 메시지 종류 | b-bgpstate
 bgp 속성 설명 | b-bgpattr
-local preference랑 med 차이 | b-bgpattr
+local preference랑 med 차이 | b-bgpattr v-lp-med
 ospf가 뭐야 | b-ospf
 ospf 동작 원리 | b-ospf
 ospf 상태 순서 설명 | b-ospfstate
 ospf 패킷 종류 | b-ospfstate
 eigrp가 뭐야 | b-eigrp
 feasible successor 뜻 | b-eigrp
-ospf랑 eigrp 차이 | b-igpcmp
+ospf랑 eigrp 차이 | b-igpcmp v-ospf-eigrp
 라우팅 프로토콜 비교 | b-igpcmp b-routing
 stp 포트 상태 설명 | b-stpstate
 listening learning 뜻 | b-stpstate
@@ -216,43 +216,43 @@ syn만 계속 보이고 응답이 없어 | b-tcphand
 rst 패킷 뜻 | b-tcphand
 이더넷 프레임 구조 | b-frame
 ttl이 뭐야 | b-frame
-rib fib 차이 | b-cef
+rib fib 차이 | b-cef v-rib-fib
 cef가 뭐야 | b-cef
 control plane data plane 차이 | b-cef
 ecmp가 뭐야 | b-ecmp
-l2 스위치 l3 스위치 차이 | b-l2l3
-라우터랑 스위치 차이 | b-l2l3
+l2 스위치 l3 스위치 차이 | b-l2l3 v-l2-l3
+라우터랑 스위치 차이 | b-l2l3 v-switch-router
 loopback 왜 써 | b-loopback
 gratuitous arp가 뭐야 | b-garp
 proxy arp 뜻 | b-garp
 slaac이 뭐야 | b-ipv6nd ipv6-basic
-언더레이 오버레이 차이 | b-planes
+언더레이 오버레이 차이 | b-planes v-underover
 sdn이 뭐야 | b-planes
 oid가 뭐야 | b-mib
 cpu oid 알려줘 | b-mib
-san nas 차이 | b-san
+san nas 차이 | b-san v-san-nas
 wwpn이 뭐야 | b-san
-대칭키 비대칭키 차이 | b-crypto
+대칭키 비대칭키 차이 | b-crypto v-symasym
 인증서 체인이 뭐야 | b-pki
 pfx를 pem으로 변환 | b-pki q-openssl
 stateful 방화벽이 뭐야 | b-stateful
-acl이랑 방화벽 차이 | b-stateful
+acl이랑 방화벽 차이 | b-stateful v-acl-fw
 서브넷 마스크 표 | b-subnettable
 /27이면 ip 몇 개야 | b-subnettable
 sfp 종류 | b-optic
 sr lr 차이 | b-optic
 지터가 뭐야 | b-perf
-전이중 반이중 차이 | b-autoneg
+전이중 반이중 차이 | b-autoneg v-duplex
 as 번호 어떻게 받아 | b-as
 ftp 패시브 모드 | b-ftp
-sftp ftps 차이 | b-ftp
+sftp ftps 차이 | b-ftp v-sftp-ftps
 spf dkim이 뭐야 | b-mail
 ad 방화벽 포트 뭐 열어야 해 | b-ldap
 sip rtp 설명 | b-voip
 dhcp 옵션 43 | b-dhcpopt
 option 82가 뭐야 | b-dhcpopt
-가상머신 컨테이너 차이 | b-vmcont
-active standby active active 차이 | b-haact
+가상머신 컨테이너 차이 | b-vmcont v-vm-container
+active standby active active 차이 | b-haact v-as-aa
 스플릿 브레인이 뭐야 | b-haact
 vxlan이 뭐야 | b-vxlan vxlan-basic
 mpls가 뭐야 | b-mpls

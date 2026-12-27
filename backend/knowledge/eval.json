@@ -834,7 +834,7 @@
    "id": "q66",
    "kind": "지식",
    "q": "AWS 보안 그룹과 네트워크 ACL 의 차이는?",
-   "doc": "aws-sg",
+   "doc": "v-sg-nacl",
    "need": [
     [
      "상태",

@@ -1,0 +1,52 @@
+# 둘을 견주는 질문 | 바로 나와야 할 비교 카드. '-' 는 비교 카드가 바로 나오면 안 되는 질문, '+' 는 카드 두 장을 나란히 보여 줄 질문
+OSPF 와 BGP의 차이가 뭐야 | v-ospf-bgp
+오에스피에프랑 비지피 뭐가 다른거야? | v-ospf-bgp
+bgp vs ospf | v-ospf-bgp
+ospf bgp | v-ospf-bgp
+OSPF와 BGP의 차이점을 자세히 설명해줘 | v-ospf-bgp
+사내망에 ospf랑 eigrp 중에 뭐 써야돼 | v-ospf-eigrp
+hsrp랑 vrrp 중에 뭐가 나아 | v-hsrp-vrrp
+hsrp vrrp 전환 시간 차이 | v-hsrp-vrrp
+스패닝트리랑 래피드 스패닝트리 차이 | v-stp-rstp
+트렁크랑 액세스 뭐가 다름? | v-access-trunk
+엑세스포트 트렁크포트 구분 | v-access-trunk
+텔넷 말고 ssh 써야 하는 이유 | v-ssh-telnet
+맥주소랑 아이피 차이가 뭐임 | v-mac-ip
+스위치랑 허브 같은 거야? | v-hub-switch
+백본 스위치랑 L2 스위치 차이 | v-l2-l3
+포트채널이랑 vpc 차이 | v-vpc-ec
+레이드5랑 레이드6 뭐가 좋아 | v-raid56
+스냅샷이 백업이랑 달라? | v-snap-backup
+2.4기가랑 5기가 와이파이 차이 | v-wifi245
+와이파이5랑 와이파이6 차이 | v-wifi56
+기가비트 SFP랑 10기가 SFP+ 호환돼? | v-sfp
+IPsec 터널모드 전송모드 차이 | v-tunnel-transport
+IPsec이랑 ssl vpn 중 뭘 써야 할까요? | v-ipsec-ssl
+전용선이랑 vpn 중에 어떤 걸 선택해야 하나요 | v-line-vpn
+시스코랑 아루바 명령어 차이 | v-cisco-aruba
+넥서스 카탈리스트 차이 | v-ios-nxos
+type1 type2 외부 경로 차이 | v-ospf-e1e2
+타입1 하이퍼바이저 타입2 차이 | v-hyper12
+rto rpo가 뭐가 다른지 모르겠어 | v-rto-rpo
+온프레미스랑 클라우드 장단점 | v-onprem-cloud
+라우터랑 게이트웨이가 같은거야? | v-gw-router
+트렁크랑 이더채널 차이 | v-lag-trunk
+arp랑 dns 차이 | +
+ospf랑 stp 차이 | +
+qos랑 vlan 차이 | +
+ntp랑 snmp 차이 | +
+OSPF에 BGP 재분배하는 법 | -
+OSPF랑 BGP 같이 쓰는 설정 예시 | -
+TCP UDP 포트 여는 방화벽 정책 | -
+넥서스랑 카탈리스트 ospf 비용 차이 | -
+스위치랑 라우터 연결이 안돼 | -
+AP가 스위치에서 PoE를 못 받아 | -
+vlan 10이랑 vlan 20 통신 안됨 | -
+IPsec VPN SSL VPN 둘 다 느려 | -
+방화벽 두 대 비교 견적 | -
+어제랑 오늘 트래픽 차이 | -
+설정 백업이랑 지금 설정 비교 | -
+ise랑 clearpass 차이 | -
+차이가 뭐야 | -
+BGP 명령어 알려줘 | -
+트렁크 설정 | -
