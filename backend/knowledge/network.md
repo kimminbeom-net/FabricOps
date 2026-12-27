@@ -95,7 +95,7 @@ show ntp associations 에서 * 표시가 동기화한 서버입니다. show ntp 
 
 ## syslog | 장비 로그 심각도 | syslog severity 로그 심각도 레벨
 숫자가 작을수록 심각합니다. 0 emergencies, 1 alerts, 2 critical, 3 errors, 4 warnings, 5 notifications, 6 informational, 7 debugging.
-logging trap warnings 는 0부터 4까지 보냅니다. 인터페이스 LINK-3-UPDOWN 은 3, OSPF-5-ADJCHG 와 LINEPROTO-5-UPDOWN 은 5 라서 이웃 변화를 받으려면 5 까지 보내야 합니다.
+logging trap warnings 는 0부터 4까지 보냅니다. 인터페이스 LINK-3-UPDOWN 은 3, OSPF-5-ADJCHG 와 LINEPROTO-5-UPDOWN 은 5 라서 이웃이 끊긴 로그는 서버로 오지 않습니다. 받으려면 logging trap notifications(5)까지 보냅니다.
 
 ## ssh-fail | 장비에 SSH 접속이 안 됨 | ssh 접속불가 vty rsa 로그인
 확인 순서: ping, TCP 22 도달, 장비의 RSA 키(crypto key generate rsa), ip ssh version 2, line vty 의 transport input ssh 와 access-class, 로그인 방식(login local 또는 AAA).

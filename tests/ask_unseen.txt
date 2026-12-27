@@ -1,0 +1,128 @@
+# 검색을 다듬은 뒤에 새로 낸 문제. 첫 측정값을 docs/VERIFICATION.md 에 적음
+bgp 세션 살아있는지 어떻게 봐 | q-bgp bgp-idle b-bgpstate
+비지피 네이버 상태 보는거 뭐였지 | q-bgp b-bgpstate
+clear ip bgp 하면 끊겨? | q-bgp r-softreset
+ospf 네이버 확인 커맨드 | q-ospf
+show ip ospf neighbor 뭐 봐야돼 | q-ospf b-ospfstate
+라우터 아이디 바꿨는데 적용이 안돼 ospf | q-ospf b-ospf
+기본 게이트웨이 잡는 명령 l2 스위치 | q-route
+특정 대역만 저쪽으로 보내는 정적 라우팅 한 줄 | q-route
+vlan 20 만들어서 포트에 넣고 싶어 | q-vlan c-vlan
+allowed vlan add 안 쓰면 어떻게 돼 | q-vlan trunk-vlan
+rapid-pvst 켜는 명령 | q-stp rapid-pvst
+포트 두 개 묶는 명령 시스코 | q-channel c-channel etherchannel
+show standby brief 보는 법 | q-fhrp
+웹서버로 443만 허용하는 acl 예시 | q-acl c-acl
+사설 ip를 공인으로 나가게 하는 명령 | q-nat c-pat nat-config
+헬퍼 어드레스 넣는 법 | q-dhcp c-dhcp
+에러 있는 포트만 골라 보기 | q-intf ts-errcount
+사용자 pc가 어느 스위치에 붙어있는지 찾고 싶어 | q-mac
+스위치 모델명이랑 버전 확인 | q-basic
+grep 처럼 출력 걸러내는 거 | q-filter
+로그 버퍼 크기 늘리기 | q-ntplog
+텔넷 막고 ssh만 허용 | q-mgmt ios-ssh-setup ios-harden
+음성 트래픽 우선순위 주는 명령 | q-qos c-qos
+encaps는 느는데 decaps가 0이야 | q-ipsec ipsec-p2
+터널 인터페이스 만드는 명령 | q-tunnel c-gre
+vrf 안에서 트레이스 찍기 | q-vrf
+누가 멀티캐스트 받고 있는지 확인 | q-mcast
+회선 감시해서 자동으로 경로 바꾸는 설정 | c-float ipsla q-ipsla
+스티키 맥 지우기 | q-l2sec port-security
+인증 안 된 포트 임시로 열어주기 802.1x | q-dot1x
+파워 모듈 상태 확인 | q-hw ios-env
+플래시에 올린 이미지 md5 확인 | q-os t-copy cn-import
+작업하다 잘못되면 자동으로 원복되게 하는 명령 | q-archive recovery config-rollback
+스택 멤버 번호 바꾸기 | q-stack
+트래픽 제일 많이 쓰는 ip 찾는 명령 | q-netflow netflow
+카메라 전원만 재시작 | q-poe ts-cctv
+nexus에서 핑 칠 때 관리망으로 | q-nx c-nxl3
+넥서스 vpc 컨시스턴시 확인 | q-nxvpc vpc-consist
+nve peer가 안 보여 | q-nxvxlan vxlan-trouble
+nexus 설정 되돌리기 | nxos-checkpoint q-nx
+apic에서 단말 위치 찾기 | q-aci
+asa에서 특정 ip 세션 지우기 | q-asa
+asa 규칙 중간에 넣기 | q-asaconf
+anyconnect 접속자 강제로 끊기 | q-asavpn
+asa 수동으로 넘기는 명령 | q-asaha
+ftd 콘솔에서 asa 명령어 쓰려면 | q-ftd
+ise 서비스 재시작 | q-ise
+sdwan 터널 상태 확인 | q-sdwan sdwan-trouble
+juniper에서 설정 저장 어떻게 해 | q-junos junos-commit
+주니퍼 인터페이스 ip 넣기 | q-junos c-junos
+srx 세션 확인 | q-srx
+주니퍼 스위치 스택 확인 | q-junossw
+화웨이에서 설정 저장 | q-huawei
+화웨이 포트 묶기 | q-huaweiconf
+display 명령어 종류 | q-huawei q-h3c huawei
+아리스타 설정 되돌리기 타이머 | q-arista
+아루바 스위치 태그드 언태그드 뜻 | q-aruba-s
+포티게이트 패킷 떠보는 명령 | q-fgt fgt-flow
+포티게이트에서 객체 만드는 cli | q-fgtconf
+포티 ha 수동 절체 | q-fgtvpnha fgt-ha
+팔로알토에서 이 트래픽 어느 룰에 걸리는지 | q-pan pan-policy
+체크포인트 드롭 로그 실시간으로 | q-cp checkpoint
+서버 하나만 로드밸런서에서 빼기 | q-l4
+본사 지점 gre로 연결하는 설정 | c-gre
+영업팀 인터넷만 두번째 회선으로 | c-pbr pbr
+static을 ospf로 뿌리기 | c-redist
+kt lg 두 회선 bgp | c-bgp2 bgp-loadshare
+ipv6 듀얼스택 설정 | c-v6 b-dual
+dhcp로 전화기 서버 주소 알려주기 | c-dhcp b-dhcpopt
+무선 ssid 새로 하나 추가 9800 | c-wlc
+재택 vpn 새로 구성 asa | c-asavpn
+우분투 ip 고정 | c-linuxnet lin-net
+윈도우 서버에 라우팅 추가 | c-winnet win-multinic q-win
+웹서버 앞에 nginx 두고 https | c-nginx
+자체 서명 말고 사내 인증서 배포 | c-ca
+as넘버가 뭔데 | b-bgp b-as
+ospf 에어리어 왜 나눠 | b-ospf ospf-area
+exstart가 뭔 상태야 | b-ospfstate ospf-exstart
+라우팅 프로토콜 뭐 써야돼 우리 회사 | b-igpcmp b-routing
+스위치 켜면 30초 있다가 통신되는 이유 | b-stpstate
+리셋 패킷이 왜 와 | b-tcphand
+crc가 뭐야 | b-frame ts-errcount duplex
+라우팅 테이블이랑 실제 포워딩이 다를 수 있어? | b-cef
+회선 두 개인데 왜 하나만 써 ecmp | b-ecmp etherchannel-lb
+l4 스위치랑 l7 차이 | b-lb b-l2l3
+링크로컬 주소가 뭐야 ipv6 | b-ipv6nd b-ipv6addr
+스토리지 존 설정이 뭐하는거야 | b-san mds-zone
+sha256이 암호화야? | b-crypto
+/22는 호스트 몇개 | b-subnettable
+40km짜리 광모듈 이름 | b-optic
+패킷로스 몇 퍼센트까지 괜찮아 | b-perf
+한쪽만 full로 고정하면 | b-autoneg duplex
+메일 포트 587이랑 25 차이 | b-mail
+도메인 컨트롤러랑 통신하려면 무슨 포트 | b-ldap
+vrrp랑 hsrp 전환 시간 | b-fhrpwhat ts-failslow fhrp-diff
+0050.56으로 시작하는 맥은 뭐야 | b-l2addr
+리눅스에서 열린 포트 확인 | q-lin lin-port
+어떤 프로세스가 80포트 쓰는지 윈도우 | q-win win-port
+서버 인증서 언제 만료되는지 명령으로 | q-openssl
+와이어샤크에서 특정 ip만 보기 | q-wireshark
+esxi에서 점보프레임 테스트 | q-vmware
+ubuntu 방화벽에 8443 허용 | lin-fw
+로그가 디스크 다 먹었어 리눅스 | lin-log lin-disk
+오프라인 서버에 pip 설치 | lin-offline
+하드 하나 빨간불 들어왔어 서버 | srv-raid
+ilo로 서버 전원 켜기 | srv-bmc
+랙 하나에 몇 암페어까지 써도 돼 | dc-power
+서버실이 30도야 괜찮아? | dc-cool
+무거운 장비는 랙 어디에 | dc-rack
+정전 작업 있는데 뭐부터 꺼야 해 | dc-shutdown
+내부망에 windows update 못하는데 | win-update cn-basic
+usb로 이미지 가지고 들어가려면 | cn-import
+오늘 밤 스위치 교체 작업인데 순서 알려줘 | ops-change f-swreplace
+월간 점검 때 뭐 봐야해 | ops-inspect
+페이지는 열리는데 로그인하면 멈춰 | ts-pingweb vti-mtu ts-webgui
+은행 사이트만 안 열린대 | ts-onesite
+집에서 vpn 했는데 공유폴더가 안 열려 | ts-vpnnoin
+방금 방화벽 교체했는데 공인 ip 몇 개가 안 돼 | ts-afterswap
+스위치 부팅하다가 switch: 만 나와 | ts-noboot
+새 노트북에서 옛날 스위치 ssh가 안 돼 | ts-sshold
+신규 접속만 안 되고 기존 연결은 돼 | ts-tablefull
+ttl expired in transit | ts-routeloop
+회사 와이파이 잡히는데 웹이 안 떠 | ts-wifinonet
+teams 화면이 자꾸 멈춰 | ts-meeting
+오전 9시마다 느려 | ts-peak
+광케이블 꽂았는데 링크가 안 떠 | ts-portdown nxos-port read-light
+룰 추가했는데 여전히 막혀 | ts-fwpolicy

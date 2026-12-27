@@ -94,13 +94,35 @@ async def main():
         await step("한글(EUC-KR) 문서 올리고 바로 찾기", doc)
         await step("지식 내보내기 → 지우기 → 가져오기", move)
 
-        async def ask():
+        by_model = lambda q: pg.evaluate("q=>{aiAsk(q,true)}", q)      # 카드로 답하지 않고 모델에게 바로 묻기
+
+        async def card():
             await pg.evaluate("go('map')")
             await pg.click("#asstB")
             await pg.wait_for_selector(".ai-i button")
             await shot("asst_empty")
-            await pg.fill("#aiQ", "OSPF 네이버가 EXSTART에서 멈추는 원인을 알려줘")
+            await pg.fill("#aiQ", "BGP 명령어 알려줘")
             await pg.keyboard.press("Enter")
+            await pg.wait_for_selector(".ai-a footer", timeout=20000)
+            t = await pg.text_content(".ai-a")
+            assert "BGP 명령어 모음" in t and "이웃 상태" in t and await pg.locator(".ai-cr").count() >= 7 and "router bgp 65010" in await pg.text_content(".ai-a > .ai-pre"), t[:300]
+            assert " :: " not in t and "```" not in t and "함께 볼 카드" in t
+            top = await pg.evaluate("document.querySelector('#aiB .ai-a').getBoundingClientRect().top-document.querySelector('#aiB').getBoundingClientRect().top")
+            assert 0 <= top < 120, top      # 긴 카드도 첫 줄부터 보임
+            await shot("asst_card")
+            await pg.click(".ai-cr .ai-cmd")
+            assert await pg.evaluate("navigator.clipboard.readText()") == "show ip bgp summary"
+            await pg.locator("#aiB .ai-s summary").first.click()
+            assert await pg.locator("#aiB .ai-s[open] .ai-md").count() == 1
+            await shot("asst_card2")
+            await pg.click(".ai-a [data-ail]")
+            await pg.locator(".ai-a footer").nth(1).wait_for(timeout=20000)
+            assert "모델" not in (await pg.locator(".ai-a").nth(1).text_content())[:20] and await pg.locator(".ai-a").nth(1).locator(".ai-ref").count()
+            await pg.click("#aiNew")
+        await step("카드로 바로 답하기 · 명령 복사 · 함께 볼 카드 · AI 에게 풀어 달라고 하기", card)
+
+        async def ask():
+            await by_model("OSPF 네이버가 EXSTART에서 멈추는 원인을 알려줘")
             await pg.wait_for_selector(".ai-a footer", timeout=20000)
             assert await pg.locator(".ai-ref").count() == 1
             assert "203.0.113.77" in await pg.text_content(".ai-n")
@@ -162,8 +184,7 @@ async def main():
         async def tabs():
             await pg.click("#aiNew")
             n0 = await pg.locator(".ai-t").count()
-            await pg.fill("#aiQ", "OSPF EXSTART 원인 <img src=x onerror=window.__x=1>")
-            await pg.click("#aiGo")
+            await by_model("OSPF EXSTART 원인 <img src=x onerror=window.__x=1>")
             await pg.wait_for_selector("#aiGo:text-is('멈추기')")
             await pg.click("#aiNew")      # 답하는 도중 새 대화를 눌러도
             assert await pg.locator(".ai-t").count() == n0 + 1 and await pg.locator(".ai-i button").count()
@@ -239,8 +260,7 @@ async def main():
 
         async def longer():
             await pg.click("#aiNew")
-            await pg.fill("#aiQ", "OSPF EXSTART 원인")
-            await pg.keyboard.press("Enter")
+            await by_model("OSPF EXSTART 원인")
             await pg.locator("#aiB [data-ail]").click(timeout=20000)
             await pg.wait_for_selector(".ai-u:has-text('(더 자세히)')")
             await pg.locator(".ai-a footer").nth(1).wait_for(timeout=20000)
@@ -261,6 +281,38 @@ async def main():
         await step("AI 창 너비: 끌기 · 기억 · 방향키 · 두 번 클릭", width)
         await step("더 자세히 · 시간 나눠 보기", longer)
         await step("속도 재기 → 모델 바꾸기", speed)
+
+        async def nomodel():
+            await pg.evaluate("aiToggle(false);AG.tab='asst';go('agent')")
+            await pg.wait_for_selector("#aiMd")
+            await pg.fill("#aiMd", "")
+            await pg.click("#aiSv")
+            await pg.wait_for_selector("text=켜짐 · 모델 없음")
+            await shot("asst_admin2")
+            await pg.click("#asstB")
+            await pg.click("#aiNew")
+            assert "모델 없이" in await pg.text_content("#aiS")
+            await pg.fill("#aiQ", "장비가 좀 이상한데 케이블 문제인지 설정 문제인지")
+            await pg.keyboard.press("Enter")
+            await pg.wait_for_selector("text=딱 맞는 카드를 고르지 못했습니다", timeout=20000)
+            assert await pg.locator(".ai-a .ai-s").count() >= 3 and await pg.locator("[data-ail]").count() == 0
+            await shot("asst_choose")
+            await pg.evaluate("aiToggle(false);agAsst()")
+            await pg.wait_for_selector("#aiMd")
+            await pg.fill("#aiMd", "qwen3.5:4b")
+            await pg.fill("#aiEm", "bge-m3")
+            await pg.click("#aiSv")
+            await pg.wait_for_timeout(1500)
+            for _ in range(60):
+                if (await pg.evaluate("api('assist/config').then(c=>c.semantic)"))["rows"]:
+                    break
+                await pg.wait_for_timeout(500)
+            await pg.evaluate("agAsst()")
+            await pg.wait_for_selector("text=뜻으로 찾기가 켜져 있습니다")
+            await pg.fill("#aiEm", "")
+            await pg.click("#aiSv")
+            await pg.wait_for_timeout(600)
+        await step("모델 없이 쓰기 → 후보 고르기 · 뜻으로 찾기 켜고 끄기", nomodel)
 
         async def screen():
             await pg.evaluate("aiToggle(false);go('inventory')")
@@ -295,8 +347,7 @@ async def main():
             await shot("asst_lib")
             await pg.click("#asstB")
             await pg.click("#aiNew")
-            await pg.fill("#aiQ", "고장난 스택 스위치 교체할 때 우선순위는 언제 정해?")
-            await pg.keyboard.press("Enter")
+            await by_model("고장난 스택 스위치 교체할 때 우선순위는 언제 정해?")
             await pg.wait_for_selector(".ai-a footer", timeout=20000)
             href = await pg.get_attribute(".ai-s a[href*='/file']", "href")
             assert href and "lib/" in href

@@ -78,6 +78,69 @@ def toks(s: str) -> list[str]:
     return out
 
 
+# 같은 것을 부르는 여러 이름. 문서와 질문 양쪽을 한 이름으로 맞춰 '스패닝트리'로 물어도 stp 항목을 찾게 함
+_ALIAS = [(re.compile(r, re.I | re.A), c) for r, c in (
+    (r"스[패파]닝\s*트리|spanning[- ]tree", "stp"), (r"이더\s*채널|포트\s*채널|port-?channels?\b|\blag\b|eth-trunk|bridge-aggregation|link-aggregation|본딩|티밍|(?:포트|회선|링크|업링크|케이블|랜카드|두\s*개|두\s*줄|네\s*줄)\S*\s*(?:하나로\s*)?묶\w*", "etherchannel"),
+    (r"비[지쥐]피", "bgp"), (r"오스피에프|오에스피에프", "ospf"), (r"네이버(?=\s*(?:상태|관계|맺|가\s*안|안|확인|보|테이블|추가|설정))", "neighbor"), (r"조닝|\bzon(?:e|es|ing)\b|(?<![가-힣])존(?=\s|을|이|설정|추가|$)", "zoning"),
+    (r"리셋(?=\s*(?:패킷|이\s*와|신호))|tcp\s*reset", "rst"), (r"퍼센트|프로(?=\s*(?:까지|이상|이하|면))", "percent"), (r"우선순위|우선\s*처리|\bpriority\b", "priority"), (r"음성|\bvoice\b|보이스", "voice"),
+    (r"넥서스|\bnx-?os\b", "nexus"), (r"포트\s*시큐리티|포트\s*보안|port[- ]security", "portsec"), (r"(?<![가-힣])핑(?=[\s은는이을도만치]|$)", "ping"), (r"드[롭랍]|\bdrops?\b", "drop"),
+    (r"트렁크", "trunk"), (r"루프백", "loopback"), (r"바인딩", "binding"), (r"페일\s*오버|절체", "failover"), (r"멀티\s*캐스트", "multicast"), (r"브로드\s*캐스트", "broadcast"),
+    (r"넷플로우?", "netflow"), (r"스누핑", "snooping"), (r"재분배|redistribut\w*", "redist"), (r"디폴트\s*(?:라우트|라우팅|경로)|기본\s*경로|default\s*route", "defroute"),
+    (r"스태틱\s*(?:라우\w*|경로)|정적\s*(?:경로|라우\w*)|static\s*rout\w*", "staticroute"), (r"게이트\s*웨이", "gateway"), (r"브이피엔", "vpn"), (r"포티게이트|포티넷", "fortigate"),
+    (r"팔로\s*알토|palo\s*alto|\bpan-os\b", "paloalto"), (r"주니퍼|\bjunos\b", "juniper"), (r"화웨이", "huawei"), (r"아리스타", "arista"), (r"아루바", "aruba"), (r"체크\s*포인트|check\s*point", "checkpoint"),
+    (r"브로케이드", "brocade"), (r"윈도우즈?", "windows"), (r"리눅스", "linux"), (r"도커", "docker"), (r"와이어\s*샤크", "wireshark"), (r"브이[랜렌]", "vlan"), (r"맥(?=\s*(?:주소|어드레스|테이블))", "mac"),
+    (r"지터", "jitter"), (r"와이파이|wi-fi|무선\s*랜", "wifi"), (r"재부팅|리부팅|재시작|\breload\b|\breboot\b", "reboot"), (r"업그레이드|업데이트|\bupdates?\b", "upgrade"), (r"access-lists?\b|액세스\s*리스트|접근\s*제어\s*목록|에이클", "acl"),
+    (r"로드\s*밸런서|\bslb\b|l4\s*스위치", "loadbalancer"), (r"미러링|mirroring", "span"), (r"콘솔", "console"), (r"랜\s*케이블|랜선|케이블", "cable"), (r"포트\s*포워딩|port[- ]forward\w*", "portfwd"),
+    (r"핸드\s*[셰쉐]이크|handshake|3-?way", "handshake"), (r"스택", "stack"), (r"세션", "session"), (r"인증서|\bcert\b|certificates?\b", "cert"), (r"서브넷\s*마스크", "netmask"), (r"패스워드|비번|비밀번호", "password"),
+    (r"에러|오류|\berrors?\b", "error"), (r"서버\s*두\s*대|이중화|redundancy", "redundancy"), (r"네이버(?:십|쉽)|이웃|\bneighbors?\b", "neighbor"), (r"종료|셧다운|\bshutdown\b", "shutdown"), (r"허브\s*(?:앤|&|와|,)?\s*스포크", "hubspoke"),
+    (r"온\s*어\s*스틱|on\s*a\s*stick", "onastick"), (r"폐쇄망|내부망만|인터넷\s*(?:이|도)?\s*안\s*되는", "airgap"), (r"전산실|데이터\s*센터|\bidc\b|\bdc\b", "datacenter"), (r"멈[춰췄춤]|먹통|\bhang\b", "hang"),
+    (r"(?:스위치|장비|라우터|서버)\s*이름|호스트\s*네임|\bhostname\b", "hostname"), (r"라우터\s*(?:아이디|id)|router[- ]id", "routerid"), (r"에어리어|에리어", "area"), (r"헬퍼(?:\s*어드레스)?|릴레이|helper-address|\brelay\b", "relay"), (r"트레이스(?:\s*라우트|루트)?|tracert\b|traceroute", "traceroute"),
+    (r"컨시스턴시|consistency[\w-]*|일관성", "consistency"), (r"스티키", "sticky"), (r"언\s*태그드?|untagged", "untagged"), (r"태그드|\btagged\b", "tagged"), (r"패킷\s*로스|로스율|손실|\bloss\b", "loss"),
+    (r"되돌[리려]\w*|롤백|원복|원래대로|\brollback\b|\brevert\b", "rollback"), (r"지우[기는려]?|지워\w*|삭제\w*", "erase"), (r"교체\w*|바[꾸꿔꿨]\w*|변경\w*", "change"), (r"늘리[기는]|늘려\w*|확장|증설", "extend"),
+    (r"캡처|캡쳐|덤프|패킷\s*(?:떠|뜨)\w*|\bcapture\b", "capture"), (r"서버실|기계실", "datacenter"), (r"룰(?![가-힣]*렛)|정책|\bpolic(?:y|ies)\b", "policy"), (r"하드\s*디스크|하드(?=\s|$)|디스크|\bhdd\b", "disk"),
+    (r"암페어|전류|전력", "power"), (r"파워(?!쉘)|전원", "psu"), (r"막[혀혔힘히아]\w*|차단\w*", "blocked"), (r"노트북|컴퓨터|피시|\bpc\b", "pc"), (r"옛날|옛|오래된|구형|낡은", "old"), (r"접속자|사용자|유저|\busers?\b", "user"),
+    (r"프로세스|\bprocess(?:es)?\b", "process"), (r"버퍼|\bbuffers?\b", "buffer"), (r"터널|\btunnels?\b", "tunnel"), (r"느[려리린림]\w*|느렸\w*|\bslow\b", "slow"), (r"끊[기겨겼긴김어]\w*", "dropout"), (r"로그인|로그온|\blogin\b", "login"),
+    (r"라우팅|\brouting\b", "routing"), (r"속도|\bspeed\b", "speed"), (r"온도|뜨거\w*|더워\w*|과열", "temp"), (r"꽉\s*[차찼]\w*|가득\s*[차찼참]?\w*|\bfull\b", "full"), (r"복사|옮기\w*|옮겨\w*|전송|\bcopy\b", "copy"), (r"설치|\binstall\b", "install"),
+    (r"예비|백업\s*회선|세컨", "standbyline"), (r"통신사|\bisp\b", "isp"), (r"회선|\bwan\b", "wan"), (r"무선", "wifi"), (r"프린터|복합기", "printer"), (r"사이트|홈페이지|웹\s*페이지|웹", "web"),
+    # 뜻이 같은 풀이말과 이름
+    (r"비활성화|끄기|끄는|끄고|꺼야|꺼줘|꺼도|내리기", "shutdown"), (r"활성화|켜기|켜는|켜고|켜줘|켜려면|살리기|no\s+shutdown", "enable"), (r"시각|시간(?=\s*(?:이|을|설정|동기|맞|서버|틀|차이|안))", "time"),
+    (r"(?:버전|펌웨어|os|ios|이미지)\s*(?:을|를)?\s*올[리려]\w*|새\s*버전", "upgrade"), (r"\b(?:version|버전)\b|버전", "version"), (r"열어\w*|열기|열려면|(?<![가-힣])여는|개방|허용\w*|오픈|\bpermit\b|\ballow\w*", "allow"),
+    (r"등록|추가\w*|넣[기는어을]\w*|만들\w*|생성|새로|\badd\b|\bcreate\b", "add"), (r"초기화|\breset\b", "reset"), (r"차이\w*|다른\s*점|뭐가\s*달라\w*|달라[졌진]?\w*|비교|\bdiff\w*", "diff"), (r"소리|목소리|통화", "voice"),
+    (r"제한|\blimit\b", "limit"), (r"분리|나누\w*|나눠\w*|격리|쪼개\w*", "separate"), (r"잡아먹\w*|많이\s*쓰\w*|점유", "topuser"), (r"개수|갯수|몇\s*(?:대|개|명)|\bcount\b", "count"), (r"동시에|둘\s*다|양쪽", "both"),
+    (r"로컬\s*프리퍼런스|local[- ]pref\w*", "localpref"), (r"블로킹|\bblocking\b", "blocking"), (r"아이피", "ip"), (r"나스(?![가-힣])", "nas"), (r"구글\s*미트|웹엑스|webex|\bzoom\b|줌(?=\s|이|에)|팀즈|\bteams\b|화상\s*회의", "meeting"),
+    (r"센터(?![가-힣])", "datacenter"), (r"챙[겨기]\w*|준비물|가져가\w*", "prepare"), (r"지빅|\bgbic\b|광\s*모듈|트랜시버|\btransceiver\b|\bsfp\b", "sfp"), (r"만료\w*|언제까지", "expire"), (r"파드|포드|\bpods?\b", "pod"),
+    (r"우분투|ubuntu|centos|로키|\brocky\b|\brhel\b|레드햇|데비안", "linux"), (r"직접\s*지정|수동으로|수동|고정", "fixed"), (r"임대|나간\s*ip|\blease\b", "lease"), (r"재택|집에서|원격\s*근무", "remotework"), (r"지점|지사|\bbranch\b", "branch"),
+    (r"마스터|\bmaster\b", "active"), (r"자리(?=\s|에|가)|(?<![가-힣])위치", "location"), (r"옆\s*장비|연결된\s*장비|상대\s*장비|어느\s*장비|어떤\s*장비|이웃\s*장비", "neighbor"), (r"에어컨|항온항습기|냉방", "cooling"), (r"정전", "blackout"),
+    (r"전임자|인수인계|인계", "handover"), (r"자동\s*(?:으로)?\s*(?:시작|실행)", "autostart"), (r"강제\s*(?:로|종료)?", "force"), (r"이전\s*설정|직전\s*설정|예전\s*설정", "rollback"), (r"테이블|\btable\b", "table"), (r"어제|오늘", " "))]
+
+
+def _alias(s: str, keep: bool) -> str:
+    for rx, c in _ALIAS:
+        s = rx.sub((lambda m, c=c: f"{m[0]} {c} ") if keep else f" {c} ", s)
+    return s
+
+
+_JOSA = re.compile(r"(?<=[가-힣]{2})(?:끼리는|끼리|에서는|에서도|으로는|에게서|이라는|에서|으로|한테|에게|까지|부터|마다|처럼|보다|이랑|하고|이나|라는|이란|에는|에도|은|는|이|가|을|를|에|로|와|과|랑|도|만|의|란|나)(?![가-힣])")
+_VERBEND = re.compile(r"(?<![가-힣])(?:보는|보려면|보고|찾는|쓰는|쓰고|하는|되는|만드는|만들기|만들려면|넣는|넣기|넣어|치는|열기|여는|거는|걸기|푸는|바꾸는|바꾸기|추가하는|있는|있나|없는|나오는|나와|나옴|싶은|싶어|했는데|했더니|됐는데|되는데|안돼|안됨|안되|돼|됨|해|어디부터|뭐부터|봐야|어디|언제|누가|왜|뭐|뭐가|어느|얼마나|이게|그게|이런|저런|주로|보통|그냥|갑자기|아예|전혀|너무|자주|모두|전부|다|잘|못|안|내|우리|저희|거|것|건|게|때|수|줘|주세요|돼요|해요|하나요|되나요|인가요|인가|일까|할까|합니까|됩니까|습니다)(?![가-힣])")
+
+
+def _bare(s: str) -> str:
+    """조사와 흔한 풀이말을 뗌. '스위치에서' 의 '치에' 같은 조각이 엉뚱한 카드와 맞지 않게"""
+    return _JOSA.sub("", _VERBEND.sub(" ", s))
+
+
+def dtoks(s: str) -> list[str]:
+    """문서 쪽: 원래 말과 대표 이름을 함께"""
+    s = str(s or "")
+    return toks(_bare(_alias(s, True))) if len(s) < 20_000 else toks(s)
+
+
+def qtoks(s: str) -> list[str]:
+    """질문 쪽: 대표 이름으로 바꿔서"""
+    s = _alias(str(s or ""), False)
+    return toks(_bare(s)) or toks(s)
+
+
 # ---------------------------------------------------------------- 현장 용어
 def _parse_gloss(txt: str) -> list[tuple[str, str]]:
     out = []
@@ -155,34 +218,116 @@ def _ref(s: str) -> dict:
     return {"t": f"{d['vendor']} {d['product']} · {d['title']} {pg}", "u": d["url"], "q": f"{d['vendor']} {d['product']} {d['title']}"}
 
 
-VENDOR = [("fortinet", r"포티|forti"), ("paloalto", r"팔로|palo|pan-?os|파노라마|panorama"), ("juniper", r"주니퍼|juniper|junos"), ("aruba", r"아루바|aruba"),
+VENDOR = [("fortinet", r"포티|forti"), ("paloalto", r"팔로|palo|pan-?os|파노라마|panorama"), ("juniper", r"주니퍼|juniper|junos|\bsrx\b"), ("aruba", r"아루바|aruba|procurve|프로커브|aos-s"),
           ("aws", r"\baws\b|\bec2\b|아마존"), ("windows", r"윈도우|windows|active directory|\bad\b|\bgpo\b|그룹 ?정책|도메인 (?:로그인|컨트롤러)|\brdp\b|원격 ?데스크톱"),
-          ("linux", r"리눅스|linux|우분투|ubuntu|rhel|rocky|centos|systemctl|nmcli"), ("nexus", r"nexus|넥서스|nx-?os"), ("asa", r"\basa\b|아사"), ("ftd", r"\bftd\b|\bfmc\b|firepower|파이어파워"),
-          ("aci", r"\baci\b|\bapic\b"), ("ise", r"\bise\b"), ("vmware", r"vmware|vsphere|esxi?\b|vcenter|vsan|\bnsx\b|브이엠웨어|브이센터"), ("wlc", r"\bwlc\b|\b9800\b|무선 ?컨트롤러"), ("sdwan", r"sd-?wan"),
+          ("linux", r"리눅스|linux|우분투|ubuntu|rhel|rocky|centos|systemctl|nmcli|netplan"), ("nexus", r"nexus|넥서스|nx-?os"), ("asa", r"\basa\b|아사(?![가-힣])|anyconnect|애니커넥트|secure client"), ("ftd", r"\bftd\b|\bfmc\b|firepower|파이어파워"),
+          ("aci", r"\baci\b|\bapic\b"), ("ise", r"\bise\b"), ("vmware", r"vmware|vsphere|esxi?\b|esxcli|vcenter|vsan|\bnsx\b|브이엠웨어|브이센터"), ("wlc", r"\bwlc\b|\b9800\b|무선 ?컨트롤러"), ("sdwan", r"sd-?wan"),
           ("veeam", r"veeam|\b빔\b"), ("piolink", r"파이오링크|piolink|pas-?k"), ("ubiquoss", r"유비쿼스|ubiquoss"), ("dasan", r"다산|dasan"), ("secui", r"시큐아이|secui|bluemax|블루맥스"),
           ("ahnlab", r"안랩|ahnlab|trusguard|트러스가드"), ("wins", r"윈스|sniper"), ("genian", r"지니안|genian"), ("arista", r"아리스타|arista"), ("extreme", r"익스트림|extreme|exos"), ("meraki", r"머라키|meraki"),
           ("iosxr", r"ios[ -]?xr|asr ?9"), ("checkpoint", r"체크포인트|check ?point"), ("huawei", r"화웨이|huawei"), ("ruckus", r"루커스|ruckus"), ("a10", r"\ba10\b"), ("netscaler", r"netscaler|넷스케일러|citrix|시트릭스"),
-          ("alteon", r"알테온|alteon"), ("f5", r"\bf5\b|big-?ip"), ("cucm", r"cucm|콜매니저|callmanager"), ("ucs", r"\bucs\b"), ("nutanix", r"nutanix|뉴타닉스"), ("proxmox", r"proxmox|프록스목스"), ("netapp", r"netapp|넷앱|ontap"),
+          ("alteon", r"알테온|alteon"), ("f5", r"\bf5\b|big-?ip"), ("cucm", r"cucm|콜매니저|callmanager"), ("ucs", r"\bucs\b"), ("h3c", r"\bh3c\b|comware"), ("brocade", r"브로케이드|brocade"), ("mds", r"\bmds\b"), ("korea", r"국산"), ("haproxy", r"haproxy|keepalived"), ("nginx", r"nginx"), ("iosxe-wlc", r"\bwlc\b"), ("nutanix", r"nutanix|뉴타닉스"), ("proxmox", r"proxmox|프록스목스"), ("netapp", r"netapp|넷앱|ontap"),
           ("gcp", r"\bgcp\b|구글 ?클라우드|google cloud"), ("azure", r"azure|애저"), ("ncloud", r"ncloud|네이버 ?클라우드"), ("ktcloud", r"kt ?cloud|nhn ?cloud|kt ?클라우드"), ("zabbix", r"zabbix|자빅스"), ("docker", r"docker|도커"), ("k8s", r"kubernetes|쿠버|k8s|kubectl")]
-_VRX = [(v, re.compile("(?i)" + r)) for v, r in VENDOR]
-OTHER = {v for v, _ in VENDOR} - {"nexus", "asa", "ftd", "aci", "ise", "vmware", "wlc", "sdwan", "iosxr", "cucm", "ucs"}      # 이름을 대지 않으면 Cisco · 일반 지식을 먼저
+_VRX = [(v, re.compile("(?ia)" + r)) for v, r in VENDOR]      # a: "asa에서" 처럼 조사가 붙어도 낱말 끝으로 봄
+OTHER = {v for v, _ in VENDOR} - {"nexus", "asa", "ftd", "aci", "ise", "vmware", "wlc", "sdwan", "iosxr", "cucm", "ucs", "mds", "haproxy", "nginx", "iosxe-wlc"}      # 이름을 대지 않으면 Cisco · 일반 지식을 먼저
 
 
 # 묻는 뜻에 맞는 항목을 먼저: 증상 → 장애 항목, 설정 예시 → c-, 뜻과 차이 → b-
-ASK_SYM = re.compile(r"안\s*(붙|돼|되|된|됨|올라|뜨|맺|보|열|나와|넘어|잡|먹|켜)|못\s|끊|멈|막혀|막힘|느려|느린|실패|에러|오류|장애|죽|다운|높아|이상해")
-ASK_CFG = re.compile(r"예시|설정\s*(명령|방법|하는|해\s*줘|법)|명령어|템플릿|세팅")
+ASK_SYM = re.compile(r"안\s*(붙|돼|되|된|될|됨|올라|뜨|맺|보|열|나와|넘어|잡|먹|켜)|못\s|끊|멈|막혀|막힘|느려|느린|실패|에러|오류|장애|죽|다운|높아|이상해")
+ASK_CFG = re.compile(r"예시|예제|샘플|설정\s*(명령|방법|하는|하기|해|법|좀|어떻게|$)|명령어|템플릿|세팅|구성\s*(방법|하는|하기|$)|만드는\s*법|만들기|만들려면|넣는\s*법|추가하는|구축")
+ASK_CMD = re.compile(r"명령|커맨드|커멘드|cli\b|치는\s*거|입력하|\bshow\b|\bdisplay\b", re.I)
 ASK_WHAT = re.compile(r"뭐야|뭐지|뭔가|무엇|뜻|차이|원리|설명|개념|왜\s*(써|쓰|나눠|필요)|달라")
+
+
+# 무엇을 묻든 붙는 말. 이 말이 많이 든 항목이 정작 물어본 주제(BGP, NAT …)를 이기지 못하게 뺌
+GENERIC = re.compile(r"명령어|명령|커맨드|커멘드|설정\s*(?:값|법|하는|하기|해\s*줘)?|셋팅|세팅|구성|방법|예시|예제|샘플|알려\s*(?:줘|주세요|달라|줄래)?|보여\s*(?:줘|주세요)?|가르쳐\s*줘?|설명\s*(?:해\s*(?:줘|주세요)?)?|"
+                     r"정리\s*(?:해\s*줘)?|모음|목록|리스트|종류|어떻게|어케|하는\s*(?:법|거)|사용법|쓰는\s*법|보는\s*(?:법|방법)|에\s*대해서?|에\s*관해서?|관련|이란|란\s|이?\s*뭐야|이?\s*뭐지|이?\s*뭔가요?|이?\s*무엇|확인|기본|자세히|간단히|간단하게|쉽게|"
+                     r"시스코|\b(?:cisco|commands?|cmd|cli|config|configuration|configure|show|example|how|what|the|is|to|ios|ios-?xe|catalyst)\b", re.I)
+
+
+NOISE = re.compile(r"(?<![A-Za-z0-9_.-])(?:run|int|conf|or|and|in|of|on|a|an|my|vs|pc|ip(?=\s*(?:설정|주소)))(?![A-Za-z0-9_.-])|하는데|하려면|하고\s*싶\S*|해야\s*(?:해|돼|하나|되나)\S*|있어\S*|같은|좀|계속|자꾸", re.I)
+
+
+def core(q: str) -> str:
+    """묻는 말을 뺀 주제. 남는 것이 없으면 원래 질문"""
+    c = NOISE.sub(" ", GENERIC.sub(" ", q))
+    return c if qtoks(c) else q
+
+
+# 제조사 이름은 따로 견주므로(mk) 주제에서 뺌. 이름만 물었으면 그대로 둠
+VNAME = set("esxi vmware vsphere fortigate fortinet 포티 paloalto palo alto 팔로 알토 juniper aruba huawei arista nexus asa ftd windows linux checkpoint brocade extreme cisco h3c 우분투 분투 우분 ubuntu 시스 스코 익스 스트 트림 윈도 도우 리눅 눅스".split())
+
+
+def subject(q: str) -> set:
+    t = set(qtoks(core(q)))
+    return (t - VNAME) or t
+
+
+def about(title: str) -> frozenset:
+    """카드가 무엇에 관한 것인지: '설정 예시: X' 는 X, 'BGP 란: 하는 일' 은 BGP"""
+    t = re.sub(r"^(?:설정 예시|로그):\s*", "", title)
+    return frozenset(subject(re.sub(r"\([^)]*\)", " ", t).split(":")[0]))
 
 
 def _want(i: str, ask: str) -> float:
     c = i[:2] if i[1:2] == "-" else ""
+    if ask == "cmd":
+        return 1.45 if c == "q-" else 1.15 if c in ("c-", "a-") else 0.8 if c == "b-" else 1.0
     if ask == "sym":
-        return 0.7 if c in ("b-", "c-", "a-") else 0.85 if c in ("d-", "h-") else 1.0
+        return 0.55 if c in ("c-", "a-", "q-") else 0.7 if c == "b-" else 0.85 if c in ("d-", "h-") else 1.0
     if ask == "cfg":
-        return 1.25 if c in ("c-", "a-") else 0.85 if c == "b-" else 1.0
+        return 1.3 if c in ("c-", "a-") else 1.05 if c == "q-" else 0.8 if c == "b-" else 1.0
     if ask == "what":
-        return 1.2 if c == "b-" else 0.75 if c == "c-" else 1.0
-    return 0.9 if c in ("b-", "c-") else 1.0
+        return 1.25 if c == "b-" else 0.7 if c in ("c-", "q-") else 1.0
+    return 0.92 if c in ("b-", "c-", "q-") else 1.0
+
+
+# ---------------------------------------------------------------- 지식 카드 → 읽기 좋은 글 (모델을 거치지 않고 그대로 보여 줄 때)
+_VERB = r"(?:permit|deny|show|display|debug|undebug|clear|reset|diagnose|execute|get|test|ip|ipv6|no|switchport|spanning-tree|channel-group|standby|vrrp|neighbor|network|router|interface|vlan|aaa|snmp-server|logging|ntp|crypto|service-policy|copy|write|reload|install|request|set|commit|rollback|esxcli|vim-cmd|kubectl|docker|systemctl|journalctl|nmcli|firewall-cmd|openssl|ping|traceroute|tracert|nslookup|dig|netstat|ipconfig|gpupdate|gpresult|dcdiag|repadmin|w32tm|chkdsk|sfc|tcpdump|iperf3|packet-tracer|capture|failover)"
+_INLINE = re.compile(r"(?<![\w`./\-])(" + _VERB + r"(?: [A-Za-z0-9<][^\s가-힣,()`]*(?:<[^<>]{1,24}>)?){1,9})(?=[\s,.()]|$)")
+_ROWS = re.compile(r"^(.*?\S) :: (.*)$")
+
+
+def _code(ln: str) -> bool:
+    """명령이나 설정 줄인가. 한글은 <바꿀 값> 과 따옴표 안에만 있을 수 있음"""
+    a = ln.split(" :: ")[0]
+    return bool(a.strip()) and not _HAN.search(re.sub(r"<[^<>]*>|\"[^\"]*\"", "", a)) and not re.fullmatch(r"[A-Z][^=]*:|[A-Z][A-Za-z ,/]*", a.strip())
+
+
+def _say(ln: str) -> str:
+    ln = _INLINE.sub(lambda m: "`" + m[1].rstrip(".") + "`" + ("." if m[1].endswith(".") else ""), ln)
+    return re.sub(r"^(\s*(?:- |\d+[.)] )?)([가-힣A-Za-z0-9][^:`.?!]{0,28}): (?=\S)", r"\1**\2:** ", ln, count=1)
+
+
+def article(text: str) -> str:
+    """명령 줄은 '`명령` :: 설명' 또는 코드 묶음으로, 짧은 줄은 소제목으로"""
+    L, out, i = [x.rstrip() for x in text.split("\n") if x.strip()], [], 0
+    lst = lambda x: re.match(r"\s*(?:- |\d+[.)] )", x)
+    while i < len(L):
+        ln = L[i]
+        if _code(ln) and not (lst(ln) and not (i and _code(L[i - 1]))):
+            j = i
+            while j < len(L) and _code(L[j]):
+                j += 1
+            g, i = L[i:j], j
+            ann = [m for m in map(_ROWS.match, g) if m]
+            if ann and (len(ann) * 2 >= len(g) or (len(ann) * 4 >= len(g) and not any(x[0] == " " for x in g))):
+                out += [f"`{m[1].strip()}` :: {m[2]}" if (m := _ROWS.match(x)) else f"`{x.strip()}` :: " for x in g]
+            else:      # 설정은 통째로 복사할 수 있게 한 묶음으로 두고, 줄 설명은 아래에 따로
+                out += ["```", *(x.split(" :: ")[0].rstrip() for x in g), "```", *(f"- `{m[1].strip()}`: {m[2]}" for m in ann)]
+            continue
+        nx = L[i + 1] if i + 1 < len(L) else ""
+        if nx and len(ln) <= 46 and not lst(ln) and not re.search(r"[.다요]$", ln) and " :: " not in ln and (_code(nx) or lst(nx)) and ": " not in ln:
+            out.append("### " + ln.rstrip(":"))
+        elif m := _ROWS.match(ln):
+            out.append(f"- {_say(m[1])}: {m[2]}")
+        else:
+            out.append(_say(ln))
+        i += 1
+    return "\n".join(out)
+
+
+PREFIX = {"vs-": "vmware", "vsan-": "vmware", "nsx-": "vmware", "vs9-": "vmware", "fgt-": "fortinet", "pan-": "paloalto", "win-": "windows", "lin-": "linux", "aws-": "aws", "aci-": "aci", "ise-": "ise", "wlc-": "wlc", "nxos-": "nexus", "vpc-": "nexus",
+          "junos-": "juniper", "aruba-": "aruba", "k8s-": "k8s", "docker-": "docker", "ftd-": "ftd", "sdwan-": "sdwan"}
 
 
 def makers(s: str) -> set:
@@ -197,7 +342,7 @@ def _base() -> list[dict]:
         for ln in f.read_text(encoding="utf-8").splitlines():
             if ln.startswith("## "):
                 i, t, k, src = (x.strip() for x in (ln[3:].split("|") + ["", "", ""])[:4])
-                cur = {"id": "base:" + i, "kind": "base", "title": t, "keys": k, "text": "", "ref": _ref(src) if src else {}, "mk": makers(t)}
+                cur = {"id": "base:" + i, "kind": "base", "title": t, "keys": k, "text": "", "ref": _ref(src) if src else {}, "mk": makers(t) | {v for p, v in PREFIX.items() if i.startswith(p)}}
                 out[i] = cur
             elif cur is not None:
                 cur["text"] += ln + "\n"
@@ -288,6 +433,28 @@ def _cfg_chunks(name: str, body: str) -> list[tuple[str, str]]:
     return [(h[:80], t[:CHUNK * 2]) for h, t in out]
 
 
+P_BASE, P_PREC, P_TIT, P_ALIKE = 0.65, 0.35, 0.2, 1.6
+
+
+def _examples() -> list[tuple[str, list[str]]]:
+    """질문 예시 (asks.txt): '이렇게 물으면 이 카드'. 카드 본문에 없는 말투로 물어도 찾게 함"""
+    p = KDIR / "asks.txt"
+    out = []
+    for ln in p.read_text(encoding="utf-8").splitlines() if p.exists() else []:
+        if ln.strip() and ln[0] != "#" and "|" in ln:
+            a, b = ln.rsplit("|", 1)
+            out += [(x.strip(), b.split()) for x in a.split(" / ") if x.strip()]
+    return out
+
+
+def kd_fit(it: dict, mk: set, ask: str) -> bool:
+    """물어본 장비의 카드인가. 화웨이를 물었는데 Cisco 명령을 답으로 내지 않게, 그 반대도"""
+    m = it.get("mk") or set()
+    if it["kind"] != "base" or (it["id"][5:7] == "b-" and (ask == "what" or not mk & OTHER)):
+        return True
+    return bool(m & mk) if mk & OTHER else not m or bool(m & mk)
+
+
 class Index:
     """원본이 바뀌었을 때만 다시 만듦. 장비 설정은 백업 파일 이름이 바뀐 장비만 다시 읽음"""
 
@@ -295,13 +462,16 @@ class Index:
         self.stamp = None
         self.items: list[dict] = []
         self.df: Counter = Counter()
+        self.base_cache: tuple | None = None
+        self.ex: list = []
+        self.inv: dict = {}
         self.avg = 1.0
         self.cfg_cache: dict = {}
         self.checked = 0.0
         self.lock = threading.Lock()
 
     def _stamp(self):
-        fs = [E.col_path(c) for c in ("inc", "chg", "note")] + [KDIR / "network.md", *(KDIR / "topics").glob("*.md"), A.DATA / "brain" / "cases.json"]
+        fs = [E.col_path(c) for c in ("inc", "chg", "note")] + [KDIR / "network.md", KDIR / "asks.txt", *(KDIR / "topics").glob("*.md"), A.DATA / "brain" / "cases.json"]
         s = [(p.name, p.stat().st_mtime_ns) for p in fs if p.exists()]
         s += sorted((p.name, p.stat().st_mtime_ns) for p in DOCS.glob("*.json"))
         root = A.DATA / "backups"
@@ -332,12 +502,13 @@ class Index:
 
     @staticmethod
     def _prep(it: dict) -> dict:
-        tf = Counter(toks(it["text"]))
-        for w in toks(it["title"]):
+        tf = Counter((toks if it["kind"] == "cfg" else dtoks)(it["text"]))      # 설정 백업은 양이 많고 이미 명령어라 말 맞추기가 필요 없음
+        for w in dtoks(it["title"]):
             tf[w] += 2
-        for w in toks(it.get("keys", "")):
+        for w in dtoks(it.get("keys", "")):
             tf[w] += 3
-        return {**it, "tf": tf, "len": sum(tf.values()) or 1}
+        tt = about(it["title"]) if it["kind"] == "base" else frozenset()
+        return {**it, "tf": tf, "len": sum(tf.values()) or 1, "head": frozenset(dtoks(it["title"] + " " + it.get("keys", ""))), "tt": tt, "ta": tt | frozenset(qtoks(it["title"]))}
 
     def build(self) -> None:
         tok = A.F.CTX_USER.set(None)                    # 색인은 전체 자료로 만들고, 찾을 때 사용자 권한으로 거름
@@ -355,7 +526,15 @@ class Index:
         self.checked = now
         if st == self.stamp:
             return
-        items = [self._prep(x) for x in _base()]
+        ks = tuple((p.name, p.stat().st_mtime_ns) for p in (KDIR / "network.md", KDIR / "asks.txt", *sorted((KDIR / "topics").glob("*.md"))) if p.exists())
+        if self.base_cache is None or self.base_cache[0] != ks:      # 카드와 질문 예시는 파일이 바뀔 때만 다시 준비 (기록이 하나 늘 때마다 하면 2초씩 걸림)
+            ex = [(frozenset(qtoks(q)), makers(q), ids) for q, ids in _examples()]
+            inv: dict = {}
+            for n, (ws, _, _) in enumerate(ex):
+                for w in ws:
+                    inv.setdefault(w, []).append(n)
+            self.base_cache = (ks, [self._prep(x) for x in _base()], ex, inv)
+        items = list(self.base_cache[1])
         for p in DOCS.glob("*.json"):
             d = A.jread(p, None)
             if not isinstance(d, dict):
@@ -370,25 +549,57 @@ class Index:
         df = Counter()
         for it in items:
             df.update(it["tf"].keys())
+        self.ex, self.inv = self.base_cache[2:]
         self.items, self.df = items, df
         self.avg = sum(x["len"] for x in items) / max(1, len(items))
         self.stamp = st
 
-    def search(self, q: str, k: int = 6, tid: str = "", kinds: set | None = None, extra: str = "", hint: str = "") -> list[dict]:
+    def _alike(self, q: str, mk: set) -> dict:
+        """질문 예시와 얼마나 닮았는지 (0~1). 카드마다 가장 닮은 예시 하나만 봄"""
+        N = len(self.ex) + 1
+        val = lambda w: math.log(1 + N / (1 + len(self.inv.get(w, ())))) * (1.3 if w[0] < "가" else 0.8)
+        ws = set(qtoks(q))
+        me, hit = sum(val(w) for w in ws), Counter()
+        for w in ws:
+            for n in self.inv.get(w, ()):
+                hit[n] += val(w)
+        out: dict = {}
+        for n, h in hit.most_common(400):
+            xs, m, ids = self.ex[n]
+            if m != mk and (m or mk) and not m & mk:      # 다른 제조사의 예시
+                h *= 0.6
+            sim = 2 * h / (me + sum(val(w) for w in xs))
+            for i in ids:
+                if sim > out.get(i, 0):
+                    out[i] = sim
+        return out
+
+    def search(self, q: str, k: int = 6, tid: str = "", kinds: set | None = None, extra: str = "", hint: str = "", loose: bool = False, near: dict | None = None) -> list[dict]:
         may = A.F.allowed_topos(A.F.CTX_USER.get())
         self.build()
-        qt = Counter({w: 1.3 if w[0] < "가" else 1.0 for w in toks(q)})   # 프로토콜 · 명령 이름(영문)이 조사보다 중요
-        for w in toks(extra):                      # 용어 사전에서 온 말
+        subj = subject(q)
+        qt = Counter({w: (1.3 if w[0] < "가" else 1.0) * (1.0 if w in subj else 0.2) for w in qtoks(q)})   # 프로토콜 · 명령 이름(영문)이 조사보다 중요
+        for w in dtoks(extra):                      # 용어 사전에서 온 말
             qt[w] = max(qt[w], 0.9)
         if not qt or not self.items:
             return []
         N, out = len(self.items), []
         idf = {w: math.log(1 + (N - self.df.get(w, 0) + 0.5) / (self.df.get(w, 0) + 0.5)) for w in qt}
+        # 주제 낱말이 항목에 얼마나 들어 있는지. 영문(bgp, nat, 9300)은 빠지면 다른 이야기라 크게 깎음
+        sa = {w: idf[w] for w in subj if w in idf and w[0] < "가" and self.df.get(w) and (len(w) > 1)}
+        sk = {w: idf[w] for w in subj if w in idf and w[0] >= "가" and self.df.get(w)}
+        ta, tk_ = sum(sa.values()), sum(sk.values())
+
+        def cover(d: dict, tot: float, it: dict) -> float:
+            return sum(v * (1.0 if w in it["head"] else 0.6 if w in it["tf"] else 0.0) for w, v in d.items()) / tot if tot else 1.0
         top = sum(sorted((idf[w] * qt[w] for w in qt if self.df.get(w)), reverse=True)[:8]) or 1
         past = bool(re.search(r"지난|예전|전에|과거|그때|저번|이력|사례", q))
         confq = bool(re.search(r"설정|config|콘피그|interface|인터페이스|acl|vlan \d|걸려", q, re.I))
         mk = makers(q) or makers(hint)
-        ask = "sym" if ASK_SYM.search(q) else "cfg" if ASK_CFG.search(q) else "what" if ASK_WHAT.search(q) else ""
+        ask = "sym" if ASK_SYM.search(q) else "cmd" if ASK_CMD.search(q) else "cfg" if ASK_CFG.search(q) else "what" if ASK_WHAT.search(q) else ""
+        like = {"base:" + i: v for i, v in self._alike(q, mk).items()} if not kinds or "base" in kinds else {}
+        for i, v in (near or {}).items():      # 뜻으로 찾은 것 (켰을 때만)
+            like[i] = max(like.get(i, 0.0), v)
         for it in self.items:
             if kinds and it["kind"] not in kinds:
                 continue
@@ -401,28 +612,41 @@ class Index:
                 f = it["tf"].get(w)
                 if f:
                     s += qw * idf[w] * f * 2.2 / (f + 1.2 * (0.35 + 0.65 * it["len"] / self.avg))
-            if s <= 0:
+            al = like.get(it["id"], 0.0)
+            if s <= 0 and al < 0.5:
                 continue
-            kd = it["kind"]
+            kd, bm = it["kind"], 0.0
+            ca, ck = cover(sa, ta, it), cover(sk, tk_, it)
+            s *= (0.2 + 0.8 * ca) * (0.6 + 0.4 * ck)
+            ca, ck = max(ca, al), max(ck, al)
             s *= 1.35 if past and kd in ("inc", "case", "chg", "note") else 1.0
             s *= 0.45 if kd == "cfg" and not confq else 1.0
             s *= 1.15 if kd in ("inc", "doc") else 1.0
             if kd == "base":      # 물어본 장비의 항목을 먼저, 다른 제조사 항목은 뒤로
                 m = it["mk"]
                 s *= _want(it["id"][5:], ask)
-                s *= (1.35 if m & mk else 0.45 if m else 0.9) if mk else (0.6 if m & OTHER else 0.82 if m else 1.0)
-            out.append((s, it))
+                wt = lambda ws: sum(1.0 if w[0] < "가" else 0.4 for w in ws)      # 제목이 물어본 것에 딱 맞을수록 앞 (bgp → 'BGP 명령어 모음' > 'Nexus OSPF, BGP, HSRP')
+                hit = wt(it["tt"] & subj)
+                hit2 = wt(it["ta"] & subj)
+                s *= P_BASE + P_PREC * hit / (wt(it["tt"]) or 1) + P_TIT * hit2 / (wt(subj) or 1)
+                s *= (1.5 if m & mk else 0.25 if m else 0.42 if mk & OTHER else 0.9) if mk else (0.6 if m & OTHER else 0.82 if m else 1.0)
+                bm = s
+                s += top * P_ALIKE * al ** 2 * (0.4 if mk and m and not m & mk else 1.0)
+            elif near:
+                bm = s
+                s += top * P_ALIKE * 0.6 * al ** 2
+            out.append((s, it, min(ca, ck if tk_ else 1.0), bm or s))
         out.sort(key=lambda x: -x[0])
         res, per = [], Counter()
-        for s, it in out:
-            rel = s / (top * 1.6)
-            if rel < 0.16 or (res and s < res[0]["raw"] * 0.5):      # 겨우 겹치는 자료는 넣지 않음 (엉뚱한 근거 방지)
+        for s, it, cv, bm in out:
+            rel = s / (top * 1.3)
+            if rel < (0.03 if loose else 0.12) or (res and s < res[0]["raw"] * (0.12 if loose else 0.5)):      # 겨우 겹치는 자료는 넣지 않음 (엉뚱한 근거 방지)
                 break
             src = it["id"].split("#")[0]
             if per[src] >= 2:
                 continue
             per[src] += 1
-            res.append({x: it[x] for x in ("id", "kind", "title", "text", "ref") if x in it} | {"t": it.get("t", ""), "view": it.get("view", ""), "node": it.get("node", ""), "score": round(min(1, rel), 3), "raw": s})
+            res.append({x: it[x] for x in ("id", "kind", "title", "text", "ref", "keys") if x in it} | {"t": it.get("t", ""), "view": it.get("view", ""), "node": it.get("node", ""), "score": round(min(1, rel), 3), "raw": s, "bm": bm, "cover": round(cv, 3), "ask": ask, "fit": kd_fit(it, mk, ask)})
             if len(res) >= k:
                 break
         return res

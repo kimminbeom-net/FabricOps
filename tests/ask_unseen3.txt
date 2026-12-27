@@ -1,0 +1,123 @@
+# 마지막에 새로 낸 문제. asks.txt 에 넣지 않음. 첫 측정값을 docs/VERIFICATION.md 에 적고, 검색을 고칠 때마다 이 파일로 확인
+bgp 이웃 목록이랑 상태 한번에 보기 | q-bgp
+bgp 옆 라우터한테 우리가 뭘 광고하는지 궁금 | q-bgp bgp-notadv
+ospf 새로 켜야 하는데 최소 설정만 | c-ospf q-ospf
+eigrp에서 백업 경로 있는지 보고 싶음 | q-eigrp b-eigrp
+10.50 대역은 방화벽 쪽으로 보내게 라우팅 추가해줘 | q-route
+포트 24개 한꺼번에 vlan 10으로 | q-vlan c-vlan
+스패닝 트리 우선순위 낮추는 거 어떻게 하더라 | q-stp c-stp
+서버 랜카드 두 개랑 스위치 lacp 맞추기 | q-channel c-channel lin-bond c-linuxnet c-winnet
+코어 두 대 중에 지금 어디가 액티브인지 hsrp | q-fhrp
+특정 pc만 인터넷 못 하게 막기 스위치 | q-acl c-acl
+nat 몇 개나 쓰고 있는지 | q-nat
+dhcp 범위에서 앞쪽 ip 빼두기 | q-dhcp c-dhcp
+트래픽 얼마나 흐르는지 포트별로 보기 | q-intf read-int
+복합기가 어느 포트에 물려있는지 찾아야 함 | q-mac
+스위치 이름 바꾸는 명령 | q-basic q-mgmt
+로그에서 특정 인터페이스만 골라보기 | q-filter q-ntplog
+감시 툴에서 스위치 읽게 커뮤니티 넣기 | q-snmp c-snmp3
+스위치 시계 한국시간으로 | q-ntplog
+퇴사자 계정 스위치에서 지우기 | q-mgmt
+로그인을 서버 인증으로 바꾸고 싶은데 안 되면 로컬로 | q-aaa c-tacacs ios-aaa-tacacs
+전화 트래픽 끊기지 않게 우선 처리 | q-qos c-qos auto-qos
+상대 라우터랑 암호화 터널 다시 붙이기 | q-ipsec
+관리망 vrf로 ntp 되는지 | q-vrf ntp ios-mgmtport
+포트에 pc 한 대만 꽂게 제한 | q-l2sec port-security
+스위치가 언제 마지막으로 꺼졌는지 | q-hw q-basic log-crash
+새 os 파일 올리고 나서 검증 | q-os
+지금 디버그 켜진 거 있나 확인 | q-debug
+두 설정 파일 비교 | q-archive
+스택 연결선 정상인지 | q-stack
+통신 내용 떠서 와이어샤크로 보려면 스위치에서 | q-span epc span
+전화기 poe 등급이랑 와트 | q-poe h-poe
+포트 끝에 뭐가 달려있는지 모르겠어 | q-cdp q-mac
+무선 단말 하나 신호 세기 보기 | q-wlc
+라이선스 만료됐는지 | q-license
+넥서스 최근 로그 100줄 | q-nx
+vpc 멤버 포트가 down인데 이유 확인 | q-nxvpc vpc-consist
+nexus 재부팅 원인 | q-nxtrouble log-crash q-nx
+apic에서 심각한 장애만 추리기 | q-aci
+san 스위치 포트 에러 보기 | q-mds q-brocade
+asa 특정 통신이 왜 드롭되는지 | q-asa fw-packettracer
+asa에 웹서버 하나 올리려는데 nat랑 정책 | q-asaconf fw-static-nat fw-acl-real
+asa에서 지점 vpn 상태 | q-asavpn
+asa 두 대 중 누가 액티브야 | q-asaha fw-failover
+fmc 연결 끊겼는지 ftd에서 | q-ftd ftd-manage
+juniper 설정 바꾼 거 5분 뒤 자동 취소 | q-junos junos-commit
+주니퍼에서 받은 bgp 경로 | q-junosroute
+srx에서 막힌 정책 찾기 | q-srx
+화웨이 스위치 vlan 목록 | q-huawei huawei q-huaweiconf
+화웨이 게이트웨이 이중화 | q-huaweiconf
+아루바 cx에서 mac 찾기 | q-arubacx aruba-cmd
+포티게이트에서 외부로 핑 나가는지 | q-fgt
+포티게이트에서 8443을 내부 서버로 | q-fgtconf
+포티게이트 vpn 터널 껐다 켜기 | q-fgtvpnha fgt-vpn
+팔로알토에서 현재 세션 수 | q-pan pan-load
+팔로알토 룰 하나 cli로 | q-panconf
+방화벽 체크포인트 ha 넘기기 | q-cp checkpoint
+서버 점검해야 해서 l4에서 잠깐 빼야 돼 | q-l4
+지점이랑 본사 사이 gre 만들어줘 | c-gre
+cctv 대역은 다른 회선으로 내보내기 | c-pbr pbr
+직접 연결된 대역도 ospf로 알리기 | c-redist r-ospfsum
+통신사 회선 하나 더 들어오는데 bgp로 백업 잡기 | c-bgp2 bgp-loadshare
+신규 층 스위치에 넣을 보안 설정 전부 | c-l2sec ios-harden f-newsw
+수신기들한테 영상 한 번에 뿌리는 설정 라우터 여러 대 | c-mcast pim-basic
+와이파이 직원용 이름 하나 새로 | c-wlc
+고정 아이피 dhcp로 주기 mac으로 | c-dhcp
+asa 원격 근무자용 vpn 만들기 | c-asavpn
+리눅스 랜카드 두 장 이중화 | c-linuxnet lin-bond
+윈도우 서버 경로 추가가 재부팅하면 사라져 | c-winnet q-win win-multinic
+무료로 웹서버 두 대 로드밸런싱 | c-haproxy
+내부 웹 주소 https로 바꾸기 | c-nginx c-ca
+인터넷이 통신사끼리 어떻게 연결돼? | b-bgp b-as
+오에스피에프에서 dr이 왜 필요해 | b-ospf ospf-dr
+라우터끼리 경로 주고받는 방식 뭐뭐 있어 | b-igpcmp b-routing
+스위치끼리 두 줄 연결했는데 한 줄은 왜 막혀 | b-stpstate b-stphow
+서버가 rst 보냈다는데 | b-tcphand
+mtu가 뭔데 1500이야 | b-frame b-mss
+방화벽 두 대인데 하나는 놀아 | b-haact
+vlan이랑 vrf 헷갈려 | b-vrfwhat
+sfp랑 sfp+ 같이 써도 돼? | b-optic
+aes256이 뭐야 | b-crypto
+ca가 뭐하는 데야 | b-pki
+컴퓨터 100대면 마스크 몇으로 해 | b-subnettable subnet-calc
+snmp로 cpu 값 가져오려면 번호가 뭐야 | b-mib
+회사에서 자기 as 가지려면 | b-as
+메일이 상대방 스팸함에 들어가 설정 뭐 봐 | b-mail f-mail
+전화는 울리는데 받으면 조용해 | b-voip f-voip
+윈도우에서 어디까지 가다 끊기는지 | q-win t-mtr read-trace
+리눅스에서 방화벽 규칙 뭐 있는지 | q-lin lin-fw
+리눅스 큰 폴더 찾기 | q-linadm lin-disk
+도메인 계정 잠긴 거 풀기 | q-winadm win-lockout
+웹서버 tls 1.2 되는지 | q-openssl
+esxi에서 랜카드 에러 확인 | q-vmware
+컨테이너 이미지 usb로 옮기기 | q-docker
+서버에서 443 열었는데 밖에서 안 붙어 리눅스 | lin-fw lin-port ts-pingweb
+오프라인 환경 윈도우 보안 패치 | win-update
+서버 하드 갈아끼울 때 주의할 점 | srv-raid
+서버실 안 가고 os 설치 | srv-bmc
+차단기 하나에 랙 몇 개까지 | dc-power
+한여름에 전산실 온도 알람 | dc-cool
+서버랑 스위치 랙에 어떻게 배치하지 | dc-rack
+선 정리할 때 규칙 정하고 싶어 | dc-cable h-rack
+이번 주말 전기 점검이라 싹 내려야 돼 | dc-shutdown
+망분리된 곳에 ntp랑 dns 어떻게 두지 | cn-basic c-rsyslog
+내부망으로 펌웨어 파일 들여오는 절차 | cn-import
+관리자들이 장비에 제각각 접속해서 통제가 안 돼 | cn-jump
+새벽 두시에 코어 작업인데 체크할 거 | ops-change change-plan
+어제 장애 보고서로 정리해야 하는데 뭐 써 | ops-report
+핑은 잘 가는데 프로그램이 접속 실패래 | ts-pingweb
+거래처 사이트 하나만 안 뜸 | ts-onesite
+집에서 vpn 연결은 됐는데 그룹웨어가 안 열림 | ts-vpnnoin
+새로 만든 대역이 다른 층에서 안 통해 | ts-newvlan
+스위치 갈았더니 프린터만 안 돼 | ts-afterswap f-change
+전원 나갔다 들어왔더니 세팅이 없어졌어 | ts-cfglost
+구형 장비라 그런지 ssh에서 cipher 오류 | ts-sshold
+갑자기 새 사용자들만 접속이 안 된대 | ts-tablefull
+무선 연결은 됐는데 인터넷 없음이라고 떠 | ts-wifinonet
+화상회의할 때만 끊긴대 | ts-meeting
+기가 회선인데 pc가 100메가로 잡힘 | ts-link100
+스위치 불은 들어오는데 죽은 것 같음 | ts-swhang
+허용 정책 넣었는데도 로그에 deny | ts-fwpolicy
+메인 회선 끊고 예비로 넘어가는데 40초 걸림 | ts-failslow
+인터페이스에 에러가 쌓이는데 케이블 문제야? | ts-errcount duplex read-int

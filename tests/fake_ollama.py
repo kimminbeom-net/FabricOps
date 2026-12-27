@@ -3,17 +3,27 @@ import json
 import sys
 import threading
 import time
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 REQS: list = []
+EMB: list = []      # 뜻 검색 요청으로 받은 글
 CTL = {"delay": 0.01, "active": 0, "max_active": 0, "aborted": 0, "answer": None, "fail": 0, "no_think": False, "loaded": []}
 
 
 def default_answer(body: dict) -> str:
     u = body["messages"][-1]["content"]
-    if "<자료>" in u:
+    if "<doc>" in u:
         return "**MTU 불일치**가 가장 흔합니다 [1]. `show ip ospf neighbor` 로 확인하세요. 관리 IP 는 203.0.113.77 입니다 [9]."
     return "일반적으로 MTU 를 확인합니다."
+
+
+def vec(t: str, n: int = 256) -> list:
+    """진짜 뜻이 아니라 글자 조각을 센 값. 흐름을 시험하는 용도"""
+    v = [0.0] * n
+    for i in range(len(t) - 1):
+        v[zlib.crc32(t[i:i + 2].lower().encode()) % n] += 1.0
+    return v
 
 
 class H(BaseHTTPRequestHandler):
@@ -41,6 +51,11 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)))
+        if self.path == "/api/embed":
+            if CTL["fail"]:
+                return self._json({"error": "out of memory"}, CTL["fail"])
+            EMB.append(body["input"])
+            return self._json({"model": body["model"], "embeddings": [vec(t) for t in body["input"]]})
         REQS.append(body)
         if CTL["fail"]:
             return self._json({"error": "out of memory /home/secret/path"}, CTL["fail"])
