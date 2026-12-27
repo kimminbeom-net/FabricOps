@@ -190,6 +190,18 @@ def status_prune(hours: float = STATUS_KEEP_H) -> int:
     return n
 
 
+def tid_delete(tid: str) -> None:
+    """고객사 자료를 완전히 지울 때: 지운 자리도 0 으로 덮어 파일에 남지 않게"""
+    if _CONN is None:
+        return
+    with _LOCK:
+        _CONN.execute("PRAGMA secure_delete=ON")
+        _CONN.execute("DELETE FROM samples WHERE tid=?", (tid,))
+        _CONN.execute("DELETE FROM status WHERE tid=?", (tid,))
+        _CONN.commit()
+        _CONN.execute("PRAGMA secure_delete=OFF")
+
+
 def status_delete(tid: str, nid: str | None = None) -> int:
     """토폴로지(또는 그 안의 장비 하나)를 지울 때 이력도 같이 지운다."""
     if _CONN is None:

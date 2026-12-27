@@ -80,10 +80,57 @@ ITEM_MAX = 256 * 1024
 
 def chg_hash(x: dict) -> str:
     """승인받은 내용(대상 · 명령 · 롤백 · 검증)의 지문. 실행할 때 다시 계산해 바뀌었으면 거부"""
-    return hashlib.sha256(json.dumps({k: x.get(k) for k in CHG_CONTENT}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+    v = {k: x.get(k) for k in CHG_CONTENT}
+    if x.get("safe"):                                  # 새로 생긴 항목은 켰을 때만 넣어, 전에 승인받은 요청의 지문이 달라지지 않게
+        v["safe"] = _safe_min(x)
+    return hashlib.sha256(json.dumps(v, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def _safe_min(x: dict) -> int:
+    """연결이 끊기면 자동으로 되돌릴 때까지의 시간(분). 0 이면 쓰지 않음"""
+    try:
+        return max(5, min(60, int(x.get("safe") or 0))) if x.get("safe") else 0
+    except (TypeError, ValueError):
+        return 10
+
+
+# 되돌리기 어려운 명령. 승인할 때 한 번 더 확인받음
+DANGER = [(re.compile(p, re.I | re.M), w) for p, w in (
+    (r"^\s*(wr(ite)?\s+erase|erase\s+(startup|nvram|flash)|delete\s+\S*(startup-config|vlan\.dat)|reset\s+saved-configuration|format\s+\S+|execute\s+factoryreset|request\s+system\s+zeroize|load\s+factory-default)", "저장된 설정이나 파일을 지웁니다"),
+    (r"^\s*(reload|reboot|request\s+system\s+(reboot|halt|power-off)|execute\s+(reboot|shutdown)|boot\s+system\s+reset)\b", "장비를 재시작하거나 끕니다"),
+    (r"^\s*(default\s+interface|no\s+interface)\s+\S", "인터페이스 설정을 모두 지웁니다"),
+    (r"^\s*(no\s+router\s+(ospf|bgp|eigrp|isis)|delete\s+protocols\s+(ospf|bgp|isis)\s*$|undo\s+(ospf|bgp))\b", "라우팅 프로토콜을 통째로 지웁니다"),
+    (r"^\s*(no\s+vlan\s+\d|undo\s+vlan\s|vtp\s+mode\s+server)", "VLAN 이 사라져 여러 포트가 한꺼번에 끊길 수 있습니다"),
+    (r"^\s*switchport\s+trunk\s+allowed\s+vlan\s+(?!add\b|remove\b|except\b)[\d,\- ]+\s*$", "트렁크 허용 VLAN 을 통째로 바꿉니다. 하나만 더할 때는 allowed vlan add 를 쓰세요"),
+    (r"^\s*(no\s+spanning-tree\s+vlan|undo\s+stp\s+enable|delete\s+protocols\s+(rstp|mstp))", "루프가 생기면 막아 줄 STP 를 끕니다"),
+    (r"^\s*(crypto\s+key\s+zeroize|no\s+(username|aaa\s+new-model|enable\s+secret))", "관리 접속이 막힐 수 있습니다"),
+    (r"^\s*debug\s+(all|ip\s+packet)", "장비 CPU 를 다 써서 멈출 수 있습니다"),
+    (r"^\s*(clear\s+ip\s+bgp\s+\*(?!\s+soft)|reset\s+bgp\s+all)", "모든 BGP 이웃을 끊습니다"))]
+
+
+def dangers(cmds: str) -> list[dict]:
+    out = []
+    for l in (cmds or "").splitlines():
+        for rx, w in DANGER:
+            if rx.search(l):
+                out.append({"cmd": l.strip()[:160], "why": w})
+                break
+    return out[:20]
+
+
+# 화면이 글자로 다루는 칸에 숫자 · 목록 · 객체가 들어오면 목록 화면 전체가 멈추므로 저장하기 전에 막음
+TEXT_F = {"title", "desc", "cmds", "rollback", "verify", "expect", "tid", "pattern", "os", "model", "name", "cidr", "body", "win_start", "win_end", "start", "end", "risk", "kind", "person", "vendor", "ip", "note", "sev", "mode",
+          "symptom", "cause", "action", "prevent", "customer", "status", "text", "host", "fix", "desc2"}
+LIST_F = {"nodes", "assignees", "tags"}
 
 
 def check_item(c: str, it: dict) -> None:
+    for k in TEXT_F & set(it):
+        if it[k] is not None and not isinstance(it[k], str):
+            raise HTTPException(400, f"{k}: 글자를 넣으세요")
+    for k in LIST_F & set(it):
+        if it[k] is not None and not (isinstance(it[k], list) and len(it[k]) <= 2000 and all(isinstance(x, str) for x in it[k])):
+            raise HTTPException(400, f"{k}: 목록을 확인하세요")
     if len(json.dumps(it, ensure_ascii=False)) > ITEM_MAX:
         raise HTTPException(413, "항목이 너무 큽니다 (256KB 이하)")
     if c == "rule":
@@ -92,6 +139,9 @@ def check_item(c: str, it: dict) -> None:
             A.rx_check(it["os"], "OS 조건 정규식")
     if c == "lc" and it.get("model"):
         A.rx_check(it["model"], "모델 정규식")
+    if c == "chg":
+        it["safe"] = _safe_min(it)
+        it["danger"] = dangers(it.get("cmds") or "")
     if c == "chg" and it.get("expect"):
         A.rx_check(it["expect"], "검증 기대값 정규식")
 
@@ -99,8 +149,15 @@ def check_item(c: str, it: dict) -> None:
 @router.get("/api/x/{c}")
 async def x_list(c: str, req: Request):
     _chk(c)
-    A.need(req)
-    return [x for x in col_all(c) if not x.get("_deleted")]
+    u = A.need(req)
+    return [x for x in A.F.mine(col_all(c), u) if not x.get("_deleted")]
+
+
+def own(x: dict, u: str) -> dict:
+    """이 사용자가 볼 수 있는 자료인지. 아니면 없는 것처럼 대답"""
+    if not A.F.mine([x], u):
+        raise HTTPException(404, "not found")
+    return x
 
 
 @router.post("/api/x/{c}")
@@ -110,6 +167,7 @@ async def x_add(c: str, req: Request):
     b = await req.json()
     if not isinstance(b, dict):
         raise HTTPException(400, "bad body")
+    A.F.check_topo_access(str(b.get("tid") or ""))
     it = {k: v for k, v in b.items() if k not in PROTECT and not (c == "chg" and k in CHG_PROTECT)}
     it.update(id=uuid.uuid4().hex[:12], created=ms(), updated=ms(), by=u)
     if c == "chg":
@@ -125,10 +183,11 @@ async def x_add(c: str, req: Request):
 async def x_upd(c: str, iid: str, req: Request):
     _chk(c)
     u = A.need(req, WRITE_ROLE.get(c, "operator"))
-    old = col_get(c, iid)
+    old = own(col_get(c, iid), u)
     b = await req.json()
     if not isinstance(b, dict):
         raise HTTPException(400, "bad body")
+    A.F.check_topo_access(str(b.get("tid") or ""))
     b = {k: v for k, v in b.items() if k not in PROTECT and k != "status" and not (c == "chg" and k in CHG_PROTECT)}
     if c == "chg" and old.get("status") not in ("draft", "rejected", "review") and set(b) - {"title", "desc", "status_note"}:
         raise HTTPException(409, "승인 이후에는 내용을 바꿀 수 없습니다. 새 변경 요청을 만드세요.")
@@ -153,6 +212,7 @@ async def x_del(c: str, iid: str, req: Request):
     hit = next((x for x in items if x.get("id") == iid), None)
     if not hit:
         raise HTTPException(404, "not found")
+    own(hit, u)
     if c == "chg" and hit.get("status") not in ("draft", "rejected", "cancelled") and A.who(req)[1] != "admin":
         raise HTTPException(403, "승인 · 실행된 변경 기록은 관리자만 지울 수 있습니다")
     if c == "cal" and hit.get("notion_id"):   # 노션에서도 지우기 위해 다음 동기화까지 표시만 남김
@@ -446,7 +506,7 @@ async def notion_get(req: Request):
 @router.put("/api/notion/config")
 async def notion_put(req: Request):
     u = A.need(req, "admin")
-    b = await req.json()
+    b = await A.jbody(req)
     c = ncfg()
     if not isinstance(b, dict):
         raise HTTPException(400, "bad body")
@@ -792,43 +852,92 @@ CFG_WRAP = {"ios": (["configure terminal"], ["end", "write memory"]), "eos": (["
 ERR_RE = re.compile(r"^\s*(% ?Invalid|% ?Incomplete|% ?Ambiguous|% ?Unknown|Error:|error:|syntax error|Command fail|Invalid command|Unrecognized command)", re.M)
 
 
+ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
+
+def prompt_stem(txt: str) -> str:
+    """프롬프트에서 장비 이름 부분만: 'SW1#' · '<SW1>' · 'user@fw1>' → SW1 · user@fw1. 못 찾으면 빈 글자"""
+    l = ANSI.sub("", txt[-300:]).replace("\r", "").split("\n")[-1].strip()
+    m = re.match(r"^[<\[]?([\w.\-@/~:]{1,80}?)(?:\s?\([^)]{0,40}\))?\s?[#>$%\]]$", l)
+    return m[1].lstrip("~*") if m else ""
+
+
+def at_prompt(txt: str, stem: str) -> bool:
+    l = ANSI.sub("", txt[-300:]).replace("\r", "").split("\n")[-1].strip().lstrip("<[~*")
+    return bool(stem) and l.startswith(stem) and l[-1:] in "#>$%]"
+
+
+def asking(txt: str) -> bool:
+    """장비가 되묻고 있는 모양 ([yes/no]: 등). 이때는 더 기다려도 소용없음"""
+    return bool(re.search(r"[?:\])]\s*$", ANSI.sub("", txt[-120:])))
+
+
 async def ssh_script(tid: str, n: dict, lines: list[str], per_line: float = 20.0) -> str:
     cred = A.stored_cred(tid, n["id"])
     if not cred.get("username"):
-        raise HTTPException(400, f"{n['name']}: data/credentials.json 에 계정이 없습니다")
+        raise HTTPException(400, f"{n['name']}: 접속 계정이 없습니다. [현장 도구 → 접속 계정]에서 등록하세요")
     m = n.get("mgmt") or {}
     host = m.get("host") or n.get("ip")
     if not host:
         raise HTTPException(400, f"{n['name']}: 관리 IP 가 없습니다")
-    conn = await A.ssh_connect(host, int(m.get("port") or 22), cred["username"], cred.get("password"), cred)
+    conn = await A.ssh_connect(host, int(m.get("port") or 22), cred["username"], cred.get("password"), cred, tid=tid, legacy=bool(m.get("legacy")))
     out = []
     async with conn:
         proc = await conn.create_process(term_type="vt100", term_size=(200, 50), encoding="utf-8", errors="replace")
 
-        async def drain(idle: float, cap: float) -> str:
-            buf, end = "", time.time() + cap
+        stem = ""
+
+        async def drain(idle: float, cap: float, wait: bool = False) -> str:
+            """더 나올 것이 없을 때까지 읽음. wait: 느린 장비가 중간에 쉬어도 프롬프트가 돌아올 때까지 최대 12초 더 기다림"""
+            nonlocal stem
+            buf, end, quiet = "", time.time() + cap, 0.0
             while time.time() < end:
                 try:
-                    ch = await asyncio.wait_for(proc.stdout.read(4096), timeout=idle)
+                    ch = await asyncio.wait_for(proc.stdout.read(4096), timeout=0.25 if wait and at_prompt(buf, stem) else idle)
                 except asyncio.TimeoutError:
+                    quiet += idle
+                    if wait and stem and not at_prompt(buf, stem) and not asking(buf):
+                        if quiet < 12:
+                            continue
+                        stem = ""                      # 이름이 바뀌었거나(hostname) 프롬프트 모양이 다름: 다음 줄부터 기다리지 않음
                     break
                 if not ch:
                     break
-                buf += ch
+                buf, quiet = buf + ch, 0.0
                 if re.search(r"--\s*More\s*--|<--- More --->", buf[-40:]):
                     proc.stdin.write(" ")
             return buf
-        out.append(await drain(1.2, 8))
+        head = await drain(1.2, 8)
+        out.append(head)
+        if cred.get("enable") and re.search(r"[\w.\-/()]+>\s*$", head[-80:]) and fam(n) in ("ios", "eos", "asa"):   # 사용자 모드면 enable (등록된 비밀번호가 있을 때만)
+            proc.stdin.write("enable\n")
+            if re.search(r"(?i)password", (await drain(0.8, 6))[-60:]):
+                proc.stdin.write(cred["enable"] + "\n")
+                out.append(await drain(0.8, 6))
+        stem = prompt_stem("".join(out))
         for ln in lines:
+            ln, ask = ln if isinstance(ln, tuple) else (ln, [])
             proc.stdin.write(ln + "\n")
-            out.append(await drain(0.9, per_line))
+            out.append(await drain(0.9, per_line, wait=not ask))
+            for _ in range(5 if ask else 0):           # 장비가 되묻는 말에 정해 둔 답만 함. 답이 None 이면 취소하고 멈춤
+                hit = next(((rx, a) for rx, a in ask if re.search(rx, out[-1][-300:], re.I)), None)
+                if not hit:
+                    break
+                if hit[1] is None:
+                    proc.stdin.write("\x03")
+                    raise HTTPException(409, f"{n['name']}: 장비가 물은 말에 답하지 않고 멈췄습니다 — {out[-1].strip()[-160:]}")
+                proc.stdin.write(hit[1] + "\n")
+                out.append(await drain(0.9, per_line))
         try:
             proc.stdin.write("exit\n")
         except Exception:
             pass
         proc.close()
     txt = "".join(out).replace("\r\n", "\n").replace("\r", "")
-    return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", txt)
+    for k in ("password", "enable"):                   # 장비가 입력을 되돌려 보내도 결과에 비밀번호가 남지 않게
+        if len(cred.get(k) or "") >= 4:
+            txt = txt.replace(cred[k], "********")
+    return ANSI.sub("", txt)
 
 
 # ================================================================ 1. 변경 관리
@@ -852,10 +961,11 @@ def _clog(x: dict, u: str, what: str, **kw) -> None:
 async def chg_action(cid: str, action: str, req: Request):
     b = {}
     try:
-        b = await req.json()
+        b = await A.jbody(req)
     except Exception:
         pass
     note = str(b.get("note") or "")[:500]
+    own(col_get("chg", cid), A.need(req, "operator"))
     if action in ("submit", "cancel"):
         u = A.need(req, "operator")
         ok = {"submit": ("draft", "rejected", "approved"), "cancel": ("draft", "review", "approved", "rejected")}[action]
@@ -872,6 +982,9 @@ async def chg_action(cid: str, action: str, req: Request):
             await A.emit(x.get("tid", ""), "", "", "info", f"변경 승인 요청: {x.get('title')} ({u})", "변경 관리", key="chg")
     elif action in ("approve", "reject"):
         u = A.need(req, "admin")
+        dg = dangers(col_get("chg", cid).get("cmds") or "")
+        if action == "approve" and dg and not b.get("danger_ok"):
+            raise HTTPException(428, "되돌리기 어려운 명령이 있습니다. 내용을 확인하고 다시 승인하세요: " + " / ".join(f"{d['cmd']} ({d['why']})" for d in dg[:3]))
 
         def f(x):
             if x["status"] != "review":
@@ -910,15 +1023,56 @@ async def chg_action(cid: str, action: str, req: Request):
     return x
 
 
+# ---------------------------------------------------------------- 안전 적용: 내 접속이 끊기면 장비가 스스로 이전 설정으로 돌아감
+RELOAD_ASK = [(r"save\?\s*\[yes/no\]", None), (r"\[confirm\]\s*$|proceed with reload", "")]
+
+
+async def safe_arm(tid: str, n: dict, f: str, mins: int) -> str:
+    """IOS: 저장하지 않은 채 N분 뒤 재시작을 예약 → 접속이 끊기면 재시작하며 저장된(이전) 설정으로 돌아감"""
+    try:
+        o = await ssh_script(tid, n, PAGER.get(f, []) + [(f"reload in {mins} reason FabricOps-safe-change", RELOAD_ASK), "show reload"])
+    except HTTPException as e:
+        if "Save" in str(e.detail) or "save" in str(e.detail):
+            raise HTTPException(409, "저장하지 않은 설정이 있어 안전 적용을 시작하지 않았습니다. 자동으로 되돌리면 그 설정도 사라집니다. 장비에서 먼저 저장하세요")
+        raise
+    if not re.search(r"reload scheduled|scheduled (for|in)", o, re.I) or re.search(r"no reload is scheduled", o, re.I):
+        raise HTTPException(409, "이 장비에서 재시작 예약(reload in)이 되지 않아 안전 적용을 시작하지 않았습니다")
+    return f"{mins}분 뒤 재시작 예약 (적용이 확인되면 취소)"
+
+
+async def safe_disarm(tid: str, n: dict, f: str) -> str:
+    o = await ssh_script(tid, n, PAGER.get(f, []) + ["reload cancel", "show reload"])
+    if not re.search(r"no reload is scheduled", o, re.I):
+        raise HTTPException(502, "재시작 예약을 취소하지 못했습니다. 지금 바로 장비에서 'reload cancel' 을 실행하세요")
+    return "재시작 예약 취소"
+
+
 async def chg_execute(x: dict, u: str, action: str) -> dict:
     t = A.load_topo(x["tid"])
     nodes = [n for n in t["nodes"] if n["id"] in (x.get("nodes") or [])]
     lines = [l for l in (x.get("cmds" if action == "run" else "rollback") or "").splitlines() if l.strip()]
     verify = [l for l in (x.get("verify") or "").splitlines() if l.strip()]
     results = {}
+    safe = _safe_min(x) if action == "run" and not x.get("raw") else 0
+    armed = {i for r in x.get("runs", []) for i, v in (r.get("results") or {}).items() if v.get("armed")} if action == "rollback" else set()
+    snap = {}
+    import field as FT                                 # 작업 전후 비교 (불러오는 순서 때문에 여기서)
+
+    async def shot(title: str) -> str:
+        try:
+            s = await FT.snapshot(x["tid"], [n["id"] for n in nodes], f"{x.get('title', '')[:80]} · {title}", u, chg=x["id"])
+            return s["id"]
+        except Exception as e:
+            print("change snapshot", type(e).__name__, e)
+            return ""
+    if action == "run" and x.get("snap"):
+        snap["a"] = await shot("작업 전")
 
     async def one(n):
         r = {"node": n["name"], "ok": True, "steps": []}
+
+        def st(step, out, ok=True):
+            r["steps"].append({"step": step, "out": out, "ok": ok})
         try:
             if action == "run":
                 try:
@@ -931,6 +1085,16 @@ async def chg_execute(x: dict, u: str, action: str) -> dict:
             pre, post = CFG_WRAP.get(f, ([], []))
             if x.get("raw"):
                 pre, post = [], []
+            if safe:
+                if (n.get("mgmt") or {}).get("proto") == "telnet" or f not in ("ios", "junos"):
+                    raise HTTPException(400, "안전 적용은 SSH 로 접속하는 Cisco IOS · IOS-XE · Junos 장비에서만 됩니다")
+                if f == "ios":
+                    st("안전 장치", await safe_arm(x["tid"], n, f, safe))
+                    r["armed"] = True
+                    post = ["end"]                     # 확인되기 전에는 저장하지 않음 (저장하면 재시작해도 못 돌아감)
+                else:
+                    post = [f"commit confirmed {safe} and-quit"]
+                    st("안전 장치", f"{safe}분 안에 확정하지 않으면 장비가 스스로 되돌림 (commit confirmed)")
             body = await ssh_script(x["tid"], n, PAGER.get(f, []) + pre + lines + post)
             bad = ERR_RE.findall(body)
             r["steps"].append({"step": "적용" if action == "run" else "롤백", "out": body[-6000:], "ok": not bad})
@@ -948,6 +1112,18 @@ async def chg_execute(x: dict, u: str, action: str) -> dict:
                 r["steps"].append({"step": "검증", "out": vb[-6000:], "ok": good})
                 if not good:
                     r["ok"] = False
+            if safe:                                   # 새로 접속해 봄으로써 관리 접속이 살아 있는지 확인한 뒤 확정
+                if not r["ok"]:
+                    st("안전 장치", f"문제가 있어 확정하지 않았습니다. 그대로 두면 최대 {safe}분 뒤 장비가 이전 설정으로 돌아갑니다. 바로 되돌리려면 [롤백 실행]을 누르세요", False)
+                elif f == "ios":
+                    st("안전 장치", await safe_disarm(x["tid"], n, f))
+                    r["armed"] = False
+                    st("저장", (await ssh_script(x["tid"], n, ["write memory"]))[-300:])
+                else:
+                    st("확정", (await ssh_script(x["tid"], n, PAGER.get(f, []) + ["configure", "commit and-quit"], 60))[-400:])
+            elif n["id"] in armed and r["ok"]:         # 안전 적용 중에 롤백한 경우: 예약해 둔 재시작도 취소하고 저장
+                st("안전 장치", await safe_disarm(x["tid"], n, f))
+                st("저장", (await ssh_script(x["tid"], n, ["write memory"]))[-300:])
             try:
                 bk2 = await A.do_backup(x["tid"], t, n, u)
                 r["steps"].append({"step": "사후 백업", "out": f"백업 {bk2['name']} · +{bk2['add']} / −{bk2['rem']}줄", "ok": True})
@@ -955,14 +1131,24 @@ async def chg_execute(x: dict, u: str, action: str) -> dict:
                 r["steps"].append({"step": "사후 백업", "out": str(getattr(e, "detail", e)), "ok": False})
         except Exception as e:
             r["ok"] = False
-            r["steps"].append({"step": "접속", "out": str(getattr(e, "detail", e)), "ok": False})
+            r["steps"].append({"step": "접속", "out": A.F.why(e), "ok": False})
+            if safe and any(z["step"] == "안전 장치" and z["ok"] for z in r["steps"]):
+                st("안전 장치", f"장비에 다시 접속하지 못했거나 확정하지 못했습니다. 최대 {safe}분 뒤 장비가 스스로 이전 설정으로 돌아가는지 지켜보세요", False)
         results[n["id"]] = r
 
     await asyncio.gather(*(one(n) for n in nodes))
     allok = all(r["ok"] for r in results.values()) and bool(results)
+    if snap.get("a"):
+        await asyncio.sleep(max(0, min(60, int(os.getenv("SNAP_WAIT", "15")))))      # 라우팅 · STP 가 다시 자리 잡을 시간
+        snap["b"] = await shot("작업 후")
+        if snap["b"]:
+            try:
+                snap["tot"] = FT.diff(FT._sread(x["tid"], snap["a"]), FT._sread(x["tid"], snap["b"]))["tot"]
+            except Exception as e:
+                print("change diff", type(e).__name__, e)
 
     def f(y):
-        y.setdefault("runs", []).append({"t": A.now_iso(), "by": u, "action": action, "ok": allok, "results": results})
+        y.setdefault("runs", []).append({"t": A.now_iso(), "by": u, "action": action, "ok": allok, "results": results, **({"snap": snap} if snap.get("b") else {})})
         y["status"] = ("done" if allok else "failed") if action == "run" else ("rolledback" if allok else "failed")
         _clog(y, u, ("실행 " if action == "run" else "롤백 ") + ("성공" if allok else "실패"))
     x = _chg_tx(x["id"], f)
@@ -978,7 +1164,7 @@ DEFAULT_RULES = [
     ("텔넷 접속 금지", "crit", "must_not", r"^\s*transport input .*telnet|^\s*feature telnet|^\s*set system services telnet|^\s*set allowaccess .*telnet", ""),
     ("SSH 버전 2", "warn", "must", r"^ip ssh version 2|^ssh version 2|^\s*set system services ssh protocol-version v2|^feature ssh|^management ssh", IOSF),   # ASA 는 'ssh version 2'
     ("비밀번호 암호화 저장", "warn", "must", r"^service password-encryption|^\s*password encryption aes", "IOS|IOS-XE"),
-    ("NTP 서버 지정", "warn", "must", r"^\s*ntp server|^\s*set system ntp server|^\s*ntp unicast-server|^\s*set server \S+$|^\s*sntp server", ""),
+    ("NTP 서버 지정", "warn", "must", r"^\s*ntp server|^\s*set system ntp server|^\s*ntp(-service)? unicast-server|^\s*set server \S+$|^\s*sntp server", ""),
     ("로그 서버(syslog) 지정", "warn", "must", r"^\s*logging (host|server|\d+\.\d+)|^\s*set system syslog host|^\s*info-center loghost|^\s*config log syslogd setting", ""),
     ("AAA 사용", "warn", "must", r"^aaa new-model|^aaa authentication|^\s*set system authentication-order", IOSF + "|Junos"),
     ("기본 SNMP 커뮤니티 금지", "crit", "must_not", r"snmp-server community (public|private)\b|community (public|private)\b", ""),
@@ -1042,8 +1228,8 @@ async def compliance(tid: str, req: Request):
 VER_FILE = DATA / "versions.json"
 VER_CMD = {"ios": "show version", "nxos": "show version", "eos": "show version", "junos": "show version", "vrp": "display version",
            "comware": "display version", "fortios": "get system status", "panos": "show system info", "alteon": "/info/sys/general", "linux": "uname -a; cat /etc/os-release"}
-VER_RX = [r"Cisco IOS XE Software, Version ([\w.()]+)", r"Cisco IOS Software.*Version ([\w.()]+)", r"NXOS: version ([\w.()]+)", r"system:\s+version ([\w.()]+)",
-          r"Software image version:\s*([\w.\-]+)", r"Junos: ([\w.\-]+)", r"JUNOS Software Release \[([\w.\-]+)\]", r"VRP \(R\) software, Version ([\w.() ]+)",
+VER_RX = [r"Adaptive Security Appliance Software Version (\S+)", r"Cisco IOS XE Software, Version ([\w.()]+)", r"Cisco IOS Software.*Version ([\w.()]+)", r"NXOS: version ([\w.()]+)", r"system:\s+version ([\w.()]+)",
+          r"Software image version:\s*([\w.\-]+)", r"Junos: ([\w.\-]+)", r"JUNOS [^\n\[]*\[([\w.\-]+)\]", r"VRP \(R\) software, Version ([\w.() ]+)",
           r"Comware Software, Version ([\w.,() ]+)", r"Version: \S+ v([\d.]+),build(\d+)", r"sw-version: ([\w.\-]+)", r"Software Version ([\w.]+)",
           r"^version ([\w.()]+)", r"Version ([\d][\w.()\-]+)", r"PRETTY_NAME=\"([^\"]+)\""]
 CPE = {"IOS-XE": "cisco:ios_xe", "IOS": "cisco:ios", "NX-OS": "cisco:nx-os", "ASA": "cisco:adaptive_security_appliance_software",
@@ -1129,7 +1315,7 @@ async def collect_versions(tid: str, req: Request):
                 cur[n["id"]] = {"ver": v, "src": "장비", "t": A.now_iso()}
                 res["ok"] += 1
             except Exception as e:
-                res["fail"].append({"name": n["name"], "error": str(getattr(e, "detail", e))[:160]})
+                res["fail"].append({"name": n["name"], "error": A.F.why(e)[:160]})
     await asyncio.gather(*(one(n) for n in t["nodes"] if A.managed(n) and A.stored_cred(tid, n["id"]).get("username")))
     A.jwrite(VER_FILE, db)
     A.audit(u, "OS 버전 수집", f"성공 {res['ok']} · 실패 {len(res['fail'])}")
@@ -1329,7 +1515,7 @@ async def discover(tid: str, req: Request):
     t = A.load_topo(tid)
     b = {}
     try:
-        b = await req.json()
+        b = await A.jbody(req)
     except Exception:
         pass
     seeds = [n for n in t["nodes"] if A.managed(n) and A.stored_cred(tid, n["id"]).get("username") and (not b.get("nodes") or n["id"] in b["nodes"])]
@@ -1354,7 +1540,7 @@ async def discover(tid: str, req: Request):
                 seen = set()
                 nb[n["id"]] = [x for x in L if (x["local"], x["name"].lower()) not in seen and not seen.add((x["local"], x["name"].lower()))]
             except Exception as e:
-                errs.append({"name": n["name"], "error": str(getattr(e, "detail", e))[:160]})
+                errs.append({"name": n["name"], "error": A.F.why(e)[:160]})
     await asyncio.gather(*(one(n) for n in seeds))
     new_nodes: dict = {}
     links = []
@@ -1397,9 +1583,7 @@ def show_only(c: str) -> bool:
 
 @router.post("/api/bulk")
 async def bulk(req: Request):
-    b = await req.json()
-    if not isinstance(b, dict):
-        raise HTTPException(400, "bad body")
+    b = await A.jbody(req)
     cfg = bool(b.get("config"))
     u = A.need(req, "admin" if cfg else "operator")
     A.rate(u, "bulk", 10)
@@ -1412,6 +1596,9 @@ async def bulk(req: Request):
         bad = [c for c in cmds if not show_only(c)]
         if bad:
             raise HTTPException(400, f"조회 명령만 실행할 수 있습니다 (설정 명령은 관리자가 '설정 명령 허용'을 켜야 함): {bad[0]}")
+    dg = dangers("\n".join(cmds)) if cfg else []
+    if dg and not b.get("danger_ok"):
+        raise HTTPException(428, "되돌리기 어려운 명령이 있습니다: " + " / ".join(f"{d['cmd']} ({d['why']})" for d in dg[:3]))
     nodes = [n for n in t["nodes"] if n["id"] in (b.get("nodes") or [])][:500]
     try:
         par = max(1, min(40, int(b.get("parallel") or 10)))
@@ -1429,7 +1616,7 @@ async def bulk(req: Request):
                 out = await ssh_script(tid, n, PAGER.get(f, []) + pre + cmds + post)
                 res.append({"id": n["id"], "name": n["name"], "ok": not ERR_RE.search(out), "out": out[-20000:], "sec": round(time.time() - t0, 1)})
             except Exception as e:
-                res.append({"id": n["id"], "name": n["name"], "ok": False, "out": str(getattr(e, "detail", e)), "sec": round(time.time() - t0, 1)})
+                res.append({"id": n["id"], "name": n["name"], "ok": False, "out": A.F.why(e), "sec": round(time.time() - t0, 1)})
     await asyncio.gather(*(one(n) for n in nodes))
     A.audit(u, "일괄 명령" + (" (설정)" if cfg else ""), f"{len(nodes)}대 · {cmds[0]}{' 외' if len(cmds) > 1 else ''}")
     res.sort(key=lambda x: x["name"])
@@ -1674,7 +1861,7 @@ async def incidents(req: Request, tid: str = "", days: int = 7):
     A.need(req)
     since = datetime.now(timezone.utc) - timedelta(days=max(1, min(90, days)))
     notes = {x.get("ev"): x for x in col_all("inc")}
-    evs = [e for e in A.EVENTS if (not tid or e["tid"] == tid) and datetime.fromisoformat(e["t"]) >= since]
+    evs = [e for e in A.F.visible(A.EVENTS) if (not tid or e["tid"] == tid) and datetime.fromisoformat(e["t"]) >= since]
     out = []
     for e in evs:
         if e["sev"] != "crit" or e.get("cause") or e.get("key") in ("cfg", "chg"):
@@ -1717,7 +1904,9 @@ async def incident_note(eid: str, req: Request):
     u = A.need(req, "operator")
     if not re.match(r"^[A-Za-z0-9_.:-]{1,64}$", eid):
         raise HTTPException(400, "bad event id")
-    b = await req.json()
+    if A.F.restricted() and not any(e["id"] == eid for e in A.F.visible(A.EVENTS)):
+        raise HTTPException(404, "not found")
+    b = await A.jbody(req)
     items = col_all("inc")
     it = next((x for x in items if x.get("ev") == eid), None) or {"id": uuid.uuid4().hex[:12], "ev": eid, "created": ms()}
     for k in ("cause", "action", "prevent"):
@@ -1733,8 +1922,8 @@ async def incident_note(eid: str, req: Request):
 @router.post("/api/events/{eid}/assign")
 async def ev_assign(eid: str, req: Request):
     u = A.need(req, "operator")
-    who = str((await req.json()).get("user") or "")[:40]
-    for e in A.EVENTS:
+    who = str((await A.jbody(req)).get("user") or "")[:40]
+    for e in A.F.visible(A.EVENTS):
         if e["id"] == eid:
             e["assignee"] = who
             e.setdefault("notes", []).append({"by": u, "t": A.now_iso(), "text": f"담당자 지정 → {who or '없음'}"})

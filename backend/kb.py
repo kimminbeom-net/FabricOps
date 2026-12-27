@@ -340,8 +340,12 @@ class Index:
         return {**it, "tf": tf, "len": sum(tf.values()) or 1}
 
     def build(self) -> None:
-        with self.lock:      # 여러 사람이 동시에 물어도 한 번만 다시 만듦
-            self._build()
+        tok = A.F.CTX_USER.set(None)                    # 색인은 전체 자료로 만들고, 찾을 때 사용자 권한으로 거름
+        try:
+            with self.lock:      # 여러 사람이 동시에 물어도 한 번만 다시 만듦
+                self._build()
+        finally:
+            A.F.CTX_USER.reset(tok)
 
     def _build(self) -> None:
         now = time.time()
@@ -371,6 +375,7 @@ class Index:
         self.stamp = st
 
     def search(self, q: str, k: int = 6, tid: str = "", kinds: set | None = None, extra: str = "", hint: str = "") -> list[dict]:
+        may = A.F.allowed_topos(A.F.CTX_USER.get())
         self.build()
         qt = Counter({w: 1.3 if w[0] < "가" else 1.0 for w in toks(q)})   # 프로토콜 · 명령 이름(영문)이 조사보다 중요
         for w in toks(extra):                      # 용어 사전에서 온 말
@@ -386,6 +391,8 @@ class Index:
         ask = "sym" if ASK_SYM.search(q) else "cfg" if ASK_CFG.search(q) else "what" if ASK_WHAT.search(q) else ""
         for it in self.items:
             if kinds and it["kind"] not in kinds:
+                continue
+            if may is not None and (it.get("tid") not in may if it.get("tid") else it["kind"] in ("inc", "case", "chg", "note", "cfg")):
                 continue
             if it.get("tid") and tid and it["tid"] != tid:
                 continue

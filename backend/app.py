@@ -19,6 +19,7 @@ import asyncio
 import base64
 import hashlib
 import ipaddress
+import itertools
 import socket
 import hmac
 import json
@@ -31,6 +32,7 @@ import ssl
 from collections import Counter, deque
 import smtplib
 import struct
+import sys
 import time
 import uuid
 from urllib.parse import quote, urlparse
@@ -47,10 +49,17 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 import metrics_db as M   # 수치와 상태 이력 저장 (SQLite)
+import sites as F        # 현장(고객사) 구분 · SSH 접속 안전 · 토폴로지 권한
 
+VERSION = "18.0"
 BASE = Path(__file__).resolve().parent
 FRONT = Path(os.getenv("FRONTEND_DIR", BASE.parent / "frontend"))
 DATA = Path(os.getenv("DATA_DIR", BASE.parent / "data")).resolve()
+DATA.mkdir(parents=True, exist_ok=True)
+import vault  # noqa: E402  전체 백업 · 복원
+_RESTORED = vault.apply_pending(DATA)   # 복원 자료가 준비돼 있으면 다른 파일을 읽기 전에 바꿔 넣음
+if _RESTORED:
+    print(f"[*] 백업을 복원했습니다. 이전 자료는 data/{_RESTORED} 에 있습니다")
 TOPO_DIR = DATA / "topologies"
 LAB_DIR = DATA / "labs"  # 시뮬레이션 랩: 관제(모니터링 루프 · 알림)와 완전히 분리된 저장소
 CRED_FILE = DATA / "credentials.json"
@@ -122,12 +131,16 @@ def _dpapi(data: bytes, protect: bool) -> bytes:
     buf = ctypes.create_string_buffer(data, len(data))
     inb, out = BLOB(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))), BLOB()
     fn = ctypes.windll.crypt32.CryptProtectData if protect else ctypes.windll.crypt32.CryptUnprotectData
-    if not fn(ctypes.byref(inb), None, None, None, None, 0x1, ctypes.byref(out)):   # 0x1 = CRYPTPROTECT_UI_FORBIDDEN
+    # 0x1 = 창을 띄우지 않음 · 0x4 = 이 PC 의 어느 계정에서나 열림 (로그인 없이 켜는 서버 방식. master.key 는 폴더 권한으로 보호)
+    if not fn(ctypes.byref(inb), None, None, None, None, 0x5 if protect and os.getenv("FABRICOPS_KEY_SCOPE") == "machine" else 0x1, ctypes.byref(out)):
         raise OSError("DPAPI 실패")
     try:
         return ctypes.string_at(out.pbData, out.cbData)
     finally:
         ctypes.windll.kernel32.LocalFree(out.pbData)
+
+
+RAW_KEY: dict = {}   # 풀린 암호 키 (전체 백업을 만들 때만 씀, 파일 · 기록에 남기지 않음)
 
 
 def _fernet():
@@ -167,7 +180,7 @@ def _fernet():
                 os.chmod(kf, 0o600)
             except Exception:
                 pass
-    _FERNET = Fernet(key)
+    _FERNET, RAW_KEY["k"] = Fernet(key), key
     return _FERNET
 
 
@@ -239,6 +252,26 @@ AUDIT_SYSLOG = os.getenv("AUDIT_SYSLOG", "").strip()   # 예: 10.0.0.5:514
 _AUDIT_SOCK = socket.socket(socket.AF_INET, socket.SOCK_DGRAM) if AUDIT_SYSLOG else None
 
 
+def audit_rev():
+    """작업 기록을 최근 줄부터 하나씩. 파일 전체를 읽지 않아 기록이 몇 년치 쌓여도 느려지지 않음"""
+    if not AUDIT_FILE.exists():
+        return
+    with AUDIT_FILE.open("rb") as f:
+        f.seek(0, 2)
+        pos, rest = f.tell(), b""
+        while pos > 0:
+            n = min(262144, pos)
+            pos -= n
+            f.seek(pos)
+            parts = (f.read(n) + rest).split(b"\n")
+            rest = parts[0]
+            for x in reversed(parts[1:]):
+                if x.strip():
+                    yield x.decode("utf-8", "replace")
+        if rest.strip():
+            yield rest.decode("utf-8", "replace")
+
+
 def _audit_last() -> str:
     """작업 기록 해시 사슬: 마지막 줄의 해시 (파일 끝만 읽음)"""
     if _AUDIT_PREV["h"] is None:
@@ -258,6 +291,8 @@ def _audit_last() -> str:
 
 def audit(user: str, action: str, target: str, ok: bool = True, **extra) -> None:
     """작업 기록. 줄마다 직전 줄 해시를 이어 붙여(h) 중간 줄을 고치거나 지우면 드러나게 함 (GET /api/audit/verify)"""
+    if "tid" not in extra and user != "system" and F.CTX_TID.get():      # 어느 고객사 일인지 (방문 기록에서 모아 봄)
+        extra["tid"] = F.CTX_TID.get()
     row = {"t": now_iso(), "user": str(user)[:80], "action": action, "target": str(target)[:500], "ok": ok, **extra}
     prev = _audit_last()
     row["h"] = hashlib.sha256((prev + json.dumps(row, ensure_ascii=False, sort_keys=True)).encode()).hexdigest()[:32]
@@ -336,17 +371,26 @@ MAX_NODES = int(os.getenv("MAX_NODES", "5000"))
 def check_graph(t, what: str = "토폴로지") -> dict:
     if not isinstance(t, dict) or not isinstance(t.get("nodes"), list):
         raise HTTPException(400, "nodes required")
+    for k in ("links", "groups"):
+        if t.get(k) is not None and not isinstance(t[k], list):
+            raise HTTPException(400, f"{k} 형식 오류")
+    for k in ("name", "customer"):
+        if t.get(k) is not None and (not isinstance(t[k], str) or len(t[k]) > 200):
+            raise HTTPException(400, f"{what} 이름이 올바르지 않습니다")
     if len(t["nodes"]) > MAX_NODES or len(t.get("links") or []) > MAX_NODES * 4:
         raise HTTPException(413, f"{what}이 너무 큽니다 (장비 {MAX_NODES}대 이하)")
     ids = set()
     for n in t["nodes"]:
         if not isinstance(n, dict) or not GID_RE.match(str(n.get("id", ""))):
-            raise HTTPException(400, f"장비 ID 는 영문 · 숫자 · _ . : - 만 쓸 수 있습니다: {str((n or {}).get('id', ''))[:40]!r}")
+            raise HTTPException(400, f"장비 ID 는 영문 · 숫자 · _ . : - 만 쓸 수 있습니다: {str(n.get('id', '') if isinstance(n, dict) else n)[:40]!r}")
         if not isinstance(n.get("name", ""), str) or len(n.get("name", "")) > 200:
             raise HTTPException(400, "장비 이름이 올바르지 않습니다")
         for k in ("x", "y"):
             if k in n and not isinstance(n[k], (int, float)):
                 raise HTTPException(400, f"좌표({k})는 숫자여야 합니다")
+        for k in ("ip", "vendor", "model", "os", "site", "role", "note", "zabbix"):        # 화면이 글자로 다루는 칸
+            if n.get(k) is not None and (not isinstance(n[k], str) or len(n[k]) > 4000):
+                raise HTTPException(400, f"장비 {k} 형식 오류")
         m = n.get("mgmt")
         if m is not None and not isinstance(m, dict):
             raise HTTPException(400, "mgmt 형식 오류")
@@ -359,7 +403,7 @@ def check_graph(t, what: str = "토폴로지") -> dict:
             seen = set()
             for f in ifs:
                 if not isinstance(f, dict) or not re.match(r"^[A-Za-z][A-Za-z0-9/._:\-]{0,39}$", str(f.get("name", ""))):
-                    raise HTTPException(400, f"인터페이스 이름 형식 오류: {str((f or {}).get('name', ''))[:40]!r}")
+                    raise HTTPException(400, f"인터페이스 이름 형식 오류: {str(f.get('name', '') if isinstance(f, dict) else f)[:40]!r}")
                 if f["name"] in seen:
                     raise HTTPException(400, f"인터페이스 이름이 겹칩니다: {f['name']}")
                 seen.add(f["name"])
@@ -406,16 +450,18 @@ def topo_path(tid: str) -> Path:
 
 def load_topo(tid: str) -> dict:
     p = topo_path(tid)
+    F.check_topo_access(tid)
     if not p.exists():
         raise HTTPException(404, "topology not found")
+    F.note_tid(tid)
     return json.loads(p.read_text(encoding="utf-8"))
 
 
 def all_topos() -> list[dict]:
-    out = []
+    out, may = [], F.allowed_topos(F.CTX_USER.get())
     for p in sorted(TOPO_DIR.glob("*.json")):
         t = jread(p, None)
-        if t:
+        if t and (may is None or t.get("id") in may):
             out.append(t)
     return out
 
@@ -432,8 +478,11 @@ def managed(n: dict) -> bool:
     return n.get("type") in MANAGED and bool((n.get("mgmt") or {}).get("host"))
 
 
+F.bind(sys.modules[__name__])
+
+
 def seed() -> None:
-    if any(TOPO_DIR.glob("*.json")):
+    if any(TOPO_DIR.glob("*.json")) or (DATA / "field.json").exists():   # 예시를 지우고 빈 상태로 시작한 경우 다시 만들지 않음
         return
     samples = FRONT / "samples.json"
     for t in jread(samples, []):
@@ -444,13 +493,25 @@ seed()
 for _p in (DATA / 'credentials.json', DATA / 'settings.json', DATA / 'zabbix.json', DATA / 'eve.json'):
     if _p.exists():
         jread(_p, None)   # 평문으로 남아 있던 비밀 값을 암호화
+F.upgrade()
 
 
 # ---------------------------------------------------------------- 사용자 · 권한
 def hash_pw(pw: str, salt: str | None = None) -> tuple[str, str]:
     salt = salt or secrets.token_hex(16)
-    h = hashlib.scrypt(pw.encode(), salt=bytes.fromhex(salt), n=2 ** 14, r=8, p=1).hex()
-    return h, salt
+    return "s2:" + _kdf(pw, salt, 2 ** 15, 3), salt
+
+
+def _kdf(pw: str, salt: str, n: int, p: int) -> str:
+    return hashlib.scrypt(pw.encode("utf-8", "replace"), salt=bytes.fromhex(salt), n=n, r=8, p=p, maxmem=256 * n * 8).hex()
+
+
+def pw_ok(pw: str, rec: dict) -> bool:
+    """저장된 해시와 비교. 's2:' 가 없으면 v18.0 까지 쓰던 약한 계산(n=2^14, p=1)"""
+    h = str(rec.get("hash") or "")
+    if h.startswith("s2:"):
+        return hmac.compare_digest(hash_pw(pw, rec["salt"])[0], h)
+    return hmac.compare_digest(_kdf(pw, rec["salt"], 2 ** 14, 1), h)
 
 
 def users() -> dict:
@@ -459,7 +520,7 @@ def users() -> dict:
 
 def admin_rec() -> dict:
     rec = jread(ADMIN_FILE, {})
-    if ADMIN_PASSWORD and not (rec and hmac.compare_digest(hash_pw(ADMIN_PASSWORD, rec["salt"])[0], rec["hash"])):
+    if ADMIN_PASSWORD and not (rec and pw_ok(ADMIN_PASSWORD, rec)):
         # 처음 실행이거나 ADMIN_PASSWORD_RESET=true 일 때만 환경변수 비밀번호로 덮어씀
         if not rec or os.getenv("ADMIN_PASSWORD_RESET", "false").lower() == "true":
             h, salt = hash_pw(ADMIN_PASSWORD)
@@ -474,15 +535,26 @@ _ADMIN = admin_rec()
 _DUMMY_SALT = secrets.token_hex(16)
 
 
+def _rehash(u: str, pw: str, rec: dict) -> None:
+    """예전 계산으로 저장된 비밀번호는 맞게 로그인한 순간 새 계산으로 다시 저장"""
+    if not str(rec.get("hash") or "").startswith("s2:"):
+        h, salt = hash_pw(pw)
+        user_save(u, {**user_rec(u), "hash": h, "salt": salt})
+
+
 def check_login(u: str, pw: str) -> str | None:
-    if hmac.compare_digest(u, ADMIN_USER):
+    if hmac.compare_digest(u.encode("utf-8", "replace"), ADMIN_USER.encode()):      # 한글 이름이 와도 되게 바이트로 비교
         rec = jread(ADMIN_FILE, _ADMIN)
-        return "admin" if hmac.compare_digest(hash_pw(pw, rec["salt"])[0], rec["hash"]) else None
+        if not pw_ok(pw, rec):
+            return None
+        _rehash(ADMIN_USER, pw, rec)
+        return "admin"
     rec = users().get(u)
     if not rec:
         hash_pw(pw, _DUMMY_SALT)   # 없는 계정도 같은 시간이 걸리게 (계정 이름 추측 방지)
         return None
-    if hmac.compare_digest(hash_pw(pw, rec["salt"])[0], rec["hash"]):
+    if pw_ok(pw, rec):
+        _rehash(u, pw, rec)
         return rec.get("role", "viewer")
     return None
 
@@ -513,7 +585,7 @@ def pw_policy(pw: str, user: str = "", rec: dict | None = None) -> str | None:
     if user and len(user) >= 3 and user.lower() in pw.lower():
         return "비밀번호에 사용자 이름을 넣을 수 없습니다"
     for h in ([{"hash": rec["hash"], "salt": rec["salt"]}] if rec and rec.get("hash") else []) + list((rec or {}).get("ph", [])):
-        if hmac.compare_digest(hash_pw(pw, h["salt"])[0], h["hash"]):
+        if pw_ok(pw, h):
             return f"최근 {PW_HIST}개 안에 쓴 비밀번호는 다시 쓸 수 없습니다"
     return None
 
@@ -592,6 +664,27 @@ def lock_fail(u: str, ip: str = "") -> int:
         d[k] = st
     jwrite(LOCK_FILE, d)
     return lock_left(u, ip)
+
+
+_GHOST: dict = {}   # 없는 계정도 있는 계정과 똑같이 잠긴 것처럼 답함 (잠기는지로 계정이 있는지 알아낼 수 없게). 파일에는 남기지 않음
+
+
+def ghost_left(u: str, ip: str) -> int:
+    g = _GHOST.get((u, ip)) or {}
+    return max(0, int(g.get("until", 0) - time.time()))
+
+
+def ghost_fail(u: str, ip: str) -> bool:
+    now = time.time()
+    if len(_GHOST) > 2000:
+        for k in list(_GHOST)[:1000]:
+            _GHOST.pop(k, None)
+    g = _GHOST.setdefault((u, ip), {"f": []})
+    g["f"] = [t for t in g["f"] if now - t < LOCK_MIN * 60] + [now]
+    if len(g["f"]) >= LOCK_MAX:
+        g.update(until=now + LOCK_MIN * 60, f=[])
+        return True
+    return False
 
 
 def lock_clear(u: str, ip: str | None = None) -> None:
@@ -676,6 +769,10 @@ def need(req: Request, role: str = "viewer") -> str:
         raise HTTPException(403, "2단계 인증 등록이 필요합니다" if req.session.get("need2fa") else "비밀번호를 바꿔야 합니다 (만료)")
     if ROLE_N.get(r, 0) < ROLE_N[role]:
         raise HTTPException(403, "forbidden")
+    F.CTX_USER.set(u)   # 이 요청이 끝날 때까지 load_topo · all_topos 가 이 사용자의 권한을 봄
+    F.check_path(req.url.path)
+    for v in (req.path_params.get("tid"), req.query_params.get("tid"), req.query_params.get("topo")):
+        F.check_topo_access(v or "")
     return u
 
 
@@ -725,6 +822,11 @@ async def broadcast(msg: dict, tid: str | None = None) -> None:
     for k, (ws, sub) in list(SUBS.items()):
         if msg.get("type") == "status" and tid and sub.get("tid") != tid:
             continue
+        may = F.allowed_topos(sub.get("user") or "")
+        if may is not None:
+            mt = tid or (msg.get("event") or msg.get("log") or {}).get("tid") or (msg.get("active") if msg.get("type") == "site" else "")
+            if msg.get("type") not in ("ack", "escalated", "x") and mt not in may:
+                continue
         try:
             await ws.send_text(json.dumps(msg, ensure_ascii=False))
         except Exception:
@@ -964,7 +1066,22 @@ async def check_topo(t: dict) -> dict:
         for n, (ok, lat, via) in zip(nodes, res):
             raw[n["id"]] = {"state": "up" if ok else "down", "problems": [], "via": via}
             met[n["id"]] = {"lat": lat}
-    prev = STATE.get(tid, {}).get("nodes", {})
+    prev = {k: ({**v, "state": v["was"]} if v.get("reason") == "local_down" and v.get("was") else v) for k, v in STATE.get(tid, {}).get("nodes", {}).items()}
+    was_up = [k for k, v in prev.items() if v.get("state") == "up" and k in raw]
+    lost_all = source == "tcp" and len(was_up) >= 2 and not any(v["state"] == "up" for v in raw.values())
+    if lost_all and not (await F.net_now())["gw"]:     # 장비가 아니라 내 쪽 연결이 끊긴 것: 장비 장애로 세지 않음
+        if not LOCAL.get(tid):
+            LOCAL[tid] = time.time()
+            await emit(tid, t.get("name", tid), "", "crit", f"이 PC 의 네트워크 연결이 끊겼습니다 (랜선 · 무선랜 확인). 장비 {len(was_up)}대의 상태를 알 수 없습니다", "내 연결", key="local")
+        final = {k: {"state": "unknown", "reason": "local_down", "was": prev.get(k, {}).get("state", ""), "problems": []} for k in raw}
+        STATE[tid] = {"source": source, "error": "local_down", "nodes": final, "metrics": {}, "links": {}, "t": now_iso()}
+        record_history(tid, final, {})
+        await broadcast({"type": "status", "tid": tid, "source": source, "nodes": final, "metrics": {}, "links": {}, "maint": maint_of(tid), "plan": plan_of(tid), "local_down": True}, tid)
+        return STATE[tid]
+    if LOCAL.pop(tid, None):
+        for n in nodes:
+            FAILS.pop((tid, n["id"]), None)
+        await emit(tid, t.get("name", tid), "", "ok", "이 PC 의 네트워크 연결이 돌아왔습니다", "내 연결", key="local")
     final = {}
     byid = {n["id"]: n for n in nodes}
     eve_stopped = {n["id"] for n in nodes if n.get("eve") and n["eve"].get("status") == "stopped"}
@@ -987,6 +1104,17 @@ async def check_topo(t: dict) -> dict:
     # 이번 주기의 장애 장비 전체를 먼저 구한 뒤 알림 (상위 장비 장애로 함께 끊긴 장비를 원인과 묶기 위해)
     down_all = {k for k, v in final.items() if v.get("state") == "down"}
     tname = t.get("name", tid)
+    newly = {k for k in down_all if prev.get(k, {}).get("state") == "up"}
+    why = F.causes(t, down_all, impacted_py, topo_root) if newly else {}
+    total = len(newly) >= 3 and not any(v.get("state") == "up" for v in final.values())
+    if total and not TOTAL.get(tid):                   # 하나도 응답하지 않으면 장비마다 알리지 않고 한 건으로
+        TOTAL[tid] = time.time()
+        rt = topo_root(t)
+        await emit(tid, tname, "", "crit", f"장비 {len(down_all)}대가 한꺼번에 응답하지 않습니다. 이 PC 의 연결은 정상이므로 VPN · 방화벽 · "
+                   + (f"기준 장비({byid[rt]['name']})" if rt in byid else "코어 장비") + " 부터 확인하세요", "전체", key="total")
+    elif TOTAL.get(tid) and any(v.get("state") == "up" for v in final.values()):
+        TOTAL.pop(tid, None)
+        await emit(tid, tname, "", "ok", "장비 응답이 다시 들어옵니다", "전체", key="total")
     for nid, s in final.items():
         old = prev.get(nid, {})
         name = byid[nid]["name"]
@@ -995,11 +1123,7 @@ async def check_topo(t: dict) -> dict:
         if old.get("state") == "up" and s["state"] == "down":
             p0 = s["problems"][0] if s.get("problems") else {}
             desc = p0.get("desc") or ("장비 응답 없음 (Zabbix 수집 실패)" if source == "zabbix" else "장비 응답 없음 (ICMP · SSH 모두 실패)")
-            others = down_all - {nid}
-            cause = ""
-            if others and nid in impacted_py(t, others):
-                cause = next((byid[d]["name"] for d in sorted(others) if nid in impacted_py(t, {d})), "") or \
-                    ", ".join(byid[d]["name"] for d in sorted(others)[:2])
+            cause = "전체 응답 없음" if TOTAL.get(tid) else byid[why[nid]]["name"] if why.get(nid) in byid else ""
             if cause:
                 desc = f"{desc} · 상위 장애 영향 (원인: {cause})"
             else:
@@ -1056,6 +1180,10 @@ NOTRANSIT = {"pc", "ap", "pda"}
 LATN: dict = {}
 
 
+LOCAL: dict = {}     # tid -> 내 연결이 끊긴 시각
+TOTAL: dict = {}     # tid -> 전체 응답 없음으로 묶어 알린 시각
+
+
 def _reach(t: dict, root: str, down: set) -> set:
     ty = {n["id"]: n.get("type") for n in t["nodes"]}
     adj: dict = {n["id"]: [] for n in t["nodes"]}
@@ -1076,6 +1204,19 @@ def _reach(t: dict, root: str, down: set) -> set:
     return seen
 
 
+def topo_root(t: dict, deg: dict | None = None, ms: list | None = None) -> str | None:
+    """기준 장비: 직접 정한 것, 없으면 연결이 가장 많은 관리 장비"""
+    if any(n["id"] == t.get("root") for n in t["nodes"]):
+        return t["root"]
+    if deg is None:
+        deg = {}
+        for l in t["links"]:
+            deg[l["a"]] = deg.get(l["a"], 0) + 1
+            deg[l["b"]] = deg.get(l["b"], 0) + 1
+    ms = [n for n in t["nodes"] if managed(n)] if ms is None else ms
+    return max(ms, key=lambda n: deg.get(n["id"], 0))["id"] if ms else None
+
+
 def impacted_py(t: dict, down: set) -> set:
     """장애 장비 때문에 기준 장비에서 닿을 수 없게 된 관리 장비 (화면의 영향 분석과 같은 방식)"""
     deg: dict = {}
@@ -1083,7 +1224,7 @@ def impacted_py(t: dict, down: set) -> set:
         deg[l["a"]] = deg.get(l["a"], 0) + 1
         deg[l["b"]] = deg.get(l["b"], 0) + 1
     ms = [n for n in t["nodes"] if managed(n)]
-    root = t.get("root") if any(n["id"] == t.get("root") for n in t["nodes"]) else (max(ms, key=lambda n: deg.get(n["id"], 0))["id"] if ms else None)
+    root = topo_root(t, deg, ms)
     if not root or root in down:
         return set()
     base, now = _reach(t, root, set()), _reach(t, root, down)
@@ -1124,14 +1265,37 @@ def restore_history() -> int:
         return 0
 
 
+LOOP = {"t": 0.0, "wall": 0.0, "gap": 0.0}   # 마지막으로 점검을 끝낸 시각 (관제가 멈췄는지 볼 때 씀)
+
+
 async def monitor_loop() -> None:
     while True:
         t0 = time.time()
+        gap = t0 - LOOP["wall"] if LOOP["wall"] else 0
+        if gap > max(90, MONITOR_INTERVAL * 4):        # 노트북이 잠들었다 깨어남 (또는 서버가 멈췄다 이어짐)
+            FAILS.clear()
+            LOOP["gap"] = gap
+            print(f"점검 공백 {gap / 60:.0f}분 (절전 등)")
+            for t in all_topos():
+                if F.monitored(t.get("id", "")):
+                    await emit(t["id"], t.get("name", t["id"]), "", "info", f"{datetime.fromtimestamp(LOOP['wall']):%H:%M}부터 {gap / 60:.0f}분 동안 관제가 멈춰 있었습니다 (절전 · 종료). 이 사이의 장애는 알 수 없습니다", "관제", key="gap")
+            for _ in range(6):                         # 무선랜이 다시 붙을 때까지 최대 30초 기다림 (깨어나자마자 전체 장애로 보지 않게)
+                if (await F.net_now())["gw"]:
+                    break
+                await asyncio.sleep(5)
+        LOOP["wall"] = time.time()
+        try:
+            await F.watch_net()
+        except Exception as e:
+            print("net watch", type(e).__name__, e)
         for t in all_topos():
+            if not F.monitored(t.get("id", "")):
+                continue
             try:
                 await check_topo(t)
             except Exception as e:
                 print("monitor error", t.get("id"), e)
+        LOOP["t"] = LOOP["wall"] = time.time()
         await asyncio.sleep(max(1, MONITOR_INTERVAL - (time.time() - t0)))
 
 
@@ -1271,6 +1435,22 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="FabricOps", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+PUBLIC_API = {("GET", "/api/health"), ("POST", "/api/login"), ("POST", "/api/logout")}
+
+
+class AuthGate:
+    """로그인하지 않은 요청은 어떤 API 에도 닿지 못하게 함. API 마다 하는 권한 검사(need)와 별개의 두 번째 잠금"""
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope.get("path", "").startswith("/api") and (scope["method"], scope["path"]) not in PUBLIC_API:
+            if not who(Request(scope))[0]:
+                return await _plain(send, 401, "login required")
+        return await self.app(scope, receive, send)
+
+
+app.add_middleware(AuthGate)          # SessionMiddleware 보다 안쪽 (먼저 추가한 것이 안쪽)
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="strict", session_cookie="__Host-fabricops" if COOKIE_SECURE else "fabricops_session",
                    https_only=COOKIE_SECURE, max_age=12 * 3600)
 
@@ -1280,6 +1460,8 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
 TRUSTED_ORIGINS = {o.strip().rstrip("/").lower() for o in os.getenv("TRUSTED_ORIGINS", "").split(",") if o.strip()}
 MAX_BODY = max(1, int(os.getenv("MAX_BODY_MB", "12"))) * 1024 * 1024
 UNSAFE = {"POST", "PUT", "PATCH", "DELETE"}
+BIG_BODY = ("/api/files/up/", "/api/vault/upload")   # 여기만 큰 파일을 받음 (관리자, 조금씩 디스크에 씀)
+BIG_MAX = max(64, int(os.getenv("BIG_BODY_MB", "4200"))) * 1024 * 1024
 HOST_RE = re.compile(r"^[A-Za-z0-9.\-:\[\]]{1,260}$")
 
 
@@ -1318,6 +1500,10 @@ def client_ok(scope) -> bool:
     return any(ip in n for n in ALLOW_NETS)
 
 
+class TooBig(Exception):
+    pass
+
+
 class Guard:
     """CSRF · WebSocket 하이재킹 · 큰 본문 차단 (모든 요청의 가장 바깥에서 검사)"""
     def __init__(self, app):
@@ -1345,29 +1531,37 @@ class Guard:
                 return await _plain(send, 403, "cross-site request blocked")
             ct = h.get("content-type", "").split(";")[0].strip().lower()
             has_body = h.get("content-length", "0") not in ("", "0") or "transfer-encoding" in h
-            if has_body and ct != "application/json":   # 다른 사이트의 <form> 은 application/json 을 보낼 수 없음
+            big = path.startswith(BIG_BODY) and method == "PUT" and ct == "application/octet-stream" and h.get("x-fabricops") == "1"   # 파일 올리기 (사용자 정의 헤더라 다른 사이트는 못 보냄)
+            if has_body and ct != "application/json" and not big:   # 다른 사이트의 <form> 은 application/json 을 보낼 수 없음
                 return await _plain(send, 415, "content-type must be application/json")
+        limit = BIG_MAX if path.startswith(BIG_BODY) and method == "PUT" and h.get("x-fabricops") == "1" else MAX_BODY
         try:
-            if int(h.get("content-length") or 0) > MAX_BODY:
+            if int(h.get("content-length") or 0) > limit:
                 return await _plain(send, 413, "request body too large")
         except ValueError:
             return await _plain(send, 400, "bad content-length")
-        seen = 0
+        seen, over = 0, False
+
+        async def snd(m):
+            if not over:                               # 이미 413 으로 답한 뒤에 안쪽에서 보내는 오류 응답은 버림
+                await send(m)
 
         async def rcv():
-            nonlocal seen
+            nonlocal seen, over
             m = await receive()
             if m["type"] == "http.request":
                 seen += len(m.get("body", b""))
-                if seen > MAX_BODY:
-                    raise HTTPException(413, "request body too large")
+                if seen > limit and not over:
+                    over = True
+                    await _plain(send, 413, "request body too large")
+                if over:
+                    raise TooBig()
             return m
         try:
-            return await self.app(scope, rcv, send)
-        except HTTPException as e:
-            if e.status_code == 413:
-                return await _plain(send, 413, "request body too large")
-            raise
+            return await self.app(scope, rcv, snd)
+        except Exception:                              # 미들웨어를 지나며 다른 예외로 바뀌어 나옴 (ExceptionGroup)
+            if not over:
+                raise
 
 
 async def _plain(send, code: int, msg: str) -> None:
@@ -1416,9 +1610,13 @@ def _strip_legacy(u: str) -> str:
 
 def check_url(u: str, what: str = "주소") -> str:
     """http(s) 만, 클라우드 메타데이터 · 링크 로컬 · 0.0.0.0 · 멀티캐스트는 항상 거부 (서버를 통한 내부망 탐색 방지)"""
-    pu = urlparse(str(u or ""))
-    if pu.scheme not in ("http", "https") or not pu.hostname:
-        raise HTTPException(400, f"{what}는 http:// 또는 https:// 로 시작해야 합니다")
+    try:
+        pu = urlparse(str(u or ""))
+        good = pu.scheme in ("http", "https") and bool(pu.hostname) and (pu.port or 1) > 0
+    except ValueError:                                 # 대괄호 짝이 안 맞는 주소, 범위를 벗어난 포트
+        good = False
+    if not good:
+        raise HTTPException(400, f"{what}는 http:// 또는 https:// 로 시작하는 올바른 주소여야 합니다")
     try:
         infos = socket.getaddrinfo(pu.hostname, pu.port or (443 if pu.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
     except OSError:
@@ -1552,7 +1750,7 @@ async def health(req: Request):
     u, r = who(req)
     if not u:
         return {"app": "fabricops", "auth": False}
-    return {"app": "fabricops", "auth": True, "user": u, "role": r, "zabbix": bool(zcfg()["url"]),
+    return {"app": "fabricops", "auth": True, "user": u, "role": r, "ver": VERSION, "zabbix": bool(zcfg()["url"]),
             "interval": MONITOR_INTERVAL, "need2fa": bool(req.session.get("need2fa")), "must_change": bool(req.session.get("mustpw"))}
 
 
@@ -1560,7 +1758,7 @@ async def health(req: Request):
 async def syslog_list(req: Request, tid: str = "", node: str = "", q: str = "", sev: int = 7, limit: int = 300):
     need(req)
     ql = q.lower()
-    out = [r for r in reversed(SYSLOG) if (not tid or r["tid"] == tid) and (not node or r["node"] == node)
+    out = [r for r in F.visible(list(reversed(SYSLOG))) if (not tid or r["tid"] == tid) and (not node or r["node"] == node)
            and r["sev"] <= sev and (not ql or ql in r["msg"].lower() or ql in r["name"].lower())]
     return {"port": SYSLOG_PORT, "logs": out[:max(1, min(limit, 2000))], "dropped": SL_DROPS}
 
@@ -1584,8 +1782,31 @@ async def bad_json(req: Request, e: json.JSONDecodeError):
     return JSONResponse({"detail": "요청 본문이 올바른 JSON 이 아닙니다"}, status_code=400)
 
 
+def _no_nan(x: str):
+    raise json.JSONDecodeError("NaN · Infinity 는 JSON 이 아님", x, 0)
+
+
+async def _strict_json(self):
+    """NaN · Infinity 를 저장하면 브라우저가 그 파일을 다시 읽지 못하므로 받을 때 거절 (파이썬 기본값은 허용)"""
+    if not hasattr(self, "_json"):
+        self._json = json.loads(await self.body(), parse_constant=_no_nan)
+    return self._json
+
+
+Request.json = _strict_json
+
+
+@app.exception_handler(RecursionError)
+@app.exception_handler(UnicodeDecodeError)
+async def bad_body(req: Request, e: Exception):
+    """수만 번 겹친 JSON 이나 깨진 글자"""
+    return JSONResponse({"detail": "요청 본문이 올바른 JSON 이 아닙니다"}, status_code=400)
+
+
 @app.exception_handler(Exception)
 async def _any_err(req: Request, e: Exception):   # 예상 못 한 오류는 내부 내용을 숨기고 기록만
+    if isinstance(e, TooBig) or any(isinstance(x, TooBig) for x in getattr(e, "exceptions", ())):
+        return Response(status_code=413)
     print("unhandled", req.url.path, type(e).__name__, redact(str(e))[:300])
     return JSONResponse({"detail": "서버 내부 오류 (관리자에게 문의)"}, status_code=500)
 
@@ -1790,6 +2011,7 @@ async def my_pw(req: Request):
     u = need(req)
     b = await _body(req)
     old, new = str(b.get("old") or ""), str(b.get("new") or "")
+    rate(u, "pwcheck", 6)                              # 열려 있는 화면에서 비밀번호를 계속 찍어 보지 못하게
     if not check_login(u, old):
         raise HTTPException(400, "현재 비밀번호가 맞지 않습니다")
     rec = user_rec(u)
@@ -1845,7 +2067,7 @@ async def login(req: Request):
     body = await _body(req)
     u, pw = str(body.get("username", ""))[:40], str(body.get("password", ""))[:256]
     known = u == ADMIN_USER or u in users()
-    left = lock_left(u, ip)
+    left = lock_left(u, ip) or (0 if known else ghost_left(u, ip))
     if left:
         audit(u if known else "(없는 계정)", "로그인 (잠긴 계정)", ip, False)
         raise HTTPException(423, f"로그인 실패가 반복돼 계정이 잠겼습니다. {left // 60 + 1}분 뒤에 다시 시도하거나 관리자에게 잠금 해제를 요청하세요.")
@@ -1859,6 +2081,8 @@ async def login(req: Request):
                 audit(u, "계정 잠금", f"{ip} · {LOCK_MIN}분", False)
                 sec_alert(f"로그인 실패가 반복돼 계정 {u} 를 잠갔습니다 (출발지 {ip})")
                 raise HTTPException(423, f"로그인 실패가 반복돼 이 위치에서 계정이 {LOCK_MIN}분 동안 잠겼습니다.")
+        elif ghost_fail(u, ip):
+            raise HTTPException(423, f"로그인 실패가 반복돼 이 위치에서 계정이 {LOCK_MIN}분 동안 잠겼습니다.")
         raise HTTPException(401, "bad credentials")
     rec = user_rec(u)
     t2 = rec.get("totp") or {}
@@ -1961,6 +2185,7 @@ async def tfa_enable(req: Request):
 async def tfa_disable(req: Request):
     u = need(req)
     b = await _body(req)
+    rate(u, "pwcheck", 6)
     if not check_login(u, str(b.get("password") or "")):
         raise HTTPException(400, "비밀번호가 맞지 않습니다")
     rec = user_rec(u)
@@ -2011,7 +2236,7 @@ async def force_logout(u: str, req: Request):
 async def list_users(req: Request):
     need(req, "admin")
     return [{"username": ADMIN_USER, "role": "admin", "builtin": True, "locked": lock_left(ADMIN_USER), "totp": bool((jread(ADMIN_FILE, {}).get("totp") or {}).get("on"))}] + \
-        [{"username": k, "role": v.get("role", "viewer"), "locked": lock_left(k), "totp": bool((v.get("totp") or {}).get("on"))} for k, v in users().items()]
+        [{"username": k, "role": v.get("role", "viewer"), "locked": lock_left(k), "totp": bool((v.get("totp") or {}).get("on")), "topos": v.get("topos") if v.get("role") != "admin" else None} for k, v in users().items()]
 
 
 @app.post("/api/users/{u}/unlock")
@@ -2039,11 +2264,37 @@ async def add_user(req: Request):
     existed = u in us
     rec = pw_store({k: v for k, v in prev.items() if k in ("hash", "salt", "ph", "totp")}, pw)
     rec["role"] = role
+    tp = b.get("topos")
+    if isinstance(tp, list) and role != "admin":      # 비워 두면(값이 없으면) 전체. 목록이 있으면 그 토폴로지만
+        rec["topos"] = [safe_id(str(x)) for x in tp][:500]
     us[u] = rec
     jwrite(USERS_FILE, us)
     if existed:
         bump_epoch(u)
     audit(me, "사용자 추가", f"{u} ({role})")
+    return {"ok": True}
+
+
+@app.put("/api/users/{u}")
+async def edit_user(u: str, req: Request):
+    """권한 · 볼 수 있는 토폴로지 바꾸기 (비밀번호는 그대로)"""
+    me = need(req, "admin")
+    b, us = await _body(req), users()
+    if u not in us:
+        raise HTTPException(404, "사용자가 없습니다")
+    role = b.get("role", us[u].get("role", "viewer"))
+    if role not in ROLE_N:
+        raise HTTPException(400, "권한을 확인하세요")
+    us[u]["role"] = role
+    if "topos" in b:
+        us[u].pop("topos", None)
+        if isinstance(b["topos"], list) and role != "admin":
+            us[u]["topos"] = [safe_id(str(x)) for x in b["topos"]][:500]
+    elif role == "admin":
+        us[u].pop("topos", None)
+    jwrite(USERS_FILE, us)
+    bump_epoch(u)                                      # 열려 있던 화면 · 콘솔은 끊고 새 권한으로 다시 로그인하게
+    audit(me, "사용자 권한 변경", f"{u} ({role}{' · 토폴로지 ' + str(len(us[u]['topos'])) + '개만' if 'topos' in us[u] else ''})")
     return {"ok": True}
 
 
@@ -2066,26 +2317,35 @@ async def list_topos(req: Request):
     return all_topos()
 
 
-@app.put("/api/topologies/{tid}")
-async def save_topo(tid: str, req: Request):
-    u = need(req, "admin")
-    t = check_graph(await req.json())
-    t["id"] = safe_id(tid)
+def store_topo(tid: str, t: dict) -> None:
+    """이전 것을 history 에 남기고 저장"""
     p = topo_path(tid)
     if p.exists():
         bak = inside(DATA / "history", safe_id(tid))
         bak.mkdir(parents=True, exist_ok=True)
         (bak / f"{int(time.time())}.json").write_text(p.read_text(encoding="utf-8"), encoding="utf-8")
     jwrite(p, t)
-    audit(u, "토폴로지 저장", t.get("name", tid))
+
+
+@app.put("/api/topologies/{tid}")
+async def save_topo(tid: str, req: Request):
+    u = need(req, "admin")
+    t = check_graph(await req.json())
+    t["id"] = safe_id(tid)
+    store_topo(tid, t)
+    audit(u, "토폴로지 저장", t.get("name", tid), tid=tid)
     return t
 
 
 @app.delete("/api/topologies/{tid}")
-async def delete_topo(tid: str, req: Request):
+async def delete_topo(tid: str, req: Request, purge: bool = False):
+    """purge: 계약이 끝난 고객사의 계정 · 설정 백업 · 점검과 방문 · 콘솔 기록까지 되살릴 수 없게 지움"""
     u = need(req, "admin")
     p = topo_path(tid)
     if p.exists():
+        import jobs as J
+        if purge and any(J.running(k, tid) for k in ("checkup", "parts", "visit")):
+            raise HTTPException(409, "이 고객사에서 진행 중인 작업이 있습니다. 끝난 뒤 다시 하세요")
         name = jread(p, {}).get("name", tid)
         trash = DATA / "trash"
         trash.mkdir(exist_ok=True)
@@ -2096,18 +2356,21 @@ async def delete_topo(tid: str, req: Request):
             await asyncio.to_thread(M.status_delete, tid)
         except Exception as e:
             print("상태 이력 삭제 실패", e)
-        audit(u, "토폴로지 삭제", name)
+        gone = {}
+        if purge:
+            import purge as PG
+            gone = PG.wipe(tid)                        # 같은 파일을 쓰는 다른 요청과 섞이지 않게 한 번에
+            sec_alert(f"{u} 가 고객사 자료를 완전히 지웠습니다: {name}")
+        audit(u, "고객사 자료 완전 삭제" if purge else "토폴로지 삭제", name, **({"gone": gone} if gone else {}))
     return Response(status_code=204)
 
 
 @app.get("/api/audit")
 async def get_audit(req: Request, limit: int = 500):
     need(req, os.getenv("AUDIT_MIN_ROLE", "viewer") if os.getenv("AUDIT_MIN_ROLE", "viewer") in ROLE_N else "viewer")
-    if not AUDIT_FILE.exists():
-        return []
     limit = max(1, min(5000, limit))
     out = []
-    for x in reversed(AUDIT_FILE.read_text(encoding="utf-8").splitlines()[-limit:]):
+    for x in itertools.islice(audit_rev(), limit):
         try:
             out.append(json.loads(x))
         except json.JSONDecodeError:
@@ -2119,7 +2382,7 @@ async def get_audit(req: Request, limit: int = 500):
 async def audit_verify(req: Request):
     """작업 기록 해시 사슬 확인: 중간 줄을 고치거나 지웠으면 그 위치를 알려 줌"""
     need(req, "admin")
-    return audit_check()
+    return await asyncio.to_thread(audit_check)
 
 
 def audit_check() -> dict:
@@ -2146,7 +2409,11 @@ def audit_check() -> dict:
 @app.get("/api/status/{tid}")
 async def status(tid: str, req: Request):
     need(req)
-    st = STATE.get(tid) or await check_topo(load_topo(tid))
+    t = load_topo(tid)
+    if not F.monitored(tid):                           # 노트북 모드에서 지금 현장이 아닌 곳은 점검하지 않음
+        st = {"source": "off", "error": None, "nodes": {n["id"]: {"state": "unknown", "reason": "not_here", "problems": []} for n in t["nodes"] if managed(n)}, "metrics": {}, "links": {}, "t": now_iso()}
+    else:
+        st = STATE.get(tid) or await check_topo(t)
     return {**st, "maint": maint_of(tid), "plan": plan_of(tid)}
 
 
@@ -2206,7 +2473,7 @@ async def del_lab(lid: str, req: Request):
 async def save_note(tid: str, nid: str, req: Request):
     u = need(req, "operator")
     t = load_topo(tid)
-    b = await req.json()
+    b = await jbody(req)
     for n in t["nodes"]:
         if n["id"] == nid:
             n["note"] = str(b.get("note", ""))[:2000]
@@ -2220,7 +2487,7 @@ async def save_note(tid: str, nid: str, req: Request):
 @app.get("/api/events")
 async def events(req: Request, tid: str = "", limit: int = 300):
     need(req)
-    ev = [e for e in EVENTS if not tid or e["tid"] == tid]
+    ev = F.visible([e for e in EVENTS if not tid or e["tid"] == tid])
     return list(reversed(ev[-limit:]))
 
 
@@ -2238,19 +2505,62 @@ async def zabbix_ack(eventids: list[str], note: str = "") -> str | None:
         return f"Zabbix 확인 처리에 실패했습니다 ({type(e).__name__}). Zabbix 설정과 연결을 확인하세요"
 
 
+_req_json = Request.json
+
+
+async def _json_clean(self):
+    """짝 없는 유니코드 조각(\\ud800)은 파일에 쓸 수 없어 여러 곳에서 오류가 남. 본문을 읽을 때 한 번에 바꿈"""
+    v = await _req_json(self)
+    if b"\\ud" in (await self.body()).lower():
+        v = json.loads(json.dumps(v, ensure_ascii=False).encode("utf-8", "replace"))
+    return v
+
+
+Request.json = _json_clean
+
+
+def _shape(b: dict) -> dict:
+    """장비 · 링크 고르기 칸은 이름 목록이어야 함 (숫자나 객체가 오면 여러 API 가 처리하다 멈춤)"""
+    for k in ("nodes", "links", "keys"):
+        v = b.get(k)
+        if v is not None and not (isinstance(v, list) and len(v) <= 5000 and all(isinstance(x, (str, int)) for x in v)):
+            raise HTTPException(400, f"{k}: 목록을 확인하세요")
+    return b
+
+
 async def _body(req: Request) -> dict:
+    """요청 본문 (비었거나 JSON 이 아니면 빈 객체)"""
     try:
         b = await req.json()
-        return b if isinstance(b, dict) else {}
     except Exception:
         return {}
+    return _shape(b) if isinstance(b, dict) else {}
+
+
+async def jbody(req: Request) -> dict:
+    """요청 본문. 객체가 아니면 400"""
+    b = await req.json()
+    if not isinstance(b, dict):
+        raise HTTPException(400, "요청 형식을 확인하세요")
+    return _shape(b)
+
+
+def num(v, lo: float, hi: float, default: float, what: str = "숫자") -> int:
+    """숫자 칸. 숫자가 아니면 400"""
+    try:
+        x = default if v is None or v == "" else float(v)
+        if x != x or abs(x) > 1e18:
+            raise ValueError
+    except (TypeError, ValueError):
+        raise HTTPException(400, f"{what}를 확인하세요")
+    return int(max(lo, min(hi, x)))
 
 
 @app.post("/api/events/{eid}/ack")
 async def ack(eid: str, req: Request):
     u = need(req, "operator")
     note = str((await _body(req)).get("note") or "").strip()[:500]
-    for e in EVENTS:
+    for e in F.visible(EVENTS):
         if e["id"] == eid:
             first = not e["ack"]
             if first:
@@ -2268,9 +2578,9 @@ async def ack(eid: str, req: Request):
 @app.post("/api/events/ack-all")
 async def ack_all(req: Request):
     u = need(req, "operator")
-    b = await req.json()
+    b = await jbody(req)
     ids = []
-    for e in EVENTS:
+    for e in F.visible(EVENTS):
         if (not b.get("tid") or e["tid"] == b["tid"]) and not e["ack"] and e["sev"] != "ok":
             e["ack"], e["ackBy"], e["ackAt"] = True, u, now_iso()
             ids.append(e["id"])
@@ -2285,11 +2595,11 @@ async def ack_all(req: Request):
 async def maint_on(tid: str, nid: str, req: Request):
     u = need(req, "operator")
     n = node_of(tid, nid)
-    b = await req.json()
-    minutes = max(5, min(7 * 1440, int(b.get("minutes", 60))))
+    b = await jbody(req)
+    minutes = num(b.get("minutes"), 5, 7 * 1440, 60)
     start = time.time()
     if b.get("from"):   # 예약 점검 (ms)
-        start = max(time.time(), min(time.time() + 90 * 86400, int(b["from"]) / 1000))
+        start = num(b["from"], time.time() * 1000, (time.time() + 90 * 86400) * 1000, 0, "시작 시각") / 1000
     MAINT.setdefault(tid, {})[nid] = {"from": int(start * 1000), "until": int((start + minutes * 60) * 1000),
                                       "note": str(b.get("note", ""))[:200], "by": u}
     jwrite(MAINT_FILE, MAINT)
@@ -2308,19 +2618,69 @@ async def maint_off(tid: str, nid: str, req: Request):
     return {"maint": maint_of(tid), "plan": plan_of(tid)}
 
 
+CONSOLE_IDLE = max(0.0, float(os.getenv("CONSOLE_IDLE_MIN", "30"))) * 60    # 콘솔에 이 시간 동안 아무것도 치지 않으면 접속을 끊음 (0 이면 끊지 않음)
+
+
+def ws_user(ws: WebSocket) -> tuple[str | None, str]:
+    """WebSocket 의 로그인. 2단계 인증 등록이나 비밀번호 변경을 아직 안 한 세션은 쓸 수 없음 (need 와 같은 기준)"""
+    u, r = who(ws)
+    return (None, "") if ws.session.get("need2fa") or ws.session.get("mustpw") else (u, r)
+
+
+async def ws_typed(ws: WebSocket) -> str:
+    ws.state.typed = time.time()
+    t = await ws.receive_text()
+    ws.state.typed = time.time()
+    return t
+
+
+def ws_alive(ws: WebSocket, u: str, role: str = "") -> bool:
+    """열려 있는 WebSocket 의 로그인이 아직 유효한지 (로그아웃 · 계정 삭제 · 비밀번호 · 권한 변경을 뒤늦게라도 반영)"""
+    st, s = _ss(), ws.session
+    if s.get("sid") in st["revoked"] or int(s.get("ep", -1)) != int(st["epoch"].get(u, 0)) or time.time() - int(s.get("iat", 0)) > SESSION_MAX:
+        return False
+    if u == ADMIN_USER:
+        return True
+    rec = users().get(u)
+    return bool(rec) and (not role or ROLE_N.get(rec.get("role", "viewer"), 0) >= ROLE_N[role])
+
+
+async def ws_guard(ws: WebSocket, u: str, role: str = "", tid: str = "") -> None:
+    """10초마다 확인해서 로그인이 끝난 사용자의 연결을 끊음. 화면만 로그아웃하고 콘솔이 계속 살아 있는 일을 막음"""
+    while True:
+        await asyncio.sleep(10)
+        now = time.time()                              # 자리를 비운 노트북의 콘솔을 다른 사람이 쓰지 못하게. 파일 복사처럼 장비가 계속 뭔가 내보내는 중이면 기다림
+        if CONSOLE_IDLE and now - getattr(ws.state, "typed", now) > CONSOLE_IDLE and now - getattr(ws.state, "shown", 0) > min(600, CONSOLE_IDLE):
+            try:
+                await ws.send_text("\x00" + json.dumps({"type": "error", "message": f"{max(1, round(CONSOLE_IDLE / 60))}분 동안 입력이 없어 접속을 끊었습니다"}, ensure_ascii=False))
+                await ws.close(code=4408)
+            except Exception:
+                pass
+            return
+        if not ws_alive(ws, u, role) or not F.can_topo(u, tid):
+            try:
+                await ws.close(code=4401)
+            except Exception:
+                pass
+            return
+
+
 @app.websocket("/ws/events")
 async def ws_events(ws: WebSocket):
     await ws.accept()
-    u, _ = who(ws)
+    u, _ = ws_user(ws)
     if not u:
         await ws.close(code=4401)
         return
-    sub = {"tid": None}
+    sub = {"tid": None, "user": u}
     SUBS[id(ws)] = (ws, sub)
+    guard = asyncio.create_task(ws_guard(ws, u))
     try:
         while True:
             m = json.loads(await ws.receive_text())
             if m.get("type") == "sub":
+                if not F.can_topo(u, str(m.get("tid") or "")):
+                    continue
                 sub["tid"] = m.get("tid")
                 st = STATE.get(sub["tid"])
                 if st:
@@ -2329,6 +2689,7 @@ async def ws_events(ws: WebSocket):
     except Exception:
         pass
     finally:
+        guard.cancel()
         SUBS.pop(id(ws), None)
 
 
@@ -2343,6 +2704,11 @@ async def get_settings(req: Request):
 async def put_settings(req: Request):
     u = need(req, "admin")
     b = await _body(req)
+    if any(b.get(k) is not None and not isinstance(b[k], dict) for k in ("notify", "backup")) or not isinstance((b.get("notify") or {}).get("channels") or [], list):
+        raise HTTPException(400, "설정 형식을 확인하세요")
+    b = {**b, "notify": b.get("notify") or {}}
+    if b["notify"].get("min_severity", "crit") not in ("crit", "warn", "info"):
+        raise HTTPException(400, "보낼 등급을 확인하세요")
     old = settings()
     olds = old.get("notify", {}).get("channels", [])
     chans = []
@@ -2391,6 +2757,7 @@ async def test_notify(req: Request):
 async def ping(tid: str, nid: str, req: Request):
     u = need(req, "operator")
     rate(u, "ping", 30)
+    F.gate(tid)
     n = node_of(tid, nid)
     host = n["mgmt"]["host"]
     if not re.match(r"^[A-Za-z0-9][A-Za-z0-9.\-:]*$", host):   # '-' 로 시작하면 ping 옵션으로 해석됨
@@ -2442,13 +2809,33 @@ def bk_read(p: Path) -> str:
     return raw
 
 
-_MASK = re.compile(r"(?i)\b(community|secret|password|passwd|key-string|pre-shared-key|authentication-key|auth-key|key|psk|cipher|encrypted-password|private-key|auth-password|priv-password|authentication-password|privacy-password)\b"
-                   r"(\s+(?:\d\s+|md5\s+|sha\S*\s+|ascii-text\s+|plaintext\s+|cipher\s+|simple\s+|value\s+)?)(\"[^\"]*\"|\S+)")
+_MEMO: dict[str, tuple] = {}
+
+
+def bk_memo(p: Path, fn):
+    """암호화해 둔 결과에서 목록에 쓸 요약만 뽑아 기억. 파일이 바뀌면 다시 읽음 (목록을 열 때마다 수백 개를 풀지 않게)"""
+    st = p.stat()
+    k, sig = str(p), (st.st_mtime_ns, st.st_size)
+    hit = _MEMO.get(k)
+    if hit and hit[0] == sig:
+        return hit[1]
+    v = fn(bk_read(p))
+    if len(_MEMO) > 20000:
+        _MEMO.clear()
+    _MEMO[k] = (sig, v)
+    return v
+
+
+_MASK = re.compile(r"(?i)\b(community|secret|password|passwd|key-string|pre-shared-key|authentication-key|auth-key|key|psk|cipher|encrypted-password|private-key|auth-password|priv-password|authentication-password|privacy-password|plain-text-password-value)\b"
+                   r"(\s+(?:irreversible-cipher\s+|\d\s+|md5\s+|sha\S*\s+|ascii-text\s+|plaintext\s+|cipher\s+|simple\s+|value\s+)?)(\"[^\"]*\"|\S+)")
+
+
+_MASK3 = re.compile(r"(?i)(\b(?:auth|priv)\s+(?:(?:md5|sha\S*|aes\S*|3?des\S*)\s+)?(?:(?:128|192|256)\s+)?(?:(?:auth|priv)-pass\s+)?(?:(?:plain|cipher)text\s+)?)(\S+)")
 
 
 def mask_cfg(txt: str) -> str:
     """비밀 값(커뮤니티 · secret · password · 키)만 ******** 로 (설정 구조는 그대로 보이게)"""
-    return "\n".join(_MASK.sub(r"\1\2********", l) if SECRET_LINE.search(l) else l for l in txt.splitlines())
+    return "\n".join(_MASK3.sub(r"\1********", l) if re.search(r"(?i)snmp\S* (user|usm-user)|snmpv3 user", l) else _MASK.sub(r"\1\2********", l) if SECRET_LINE.search(l) else l for l in txt.splitlines())
 
 
 def bk_dir(tid: str, nid: str) -> Path:
@@ -2477,9 +2864,7 @@ async def get_bk(tid: str, nid: str, name: str, req: Request):
 
 
 def stored_cred(tid: str, nid: str) -> dict:
-    c = jread(CRED_FILE, {})
-    t = c.get("topologies", {}).get(tid, {})
-    return t.get("nodes", {}).get(nid) or t.get("default") or c.get("default") or {}
+    return F.cred_for(tid, nid)
 
 
 HOSTKEY_FILE = DATA / "ssh_hostkeys.json"
@@ -2514,29 +2899,9 @@ async def housekeeping_loop() -> None:
             print("housekeeping", e)
 
 
-async def ssh_connect(host, port, username, password, cred):
-    conn = await asyncio.wait_for(asyncssh.connect(
-        host, port=port, username=username, password=password,
-        client_keys=[cred["key_file"]] if cred.get("key_file") else None,
-        known_hosts=SSH_KNOWN_HOSTS or None), timeout=15)
-    if SSH_KNOWN_HOSTS:
-        return conn
-    try:
-        key = conn.get_server_host_key()
-        fp = key.get_fingerprint("sha256") if key else ""
-    except Exception:
-        fp = ""
-    if fp:
-        db, k = jread(HOSTKEY_FILE, {}), f"{host}:{port}"
-        if k not in db:
-            db[k] = {"fp": fp, "t": now_iso()}
-            jwrite(HOSTKEY_FILE, db)
-        elif db[k]["fp"] != fp:
-            conn.close()
-            audit("system", "SSH 호스트 키 불일치", k, False, old=db[k]["fp"], new=fp)
-            raise HTTPException(409, f"{k} 의 SSH 호스트 키가 처음 접속 때와 다릅니다 (장비 교체 또는 중간자 공격 가능). "
-                                     f"교체가 맞다면 설정 → 보안에서 이 장비의 호스트 키를 초기화하세요.")
-    return conn
+async def ssh_connect(host, port, username, password, cred, tid: str = "", legacy: bool = False, **kw):
+    """모든 SSH 접속은 여기로. 호스트 키를 비밀번호보다 먼저 확인 (sites.py)"""
+    return await F.ssh_connect(host, port, username, password, cred, tid=tid, legacy=legacy, **kw)
 
 
 @app.get("/api/ssh-hostkeys")
@@ -2569,9 +2934,9 @@ async def do_backup(tid: str, t: dict, n: dict, user: str) -> dict:
     """SSH로 설정을 받아 저장하고, 직전 백업과 달라졌으면 '설정 변경' 이벤트를 남김"""
     cred = stored_cred(tid, n["id"])
     if not cred.get("username"):
-        raise HTTPException(400, "data/credentials.json 에 이 장비 계정이 없습니다")
+        raise HTTPException(400, "이 장비의 접속 계정이 없습니다. [현장 도구 → 접속 계정]에서 등록하세요")
     try:
-        conn = await ssh_connect(n["mgmt"]["host"], int(n["mgmt"].get("port") or 22), cred["username"], cred.get("password"), cred)
+        conn = await ssh_connect(n["mgmt"]["host"], int(n["mgmt"].get("port") or 22), cred["username"], cred.get("password"), cred, tid=tid, legacy=bool(n["mgmt"].get("legacy")))
         async with conn:
             r = await asyncio.wait_for(conn.run(backup_cmd(n), check=False), timeout=60)
             body = (r.stdout or "") + (r.stderr or "")
@@ -2581,7 +2946,7 @@ async def do_backup(tid: str, t: dict, n: dict, user: str) -> dict:
                 raise RuntimeError("설정 출력이 아닙니다 (오류 문구가 나왔거나 비어 있음). 장비 종류(OS)가 맞는지, 계정 권한이 있는지 확인하세요")
     except Exception as e:
         audit(user, "설정 백업", n["name"], False, error=str(e)[:200])
-        raise HTTPException(502, f"백업 실패: {e}")
+        raise HTTPException(502, f"백업 실패: {F.why(e)}")
     d = bk_dir(tid, n["id"])
     prev = sorted(d.glob("*.txt"))
     name = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -2598,7 +2963,7 @@ async def do_backup(tid: str, t: dict, n: dict, user: str) -> dict:
         changed = bool(add or rem)
         if changed:
             await emit(tid, t.get("name", tid), n["id"], "info", f"설정 변경 감지 (+{add} / −{rem}줄 · 백업 {name})", n["name"], key="cfg")
-    audit(user, "설정 백업", n["name"], size=len(body), changed=changed)
+    audit(user, "설정 백업", n["name"], size=len(body), changed=changed, node=n["id"])
     return {"name": name, "size": len(body), "changed": changed, "add": add, "rem": rem}
 
 
@@ -2610,30 +2975,46 @@ async def run_bk(tid: str, nid: str, req: Request):
     return await do_backup(tid, load_topo(tid), n, u)
 
 
+BKSTATE = DATA / "backup_state.json"   # tid -> {"day": 마지막으로 백업한 날, "try": 마지막 시도 시각}
+
+
+def backup_due(st: dict, hour: int, now: datetime) -> bool:
+    """오늘 정한 시각이 지났는데 아직 안 받았으면 True. 그 시각에 꺼져 있었어도 켜진 뒤 바로 보충"""
+    return now.hour >= hour and st.get("day") != now.strftime("%Y%m%d") and time.time() - float(st.get("try") or 0) > 1800
+
+
 async def backup_loop() -> None:
-    """설정 자동 백업: 설정한 시각(매일)에 계정이 등록된 모든 관리 장비를 백업"""
-    last = ""
+    """설정 자동 백업: 하루 한 번, 계정이 등록된 관리 장비 전체. 노트북이 꺼져 있었거나 다른 현장이면 다음에 이어서 받음"""
     while True:
         await asyncio.sleep(60)
         try:
             b = settings().get("backup") or {}
             if not b.get("enabled"):
                 continue
-            now = datetime.now()
-            if now.hour != int(b.get("hour", 2)) or last == now.strftime("%Y%m%d"):
-                continue
-            last = now.strftime("%Y%m%d")
-            ok = fail = 0
+            now, bs = datetime.now(), jread(BKSTATE, {})
             for t in all_topos():
-                for n in t["nodes"]:
-                    if not managed(n) or not stored_cred(t["id"], n["id"]).get("username"):
-                        continue
+                tid = t["id"]
+                if not F.monitored(tid) or LOCAL.get(tid) or TOTAL.get(tid) or not backup_due(bs.get(tid) or {}, int(b.get("hour", 2)), now):
+                    continue
+                todo = [n for n in t["nodes"] if managed(n) and stored_cred(tid, n["id"]).get("username")
+                        and ((STATE.get(tid) or {}).get("nodes") or {}).get(n["id"], {}).get("state") == "up"]
+                if not todo:
+                    continue
+                ok, bad = 0, []
+                for n in todo:
+                    if not F.monitored(tid):           # 도중에 현장을 옮김
+                        break
                     try:
-                        await do_backup(t["id"], t, n, "system")
+                        await do_backup(tid, t, n, "system")
                         ok += 1
                     except Exception:
-                        fail += 1
-            audit("system", "자동 백업", f"성공 {ok} · 실패 {fail}")
+                        bad.append(n["name"])
+                bs = jread(BKSTATE, {})
+                bs[tid] = {"day": now.strftime("%Y%m%d") if ok else (bs.get(tid) or {}).get("day", ""), "try": time.time(), "ok": ok, "fail": bad[:50]}
+                jwrite(BKSTATE, bs)
+                audit("system", "자동 백업", f"{t.get('name', tid)} · 성공 {ok} · 실패 {len(bad)}")
+                if bad:
+                    await emit(tid, t.get("name", tid), "", "warn", f"자동 백업 실패 {len(bad)}대: {', '.join(bad[:5])}{' 외' if len(bad) > 5 else ''}", "백업", key="bk")
         except Exception as e:
             print("backup loop", e)
 
@@ -2807,7 +3188,7 @@ def eve_finish(u: str, c: dict, lab: str, b: dict, nodes: dict, topo: list, nets
 @app.post("/api/eve/import")
 async def eve_import(req: Request):
     u = need(req, "admin")
-    b = await req.json()
+    b = await jbody(req)
     c = {"url": str(b.get("url", "")).rstrip("/"), "username": b.get("username", ""), "password": b.get("password", ""), "verify": bool(b.get("verify"))}
     check_url(c["url"], "PNET/EVE 서버 주소")
     lab = str(b.get("lab", "")).strip()
@@ -2852,7 +3233,7 @@ def pnet_ifaces(nd: dict) -> list:
 async def pnet4_paste(req: Request):
     """브라우저에서 이미 로그인해 받은 PNET topology 응답(JSON)을 붙여 넣어 가져온다. 서버 접속 · 로그인 없음."""
     u = need(req, "admin")
-    b = await req.json()
+    b = await jbody(req)
     raw = str(b.get("json", ""))
     if len(raw) > 4_000_000:
         raise HTTPException(413, "내용이 너무 큽니다")
@@ -2904,7 +3285,7 @@ async def eve_push(req: Request):
     """시뮬레이션 랩에서 만든 설정을 PNETLab/EVE 노드 콘솔(telnet)에 입력합니다.
     보안: 시뮬레이션 랩에 있는 노드만, 그리고 등록된 PNET/EVE 서버 주소의 콘솔 포트로만 보냅니다."""
     u = need(req, "operator")
-    b = await req.json()
+    b = await jbody(req)
     t = jread(lab_path(str(b.get("lab", ""))), None)
     if not t:
         raise HTTPException(404, "시뮬레이션 랩을 찾을 수 없습니다")
@@ -2978,9 +3359,9 @@ async def eve_push(req: Request):
 
 @app.post("/api/eve/{tid}/{nid}/{action}")
 async def eve_node(tid: str, nid: str, action: str, req: Request):
+    u = need(req, "admin" if action == "wipe" else "operator")   # wipe 는 노드 설정을 지우므로 관리자만
     if action not in ("start", "stop", "wipe"):
         raise HTTPException(400, "start | stop | wipe")
-    u = need(req, "admin" if action == "wipe" else "operator")   # wipe 는 노드 설정을 지우므로 관리자만
     t = load_topo(tid)
     n = next((x for x in t["nodes"] if x["id"] == nid), None)
     if not n or not n.get("eve") or not t.get("eve"):
@@ -3044,12 +3425,13 @@ async def telnet_bridge(ws: WebSocket, host: str, port: int, rec, ctl) -> None:
                 text = out.decode("utf-8", errors="replace")
                 text = text.replace("\x00", "")   # \x00 으로 시작하는 장비 출력이 화면 제어 메시지로 오인되지 않게
                 rec.write(text)
+                ws.state.shown = time.time()
                 await ws.send_text(text)
             await writer.drain()
 
     async def web_to_dev():
         while True:
-            m = json.loads(await ws.receive_text())
+            m = json.loads(await ws_typed(ws))
             if m.get("type") == "data":
                 # Enter 는 CR 하나만 보냄. RFC 식 CR NUL 을 보내면 PNET/EVE(QEMU) 콘솔이 NUL 을 ^@ 로 되울림
                 writer.write(m.get("data", "").encode("utf-8").replace(b"\xff", b"\xff\xff"))
@@ -3062,13 +3444,14 @@ async def telnet_bridge(ws: WebSocket, host: str, port: int, rec, ctl) -> None:
         for x in tasks:
             x.cancel()
         writer.close()
+        await asyncio.gather(*tasks, return_exceptions=True)     # 창을 닫은 것은 오류가 아니므로 서버 기록에 남기지 않음
 
 
 # ---------------------------------------------------------------- 웹 원격 콘솔
 @app.websocket("/ws/console/{tid}/{nid}")
 async def console(ws: WebSocket, tid: str, nid: str):
     await ws.accept()
-    user, role = who(ws)
+    user, role = ws_user(ws)
 
     async def ctl(**m):
         await ws.send_text("\x00" + json.dumps(m, ensure_ascii=False))
@@ -3077,6 +3460,7 @@ async def console(ws: WebSocket, tid: str, nid: str):
         await ctl(type="error", message="로그인이 필요하거나 콘솔 권한이 없습니다.")
         await ws.close()
         return
+    F.CTX_USER.set(user)
     try:
         n = node_of(tid, nid)
         host, port = n["mgmt"]["host"], int(n["mgmt"].get("port") or 22)
@@ -3084,6 +3468,18 @@ async def console(ws: WebSocket, tid: str, nid: str):
         await ctl(type="error", message="장비를 찾을 수 없습니다.")
         await ws.close()
         return
+    if not F.monitored(tid):
+        await ctl(type="error", message=F.why_not(tid))
+        await ws.close()
+        return
+    guard = asyncio.create_task(ws_guard(ws, user, "operator", tid))
+    try:
+        await _console_run(ws, ctl, user, tid, nid, n, host, port)
+    finally:
+        guard.cancel()
+
+
+async def _console_run(ws: WebSocket, ctl, user: str, tid: str, nid: str, n: dict, host: str, port: int) -> None:
     try:
         first = json.loads(await asyncio.wait_for(ws.receive_text(), timeout=30))
     except Exception:
@@ -3094,8 +3490,9 @@ async def console(ws: WebSocket, tid: str, nid: str):
             await ctl(type="error", message="콘솔 포트가 없습니다. PNETLab에서 노드를 먼저 시작하세요.")
             await ws.close()
             return
-        audit(user, "콘솔 접속 (telnet)", n["name"], True, host=f"{host}:{port}")
         rec = inside(DATA / "sessions", f"{datetime.now():%Y%m%d-%H%M%S}-{safe_id(nid)}-{re.sub(r'[^A-Za-z0-9_.-]', '_', str(user))}.log").open("a", encoding="utf-8")
+        log = Path(rec.name).name
+        audit(user, "콘솔 접속 (telnet)", n["name"], True, host=f"{host}:{port}", node=nid, log=log)
         t0 = time.time()
         try:
             await telnet_bridge(ws, host, port, rec, ctl)
@@ -3107,7 +3504,7 @@ async def console(ws: WebSocket, tid: str, nid: str):
         finally:
             rec.close()
             seal_log(Path(rec.name))
-            audit(user, "콘솔 종료", n["name"], True, seconds=int(time.time() - t0))
+            audit(user, "콘솔 종료", n["name"], True, seconds=int(time.time() - t0), node=nid, log=log)
             try:
                 await ws.close()
             except Exception:
@@ -3118,19 +3515,26 @@ async def console(ws: WebSocket, tid: str, nid: str):
     password = first.get("password") or cred.get("password") or None
     cols, rows = max(10, min(500, int(first.get("cols") or 120))), max(5, min(200, int(first.get("rows") or 32)))
     if not username:
-        await ctl(type="error", message="사용자 이름이 없습니다. 입력하거나 data/credentials.json 에 저장하세요.")
+        await ctl(type="error", message="사용자 이름이 없습니다. 입력하거나 [현장 도구 → 접속 계정]에 등록하세요.")
         await ws.close()
         return
     started = time.time()
     try:
-        conn = await ssh_connect(host, port, username, password, cred)
+        conn = await ssh_connect(host, port, username, password, cred, tid=tid, legacy=bool(n["mgmt"].get("legacy")), accept=str(first.get("accept") or "")[:100], batch=False)
     except Exception as e:
-        audit(user, "콘솔 접속", n["name"], False, error=str(e)[:200])
-        await ctl(type="error", message=f"SSH 접속 실패: {e}")
+        d = e.detail if isinstance(e, HTTPException) else F.why(e)
+        if isinstance(d, dict) and d.get("kind") == "new":      # 처음 보는 장비: 화면에서 지문을 확인받은 뒤 다시 접속
+            await ctl(type="hostkey", fp=d["fp"], host=f"{host}:{port}")
+            await ws.close()
+            return
+        msg = d.get("msg") if isinstance(d, dict) else str(d)
+        audit(user, "콘솔 접속", n["name"], False, error=msg[:200])
+        await ctl(type="error", message=f"SSH 접속 실패: {msg}")
         await ws.close()
         return
-    audit(user, "콘솔 접속", n["name"], True, host=f"{host}:{port}", as_user=username)
     rec = inside(DATA / "sessions", f"{datetime.now():%Y%m%d-%H%M%S}-{safe_id(nid)}-{re.sub(r'[^A-Za-z0-9_.-]', '_', str(user))}.log").open("a", encoding="utf-8")
+    log = Path(rec.name).name
+    audit(user, "콘솔 접속", n["name"], True, host=f"{host}:{port}", as_user=username, node=nid, log=log)
     try:
         proc = await conn.create_process(term_type="xterm-256color", term_size=(cols, rows), encoding="utf-8", errors="replace")
         await ctl(type="ready")
@@ -3142,11 +3546,12 @@ async def console(ws: WebSocket, tid: str, nid: str):
                     break
                 data = data.replace("\x00", "")
                 rec.write(data)
+                ws.state.shown = time.time()
                 await ws.send_text(data)
 
         async def web_to_dev():
             while True:
-                m = json.loads(await ws.receive_text())
+                m = json.loads(await ws_typed(ws))
                 if m.get("type") == "data":
                     proc.stdin.write(m.get("data", ""))
                 elif m.get("type") == "resize":
@@ -3156,6 +3561,7 @@ async def console(ws: WebSocket, tid: str, nid: str):
         done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         for p in pending:
             p.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
     except WebSocketDisconnect:
         pass
     except Exception as e:
@@ -3167,7 +3573,7 @@ async def console(ws: WebSocket, tid: str, nid: str):
         rec.close()
         seal_log(Path(rec.name))
         conn.close()
-        audit(user, "콘솔 종료", n["name"], True, seconds=int(time.time() - started))
+        audit(user, "콘솔 종료", n["name"], True, seconds=int(time.time() - started), node=nid, log=log)
         try:
             await ws.close()
         except Exception:
@@ -3182,6 +3588,7 @@ async def http_err(_, e: HTTPException):
 
 app.add_middleware(Guard)   # 마지막에 추가한 미들웨어가 가장 바깥
 
+app.include_router(F.router)
 import ext  # noqa: E402  업무 기능 (캘린더 · 변경 관리 · 점검 · IPAM · 탐색 · 일괄 명령 · 트래픽 · 장애 보고서)
 app.include_router(ext.router)
 import rack  # noqa: E402  랙 설계 저장소
@@ -3194,4 +3601,23 @@ import trainer  # noqa: E402,F401  장애 시나리오 학습 · 재생 평가 �
 import assist  # noqa: E402,F401  사내 AI: 사내 기록 검색 + 사내 모델 서버로 질문 답변 (기본은 꺼짐, 라우터는 assist.py 가 등록)
 import chats  # noqa: E402  사내 AI 대화 보관 (자기 것만 볼 수 있음)
 app.include_router(chats.router)
+import field  # noqa: E402  현장 도구: 작업 전후 비교 · 포트 찾기 · 현장 진단
+app.include_router(field.router)
+import jobs  # noqa: E402  오래 걸리는 작업의 진행 상황
+app.include_router(jobs.router)
+import checkup  # noqa: E402  정기점검
+app.include_router(checkup.router)
+import parts  # noqa: E402  장비 정보 자동 수집 (시리얼 · 부품)
+app.include_router(parts.router)
+import provision  # noqa: E402  신규 장비 초기 설정 만들기
+app.include_router(provision.router)
+import visits  # noqa: E402  방문 기록
+app.include_router(visits.router)
+import serialcon  # noqa: E402  시리얼 콘솔 (콘솔 케이블)
+app.include_router(serialcon.router)
+app.include_router(vault.routes(sys.modules[__name__]))
+import guard  # noqa: E402  보안 점검 · 관제 멈춤 감시
+app.include_router(guard.router)
+import fileserv  # noqa: E402  장비 파일 서버 (TFTP · SCP, 필요할 때만)
+app.include_router(fileserv.router)
 app.mount("/", StaticFiles(directory=FRONT, html=True), name="front")

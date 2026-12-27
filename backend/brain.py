@@ -821,16 +821,16 @@ async def api_status(req: Request, tid: str = ""):
 @router.put("/api/brain/config")
 async def api_cfg(req: Request):
     u = A.need(req, "admin")
-    b = await req.json()
+    b = await A.jbody(req)
     c = cfg()
     for k in ("enabled", "auto_propose", "auto_fix"):
         if k in b:
             c[k] = bool(b[k])
     for k, lo, hi in (("window_min", 5, 240), ("min_support", 1, 50), ("fix_max_per_hour", 1, 20), ("fix_check_min", 1, 120)):
         if k in b:
-            c[k] = max(lo, min(hi, int(b[k] or lo)))
+            c[k] = max(lo, min(hi, A.num(b[k], lo, hi, lo)))
     if "warn_threshold" in b:
-        c["warn_threshold"] = max(0.2, min(0.99, float(b["warn_threshold"] or 0.6)))
+        c["warn_threshold"] = A.num(float(b["warn_threshold"]) * 100 if isinstance(b["warn_threshold"], (int, float)) else b["warn_threshold"], 20, 99, 60, "경고 기준") / 100
     if "label_regex" in b:
         v = str(b["label_regex"] or "")[:1000] or DEFAULT_LABEL
         A.rx_check(v, "장애로 볼 로그 정규식")
@@ -860,7 +860,7 @@ async def api_cases(req: Request, tid: str = "", q: str = "", limit: int = 100):
 @router.put("/api/brain/cases/{cid}")
 async def api_case_note(cid: str, req: Request):
     u = A.need(req, "operator")
-    b = await req.json()
+    b = await A.jbody(req)
     cs = next((c for c in M.cases if c["id"] == cid), None)
     if not cs:
         raise HTTPException(404, "사례를 찾을 수 없습니다")
@@ -886,7 +886,7 @@ async def api_learn(req: Request):
 async def api_import(req: Request):
     u = A.need(req, "operator")
     A.rate(u, "brain-import", 10)
-    b = await req.json()
+    b = await A.jbody(req)
     text = str(b.get("text") or "")
     if not text.strip():
         raise HTTPException(400, "로그 내용이 없습니다")
@@ -912,7 +912,7 @@ async def api_import(req: Request):
 @router.post("/api/brain/reset")
 async def api_reset(req: Request):
     u = A.need(req, "admin")
-    b = await req.json()
+    b = await A.jbody(req)
     what = b.get("what") or "all"
     if what in ("all", "patterns"):
         M.tpl, M.combo, M.imports, M.stats = {}, {}, [], {"signals": 0, "incidents": 0}
@@ -978,7 +978,7 @@ async def pb_list(req: Request):
 @router.post("/api/brain/playbooks")
 async def pb_new(req: Request):
     u = A.need(req, "operator")
-    b = await req.json()
+    b = await A.jbody(req)
     if b.get("from_case"):
         cs = next((c for c in M.cases if c["id"] == b["from_case"]), None)
         if not cs:
@@ -1005,7 +1005,7 @@ async def pb_edit(pid: str, req: Request):
     i = next((i for i, p in enumerate(M.pbs) if p["id"] == pid), None)
     if i is None:
         raise HTTPException(404, "플레이북을 찾을 수 없습니다")
-    b = await req.json()
+    b = await A.jbody(req)
     for k in ("auto", "allow_syslog"):
         if k in b and bool(b[k]) != bool(M.pbs[i].get(k)) and A.who(req)[1] != "admin":
             raise HTTPException(403, "자동 실행 관련 설정은 관리자만 바꿀 수 있습니다")

@@ -43,7 +43,7 @@ function fixDlg(f){const x=f.fix;dialog(`<h3>조치안 · ${esc(f.title)}</h3><p
   .then(c=>toast('ok','변경 요청 생성',`${c.title} — 변경 관리에서 승인하세요`,[['변경 관리 열기',()=>go('changes')]])).catch(e=>toast('crit','실패',e.message));return true})}
 
 /* ---------- 장애 가정 ---------- */
-async function agWhat(){const b=agB(),ns=MT().nodes.filter(isM);
+async function agWhat(){const b=agB(),ns=(MT()?.nodes||[]).filter(isM);
  b.innerHTML=`<div class="two"><div class="card"><h2 style="margin-top:0">죽었다고 가정할 장비</h2><p class="mute" style="font-size:12.5px;margin:0 0 6px">관리망(MGMT) 브리지는 빼고, 데이터 경로만으로 계산합니다. 설정(라우팅 · STP)까지 따지려면 시뮬레이션 랩을 쓰세요.</p>
  <div style="max-height:360px;overflow:auto">${ns.map(n=>`<label style="display:flex;gap:6px;align-items:center;padding:3px 0"><input type="checkbox" data-wn="${esc(n.id)}" ${AG.wsel.includes(n.id)?'checked':''}>${esc(n.name)} <span class="mute" style="font-size:12px">${esc(n.type||'')}</span></label>`).join('')}</div>
  <div class="acts" style="justify-content:flex-start"><button class="btn pri" type="button" id="agWRun">영향 계산</button><button class="btn" type="button" id="agWClr">선택 해제</button></div></div>
@@ -80,7 +80,7 @@ function agPoll(){clearTimeout(AG.poll);AG.poll=setTimeout(async()=>{if(location
  if(AG.job.status==='running')agPoll();else agAI()},1800)}
 
 /* ---------- 읽기 명령 ---------- */
-function agExec(){const b=agB(),ns=MT().nodes.filter(isM),E=AG.exec;if(!E.node&&ns[0])E.node=ns[0].id;
+function agExec(){const b=agB(),ns=(MT()?.nodes||[]).filter(isM),E=AG.exec;if(!E.node&&ns[0])E.node=ns[0].id;
  b.innerHTML=`<div class="card"><p class="mute" style="font-size:13px;margin:0 0 8px">조회 명령(show · display · get · ping · traceroute)만 실행됩니다. 설정을 바꾸는 단어 · 리다이렉트 · 명령 연결은 줄 전체를 검사해 거절하고, 실행 · 거절 모두 작업 기록에 남습니다. 텔넷 콘솔 노드는 콘솔이 로그인 대기나 설정 모드면 아무것도 보내지 않습니다.</p>
  <div class="form" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:end"><label>장비<select class="f" id="agXN">${ns.map(n=>`<option value="${esc(n.id)}" ${n.id===E.node?'selected':''}>${esc(n.name)}${n.mgmt?.proto==='telnet'?' (콘솔)':''}</option>`).join('')}</select></label>
  <label>명령 <span id="agXChk" class="mute" style="font-size:12px"></span><input class="f mono" id="agXC" value="${esc(E.cmd)}" maxlength="200" spellcheck="false"></label>${can('console')?`<button class="btn pri" type="button" id="agXRun" ${E.busy?'disabled':''}>${E.busy?'실행 중…':'실행'}</button>`:'<span class="mute">운영자 이상</span>'}</div>
@@ -229,4 +229,4 @@ document.addEventListener('input',e=>{if(e.target.id==='agXC')agXCheck()});
 Object.assign(VIEWS,{agent:'AI 운영'});
 window.EXTV=Object.assign(window.EXTV||{},{agent:()=>renderAgent()});
 try{Object.assign(EN,{'AI 운영':'AI Ops','자체 AI':'In-house AI','지금 상태':'Now','장애 사례':'Incident cases','징후 규칙':'Precursor rules','플레이북':'Playbooks','학습 데이터 넣기':'Training data','비슷한 장애 찾기':'Find similar','새 플레이북':'New playbook','사전 승인':'Pre-approve','분석에 쓸 AI':'AI engine','자체 AI 엔진':'In-house AI engine','위험 점검':'Risk check','장애 가정':'What-if','AI 분석':'AI analysis','읽기 명령':'Read-only command','다시 점검':'Re-check','분석 시작':'Start analysis','분석 기록':'Analyses','영향 계산':'Calculate impact','선택 해제':'Clear','조치안 보기':'View fix','이 결과로 AI 분석':'Analyze with AI','설정 수집 (읽기 명령)':'Collect configs (read-only)','심각':'Critical','경고':'Warning','정보':'Info','단일 장애점':'Single points of failure','설정 미수집':'No config','변경 제안 (실행 안 됨)':'Proposed changes (not executed)','자동 분석':'Auto analysis','이름 규칙 (정규식)':'Naming rules (regex)','AI 연결':'AI connection'})}catch(e){}
-window.AGENT_VER='17.0';
+window.AGENT_VER='18.0';

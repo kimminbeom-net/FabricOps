@@ -59,8 +59,7 @@ const can=a=>({admin:3,operator:2,viewer:1}[S.role]||0)>=({view:1,console:2,ack:
 async function api(path,opt={}){
  const r=await fetch('api/'+path,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...opt});
  if(r.status===401){showLogin();throw new Error('로그인이 필요합니다')}
- if(r.status===403)throw new Error('권한이 없습니다');
- if(!r.ok){let m=r.status;try{m=(await r.json()).detail}catch(e){}throw new Error(m)}
+ if(!r.ok){let m=r.status===403?'권한이 없습니다':'서버 오류 '+r.status;try{const d=(await r.json()).detail;m=d==='forbidden'?'이 계정의 권한으로는 할 수 없습니다':d==='topology not found'?'토폴로지가 없습니다':typeof d==='string'?d:d?.msg||m}catch(e){}const x=new Error(m);x.status=r.status;throw x}
  return r.status===204?null:r.json();
 }
 const LSK='fabricops.topos.v3';
@@ -69,7 +68,7 @@ const store={
   let v=lsGet(LSK,null);if(!v){const r=await fetch('samples.json');v=await r.json();lsSet(LSK,v)}return v},
  async save(t){if(S.mode==='live')return api('topologies/'+encodeURIComponent(t.id),{method:'PUT',body:JSON.stringify(t)});
   const i=S.topos.findIndex(x=>x.id===t.id);if(i<0)S.topos.push(t);else S.topos[i]=t;lsSet(LSK,S.topos);return t},
- async del(id){if(S.mode==='live')return api('topologies/'+encodeURIComponent(id),{method:'DELETE'});
+ async del(id,purge){if(S.mode==='live')return api('topologies/'+encodeURIComponent(id)+(purge?'?purge=1':''),{method:'DELETE'});
   S.topos=S.topos.filter(x=>x.id!==id);lsSet(LSK,S.topos)},
  async reset(){localStorage.removeItem(LSK);location.reload()}
 };
@@ -123,7 +122,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)flashTitle
 function dialog(html,onOk,opt={}){const ov=$('#ov'),f=$('#dlg');f.innerHTML=html;f.className='dlg'+(opt.cls?' '+opt.cls:'');ov.hidden=false;ov.dataset.lock=opt.lock?'1':'';
  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;try{if(await onOk(f)!==false)ov.hidden=true}finally{if(b)b.disabled=false}};
  f.querySelectorAll('[data-cancel]').forEach(b=>b.addEventListener('click',()=>ov.hidden=true));
- setTimeout(()=>f.querySelector('input:not([type=hidden]),textarea,select')?.focus(),30)}
+ setTimeout(()=>{if(!f.contains(document.activeElement))f.querySelector('input:not([type=hidden]),textarea,select')?.focus()},30)}
 const closeDialog=()=>$('#ov').hidden=true;
 $('#ov').addEventListener('pointerdown',e=>{if(e.target.id==='ov'&&!$('#ov').dataset.lock)closeDialog()});
 function confirmDlg(title,msg,okLabel,fn,danger=true){dialog(`<h3>${esc(title)}</h3><p class="mute" style="margin:0">${esc(msg)}</p><div class="acts"><button class="btn" type="button" data-cancel>취소</button><button class="btn ${danger?'danger':'pri'}">${esc(okLabel)}</button></div>`,async()=>{await fn();return true})}
@@ -135,11 +134,14 @@ addEventListener('pointerdown',e=>{if(!e.target.closest('#menu'))$('#menu').hidd
 /* ---------------- 라우팅 ---------------- */
 const VIEWS={dashboard:'대시보드',map:'관제 지도',sim:'시뮬레이션',inventory:'장비',alarms:'알람',console:'콘솔',topologies:'토폴로지',audit:'기록',settings:'설정'};
 const curView=()=>{const h=location.hash.slice(1);return Object.prototype.hasOwnProperty.call(VIEWS,h)?h:'dashboard'};   // 해시는 사용자가 바꿀 수 있으므로 'constructor' 같은 상속 이름은 받지 않음
+/* 고객사 토폴로지가 하나도 없으면 보여 줄 것이 없는 화면 */
+const NEEDT=new Set(['dashboard','inventory','parts','bulk','discover','checkup','compliance','versions','ipam','visits']);
 function route(){const v=curView();
  const sec=v==='sim'?'map':v;
  $$('.view').forEach(e=>e.hidden=e.id!=='v-'+sec);
  $$('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  setCtx(v==='sim'?'sim':'mon');route._last=v;
+ if(S.mode==='live'&&NEEDT.has(v)&&!S.topos.length){const el=$('#v-'+v);el.innerHTML=`<div class="vh"><h2>${esc(VIEWS[v]||v)}</h2></div><div class="card"><p style="margin:0 0 10px">토폴로지가 없습니다. ${can('edit')?'먼저 고객사 토폴로지를 만들거나 가져오세요.':'관리자에게 볼 고객사를 정해 달라고 하세요.'}</p>${can('edit')?'<button class="btn pri" type="button">토폴로지 열기</button>':''}</div>`;const b=el.querySelector('button');if(b)b.onclick=()=>go('topologies');return}
  const RT=new Map(Object.entries({dashboard:()=>renderDashboard(),map:()=>requestAnimationFrame(()=>{render();if(!S.fitted)fit();renderSide()}),sim:()=>requestAnimationFrame(()=>{render();if(!S.fitted)fit();renderSide()}),inventory:()=>renderInventory(),alarms:()=>renderAlarmsView(),console:()=>requestAnimationFrame(fitActive),topologies:()=>renderTopos(),audit:()=>loadAudit(),settings:()=>renderSettings()}));
  const fn=RT.get(v);if(typeof fn==='function')fn();
  {const X=window.EXTV;const xf=X&&Object.prototype.hasOwnProperty.call(X,v)?X[v]:null;if(typeof xf==='function')xf.call(X)}
@@ -151,7 +153,7 @@ const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 let palItems=[],palI=0;
 function openPalette(){$('#palOv').hidden=false;$('#palIn').value='';palFill('');setTimeout(()=>$('#palIn').focus(),20)}
 function palFill(q){q=q.trim().toLowerCase();const t=T(),out=[];
- const cmds=[['대시보드 열기',()=>go('dashboard'),'화면'],['관제 지도 열기',()=>go('map'),'화면'],['장비 목록 열기',()=>go('inventory'),'화면'],['알람 열기',()=>go('alarms'),'화면'],['콘솔 열기',()=>go('console'),'화면'],['설정 열기',()=>go('settings'),'화면'],['캘린더 열기',()=>go('calendar'),'업무'],['변경 관리 열기',()=>go('changes'),'업무'],['인수인계 열기',()=>go('notes'),'업무'],['AI 운영 (위험 점검 · AI 분석)',()=>go('agent'),'분석'],['설정 표준 점검',()=>go('compliance'),'분석'],['OS 버전 · 취약점',()=>go('versions'),'분석'],['IP 주소 관리',()=>go('ipam'),'분석'],['트래픽 분석',()=>go('traffic'),'분석'],['장애 보고서',()=>go('incidents'),'분석'],['랙 설계 (전산실 · 랙 · 전력 · 배선 · 3D)',()=>go('rack'),'장비'],['일괄 명령',()=>go('bulk'),'장비'],['토폴로지 자동 탐색',()=>go('discover'),'장비'],
+ const cmds=[['대시보드 열기',()=>go('dashboard'),'화면'],['관제 지도 열기',()=>go('map'),'화면'],['장비 목록 열기',()=>go('inventory'),'화면'],['알람 열기',()=>go('alarms'),'화면'],['콘솔 열기',()=>go('console'),'화면'],['설정 열기',()=>go('settings'),'화면'],['캘린더 열기',()=>go('calendar'),'업무'],['변경 관리 열기',()=>go('changes'),'업무'],['인수인계 열기',()=>go('notes'),'업무'],['방문 기록 열기',()=>go('visits'),'업무'],['정기점검 열기',()=>go('checkup'),'점검'],['장비 정보 수집 열기',()=>go('parts'),'장비'],['신규 장비 초기 설정 만들기',()=>fieldTab('prov'),'현장'],['AI 운영 (위험 점검 · AI 분석)',()=>go('agent'),'분석'],['설정 표준 점검',()=>go('compliance'),'분석'],['OS 버전 · 취약점',()=>go('versions'),'분석'],['IP 주소 관리',()=>go('ipam'),'분석'],['트래픽 분석',()=>go('traffic'),'분석'],['장애 보고서',()=>go('incidents'),'분석'],['랙 설계 (전산실 · 랙 · 전력 · 배선 · 3D)',()=>go('rack'),'장비'],['일괄 명령',()=>go('bulk'),'장비'],['토폴로지 자동 탐색',()=>go('discover'),'장비'],
   ['화이트 테마',()=>setTheme('light'),'테마'],['다크 테마',()=>setTheme('dark'),'테마'],['자동 테마',()=>setTheme('auto'),'테마'],['모든 알람 확인 처리',()=>ackAll(),'알람'],['알림 소리 켜기/끄기',()=>$('#soundB').click(),'알림'],['단축키 보기',()=>showKeys(),'도움말'],['시뮬레이션 랩 열기',()=>go('sim'),'실습'],['새 시뮬레이션 랩 만들기',()=>{go('sim');setTimeout(()=>newLabDlg(),150)},'실습'],['관제 토폴로지를 랩으로 복사',()=>newLabDlg('copy',S.cur),'실습'],['단일 장애점 찾기',()=>{go('sim');setTimeout(()=>$('[data-sa=spof]')?.click(),200)},'실습'],['장비 CSV 일괄 등록',()=>csvImportDlg(),'편집'],['가용성 리포트',()=>{S.alf.tab='rep';go('alarms')},'리포트']];
  for(const s of S.topos)cmds.push([`토폴로지: ${s.name}`,()=>{switchTopo(s.id);go('map')},'전환']);
  for(const n of t?.nodes||[]){if(!n.mgmt?.host&&!q)continue;const hay=[n.name,n.ip,n.vendor,n.model,n.site,n.role].join(' ').toLowerCase();if(q&&!hay.includes(q))continue;
@@ -188,3 +190,6 @@ addEventListener('keydown',e=>{const tag=document.activeElement?.tagName,typing=
 
 /* ---------------- 시계 ---------------- */
 setInterval(()=>$('#clock').textContent=hhmmss(),1000);$('#clock').textContent=hhmmss();
+/* 콘솔만 쓰고 있어도 로그인이 끊기지 않게: 5분 안에 키나 마우스를 쓴 적이 있으면 서버에 한 번 알림. 자리를 비우면 알리지 않아 자동 로그아웃됨 */
+let lastAct=Date.now();for(const e of['keydown','pointerdown'])addEventListener(e,()=>{lastAct=Date.now()},true);
+setInterval(()=>{if(S.mode==='live'&&S.user&&Date.now()-lastAct<3e5)fetch('api/me',{credentials:'same-origin'}).catch(()=>{})},3e5);

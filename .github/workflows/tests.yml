@@ -8,7 +8,7 @@ on:
 jobs:
   unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
 
@@ -44,3 +44,26 @@ jobs:
 
       - name: Server integration (restart restore, /metrics)
         run: python -W ignore tests/test_server.py
+
+      - name: Field tools and laptop mode (simulated devices)
+        run: |
+          python -W ignore tests/test_field.py
+          python -W ignore tests/test_tools.py
+
+      - name: Health check, inventory, initial config and visits (simulated devices)
+        run: python -W ignore tests/test_checkup.py
+
+      - name: Login and sessions (old password hashes, idle console, 2FA enrolment)
+        run: python -W ignore tests/test_login.py
+
+      - name: Change safety (automatic rollback, risky commands)
+        run: python -W ignore tests/test_change.py
+
+      - name: Per-customer permissions on every API
+        run: python -W ignore tests/test_authz.py
+
+      - name: Backup, restore and SNMP v3
+        run: python -W ignore tests/test_install.py
+
+      - name: Attacks against a running server
+        run: python -W ignore tests/test_attack.py

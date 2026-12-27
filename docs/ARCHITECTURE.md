@@ -21,7 +21,17 @@ flowchart LR
 | `backend/ext.py` | 변경 관리, 설정 점검, 백업 |
 | `backend/agent.py` | 위험 점검, 장애 가정, AI 에이전트(선택) |
 | `backend/brain.py` | 자체 통계 엔진 |
-| `backend/snmp.py` | SNMP v2c 수집 |
+| `backend/snmp.py`, `snmpv3.py` | SNMP v2c · v3 수집 |
+| `backend/sites.py` | 노트북/서버 방식, 지금 현장, 망이 바뀐 것 감지, 고객사별 계정과 SSH 지문, 사용자별 토폴로지 권한 |
+| `backend/field.py` | 작업 전후 비교, 포트 찾기, 연결 진단 |
+| `backend/checkup.py`, `health.py` | 정기점검: 실행과 저장(`checkup.py`), 장비 출력을 읽고 판정하는 계산(`health.py`, 접속하지 않는 함수만) |
+| `backend/parts.py` | 시리얼, 모델, 부품을 읽어 자산 목록 채우기 |
+| `backend/provision.py` | 신규 장비 초기 설정 만들기 (제조사별 문법) |
+| `backend/visits.py` | 방문 기록: 콘솔 기록, 감사 기록, 설정 백업을 방문 시간으로 묶음 |
+| `backend/purge.py` | 계약이 끝난 고객사의 자료를 완전히 지우기 |
+| `backend/jobs.py` | 오래 걸리는 작업을 뒤에서 실행하고 진행 상황 알려 주기 |
+| `backend/serialcon.py`, `fileserv.py` | 콘솔 케이블(pyserial), 필요할 때만 켜는 TFTP · SCP 서버 |
+| `backend/vault.py`, `guard.py` | 암호를 건 전체 백업과 복원, 보안 점검, 관제 멈춤 감시 |
 | `backend/prom.py` | Prometheus 형식 내보내기 ([설명](METRICS.md)) |
 | `backend/metrics_db.py` | SNMP 수치와 지도의 상태 이력 저장 (SQLite) |
 | `backend/oids.json`, `oidcfg.py` | SNMP OID 설정과 제조사 프로필 ([설명](OIDS.md)) |
@@ -33,6 +43,7 @@ flowchart LR
 | `backend/knowledge/` | 기본 지식 586항목, 공식 문서 54개의 목록과 쪽 색인, 현장 용어, 시험 문제 68개 |
 | `frontend/js/rackcore.js` | 랙 계산 엔진 (검증, 자동 배치, 자재 목록, 데이터 정리). 브라우저와 Node에서 같이 돌아감 |
 | `frontend/js/assist.js` | 사내 AI 채팅과 관리 화면 |
+| `frontend/js/rounds.js`, `visit.js`, `prov.js` | 정기점검과 장비 정보, 방문 기록, 초기 설정 화면 |
 | `frontend/js/rack.js`, `rack3d.js` | 랙 설계 화면, 3D 보기 |
 | `backend/trainer.py` 외 2개 | 장애 시나리오, 재생 평가, 장애 주입 |
 | `frontend/` | 화면 |
@@ -48,14 +59,15 @@ flowchart LR
 
 - 작업계획서에는 대상 장비, 적용 명령, 검증 방법, 롤백 명령을 함께 적습니다.
 - 승인된 뒤에 대상이나 명령이 바뀌면 실행이 거부되고 다시 승인을 받아야 합니다.
-- 롤백은 검증 결과에 따라 자동으로 돌지 않고, 실행이 끝난 변경(완료 또는 실패)에 대해 운영자가 따로 실행합니다.
+- 자동으로 되돌리기를 켜면 사전 백업 뒤에 장비에 재시작을 예약하고(IOS `reload in`, Junos `commit confirmed`), 적용한 다음 새로 접속해 확인되면 예약을 취소하고 저장합니다. 접속이 안 되면 장비가 저장된 설정으로 돌아갑니다. 저장하지 않은 설정이 있는 장비에서는 시작하지 않습니다.
+- 롤백 명령은 검증 결과에 따라 자동으로 돌지 않고, 실행이 끝난 변경(완료 또는 실패)에 대해 운영자가 따로 실행합니다.
 - 관리자가 직접 하는 일괄 설정과 콘솔 입력에는 승인 단계가 없습니다. 대신 권한 제한, 입력 검사, 감사 기록이 남습니다.
 
 ## SNMP 수집
 
 | 항목 | 내용 |
 |---|---|
-| 버전 | v2c, 읽기 전용 (v3는 아직 지원하지 않음) |
+| 버전 | v2c와 v3(MD5, SHA-1, SHA-2 인증 / DES, AES-128 · 192 · 256 암호화), 읽기 전용 |
 | 읽는 값 | 시스템 설명, 가동 시간, CPU, 메모리, 인터페이스별 상태, 트래픽, 입력 오류 |
 | 주기 | 기본 60초 |
 | 알람 | 임계값을 넘으면 알람. 아직 알람 전인 서서히 오르는 수치는 자체 AI의 징후 학습에 넣음 |
@@ -94,6 +106,9 @@ CPU와 메모리는 제조사마다 OID가 달라서 프로필 파일로 나누�
 | `audit.jsonl` | 감사 기록 | 계속 추가 |
 | `events.jsonl` | 알람 이벤트 | 최근 2,000건 |
 | `backups/` | 설정 백업 | 영구 |
+| `checkups/` | 정기점검 결과와 장비 출력 원문 (암호화, 비밀 값은 보여 줄 때 가림) | 영구 |
+| `visits/` | 방문 기록 (암호화) | 영구 |
+| `parts.json`, `provision.json` | 읽어 온 장비 정보, 초기 설정 표준값과 만든 기록 (비밀번호는 넣지 않음) | 영구 |
 | `brain/` | 학습 결과, 실제 syslog 기록 | 영구 (syslog는 최근 약 20만 줄) |
 | `snmp.json`, `snmp_secrets.json` | SNMP 수집 대상, 커뮤니티 문자열 (암호화) | 영구 |
 | `oids.json` | 직접 추가한 SNMP OID 프로필 (선택) | 영구 |
@@ -108,7 +123,7 @@ CPU와 메모리는 제조사마다 OID가 달라서 프로필 파일로 나누�
 | 지원하는 것 | 지원하지 않는 것 |
 |---|---|
 | Zabbix 없이 자체 점검으로 감시 (Zabbix를 설정하면 그쪽 상태를 먼저 쓰고, 실패하면 자체 점검으로 돌아감) | Ansible, NETCONF, RESTCONF (팀 프로젝트에서는 Ansible을 썼지만 FabricOps는 쓰지 않음) |
-| SNMP v2c, UDP Syslog, NetFlow v5/v9, IPFIX, sFlow 수집, 수치를 Prometheus 형식으로 내보내기 | SNMP v3, SNMP 트랩 |
+| SNMP v2c · v3, UDP Syslog, NetFlow v5/v9, IPFIX, sFlow 수집, 수치를 Prometheus 형식으로 내보내기 | SNMP 트랩 |
 | SSH, 텔넷으로 직접 접속해 백업과 변경 | SAML, OIDC 같은 SSO, LDAP, AD 연동 |
 | 사내 모델 서버(Ollama)로 근거를 붙여 답하기, PDF 문서 검색 | 언어 모델 학습(파인튜닝), 스캔한 PDF의 글자 인식 |
 | 자체 계정, 역할 3종, 2단계 인증 | 서버 이중화, 수천 대 규모 운영 |

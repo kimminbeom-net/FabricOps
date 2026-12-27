@@ -4,15 +4,25 @@ title FabricOps
 cd /d "%~dp0backend"
 set "BG="
 if /i "%~1"=="/bg" set "BG=1"
+rem /svc : started by Task Scheduler before anyone logs on (install-server.bat). No questions, no package updates.
+set "SVC="
+if /i "%~1"=="/svc" set "SVC=1"
+if defined SVC set "BG=1"
+if defined SVC set "FABRICOPS_KEY_SCOPE=machine"
 set "RESETPW="
 if /i "%~1"=="/resetpw" set "RESETPW=1"
 rem /rotate : make a new session signing key (everyone is logged out) - use after a suspected leak
 if /i "%~1"=="/rotate" if exist "%~dp0data\secret.txt" del /q "%~dp0data\secret.txt" && echo [*] Session key rotated. Everyone must log in again.
 
+if defined SVC if not exist ".venv\Scripts\python.exe" (echo [!] Run start-fabricops.bat once by hand first. & exit /b 1)
+if exist ".venv\Scripts\python.exe" goto havepy
+rem prefer Python from python.org (py launcher): the Microsoft Store version cannot run before logon (install-server.bat)
+set "PYX=python"
+py -3 -c "import sys;sys.exit(0 if sys.version_info>=(3,11) and 'WindowsApps' not in sys.base_prefix else 1)" >nul 2>nul && set "PYX=py -3"
 rem Python check - the Microsoft Store alias "python" exists even when Python is missing, so run it
-python -c "import sys;sys.exit(0 if sys.version_info>=(3,10) else 1)" >nul 2>nul
+%PYX% -c "import sys;sys.exit(0 if sys.version_info>=(3,11) else 1)" >nul 2>nul
 if errorlevel 1 (
-  echo [*] Python 3.10+ not found. Installing Python 3.12 for this user with winget...
+  echo [*] Python 3.11+ not found. Installing Python 3.12 for this user with winget...
   where winget >nul 2>nul || (echo [!] winget is not available. Install Python 3.12 from python.org or Microsoft Store, then run this again. & pause & exit /b 1)
   winget install -e --id Python.Python.3.12 --scope user --accept-package-agreements --accept-source-agreements || (echo [!] Python install failed. Install Python 3.12 manually, then run this again. & pause & exit /b 1)
   set "PATH=%LOCALAPPDATA%\Programs\Python\Python312;%LOCALAPPDATA%\Programs\Python\Python312\Scripts;%PATH%"
@@ -21,20 +31,23 @@ if errorlevel 1 (
 
 if not exist ".venv\Scripts\python.exe" (
   echo [1/3] First run: installing packages, please wait...
-  python -m venv .venv || (pause & exit /b 1)
+  %PYX% -m venv .venv || (pause & exit /b 1)
   ".venv\Scripts\python.exe" -m pip install --upgrade pip >nul
   ".venv\Scripts\python.exe" -m pip install -r requirements.txt || (pause & exit /b 1)
 )
+:havepy
+if defined SVC goto pkgok
 rem reinstall packages whenever requirements.txt changes (security updates are applied on the next start)
 ".venv\Scripts\python.exe" -c "import hashlib,sys,pathlib;h=hashlib.sha256(pathlib.Path('requirements.txt').read_bytes()).hexdigest();p=pathlib.Path('.venv/req.sha');sys.exit(0 if p.exists() and p.read_text()==h else 1)" 2>nul || (
   echo [*] Updating packages to the versions in requirements.txt ...
   ".venv\Scripts\python.exe" -m pip install --upgrade -r requirements.txt >nul && ".venv\Scripts\python.exe" -c "import hashlib,pathlib;pathlib.Path('.venv/req.sha').write_text(hashlib.sha256(pathlib.Path('requirements.txt').read_bytes()).hexdigest())"
 )
 
+:pkgok
 if not exist "..\data" mkdir "..\data"
 if not exist "..\data\secret.txt" ".venv\Scripts\python.exe" -c "import secrets;print(secrets.token_hex(32))" > "..\data\secret.txt"
 rem only this Windows user can read the session key (other local accounts cannot forge a login cookie)
-icacls "..\data\secret.txt" /inheritance:r /grant:r "%USERNAME%:F" >nul 2>nul
+if not defined SVC icacls "..\data\secret.txt" /inheritance:r /grant:r "%USERNAME%:F" >nul 2>nul
 set /p SECRET_KEY=<"..\data\secret.txt"
 set DATA_DIR=..\data
 
@@ -78,7 +91,7 @@ if defined OLDCA echo [*] Old CA-capable HTTPS certificate removed from the trus
 if "%HTTPS%"=="1" (
   if not exist "..\data\tls\cert.pem" (
     ".venv\Scripts\python.exe" mkcert.py "..\data\tls" || (pause & exit /b 1)
-    icacls "..\data\tls\key.pem" /inheritance:r /grant:r "%USERNAME%:F" >nul 2>nul
+    if not defined SVC icacls "..\data\tls\key.pem" /inheritance:r /grant:r "%USERNAME%:F" >nul 2>nul
     if not defined BG (
       choice /c YN /m "Trust this certificate on this PC so the browser shows no warning"
       if not errorlevel 2 certutil -user -addstore Root "..\data\tls\cert.pem" >nul
@@ -110,19 +123,29 @@ netsh advfirewall firewall show rule name="FabricOps Flow" >nul 2>nul || (
   )
 )
 
+rem X-Forwarded-For is ignored so nobody can fake their address. Behind a reverse proxy on this PC: BEHIND_PROXY=1 in data\env.txt
+set "PROXYARGS=--no-proxy-headers"
+if "%BEHIND_PROXY%"=="1" set "PROXYARGS=--proxy-headers --forwarded-allow-ips 127.0.0.1"
+rem service mode has no window, so keep the messages in data\server.log (one old copy is kept)
+set "LOGTO="
+if defined SVC (
+  if exist "..\data\server.log" move /y "..\data\server.log" "..\data\server.old.log" >nul
+  set "LOGTO=>>..\data\server.log 2>&1"
+)
 set PYTHONWARNINGS=ignore
+set PYTHONIOENCODING=utf-8
 echo.
 echo [3/3] FabricOps running ... %SCHEME%://localhost:%PORT%
 echo       Closing this window stops monitoring. Auto start at logon: install-autostart.bat
 if not defined BG start "" powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 60;$i++){curl.exe -ks -o NUL --max-time 2 '%SCHEME%://127.0.0.1:%PORT%/api/health'; if($LASTEXITCODE -eq 0){Start-Process '%SCHEME%://localhost:%PORT%'; break}; Start-Sleep -Seconds 1}"
 :run
-".venv\Scripts\python.exe" -W ignore -m uvicorn app:app --host %LISTEN% --port %PORT% %SSLARGS% --no-server-header --ws-max-size 1048576 --limit-concurrency 400 --timeout-keep-alive 5
+".venv\Scripts\python.exe" -W ignore -m uvicorn app:app --host %LISTEN% --port %PORT% %SSLARGS% --no-server-header --ws-max-size 1048576 --limit-concurrency 400 --timeout-keep-alive 5 %PROXYARGS% %LOGTO%
 rem restart automatically if it stops unexpectedly
 echo [!] FabricOps stopped. Restarting in 10 seconds... (close this window to quit)
-timeout /t 10 /nobreak >nul
+ping -n 11 127.0.0.1 >nul
 goto run
 
 :setenv
 set "K=%~1"
-echo ;LISTEN;PORT;HTTPS;SESSION_IDLE_MIN;SESSION_MAX_HOURS;SYSLOG_PORT;SYSLOG_ALARM_LEVEL;SYSLOG_RATE;SYSLOG_KNOWN_ONLY;SYSLOG_ALARM_CAP;MONITOR_INTERVAL;FAIL_THRESHOLD;CHECK_METHOD;CHECK_CONCURRENCY;LOGIN_LOCK_FAILS;LOGIN_LOCK_MIN;FLOW_PORT;SFLOW_PORT;FLOW_KNOWN_ONLY;NVD_API_KEY;ZABBIX_URL;ZABBIX_TOKEN;METRICS_TOKEN;ZABBIX_VERIFY_TLS;SSH_KNOWN_HOSTS;TRUSTED_ORIGINS;MAX_BODY_MB;REGEX_TIMEOUT;ADMIN_USER;MAX_NODES;REQUIRE_2FA;PASSWORD_MAX_DAYS;ALLOW_NETS;ALLOWED_HOSTS;AUDIT_SYSLOG;AUDIT_MIN_ROLE;BACKUP_ENCRYPT;SESSION_LOG_DAYS;OUTBOUND_ALLOW_PRIVATE;OUTBOUND_ALLOW_LOOPBACK;LOGIN_LOCK_GLOBAL;SYSLOG_ALARM_CAP; | findstr /i /c:";%K%;" >nul && (set "%K%=%~2") || echo [!] data\env.txt: unknown option "%K%" ignored
+echo ;LISTEN;PORT;HTTPS;SESSION_IDLE_MIN;CONSOLE_IDLE_MIN;SESSION_MAX_HOURS;SYSLOG_PORT;SYSLOG_ALARM_LEVEL;SYSLOG_RATE;SYSLOG_KNOWN_ONLY;SYSLOG_ALARM_CAP;MONITOR_INTERVAL;FAIL_THRESHOLD;CHECK_METHOD;CHECK_CONCURRENCY;LOGIN_LOCK_FAILS;LOGIN_LOCK_MIN;FLOW_PORT;SFLOW_PORT;FLOW_KNOWN_ONLY;NVD_API_KEY;ZABBIX_URL;ZABBIX_TOKEN;METRICS_TOKEN;ZABBIX_VERIFY_TLS;SSH_KNOWN_HOSTS;TRUSTED_ORIGINS;MAX_BODY_MB;REGEX_TIMEOUT;ADMIN_USER;MAX_NODES;REQUIRE_2FA;PASSWORD_MAX_DAYS;ALLOW_NETS;ALLOWED_HOSTS;AUDIT_SYSLOG;AUDIT_MIN_ROLE;BACKUP_ENCRYPT;SESSION_LOG_DAYS;OUTBOUND_ALLOW_PRIVATE;OUTBOUND_ALLOW_LOOPBACK;LOGIN_LOCK_GLOBAL;BEHIND_PROXY;TFTP_PORT;SCP_PORT;FILES_BIND;FILES_MAX_MB;SERIAL_REMOTE;SNAP_WAIT;BIG_BODY_MB;RESTORE_MAX_MB;FLOW_MAX_EXPORTERS;FLOW_MAX_KEYS; | findstr /i /c:";%K%;" >nul && (set "%K%=%~2") || echo [!] data\env.txt: unknown option "%K%" ignored
 exit /b 0

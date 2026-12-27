@@ -15,7 +15,7 @@ This is demo mode. The topology is an example based on my team project's diagram
 |---|---|
 | Type | Personal project, a web app that runs on one server (Windows, Docker) |
 | Stack | Python 3.12, FastAPI, asyncssh, SQLite, JavaScript, three.js |
-| Works with | SNMP v2c, syslog, NetFlow, sFlow, PNETLab, EVE-NG, Ollama, Zabbix, Notion |
+| Works with | SNMP v2c and v3, syslog, NetFlow, sFlow, PNETLab, EVE-NG, Ollama, Zabbix, Notion |
 | Devices | Mainly Cisco IOS and NX-OS |
 | Checked on | PNETLab. Not on physical devices yet |
 
@@ -54,7 +54,34 @@ flowchart LR
 
 If the commands or target devices change after approval, it won't run until it is approved again. Rollback is never automatic; an operator starts it.
 
-Configs are backed up daily, and you get an alert when lines change. Backups are also compared with rules such as no Telnet, SSH v2, NTP and AAA, and shown in a table per device.
+Interface, neighbor, routing and STP state is saved before and after the work, and the differences are shown. For remote work where you might lose access, turn on automatic rollback: it schedules a reload on IOS (`reload in`) or uses `commit confirmed` on Junos, and saves only after it can connect again. Hard-to-undo commands, such as `write erase` or replacing a trunk's whole VLAN list, need a second confirmation.
+
+Configs are backed up at a set time (off at first), and you get an alert when lines change. A backup missed because the laptop was off runs when it wakes up. Backups are also compared with rules such as no Telnet, SSH v2, NTP and AAA, and shown in a table per device.
+
+### Health checks and site visits
+
+On a maintenance visit you log in to every device, type the same commands and compare the output by eye. This turns that into one button.
+
+![Health check](docs/images/checkup.png)
+
+- **Health check**: runs show commands on every device and sorts 20 items (power, fans, port errors, redundancy, OSPF and BGP neighbors, optics, unsaved config and so on) into ok, warning and bad. It compares with the last check to find port errors that grew or neighbors that disappeared. Output it can't understand is marked unreadable, never ok. Results paste into Excel or download as CSV.
+- **Inventory scan**: reads serials, models, power supplies and optics from the devices to fill the asset list, and finds which customer's device a serial belongs to.
+- **Initial config**: save a customer's standard values once, then build a new switch's config from its name, IP and ports. It can type the config over a console cable line by line, and stops at the line the device rejects. Saving is left to you.
+- **Site visits**: everything between start and end of a visit (devices opened, commands typed, config that changed) becomes one record. Whatever is left to do shows up when the next visit starts.
+
+### Field tools
+
+For working at a customer site with a laptop.
+
+![Port finder](docs/images/field-find.png)
+
+- **Port finder**: enter an IP or MAC and it follows ARP tables, MAC tables and CDP neighbors to the switch port.
+- **Console cable**: open a USB console cable in the browser. It detects the speed, and pastes long configs line by line so nothing is lost.
+- **Diagnostics**: ping, port, DNS, path, MTU and certificate expiry. It tells a blocked port from a stopped service. A subnet calculator is included.
+- **File server**: turn on SCP or TFTP briefly to load an OS image. Only listed devices can connect, and it turns itself off.
+- **Credentials**: stored separately per customer, with a login test for all devices at once.
+
+In laptop mode only the site you are at is monitored. If the gateway's IP and MAC change, it treats that as a different network and stops, so customer A's password never goes to customer B's device even if their IPs overlap.
 
 ### In-house AI
 
@@ -115,6 +142,8 @@ The full list is in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
 - SNMP values lived only in memory and vanished on restart. They now go to SQLite and are restored.
 - Other secrets were encrypted, but SNMP community strings sat in a plaintext file. They are encrypted now, and old files are migrated.
 - Attacking a test server showed that HTML could be injected into the rack view and formulas into exported CSV files. Both are blocked and have tests.
+- When two customers used the same management IP, customer A's password was sent to customer B's device first. The host key is now checked before the password, and keys are remembered per customer.
+- Unplugging the laptop's cable showed all 102 devices as down. It now tells a lost local link from dead devices.
 - A FortiGate question brought up Cisco and VMware documents as evidence. When a question names a vendor, other vendors' documents are now left out.
 
 ## Safety rules
@@ -125,11 +154,15 @@ An operations tool shouldn't cause an outage, so these are enforced in code, not
 - Fault injection is admin only, lab nodes only, and always restores afterwards. It never runs `write memory`.
 - External AI can't be enabled from the UI, only through a server environment variable.
 - It listens on `127.0.0.1` by default. There are three roles (admin, operator, viewer) and two-factor authentication.
+- New devices can require you to confirm their fingerprint, and if a known fingerprint changes it disconnects without sending the password.
+- A partner's account can be limited to chosen customers.
 - Each audit entry is chained to the previous one's hash, so edits show up.
 
 ## Running it
 
 On Windows, double-click `start-fabricops.bat` and open `https://127.0.0.1:8080`. You set the admin password on first run. Python 3.12 is recommended.
+
+The first login asks whether you carry it on a laptop or leave it running in one place. To start it at boot without anyone logging on, run `install-server.bat`; to start it at logon, `install-autostart.bat`. When changing PCs, download a full backup from the 보안 · 백업 (Security & backup) menu and restore it on the new one.
 
 With Docker:
 
@@ -138,11 +171,12 @@ cp .env.example .env    # fill in ADMIN_PASSWORD and SECRET_KEY
 docker compose up -d --build
 ```
 
-On the devices, point logging and SNMP at this server. Avoid default community strings such as `public`, and keep it read-only.
+On the devices, point logging and SNMP at this server. Use SNMP v3 if the device supports it. With v2c, avoid default community strings such as `public`, and keep it read-only.
 
 ```
 logging host <FabricOps IP>
-snmp-server community <string> RO
+snmp-server group MON v3 priv
+snmp-server user <user> MON v3 auth sha <password> priv aes 128 <password>
 ```
 
 For the in-house AI, install [Ollama](https://ollama.com/download) on the server, pull a model, and turn it on in the 사내 AI (in-house AI) tab of the AI 운영 (AI operations) menu. It is off by default.
@@ -171,6 +205,8 @@ File roles, safety rules and storage are described in [docs/ARCHITECTURE.md](doc
 
 In PNETLab I checked lab import, console access, applying config, outage detection, and SNMP polling from a Cisco IOS node.
 
+I also ran the field tool and change safety tests and clicked through those screens on a Windows laptop, against programs that imitate devices. The health check, inventory scan, initial config and site visits were tested on Linux only.
+
 Other features were checked with simulated devices and automated tests. Some of the results:
 
 | Test | Result |
@@ -180,13 +216,21 @@ Other features were checked with simulated devices and automated tests. Some of 
 | Integration test on a running server | 29/29 |
 | Rack engine | 43/43 |
 | In-house AI server (with a fake model server) | 93/93 |
+| Field tools UI (simulated devices, real browser) | 37/37 |
+| Health check, inventory, initial config, visits (simulated devices) | 112/112 |
+| UI for those four (simulated devices, real browser) | 43/43 |
+| Change safety (automatic rollback, risky commands) | 17/17 |
+| SNMP v3, full backup and restore (including against net-snmp) | 52/52 |
+| Attacks from outside | 59/59 |
 | In-house AI search, 236 unseen questions | right source first for 207 |
 
 The full list is in [docs/VERIFICATION.md](docs/VERIFICATION.md) (Korean). Unit tests run in GitHub Actions on every push.
 
 Not checked yet:
 
-- It has not been run on physical devices.
+- It has not been run on physical devices. The console cable was checked only with a fake port.
+- For the start-at-boot mode I confirmed that it starts, but not the installer that needs administrator rights or an actual reboot.
+- Automatic rollback was checked only with simulated devices. Try it on a lab device first.
 - Commands for vendors other than Cisco were written from documentation and not tried on real equipment.
 - The in-house AI's accuracy has not been measured with a real model. Small models get things wrong, so read the attached sources too.
 - Answers are slow. Two runs on a PC with 4 GB of graphics memory took 97 and 157 seconds. I worked on speed after that but haven't measured again.
@@ -197,7 +241,7 @@ Not checked yet:
 1. Run automated fault injection in PNETLab and record the results
 2. Measure the in-house AI's accuracy and speed with a real model
 3. Connect a real Prometheus and Grafana
-4. SNMP v3
+4. Check the console cable and automatic rollback on a real switch
 5. Monitor real equipment with a read-only account
 
 Reasons and completion criteria are in [docs/ROADMAP.md](docs/ROADMAP.md), and past changes in [CHANGELOG.md](CHANGELOG.md) (both mostly Korean).

@@ -46,4 +46,4 @@ print(' text/plain POST →',call(A,'POST','/api/racks/replace',raw=b'[]',h={'Co
 print(' Origin 없이 Sec-Fetch-Site: cross-site →',call(A,'PUT','/api/racks/x1',{'id':'x1'},h={'Origin':'','Sec-Fetch-Site':'cross-site'})[0],'(403 기대)')
 print(' Host 바꾸기(DNS rebinding) →',call(None,'GET','/api/health',h={'Host':'evil.example'})[0],'(ALLOWED_HOSTS 를 정했으면 403. Windows 시작 파일은 이 PC 전용일 때 자동으로 정함)')
 big=b'{"id":"big","name":"'+b'A'*(30*1024*1024)+b'"}'
-print(' 30MB 본문 →',call(A,'PUT','/api/racks/big',raw=big)[0],'(413 기대)')
+print(' 30MB 본문 →',call(A,'PUT','/api/racks/big',raw=big)[0],'(413, 또는 보내는 도중 끊겨 -1)')

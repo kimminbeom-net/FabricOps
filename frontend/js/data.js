@@ -93,15 +93,17 @@ function connectEvents(){if(S.mode!=='live')return;const base=location.pathname.
  try{evWS=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}${base}ws/events`)}catch(e){return}
  evWS.onopen=()=>{evRetry=0;$('#modeB').textContent='실시간 · 연결됨';evWS.send(JSON.stringify({type:'sub',tid:S.cur}))};
  evWS.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+  if(m.type==='status'&&m.tid===SITE.active&&SITE.offline!==!!m.local_down){SITE.offline=!!m.local_down;renderSite()}
   if(m.type==='status'&&m.tid===S.cur){S.source=m.source;S.maint=m.maint||{};S.plan=m.plan||{};S.linkUtil=m.links||{};$('#modeB').textContent='실시간 · '+(m.source==='zabbix'?'Zabbix':'접속 점검');applyStatus(m.nodes||{},m.metrics)}
   if(m.type==='event'){const a=normAlarm(m.event);if(a.tid!==S.cur){if(a.sev==='crit')toast('crit','다른 토폴로지 장애',`${a.tname||a.tid} · ${a.node}: ${a.msg}`);return}
    const i=S.alarms.findIndex(x=>x.id===a.id);if(i>=0)S.alarms[i]=a;else{if(a.sev==='ok')clearFor(a);S.alarms.unshift(a);notifyAlarm(a)}refreshAlarmUI()}
   if(m.type==='syslog'){if(!m.log.tid||m.log.tid===S.cur){slPush(m.log);if(S._slall)S._slall.unshift(m.log)}return}
   if(m.type==='escalated'){const a=S.alarms.find(x=>x.id===m.id);if(a){a.escalated=m.t;refreshAlarmUI()}return}
   if(m.type==='ack'){for(const x of S.alarms){if(m.ids.includes(x.id)){x.ack=true;x.ackBy=x.ackBy||m.by}if(m.notes?.[x.id])x.notes=m.notes[x.id];if(m.assign&&x.id in m.assign)x.assignee=m.assign[x.id]}refreshAlarmUI()}
+  if(m.type==='site'){siteSet(m);return}
   if(m.type==='x'){window.onXChange?.(m.col);return}};
  evWS.onclose=()=>{$('#modeB').textContent='실시간 · 재연결 중';setTimeout(connectEvents,Math.min(30000,1000*2**evRetry++))}}
-async function loadLive(){try{const r=await api('status/'+encodeURIComponent(S.cur));S.source=r.source;S.maint=r.maint||{};S.plan=r.plan||{};S.linkUtil=r.links||{};applyStatus(r.nodes||{},r.metrics)}catch(e){}
+async function loadLive(){if(!S.cur)return;try{const r=await api('status/'+encodeURIComponent(S.cur));S.source=r.source;S.maint=r.maint||{};S.plan=r.plan||{};S.linkUtil=r.links||{};applyStatus(r.nodes||{},r.metrics)}catch(e){}
  try{const ev=await api('events?tid='+encodeURIComponent(S.cur)+'&limit=300');S.alarms=ev.map(normAlarm);refreshAlarmUI()}catch(e){}}
 
 /* ---------------- 점검 모드 ---------------- */

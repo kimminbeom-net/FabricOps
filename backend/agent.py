@@ -113,7 +113,7 @@ class ConsoleError(Exception):
     pass
 
 
-async def console_exec(host: str, port: int, lines: list[str], cfg_mode: bool = False, idle: float = 1.0, cap: float = 25.0, fam: str = "ios") -> str:
+async def console_exec(host: str, port: int, lines: list[str], cfg_mode: bool = False, idle: float = 1.0, cap: float = 25.0, fam: str = "ios", cred: dict | None = None) -> str:
     """텔넷 콘솔(PNET/EVE 노드)에 줄을 보내고 출력을 모읍니다.
     - 로그인 프롬프트면 멈춤 (자동 로그인 안 함)
     - 읽기 모드에서 콘솔이 설정 모드(config)#면 멈춤 (사람이 작업 중일 수 있음)
@@ -125,12 +125,22 @@ async def console_exec(host: str, port: int, lines: list[str], cfg_mode: bool = 
         except Exception as e:
             raise ConsoleError(f"콘솔 연결 실패 ({host}:{port}) — PNET에서 노드가 켜져 있는지 확인하세요: {e}")
         try:
-            async def drain(idle_s: float, cap_s: float) -> str:
-                out, end = bytearray(), time.time() + cap_s
+            stem = ""
+
+            async def drain(idle_s: float, cap_s: float, wait: bool = False) -> str:
+                nonlocal stem
+                out, end, quiet = bytearray(), time.time() + cap_s, 0.0
                 while time.time() < end:
                     try:
                         d = await asyncio.wait_for(reader.read(4096), timeout=idle_s)
+                        quiet = 0.0
                     except asyncio.TimeoutError:
+                        quiet += idle_s
+                        tail = clean(bytes(out[-300:]))
+                        if wait and stem and not E.at_prompt(tail, stem) and not E.asking(tail):       # 느린 장비가 쉬는 중: 프롬프트가 돌아올 때까지 최대 12초
+                            if quiet < 12:
+                                continue
+                            stem = ""
                         break
                     if not d:
                         break
@@ -156,6 +166,21 @@ async def console_exec(host: str, port: int, lines: list[str], cfg_mode: bool = 
                 writer.write(b"\r")
                 head += await drain(1.5, 6)
             p = last_line(head)
+            for _ in range(3):                          # 일반 장비의 텔넷: 등록된 계정으로 로그인 (PNET 콘솔은 사람이 로그인)
+                if not (cred and LOGIN.search(p)):
+                    break
+                pw = re.search(r"(?i)pass", p)
+                writer.write(str((cred.get("password") if pw else cred.get("username")) or "").encode("utf-8") + b"\r")
+                await writer.drain()
+                head = await drain(1.5, 8)
+                p = last_line(head)
+            if cred and re.search(r"(?i)(login invalid|incorrect|authentication failed|access denied|bad password)", head[-300:]):
+                raise ConsoleError("텔넷 로그인 실패: 사용자 이름이나 비밀번호가 맞지 않습니다")
+            if cred and cred.get("enable") and V.prompt_mode(p, fam) == "user" and fam in ("ios", "eos", "asa"):
+                writer.write(b"enable\r")
+                if re.search(r"(?i)password", last_line(await drain(1.0, 6))):
+                    writer.write(cred["enable"].encode("utf-8") + b"\r")
+                p = last_line(await drain(1.2, 6)) or p
             if LOGIN.search(p):
                 raise ConsoleError(f"콘솔이 로그인을 기다립니다 ('{p[-40:]}'). 자동 로그인은 하지 않습니다 — 콘솔에서 먼저 로그인해 두세요")
             mode = V.prompt_mode(p, fam)
@@ -172,10 +197,10 @@ async def console_exec(host: str, port: int, lines: list[str], cfg_mode: bool = 
                 raise ConsoleError(f"장비 프롬프트를 찾지 못했습니다 (부팅 중이거나 초기 설정 질문일 수 있음): '{p[-60:]}'")
             elif cfg_mode and mode == "user":
                 raise ConsoleError("사용자 모드(>)입니다. 설정을 넣으려면 콘솔에서 enable 해 두세요 (비밀번호 자동 입력 안 함)")
-            outs = []
+            outs, stem = [], E.prompt_stem(p)
             for ln in lines:
                 writer.write(ln.encode("utf-8", "replace") + b"\r")
-                outs.append(await drain(idle, cap))
+                outs.append(await drain(idle, cap, True))
             return "".join(outs)
         finally:
             writer.close()
@@ -183,8 +208,11 @@ async def console_exec(host: str, port: int, lines: list[str], cfg_mode: bool = 
 
 def telnet_ok(t: dict, n: dict) -> None:
     m = n.get("mgmt") or {}
-    if not t.get("eve") or m.get("proto") != "telnet":
+    A.F.gate(t.get("id", ""))                          # 노트북 모드에서는 지금 현장 장비에만
+    if m.get("proto") != "telnet":
         raise HTTPException(400, f"{n.get('name')}: 텔넷 콘솔 노드가 아닙니다")
+    if not t.get("eve") and not A.stored_cred(t.get("id", ""), n["id"]).get("password"):
+        raise HTTPException(400, f"{n.get('name')}: 텔넷 장비의 접속 계정이 없습니다. [현장 도구 → 접속 계정]에서 등록하세요")
     if not str(m.get("port", "")).isdigit() or not m.get("host"):
         raise HTTPException(400, f"{n.get('name')}: 콘솔 주소가 없습니다")
 
@@ -204,7 +232,7 @@ async def exec_ro(tid: str, nid: str, cmd: str, user: str, via: str = "사람") 
     try:
         if (n.get("mgmt") or {}).get("proto") == "telnet":
             telnet_ok(t, n)
-            out = await console_exec(n["mgmt"]["host"], int(n["mgmt"]["port"]), E.PAGER.get(f, []) + [cmd.strip()], fam=f)
+            out = await console_exec(n["mgmt"]["host"], int(n["mgmt"]["port"]), E.PAGER.get(f, []) + [cmd.strip()], fam=f, cred=tn_cred(t, n))
         else:
             out = await E.ssh_script(tid, n, E.PAGER.get(f, []) + [cmd.strip()])
     except ConsoleError as e:
@@ -225,6 +253,11 @@ async def exec_ro(tid: str, nid: str, cmd: str, user: str, via: str = "사람") 
 _fam = E.fam
 _bkcmd = A.backup_cmd
 IMG = re.compile(r"i86bi|\biol\b|vios|iosv|csr1000|c8000v|cat8000|cat9k|c7200|c3725|c3640|asav|nxos|titanium", re.I)
+
+
+def tn_cred(t: dict, n: dict) -> dict | None:
+    """일반 장비의 텔넷이면 등록된 계정. PNET · EVE 콘솔은 None (자동 로그인 안 함)"""
+    return None if t.get("eve") else A.stored_cred(t.get("id", ""), n["id"]) or None
 
 
 def fam(n: dict) -> str:
@@ -257,13 +290,16 @@ _ssh_script = E.ssh_script
 _do_backup = A.do_backup
 
 
-async def _script_any(tid: str, n: dict, lines: list[str], per_line: float = 20.0) -> str:
+async def _script_any(tid: str, n: dict, lines: list, per_line: float = 20.0) -> str:
     if (n.get("mgmt") or {}).get("proto") != "telnet":
         return await _ssh_script(tid, n, lines, per_line)
-    telnet_ok(A.load_topo(tid), n)
+    if any(isinstance(x, tuple) for x in lines):
+        raise HTTPException(400, f"{n['name']}: 텔넷 장비에서는 쓸 수 없는 기능입니다")
+    t = A.load_topo(tid)
+    telnet_ok(t, n)
     cfgm = any(re.match(r"^\s*(conf(igure)?( t(erminal)?)?|system-view)\s*$", x, re.I) for x in lines)
     try:
-        return await console_exec(n["mgmt"]["host"], int(n["mgmt"]["port"]), lines, cfg_mode=cfgm, idle=0.6, cap=per_line, fam=fam(n))
+        return await console_exec(n["mgmt"]["host"], int(n["mgmt"]["port"]), lines, cfg_mode=cfgm, idle=0.6, cap=per_line, fam=fam(n), cred=tn_cred(t, n))
     except ConsoleError as e:
         raise HTTPException(409, f"{n['name']}: {e}")
 
@@ -293,7 +329,7 @@ async def _backup_any(tid: str, t: dict, n: dict, user: str) -> dict:
             add += (j2 - j1) if op in ("replace", "insert") else 0
         if add or rem:
             await A.emit(tid, t.get("name", tid), n["id"], "info", f"설정 변경 감지 (+{add} / −{rem}줄 · 백업 {name})", n["name"], key="cfg")
-    A.audit(user, "설정 백업 (콘솔)", n["name"], size=len(body), changed=bool(add or rem))
+    A.audit(user, "설정 백업 (콘솔)", n["name"], size=len(body), changed=bool(add or rem), node=n["id"])
     return {"name": name, "size": len(body), "changed": bool(add or rem), "add": add, "rem": rem}
 
 
@@ -956,13 +992,13 @@ async def get_cfg(req: Request):
 @router.put("/api/agent/config")
 async def put_cfg(req: Request):
     u = A.need(req, "admin")
-    b = await req.json()
+    b = await A.jbody(req)
     c = cfg()
     for k in ("auto", "auto_exec"):
         if k in b:
             c[k] = bool(b[k])
     if "max_per_hour" in b:
-        c["max_per_hour"] = max(1, min(60, int(b["max_per_hour"] or 6)))
+        c["max_per_hour"] = A.num(b["max_per_hour"], 1, 60, 6, "시간당 횟수")
     if "model" in b:
         m = str(b["model"] or "").strip()
         if m and not re.fullmatch(r"[\w.\-:]{2,80}", m):
@@ -1003,7 +1039,7 @@ async def put_cfg(req: Request):
 async def api_local_test(req: Request):
     """로컬 모델 서버 연결 확인: /models 목록"""
     A.need(req, "admin")
-    b = await req.json()
+    b = await A.jbody(req)
     url, ip = local_url_ok(b.get("url") or cfg().get("local_url") or "", resolve=True)
     target, hdr = _pinned(url, ip)
     try:
@@ -1024,7 +1060,7 @@ async def api_local_test(req: Request):
 async def api_exec(req: Request):
     u = A.need(req, "operator")
     A.rate(u, "agent-exec", 30)
-    b = await req.json()
+    b = await A.jbody(req)
     return await exec_ro(str(b.get("tid") or ""), str(b.get("node") or ""), str(b.get("cmd") or ""), u)
 
 
@@ -1049,7 +1085,7 @@ async def api_collect(tid: str, req: Request):
     t = A.load_topo(tid)
     b = {}
     try:
-        b = await req.json()
+        b = await A.jbody(req)
     except Exception:
         pass
     want = set(b.get("nodes") or [])
@@ -1072,7 +1108,7 @@ async def api_collect(tid: str, req: Request):
 @router.post("/api/agent/whatif")
 async def api_whatif(req: Request):
     A.need(req)
-    b = await req.json()
+    b = await A.jbody(req)
     t = A.load_topo(str(b.get("tid") or ""))
     t2, _ = dataplane(t)
     names = {n["id"]: n["name"] for n in t["nodes"]}
@@ -1087,7 +1123,7 @@ async def api_whatif(req: Request):
 async def api_run(req: Request):
     u = A.need(req, "operator")
     A.rate(u, "agent-run", 6)
-    b = await req.json()
+    b = await A.jbody(req)
     tid = str(b.get("tid") or "")
     ev = None
     if b.get("event"):
@@ -1104,7 +1140,7 @@ async def api_run(req: Request):
 async def api_jobs(req: Request, tid: str = ""):
     A.need(req)
     return [{k: j.get(k) for k in ("id", "tid", "t", "by", "trigger", "title", "status", "model", "usage", "ended")} | {"proposals": len(j["proposals"])}
-            for j in reversed(jobs()) if not tid or j["tid"] == tid][:100]
+            for j in reversed(A.F.visible(list(jobs()))) if not tid or j["tid"] == tid][:100]
 
 
 @router.get("/api/agent/jobs/{jid}")
@@ -1117,11 +1153,11 @@ async def api_job(jid: str, req: Request):
 async def api_change(req: Request):
     """제안(AI 또는 점검 엔진 기본 조치안)을 변경 관리의 '승인 대기' 요청으로 보냄. 실행은 관리자 승인 뒤 변경 관리에서만"""
     u = A.need(req, "operator")
-    b = await req.json()
+    b = await A.jbody(req)
     tid = str(b.get("tid") or "")
     t = A.load_topo(tid)
     nodes = [x for x in b.get("nodes") or [] if any(n["id"] == x and A.managed(n) for n in t["nodes"])]
-    cmds = [str(x)[:300] for x in b.get("cmds") or [] if str(x).strip()][:50]
+    cmds = [str(x)[:300] for x in (b.get("cmds") if isinstance(b.get("cmds"), list) else []) if str(x).strip()][:50]
     if not nodes or not cmds:
         raise HTTPException(400, "대상 장비와 명령이 필요합니다")
     src = ""
@@ -1158,7 +1194,7 @@ async def api_change(req: Request):
 async def api_ifcmd(req: Request):
     """토폴로지 편집 화면: 인터페이스 설정(설명 · IP · 상태)을 그 장비 계열의 명령으로 만들어 줌 (보내지는 않음)"""
     A.need(req, "operator")
-    b = await req.json()
+    b = await A.jbody(req)
     t = A.load_topo(str(b.get("tid") or ""))
     n = next((x for x in t["nodes"] if x["id"] == b.get("node")), None)
     if not n or not A.managed(n):

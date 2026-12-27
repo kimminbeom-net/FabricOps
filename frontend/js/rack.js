@@ -21,6 +21,7 @@ async function rkLoad(){
  if(!RKS.cur||!rkR())RKS.cur=RKS.racks[0]?.id||null;
 }
 function rkSave(r){
+ if(rkRO()){rkNo();rkLoad().then(()=>rkRender());return}
  RKS.vc.delete(r.id);
  if(S.mode!=='live'){lsSet(rkKey,RKS.racks);return}
  clearTimeout(RKS.saveT[r.id]);RKS.dirty.add(r.id);rkSaveChip();
@@ -39,8 +40,11 @@ async function rkPush(id){
  RKS.dirty.delete(id);rkSaveChip();
 }
 function rkSaveChip(){const c=$('#rkSave');if(!c)return;const d=RKS.dirty.size;c.className='chip '+(d?'warn':'ok');c.textContent=d?'저장 중…':(S.mode==='live'?'서버에 저장됨':'이 브라우저에 저장됨')}
+/* 조회 계정은 보기만: 화면에서 바뀐 것처럼 보였다가 저장에 실패하는 일이 없게 처음부터 막음 */
+const rkRO=()=>S.mode==='live'&&!can('backup');
+function rkNo(){toast('warn','랙','이 계정은 랙을 볼 수만 있습니다')}
 function rkMut(fn,opt={}){
- const r=rkR();if(!r)return;
+ const r=rkR();if(!r)return;if(rkRO()){rkNo();return}
  if(!opt.noUndo){RKS.undo.push(JSON.stringify(r));if(RKS.undo.length>60)RKS.undo.shift();RKS.redo=[]}
  fn(r);rkSave(r);if(!opt.quiet)rkRender();
 }
@@ -95,8 +99,8 @@ function rkRoomOpts(){
 }
 function rkEmpty(){
  return `<div class="rk-empty"><svg viewBox="0 0 120 150" width="130" aria-hidden="true"><rect x="22" y="8" width="76" height="134" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<rect x="30" y="${18+i*20}" width="60" height="14" rx="2" fill="currentColor" opacity="${.18+i*.1}"/>`).join('')}</svg>
- <h2>아직 랙이 없어요</h2><p class="mute">랙 하나를 만들고 장비를 끌어다 놓으면, 전력·발열·배선을 바로 검증해요.</p>
- <div class="acts" style="justify-content:center"><button class="btn pri" type="button" data-act="new">랙 만들기</button><button class="btn" type="button" data-act="sample">예시 전산실 불러오기</button><button class="btn" type="button" data-act="import">JSON 가져오기</button></div></div>`;
+ <h2>아직 랙이 없어요</h2><p class="mute">${rkRO()?'운영자나 관리자가 랙을 만들면 여기에 보입니다.':'랙 하나를 만들고 장비를 끌어다 놓으면, 전력·발열·배선을 바로 검증해요.'}</p>
+ ${rkRO()?'':`<div class="acts" style="justify-content:center"><button class="btn pri" type="button" data-act="new">랙 만들기</button>${S.mode!=='live'||can('edit')?'<button class="btn" type="button" data-act="sample">예시 전산실 불러오기</button>':''}<button class="btn" type="button" data-act="import">JSON 가져오기</button></div>`}</div>`;
 }
 
 /* ---------- 이벤트 ---------- */
@@ -131,7 +135,7 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- 동작 ---------- */
 function rkAct(a,t){
- const r=rkR();
+ const r=rkR();if(rkRO()&&!['face','zfit','zin','zout'].includes(a)){rkNo();return}
  if(a==='new'){rkRackDlg(null);return}
  if(a==='sample'){const s=RK.sample();RKS.racks=s;RKS.cur=s[0].id;RKS.vc.clear();RKS.undo=[];RKS.redo=[];RKS.tab='plan';
   if(S.mode==='live')api('racks/replace',{method:'POST',body:JSON.stringify(s)}).then(o=>{RKS.racks=o;RKS.cur=o[0].id;rkRender();toast('ok','랙','예시 전산실을 불러왔어요 (지워도 돼요)')}).catch(e=>toast('crit','랙',e.message));

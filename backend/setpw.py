@@ -31,7 +31,7 @@ for _ in range(5):
         print("  [!] 두 번 입력한 비밀번호가 다릅니다. 다시 입력하세요.")
         continue
     salt = secrets.token_hex(16)
-    h = hashlib.scrypt(a.encode(), salt=bytes.fromhex(salt), n=2 ** 14, r=8, p=1).hex()
+    h = "s2:" + hashlib.scrypt(a.encode(), salt=bytes.fromhex(salt), n=2 ** 15, r=8, p=3, maxmem=2 ** 26).hex()     # app.hash_pw 와 같은 계산
     (data / "admin.json").write_text(json.dumps({"hash": h, "salt": salt}), encoding="utf-8")
     lk = data / "lockout.json"
     if lk.exists():

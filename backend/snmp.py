@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import json
 import os
 import random
 import re
@@ -167,7 +168,11 @@ class _Proto(asyncio.DatagramProtocol):
             self.fut.set_result(m)
 
 
-async def request(host: str, port: int, community: str, pdu_tag: int, oids: list[str], timeout: float = 2.5, retries: int = 1) -> dict:
+async def request(host: str, port: int, community, pdu_tag: int, oids: list[str], timeout: float = 2.5, retries: int = 1) -> dict:
+    """community 가 글자면 v2c, 사전이면 v3 계정"""
+    if isinstance(community, dict):
+        import snmpv3
+        return await snmpv3.request(host, port, community, pdu_tag, oids, timeout, retries)
     loop = asyncio.get_running_loop()
     last = None
     for _ in range(retries + 1):
@@ -251,7 +256,7 @@ def _rate(key, now, cur, bits=64):
     return d / (now - p[0])
 
 
-async def collect(tid: str, nid: str, tg: dict, comm: str) -> dict:
+async def collect(tid: str, nid: str, tg: dict, comm) -> dict:
     host, port = tg["host"], int(tg.get("port") or 161)
     OID, prof = pick(tg.get("profile") or "")
     now = time.time()
@@ -354,6 +359,17 @@ def _put_secrets(sec: dict) -> None:
         pass
 
 
+def account(tid: str, nid: str, tg: dict):
+    """그 장비에 쓸 커뮤니티 문자열(v2c) 또는 v3 계정"""
+    v = _secrets().get(f"{tid}/{nid}", "")
+    if tg.get("ver") != "3":
+        return "" if v.startswith("v3:") else v
+    try:
+        return json.loads(v[3:]) if v.startswith("v3:") else None
+    except ValueError:
+        return None
+
+
 async def evaluate(tid: str, tname: str, n: dict, snap: dict, s: dict):
     nid, name = n["id"], n["name"]
     prev = SNAP.get((tid, nid))
@@ -404,9 +420,9 @@ def _feed(tid: str, nid: str, msg: str):
 
 
 async def poll_one(tid: str, tname: str, n: dict, tg: dict, s: dict) -> dict:
-    comm = _secrets().get(f"{tid}/{n['id']}", "")
+    comm = account(tid, n["id"], tg)
     if not comm:
-        raise SnmpError("커뮤니티 문자열이 없습니다")
+        raise SnmpError("SNMP v3 계정이 없습니다" if tg.get("ver") == "3" else "커뮤니티 문자열이 없습니다")
     async with LOCK:
         snap = await collect(tid, n["id"], tg, comm)
     await evaluate(tid, tname, n, snap, s)
@@ -417,7 +433,7 @@ async def poll_all(tid_only: str = "") -> int:
     c = cfg()
     cnt = 0
     for tid, nodes in c["targets"].items():
-        if tid_only and tid != tid_only:
+        if (tid_only and tid != tid_only) or not A.F.monitored(tid):
             continue
         try:
             t = A.load_topo(tid)
@@ -490,6 +506,11 @@ def _check_host(h: str):
         raise HTTPException(400, "사설 주소는 쓸 수 없습니다 (OUTBOUND_ALLOW_PRIVATE)")
 
 
+def _v3_view(tid: str, nid: str, tg: dict) -> dict | None:
+    a = account(tid, nid, tg) if tg.get("ver") == "3" else None
+    return {k: a.get(k, "") for k in ("user", "auth", "priv")} if a else None
+
+
 @router.get("/api/snmp/status")
 async def api_status(req: Request, tid: str = ""):
     A.need(req)
@@ -497,14 +518,14 @@ async def api_status(req: Request, tid: str = ""):
     sec = _secrets()
     out = []
     for t_, nodes in c["targets"].items():
-        if tid and t_ != tid:
+        if (tid and t_ != tid) or not A.F.can_topo(A.F.CTX_USER.get(), t_):
             continue
         for nid, tg in nodes.items():
             sn = SNAP.get((t_, nid)) or {}
             out.append({"tid": t_, "node": nid, "host": tg["host"], "port": tg.get("port", 161), "enabled": tg.get("enabled", True), "err": tg.get("err", ""),
-                        "profile": tg.get("profile") or DEFAULT_PROFILE, "has_secret": bool(sec.get(f"{t_}/{nid}")), "last": sn.get("t"), "cpu": sn.get("cpu"), "mem": sn.get("mem"),
+                        "profile": tg.get("profile") or DEFAULT_PROFILE, "has_secret": bool(sec.get(f"{t_}/{nid}")), "ver": tg.get("ver") or "2", "v3": _v3_view(t_, nid, tg), "last": sn.get("t"), "cpu": sn.get("cpu"), "mem": sn.get("mem"),
                         "uptime_s": sn.get("uptime_s"), "descr": sn.get("descr"), "ifs": sn.get("ifs") or {}})
-    return {"settings": c["settings"], "targets": out, "note": "SNMP v2c (읽기 전용). 커뮤니티 문자열은 저장만 하고 다시 보여 주지 않습니다. v3 는 아직 지원하지 않습니다."}
+    return {"settings": c["settings"], "targets": out, "note": "읽기 전용입니다. 비밀번호와 커뮤니티 문자열은 저장만 하고 다시 보여 주지 않습니다. v2c 는 암호화하지 않으므로 가능하면 v3 를 쓰세요."}
 
 
 @router.get("/api/snmp/profiles")
@@ -521,7 +542,7 @@ async def api_profiles(req: Request):
 @router.put("/api/snmp/target")
 async def api_target(req: Request):
     u = A.need(req, "admin")
-    b = await req.json()
+    b = await A.jbody(req)
     tid, nid = str(b.get("tid") or ""), str(b.get("node") or "")
     t = A.load_topo(tid)
     n = next((x for x in t["nodes"] if x["id"] == nid), None)
@@ -540,7 +561,24 @@ async def api_target(req: Request):
         if pf not in oids()["profiles"]:
             raise HTTPException(400, f"OID 프로필 '{pf[:32]}' 이 없습니다")
         tg["profile"] = pf
-    comm = str(b.get("community") or "")
+    ver = "3" if str(b.get("ver") or tg.get("ver") or "2") == "3" else "2"
+    if ver == "3":
+        import snmpv3
+        v3 = b.get("v3") if isinstance(b.get("v3"), dict) else None
+        old = account(tid, nid, {"ver": "3"}) or {}
+        if v3 is not None:
+            for k in ("auth_key", "priv_key"):         # 비워 두면 저장된 값을 그대로 씀
+                if not v3.get(k):
+                    v3[k] = old.get(k, "")
+            v3 = snmpv3.check(v3)
+            sec = _secrets()
+            sec[f"{tid}/{nid}"] = "v3:" + json.dumps(v3)
+            _put_secrets(sec)
+        elif not old:
+            raise HTTPException(400, "SNMP v3 계정을 넣으세요")
+        snmpv3.ENG.pop((host, port), None)
+    tg["ver"] = ver
+    comm = str(b.get("community") or "") if ver == "2" else ""
     if comm:
         if len(comm) > 64 or not re.fullmatch(r"[\x21-\x7e]+", comm):
             raise HTTPException(400, "커뮤니티 문자열 형식 (공백 없는 영문 · 숫자 · 기호, 64자 이하)")
@@ -548,7 +586,7 @@ async def api_target(req: Request):
         sec[f"{tid}/{nid}"] = comm
         _put_secrets(sec)
     _save(c)
-    A.audit(u, "SNMP 대상 저장", f"{n['name']} {host}:{port} 프로필 {tg.get('profile') or DEFAULT_PROFILE}")      # 커뮤니티는 기록하지 않음
+    A.audit(u, "SNMP 대상 저장", f"{n['name']} {host}:{port} v{'3' if ver == '3' else '2c'} 프로필 {tg.get('profile') or DEFAULT_PROFILE}")      # 커뮤니티는 기록하지 않음
     return {"ok": True}
 
 
@@ -574,7 +612,7 @@ async def api_target_del(req: Request, tid: str, node: str):
 @router.put("/api/snmp/settings")
 async def api_settings(req: Request):
     u = A.need(req, "admin")
-    b = await req.json()
+    b = await A.jbody(req)
     c = cfg()
     for k, lo, hi in (("interval_s", 15, 3600), ("cpu_warn", 10, 100), ("cpu_elev", 5, 100), ("mem_warn", 10, 100), ("mem_elev", 5, 100),
                       ("err_warn", 1, 100000), ("err_elev", 1, 100000), ("util_warn", 20, 100), ("retention_days", 1, 365)):
@@ -593,14 +631,23 @@ async def api_test(req: Request):
     """저장하기 전 연결 시험: sysDescr · sysUpTime 한 번만 읽음"""
     u = A.need(req, "admin")
     A.rate(u, "snmp-test", 20)
-    b = await req.json()
+    b = await A.jbody(req)
     host = str(b.get("host") or "").strip()
     _check_host(host)
-    comm = str(b.get("community") or "")
-    if not comm:
-        comm = _secrets().get(f"{b.get('tid')}/{b.get('node')}", "")
-    if not comm:
-        raise HTTPException(400, "커뮤니티 문자열을 넣으세요")
+    A.F.gate(str(b.get("tid") or ""))
+    A.load_topo(str(b.get("tid") or "")) if b.get("tid") else None
+    if str(b.get("ver") or "2") == "3":
+        import snmpv3
+        v3 = dict(b.get("v3") or {})
+        old = account(str(b.get("tid") or ""), str(b.get("node") or ""), {"ver": "3"}) or {}
+        for k in ("user", "auth", "priv", "auth_key", "priv_key"):
+            v3[k] = v3.get(k) or old.get(k, "")
+        comm = snmpv3.check(v3)
+        snmpv3.ENG.pop((host, int(b.get("port") or 161)), None)
+    else:
+        comm = str(b.get("community") or "") or account(str(b.get("tid") or ""), str(b.get("node") or ""), {})
+        if not comm:
+            raise HTTPException(400, "커뮤니티 문자열을 넣으세요")
     try:
         OID, _ = pick("")
         r = await get(host, int(b.get("port") or 161), comm, [OID["descr"], OID["uptime"]])
@@ -612,7 +659,7 @@ async def api_test(req: Request):
 @router.post("/api/snmp/poll")
 async def api_poll(req: Request):
     A.need(req, "operator")
-    b = await req.json() if req.headers.get("content-length", "0") != "0" else {}
+    b = await A.jbody(req) if req.headers.get("content-length", "0") != "0" else {}
     n = await poll_all(str(b.get("tid") or ""))
     return {"polled": n}
 
@@ -621,6 +668,8 @@ async def api_poll(req: Request):
 async def api_hist(req: Request, tid: str, node: str, hours: float = 0, limit: int = 2000):
     """hours=0: 메모리의 최근 값 (240개). hours>0: 저장소에서 그 시간만큼의 값 (보존 기간까지)"""
     A.need(req)
+    if hours != hours:                                 # NaN
+        raise HTTPException(400, "시간을 확인하세요")
     if hours <= 0:
         return {"points": list(HIST.get((tid, node), []))}
     days = float(cfg()["settings"]["retention_days"])

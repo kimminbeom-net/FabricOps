@@ -26,6 +26,7 @@ FabricOps 자체는 [PolyForm Noncommercial 1.0.0](LICENSE) 으로 배포되지�
 | itsdangerous | BSD-3-Clause |
 | cryptography | Apache-2.0 또는 BSD-3-Clause |
 | regex | Apache-2.0 |
+| pyserial | BSD-3-Clause |
 
 ## 상표
 

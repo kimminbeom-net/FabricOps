@@ -118,7 +118,9 @@ svg.addEventListener('pointerup',e=>{PTR.delete(e.pointerId);if(PTR.size<2)pinch
  if((S.edit||isLab())&&(d.items||d.rs||d.gs))S.undo.pop();
  tap(d)});
 const tip=$('#tip');
-function stText(id){const s=S.status[id]?.state;return S.maint[id]?'<span class="chip maint">점검</span>':s==='down'?'<span class="chip bad">장애</span>':s==='up'?'<span class="chip ok">정상</span>':`<span class="chip">${S.mode==='live'?'연결 안 됨':'확인 전'}</span>`}
+const unkL=id=>({local_down:'내 연결 끊김',not_here:'점검 안 함'})[S.status[id]?.reason]||(S.mode==='live'?'연결 안 됨':'확인 전');   // 모르는 까닭
+const unkTip=id=>({local_down:'이 PC 의 네트워크가 끊겨 확인할 수 없습니다',not_here:'지금 이 현장을 점검하지 않습니다'})[S.status[id]?.reason]||(S.mode==='live'?'한 번도 응답한 적이 없습니다. 관리 IP · 경로 · SSH 허용을 확인하세요':'아직 상태를 받지 않았습니다');
+function stText(id){const s=S.status[id]?.state;return S.maint[id]?'<span class="chip maint">점검</span>':s==='down'?'<span class="chip bad">장애</span>':s==='up'?'<span class="chip ok">정상</span>':`<span class="chip">${unkL(id)}</span>`}
 svg.addEventListener('pointermove',e=>{if(drag||PTR.size>1||e.pointerType==='touch'){tip.hidden=true;return}const g=e.target.closest('[data-n]');
  if(!g){const lh=e.target.closest('[data-l]');if(!lh){tip.hidden=true;return}const i=+lh.dataset.l,l=T().links[i];if(!l){tip.hidden=true;return}const x=curUtil()[i],a=node(l.a),b=node(l.b);
   if(tip.dataset.n!=='L'+i){tip.dataset.n='L'+i;tip.innerHTML=`<b>${esc(a?.name)} ↔ ${esc(b?.name)}</b><dl><dt>종류</dt><dd>${KINDS[l.kind||'utp']}</dd><dt>대역폭</dt><dd class="mono">${fmtBw(bwOf(l))}bps${l.bw?'':' (기본값)'}</dd>${l.a_if||l.b_if?`<dt>포트</dt><dd class="mono">${esc(l.a_if||'?')} ↔ ${esc(l.b_if||'?')}</dd>`:''}<dt>사용률</dt><dd class="mono">${x?`${(x.u*100).toFixed(0)}% · ${fmtBw(x.mbps)}bps`:'—'}</dd><dt>비용</dt><dd class="mono">${costOf(l)}</dd></dl>${SIM.on?'<p class="mute" style="margin:6px 0 0;font-size:12px">누르면 장애 주입 / 복구</p>':''}`}
@@ -184,7 +186,7 @@ ${man?(()=>{const k=impacted(t,new Set([n.id])).size;return `<p class="hint" sty
  side.innerHTML=h}
 const SEVL={crit:'장애',warn:'경고',ok:'복구',info:'정보'};
 function alarmLi(a){const n=node(a.node);return `<li class="${a.sev==='crit'&&!a.cleared?'crit':''}${a.ack||a.cleared?' acked':''}"><span class="sev ${a.sev}">${SEVL[a.sev]}</span><span class="t">${hhmmss(a.t)}${a.maint?' · 점검':''}</span>${a.sev!=='ok'&&!a.ack&&can('ack')?`<button class="btn sm" type="button" data-ack="${a.id}">확인</button>`:'<span></span>'}<span class="m">${n?`<button class="lnk" type="button" data-go="${esc(a.node)}">${esc(n.name)}</button> `:''}${esc(a.msg)}</span></li>`}
-function stChip(id){const s=S.status[id]?.state;if(S.maint[id])return '<span class="chip maint">점검</span>';if(S.status[id]?.reason==='stopped')return '<span class="chip">중지됨</span>';return s==='down'?'<span class="chip bad">장애</span>':s==='up'?'<span class="chip ok">정상</span>':`<span class="chip" title="${S.mode==='live'?'한 번도 응답한 적이 없습니다. 관리 IP · 경로 · SSH 허용을 확인하세요':'아직 상태를 받지 않았습니다'}">${S.mode==='live'?'연결 안 됨':'확인 전'}</span>`}
+function stChip(id){const s=S.status[id]?.state;if(S.maint[id])return '<span class="chip maint">점검</span>';if(S.status[id]?.reason==='stopped')return '<span class="chip">중지됨</span>';return s==='down'?'<span class="chip bad">장애</span>':s==='up'?'<span class="chip ok">정상</span>':`<span class="chip" title="${unkTip(id)}">${unkL(id)}</span>`}
 side.addEventListener('click',e=>{if(SIM.on)return;
  const a=e.target.closest('[data-ack]');if(a){ackAlarm(a.dataset.ack);return}
  const g=e.target.closest('[data-go]');if(g&&node(g.dataset.go)){selectOnly(g.dataset.go);focusNode(g.dataset.go,true);renderSide();return}
@@ -197,7 +199,7 @@ function pushUndo(){S.undo.push(clone(T()));if(S.undo.length>80)S.undo.shift();S
 function restore(snap){if(S.ctx==='sim'){const i=S.labs.findIndex(x=>x.id===S.labCur);S.labs[i]=snap;labInvalidate();return}const i=S.topos.findIndex(x=>x.id===S.cur);S.topos[i]=snap}
 function undoOp(){const p=S.undo.pop();if(!p)return;S.redo.push(clone(T()));restore(p);clearSel();render();renderSide()}
 function redoOp(){const p=S.redo.pop();if(!p)return;S.undo.push(clone(T()));restore(p);clearSel();render();renderSide()}
-$('#editB').onclick=()=>{if(S.edit)saveEdit();else enterEdit()};
+$('#editB').onclick=()=>{if(!T()){toast('info','지도','토폴로지가 없습니다. 토폴로지 화면에서 먼저 만드세요');return}if(S.edit)saveEdit();else enterEdit()};
 function enterEdit(){if(S.ctx==='sim'){if(!labCanEdit())return;SIM.on=false;SIM.pick=null}else if(!can('edit')){toast('warn','권한 없음','토폴로지 편집은 관리자만 할 수 있습니다.');return}else if(curView()!=='map')go('map');S.edit=true;S.editOrig=clone(T());S.undo=[];S.redo=[];clearSel();S.tool='move';
  $('#editB').classList.add('on');$('#editB').textContent=S.ctx==='sim'?'구성 끝내기 (저장)':'저장하고 끝내기';if(!P.side){P.side=true;syncMapBtns()}render();renderSide()}
 function exitEdit(keep){if(!keep)restore(S.editOrig);S.edit=false;clearSel();$('#editB').classList.remove('on');$('#editB').textContent=S.ctx==='sim'?'장비 구성':'편집';if(S.ctx==='sim'){SIM.on=true;labInvalidate();simRun()}render();renderSide();fillSiteSel();if(S.ctx==='mon')fillNsSel()}
@@ -244,7 +246,7 @@ function renderEditSide(){const t=T();let h=`<section><h2>편집<small>${t.nodes
 <label>구역<input class="f" id="pSite" value="${esc(n.site||'')}"></label>
 <div class="two"><label>관리 IP<input class="f" id="pIp" value="${esc(n.ip)}" inputmode="decimal"></label><label>Zabbix 이름<input class="f" id="pZbx" value="${esc(n.zabbix||'')}" placeholder="비우면 장비 이름"></label></div>
 <div class="two"><label>접속 주소<input class="f" id="pHost" value="${esc(n.mgmt?.host)}" placeholder="IP 또는 콘솔 서버"></label><label>포트<input class="f" id="pPort" value="${esc(n.mgmt?.port||22)}" inputmode="numeric"></label></div>
-<label>접속 방식<select class="f" id="pProto">${opts({ssh:'SSH (장비 관리 IP)',telnet:'Telnet (PNETLab · EVE-NG · 콘솔 서버 포트)'},n.mgmt?.proto||'ssh')}</select></label>
+<label>접속 방식<select class="f" id="pProto">${opts({ssh:'SSH (장비 관리 IP)',telnet:'텔넷 (PNETLab · EVE-NG · 콘솔 서버 · 구형 장비)'},n.mgmt?.proto||'ssh')}</select></label>${n.mgmt?.proto==='telnet'?'':`<label class="ck" title="SHA-1 · CBC 만 지원하는 오래된 IOS 장비에 접속할 때 켭니다. 암호화가 약하므로 관리망 안에서만 쓰세요."><input type="checkbox" id="pLeg" ${n.mgmt?.legacy?'checked':''}> 구형 SSH 허용 (오래된 장비)</label>`}
 <button class="btn danger sm" type="button" id="delSel">장비 삭제</button></div></section>`}
  if(S.selL!=null){const l=t.links[S.selL];if(l)h+=`<section><h2>링크 속성</h2><div class="form"><p class="mono mute" style="margin:0;font-size:13px">${esc(node(l.a)?.name)} ↔ ${esc(node(l.b)?.name)}</p><label>종류<select class="f" id="pKind">${opts(KINDS,l.kind)}</select></label>
 <div class="two"><label>대역폭 (Mbps)<input class="f" id="pBw" value="${esc(l.bw||'')}" placeholder="기본 ${KDEF[l.kind||'utp'].bw}" inputmode="numeric"></label><label>경로 비용<input class="f" id="pCost" value="${esc(l.cost||'')}" placeholder="자동 ${costOf({...l,cost:0})}" inputmode="numeric"></label></div>
@@ -258,7 +260,7 @@ side.addEventListener('change',e=>{if(!S.edit)return;const t=T(),id=e.target.id,
  pushUndo();
  if(S.sel.size===1){const n=node([...S.sel][0]);n.mgmt=n.mgmt||{};
   ({pName:()=>n.name=v.trim()||n.name,pType:()=>n.type=v,pVendor:()=>{n.vendor=v.trim();const cm=catModel(n.vendor,n.model);if(cm){n.type=cm[1];n.os=cm[2]}else if(window.catGuessOs){const o=n.os;delete n.os;const g=catGuessOs(n);if(g)n.os=g;else if(o&&!CATALOG.some(V=>V.m.some(x=>x[2]===o)))n.os=o}},pModel:()=>{n.model=v.trim();const cm=catModel(n.vendor,n.model);if(cm){n.type=cm[1];n.os=cm[2]}else if(window.catGuessOs){const o=n.os;delete n.os;const g=catGuessOs(n);n.os=g||o;if(!n.os)delete n.os}},pOs:()=>n.os=v,pSite:()=>n.site=v.trim(),pRole:()=>n.role=v.trim(),
-   pIp:()=>{const old=n.ip;n.ip=v.trim();if(!n.mgmt.host||n.mgmt.host===old)n.mgmt.host=n.ip},pHost:()=>n.mgmt.host=v.trim(),pProto:()=>{n.mgmt.proto=v;if(v==='telnet'&&(n.mgmt.port||22)===22)n.mgmt.port=32769},pPort:()=>n.mgmt.port=parseInt(v)||22,pZbx:()=>n.zabbix=v.trim()})[id]?.();if(id==='pModel'||id==='pVendor')delete n.est}
+   pIp:()=>{const old=n.ip;n.ip=v.trim();if(!n.mgmt.host||n.mgmt.host===old)n.mgmt.host=n.ip},pHost:()=>n.mgmt.host=v.trim(),pProto:()=>{n.mgmt.proto=v;if(v==='telnet'&&(n.mgmt.port||22)===22)n.mgmt.port=T().eve?32769:23;if(v==='ssh'&&n.mgmt.port===23)n.mgmt.port=22},pPort:()=>n.mgmt.port=parseInt(v)||22,pZbx:()=>n.zabbix=v.trim(),pLeg:()=>{if(e.target.checked)n.mgmt.legacy=true;else delete n.mgmt.legacy}})[id]?.();if(id==='pModel'||id==='pVendor')delete n.est}
  if(id==='bulkV'&&v){for(const x of S.sel){const n=node(x);if(n){n.vendor=v;delete n.est}}}
  if(S.selL!=null){const l=t.links[S.selL];({pKind:()=>l.kind=v,pBw:()=>{l.bw=+v||undefined;if(!l.bw)delete l.bw},pCost:()=>{l.cost=+v||undefined;if(!l.cost)delete l.cost},pAif:()=>{l.a_if=normIf(node(l.a),v);const e=document.getElementById('pAif');if(e)e.value=l.a_if},pBif:()=>{l.b_if=normIf(node(l.b),v);const e=document.getElementById('pBif');if(e)e.value=l.b_if}})[id]?.()}
  if(S.selG){const g=t.groups.find(x=>x.id===S.selG);({gLab:()=>g.label=v,gW:()=>g.w=Math.max(100,+v||g.w),gH:()=>g.h=Math.max(80,+v||g.h),gSt:()=>g.style=v})[id]?.()}

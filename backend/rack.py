@@ -58,7 +58,7 @@ def clean_item(i: dict) -> dict:
     if not isinstance(i, dict) or not ID_RX.match(str(i.get("id", ""))):
         raise HTTPException(400, "장비 id 가 잘못됐습니다")
     ports = []
-    for p in (i.get("ports") or [])[:12]:
+    for p in (i.get("ports") if isinstance(i.get("ports"), list) else [])[:12]:
         if isinstance(p, dict) and ID_RX.match(str(p.get("id", ""))):
             ports.append({"id": p["id"], "kind": _one(p.get("kind"), PORTS, "rj45"), "n": int(_num(p.get("n"), 0, 128)), "g": _num(p.get("g"), 0, 800, 1)})
     u = i.get("u")
@@ -79,7 +79,7 @@ def clean_rack(r: dict) -> dict:
     if not isinstance(items, list) or not isinstance(cables, list) or len(items) > MAX_ITEMS or len(cables) > MAX_CABLES:
         raise HTTPException(400, f"장비는 랙당 {MAX_ITEMS}개, 케이블은 {MAX_CABLES}개까지입니다")
     feeds = []
-    for f in (r.get("feeds") or [])[:6]:
+    for f in (r.get("feeds") if isinstance(r.get("feeds"), list) else [])[:6]:
         if isinstance(f, dict) and ID_RX.match(str(f.get("id", ""))):
             feeds.append({"id": f["id"], "name": _s(f.get("name"), 30), "cap": _num(f.get("cap"), 0, 200000), "volt": _num(f.get("volt"), 0, 480)})
     out_items = [clean_item(i) for i in items]

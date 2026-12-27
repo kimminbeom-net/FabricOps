@@ -186,7 +186,7 @@ function labTabAct(q){if(!q)return;LW.act[q.s.labT.id]=q.id;if(LW.min)labTermMin
 function labWin(id){const t=T(),n=node(id);if(!n)return;labSync(t);if(!t.lab.cfg[id]){toast('warn','CLI','이 장비는 설정할 수 없습니다');return}
  const ex=LTABS.find(q=>q.s.labT===t&&q.s.node.id===id);if(ex){labTabAct(ex);return}
  const el=labTermEl(),pane=document.createElement('div');pane.className='lpane';el.querySelector('.lwb').appendChild(pane);el.hidden=false;
- const term=new Terminal({fontFamily:"\"Cascadia Mono\",\"D2Coding\",Consolas,\"JetBrains Mono\",Menlo,monospace",fontSize:Math.max(11,(P.font||14)-1),cursorBlink:true,scrollback:3000,theme:termTheme()}),fit=new FitAddon.FitAddon();term.loadAddon(fit);term.open(pane);
+ const term=new Terminal({fontFamily:"\"Cascadia Mono\",\"D2Coding\",Consolas,\"JetBrains Mono\",Menlo,\"DejaVu Sans Mono\",\"Liberation Mono\",\"Noto Sans Mono\",\"Pretendard\",\"Malgun Gothic\",monospace",fontSize:Math.max(11,(P.font||14)-1),cursorBlink:true,scrollback:3000,theme:termTheme()}),fit=new FitAddon.FitAddon();term.loadAddon(fit);term.open(pane);
  term.attachCustomKeyEventHandler(e=>{if(e.type==='keydown'&&e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const L=curTabs(),i=L.indexOf(actTab());labTabAct(L[(i+(e.key==='ArrowRight'?1:-1)+L.length)%L.length]);return false}return true});
  const s={id:uid('lt'),node:{...n},labT:t,term,float:true,lab:true},q={id:s.id,s,pane,fit};s.close=()=>labTabClose(q);LTABS.push(q);LW.act[t.id]=q.id;
  labTermRender();try{fit.fit()}catch(e){}labShell(s);labTabAct(q);render()}

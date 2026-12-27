@@ -1,0 +1,119 @@
+/* FabricOps · 정기점검 · 장비 정보 자동 수집 */
+'use strict';
+const eU=encodeURIComponent;
+/* 엑셀에서 수식으로 실행되지 않게: = + - @ 로 시작하는 칸은 글자로 */
+const cell=v=>{const s=String(v??'').replace(/\r?\n/g,' / ');return /^[=+\-@\t]/.test(s)?"'"+s:s};
+const csvOf=R=>'\ufeff'+R.map(r=>r.map(v=>'"'+cell(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+const copyRows=async(R,msg)=>{const s=R.map(r=>r.map(v=>cell(v).replace(/\t/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(s);toast('ok','복사됨',msg)}catch(e){downloadText('table.txt',s)}};
+/* 뒤에서 도는 작업의 진행 상황 */
+const JOBW={};
+function jobWatch(j,box,done){if(!j)return;const id=j.id;if(JOBW[id])return;JOBW[id]=1;let miss=0;
+ const tick=async()=>{let r;try{r=await api('jobs/'+id);miss=0}catch(e){if(++miss<5)return setTimeout(tick,3000);delete JOBW[id];done(null);return}
+  const el=document.querySelector(box);if(el)el.innerHTML=jobHTML(r);if(r.state==='run')setTimeout(tick,1200);else{delete JOBW[id];done(r)}};tick()}
+const jobHTML=j=>`<div class="card jobc"><div class="jobh"><b>${j.done} / ${j.total}대</b><span class="mute">${esc(j.cur.length?j.cur.join(', ')+' 확인 중':j.done<j.total?'준비 중':'정리하는 중')}</span><span class="sp"></span>${j.fail?`<span class="chip bad">실패 ${j.fail}</span>`:''}<button class="btn sm" type="button" data-jstop="${esc(j.id)}">멈추기</button></div><div class="bar"><i style="width:${Math.round(j.done/Math.max(1,j.total)*100)}%"></i></div></div>`;
+document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-jstop]');if(!b)return;b.disabled=true;b.textContent='멈추는 중…';try{await post(`jobs/${b.dataset.jstop}/stop`)}catch(x){toast('warn','멈추기',x.message)}});
+
+/* ================= 정기점검 ================= */
+const CK={d:null,id:null,r:null,tab:'bad',tid:null};
+const CST={bad:['bad','이상'],warn:['warn','확인'],unk:['est','못 읽음'],ok:['ok','정상'],none:['','해당 없음'],err:['bad','접속 실패']};
+const CMK={known:'알고 있음',fixed:'조치함',plan:'조치 예정'};
+const ckN=(t,k,l,c)=>t[k]?`<span class="chip ${c}">${l} ${t[k]}</span> `:'';
+const ckTally=t=>ckN(t,'bad','이상','bad')+ckN(t,'warn','확인','warn')+ckN(t,'err','접속 실패','bad')+ckN(t,'unk','못 읽음','est')+ckN(t,'ok','정상','ok');
+const ymdk=s=>{const d=new Date(s);return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`};
+async function renderCheckup(){const el=$('#v-checkup');if(CK.tid!==S.cur){CK.tid=S.cur;CK.id=CK.r=null}
+ if(S.mode!=='live'){el.innerHTML=`<div class="vh"><h2>정기점검</h2></div>`+liveOnly('정기점검');return}
+ if(CK.id)return ckOpen(CK.id);
+ el.innerHTML=`<div class="vh"><h2>정기점검<small>전체 장비의 상태를 한 번에 확인하고 지난 점검과 비교</small></h2>${topoBar('ck')}${can('backup')?'<button class="btn" type="button" data-ck="lim">판정 기준</button><button class="btn pri" type="button" data-ck="new">점검 시작</button>':''}</div><div id="ckJ"></div><div id="ckB"><p class="mute">불러오는 중…</p></div>`;
+ wireTopo(el,renderCheckup);const tid=S.cur;let d;try{d=CK.d=await api('checkup/'+eU(tid))}catch(e){$('#ckB').innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+ if(tid!==S.cur||!$('#ckB'))return;
+ if(d.job&&can('backup')){$('#ckJ').innerHTML=jobHTML(d.job);ckWatch(d.job)}
+ $('#ckB').innerHTML=d.list.length?`<div class="card" style="padding:0"><div class="scroll"><table class="stack"><thead><tr><th>점검</th><th>날짜</th><th>결과</th><th>장비</th><th>점검한 사람</th><th></th></tr></thead><tbody>${d.list.map(x=>`<tr class="click" data-cko="${esc(x.id)}"><td><b>${esc(x.title)}</b>${x.state==='stop'?' <span class="chip est">중간에 멈춤</span>':''}</td><td class="mono">${ymdk(x.t)}</td><td>${ckTally(x.tally)}</td><td>${x.n}대</td><td>${esc(x.by)}</td><td class="ra"><button class="btn sm" type="button" data-cko="${esc(x.id)}">열기</button></td></tr>`).join('')}</tbody></table></div></div>`
+ :`<div class="card"><h2>아직 점검한 적이 없습니다</h2><p style="margin:0 0 10px">[점검 시작]을 누르면 장비마다 조회 명령을 실행해 아래 항목을 확인합니다. 설정은 바꾸지 않습니다. 두 번째부터는 지난 점검과 비교해 새로 생긴 문제를 알려 줍니다.</p><p class="mute" style="margin:0">${d.items.map(i=>esc(i.name)).join(', ')}</p></div>`}
+const ckWatch=j=>jobWatch(j,'#ckJ',r=>{if($('#ckJ'))$('#ckJ').innerHTML='';if(!r)return;if(r.state==='err'){toast('crit','정기점검',r.err);if(curView()==='checkup')renderCheckup();return}
+ if(r.state==='stop')toast('warn','정기점검',r.err||'중간에 멈췄습니다. 끝난 장비까지 저장했습니다');else toast('ok','정기점검',`${r.total}대 점검을 마쳤습니다`,[['결과 보기',()=>{if(S.cur!==r.tid)switchTopo(r.tid);CK.tid=r.tid;CK.id=r.res;CK.r=null;go('checkup');renderCheckup()}]]);
+ if(curView()==='checkup'&&S.cur===r.tid&&!CK.id){CK.id=r.res;renderCheckup()}});
+function ckNew(){const d=CK.d,m=new Date();
+ dialog(`<h3>정기점검 시작</h3><div class="form"><label>이름<input class="f" name="title" maxlength="120" value="${m.getFullYear()}년 ${m.getMonth()+1}월 정기점검"></label><label>장비</label>${nodePickHTML(S.cur,topoNodes(S.cur).filter(isM).map(n=>n.id))}
+ <label class="ck"><input type="checkbox" name="bk" checked> 점검하면서 설정 백업도 받기</label></div>
+ ${d.nocred?`<p class="warnl">접속 계정이 없는 장비가 ${d.nocred}대 있습니다. 그 장비는 접속 실패로 나옵니다.</p>`:''}<p class="mute" style="font-size:13px;margin:0">조회 명령만 씁니다. 한 번에 6대씩 접속하고, 장비 한 대에 10초쯤 걸립니다. 화면을 닫아도 계속됩니다.</p>
+ <div class="acts"><button class="btn" type="button" data-cancel>취소</button><button class="btn pri">시작</button></div>`,async f=>{const ns=nodePickVal(f);if(!ns.length){toast('warn','정기점검','장비를 고르세요');return false}
+  try{const j=await post(`checkup/${eT()}/run`,{title:f.title.value.trim(),nodes:ns,backup:f.bk.checked});$('#ckJ').innerHTML=jobHTML(j);ckWatch(j)}catch(e){toast('crit','시작하지 못했습니다',e.message);return false}});nodePickWire($('#dlg'))}
+function ckLim(){const L=CK.d.lim,n=(k,l,u)=>`<label>${l}<span class="unit"><input class="f mono" type="number" name="${k}" value="${L[k]}" required><i>${u}</i></span></label>`;
+ dialog(`<h3>판정 기준</h3><p class="mute" style="margin:0;font-size:13.5px">이 토폴로지에만 적용됩니다. 다음 점검부터 이 기준으로 판정합니다.</p><div class="form"><div class="two">${n('cpu_w','CPU 확인','% 이상')}${n('cpu_b','CPU 이상','% 이상')}</div><div class="two">${n('mem_w','메모리 확인','% 이상')}${n('mem_b','메모리 이상','% 이상')}</div>
+ <div class="two">${n('disk','저장 공간','% 미만 남음')}${n('err','포트 에러 (지난 점검 뒤)','개 이상')}</div><div class="two">${n('rx_db','받는 빛이 약해진 폭','dB 이상')}<span></span></div></div><div class="acts"><button class="btn" type="button" data-cancel>취소</button><button class="btn pri">저장</button></div>`,
+ async f=>{try{CK.d.lim=await put('checkup-opts/'+eT(),Object.fromEntries(Object.keys(L).map(k=>[k,f[k].value])));toast('ok','판정 기준','저장했습니다')}catch(e){toast('crit','저장 실패',e.message);return false}})}
+async function ckOpen(id){const el=$('#v-checkup');if(!CK.r||CK.r.id!==id){el.innerHTML='<p class="mute">불러오는 중…</p>';try{if(!CK.d)CK.d=await api('checkup/'+eT());CK.r=await api(`checkup/${eT()}/${eU(id)}`)}catch(e){CK.id=null;toast('crit','정기점검',e.message);renderCheckup();return}}
+ if(CK.id!==id)return;const r=CK.r,t=r.tally,op=can('backup'),y=$('#v-checkup').scrollTop;
+ el.innerHTML=`<div class="vh"><button class="btn" type="button" data-ck="back">← 목록</button><h2>${esc(r.title)}<small>${ymdk(r.t)} ${hm(r.t)} · ${esc(r.by)} · ${Object.keys(r.nodes).length}대</small></h2><button class="btn" type="button" data-ck="more">내보내기</button>${op?'<button class="btn" type="button" data-ck="edit">총평</button>':''}</div>
+ <div class="kpis kp4"><div class="kpi"><small>이상</small><strong class="${t.bad+t.err?'tbad':''}">${t.bad+t.err}</strong><em>${t.err?`접속 실패 ${t.err}대 포함`:'대'}</em></div><div class="kpi"><small>확인 필요</small><strong>${t.warn}</strong><em>대</em></div><div class="kpi"><small>읽지 못한 항목 있음</small><strong>${t.unk}</strong><em>대</em></div><div class="kpi"><small>정상</small><strong>${t.ok}</strong><em>대</em></div></div>
+ ${r.note?`<div class="card note-s" style="white-space:pre-wrap">${esc(r.note)}</div>`:''}
+ <div class="ftabs" role="tablist">${[['bad','문제 있는 장비'],['all','전체 표']].map(([k,l])=>`<button type="button" role="tab" data-ckt="${k}" class="${CK.tab===k?'on':''}">${l}</button>`).join('')}</div><div id="ckD">${CK.tab==='all'?ckTable(r):ckBad(r)}</div>`;el.scrollTop=y}
+const ckMk=(r,nid,k)=>r.marks?.[nid]?.[k];
+const ckOff=m=>m&&(m.st==='known'||m.st==='fixed');
+function ckBad(r){const items=CK.d.items,nm=Object.fromEntries(items.map(i=>[i.k,i]));
+ const devs=Object.entries(r.nodes).map(([id,n])=>{const F=n.err?[]:items.filter(i=>['bad','warn','unk'].includes(n.items[i.k]?.st)).map(i=>({k:i.k,...n.items[i.k],m:ckMk(r,id,i.k)}));
+  const rank=n.err?4:Math.max(0,...F.map(f=>ckOff(f.m)?0:({bad:3,warn:2,unk:1})[f.st]));return{id,n,F,rank}}).sort((a,b)=>b.rank-a.rank||a.n.name.localeCompare(b.n.name));
+ const show=devs.filter(d=>d.n.err||d.F.length),fine=devs.filter(d=>!d.n.err&&!d.F.length);
+ const find=(d,f)=>`<div class="ckf ${ckOff(f.m)?'off':''}"><div class="ckh"><span class="chip ${CST[f.st][0]}">${CST[f.st][1]}</span><b>${esc(nm[f.k].name)}</b>${f.val?`<span class="mono">${esc(f.val)}</span>`:''}<span class="mute">${esc(f.why)}</span><span class="sp"></span>${f.m?`<span class="chip info">${CMK[f.m.st]}</span>`:''}${can('backup')?`${r.raw?`<button class="lnk" type="button" data-ckr="${esc(d.id)}|${f.k}">원문</button>`:''}<button class="lnk" type="button" data-ckm="${esc(d.id)}|${f.k}">${f.m?'표시 바꾸기':'표시'}</button>`:''}</div>
+  ${f.rows.length?`<ul class="ckr">${f.rows.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}${f.rows.length>12?`<li class="mute">그 밖에 ${f.rows.length-12}개</li>`:''}</ul>`:''}
+  ${f.m?.note?`<p class="ckn">${esc(f.m.note)} <span class="mute">${esc(f.m.by)} · ${ymdk(f.m.t)}${f.m.carry?' · 지난 점검에서 이어짐':''}</span></p>`:''}${!ckOff(f.m)&&f.st!=='unk'?`<p class="ckn mute">${esc(nm[f.k].hint)}</p>`:''}</div>`;
+ return `${show.length?show.map(d=>`<div class="card ckc"><h2>${esc(d.n.name)}<span class="mute" style="font-weight:400;font-size:13px">${esc([d.n.vendor,d.n.model,d.n.ver].filter(Boolean).join(' · '))}</span><small>${d.n.bk?.err?'<span class="tbad">설정 백업 실패</span>':d.n.bk?.changed?`설정이 바뀜 +${d.n.bk.add} / −${d.n.bk.rem}줄`:''}</small></h2>
+  ${d.n.err?`<p class="tbad" style="margin:0">접속하지 못했습니다: ${esc(d.n.err)}</p>`:d.F.sort((a,b)=>ckOff(a.m)-ckOff(b.m)||RANKC[b.st]-RANKC[a.st]).map(f=>find(d,f)).join('')}</div>`).join(''):'<div class="card"><p style="margin:0"><span class="chip ok">정상</span> 문제 있는 장비가 없습니다.</p></div>'}
+ ${fine.length&&show.length?`<p class="mute fh">문제없음 ${fine.length}대: ${fine.map(d=>esc(d.n.name)).join(', ')}</p>`:''}`}
+const CNT=new Set(['power','fan','temp','alarm','ha','gw','po','ospf','bgp','err','optic','errdis','lost']);
+const RANKC={bad:3,warn:2,unk:1};
+function ckTable(r){const items=CK.d.items.filter(i=>Object.values(r.nodes).some(n=>n.items?.[i.k]&&n.items[i.k].st!=='none'));const N=Object.entries(r.nodes).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+ return `<div class="card" style="padding:0"><div class="scroll"><table class="cpm ckt"><thead><tr><th>장비</th>${items.map(i=>`<th><span class="rt">${esc(i.name)}</span></th>`).join('')}</tr></thead><tbody>${N.map(([id,n])=>`<tr><td><b>${esc(n.name)}</b></td>${n.err?`<td colspan="${items.length}" class="tbad">${esc(n.err)}</td>`:items.map(i=>{const x=n.items[i.k],m=ckMk(r,id,i.k);return `<td class="ckv ${x.st} ${ckOff(m)?'off':''}" title="${esc([CST[x.st][1],x.why,m&&CMK[m.st]].filter(Boolean).join(' · '))}">${x.st==='none'?'·':esc(CNT.has(i.k)&&['bad','warn'].includes(x.st)&&x.rows.length?`${CST[x.st][1]} ${x.rows.length}`:x.val||CST[x.st][1])}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`}
+function ckMark(nid,k){const r=CK.r,m=ckMk(r,nid,k),i=CK.d.items.find(x=>x.k===k);
+ dialog(`<h3>${esc(r.nodes[nid].name)} · ${esc(i.name)}</h3><div class="radio">${[['known','알고 있음','문제가 아니거나 이미 아는 내용. 다음 점검에서도 내용이 같으면 이 표시가 이어집니다'],['fixed','조치함','이번에 고쳤음. 다음 점검에서 다시 확인합니다'],['plan','조치 예정','아직 문제로 셉니다. 메모는 다음 점검에 이어집니다'],['','표시 지우기','']].map(([v,l,s])=>`<label><input type="radio" name="st" value="${v}" ${(m?.st??'known')===v?'checked':''}><span><b>${l}</b>${s?`<small>${s}</small>`:''}</span></label>`).join('')}</div>
+ <div class="form"><label>메모<input class="f" name="note" maxlength="500" value="${esc(m?.note||'')}" placeholder="예: 예비 전원 주문함, 1월 10일 교체"></label></div><div class="acts"><button class="btn" type="button" data-cancel>취소</button><button class="btn pri">저장</button></div>`,
+ async f=>{try{const x=await put(`checkup/${eT()}/${eU(r.id)}`,{mark:{node:nid,k,st:f.st.value,note:f.note.value.trim()}});r.marks=x.marks;r.tally=x.tally;ckOpen(r.id)}catch(e){toast('crit','저장 실패',e.message);return false}})}
+async function ckRaw(nid,k){const r=CK.r;try{const x=await api(`checkup/${eT()}/${eU(r.id)}/raw?node=${eU(nid)}&k=${eU(k)}`);
+  dialog(`<h3>${esc(r.nodes[nid].name)} 원문</h3><p class="mute" style="margin:0;font-size:13px">비밀번호와 커뮤니티는 가렸습니다.</p>${x.out.map(o=>`<div><b class="mono" style="font-size:13px">${esc(o.cmd)}</b><pre class="pre rawp">${esc(o.txt||'(출력 없음)')}</pre></div>`).join('')}<div class="acts"><button class="btn" type="button" data-cancel>닫기</button></div>`,()=>true,{cls:'wide'})}catch(e){toast('warn','원문',e.message)}}
+/* 표로 내보내기: 문제 목록과 전체 표 */
+function ckRows(r,kind){const I=CK.d.items,N=Object.entries(r.nodes).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+ if(kind==='all')return[['장비','제조사','모델','OS 버전',...I.map(i=>i.name)],...N.map(([,n])=>[n.name,n.vendor,n.model,n.ver||'',...I.map(i=>{if(n.err)return'접속 실패';const x=n.items[i.k];return x.st==='none'?'해당 없음':[CST[x.st][1],x.val].filter(Boolean).join(' ')})])];
+ const out=[['장비','항목','결과','값','내용','표시','메모']];for(const[id,n]of N){if(n.err){out.push([n.name,'접속','접속 실패','',n.err,'','']);continue}for(const i of I){const x=n.items[i.k],m=ckMk(r,id,i.k);if(['bad','warn','unk'].includes(x.st))out.push([n.name,i.name,CST[x.st][1],x.val,[x.why,...x.rows].filter(Boolean).join(' / '),m?CMK[m.st]:'',m?.note||''])}}return out}
+$('#v-checkup').addEventListener('click',async e=>{const t=e.target.closest('[data-ck],[data-cko],[data-ckt],[data-ckr],[data-ckm]');if(!t)return;const d=t.dataset;
+ if(d.cko){CK.id=d.cko;CK.r=null;CK.tab='bad';ckOpen(d.cko);return}
+ if(d.ckt){CK.tab=d.ckt;ckOpen(CK.id);return}
+ if(d.ckr){const i=d.ckr.lastIndexOf('|');ckRaw(d.ckr.slice(0,i),d.ckr.slice(i+1));return}
+ if(d.ckm){const i=d.ckm.lastIndexOf('|');ckMark(d.ckm.slice(0,i),d.ckm.slice(i+1));return}
+ if(d.ck==='new'){if(CK.d)ckNew();return}if(d.ck==='lim'){if(CK.d)ckLim();return}if(d.ck==='back'){CK.id=CK.r=null;renderCheckup();return}
+ const r=CK.r;
+ if(d.ck==='edit'){dialog(`<h3>총평</h3><div class="form"><label>이름<input class="f" name="title" maxlength="120" value="${esc(r.title)}" required></label><label>고객에게 전할 말 · 다음에 볼 것<textarea class="f" name="note" maxlength="4000" style="min-height:160px">${esc(r.note||'')}</textarea></label></div><div class="acts"><button class="btn" type="button" data-cancel>취소</button><button class="btn pri">저장</button></div>`,
+   async f=>{try{const x=await put(`checkup/${eT()}/${eU(r.id)}`,{title:f.title.value,note:f.note.value});r.title=x.title;r.note=x.note;ckOpen(r.id)}catch(x){toast('crit','저장 실패',x.message);return false}});return}
+ if(d.ck==='more'){const q=t.getBoundingClientRect(),nm=`${r.title} ${topoName(S.cur)}`;menu(q.left-60,q.bottom+4,[{h:'엑셀에 붙여 넣기'},{t:'문제 목록 복사',f:()=>copyRows(ckRows(r,'bad'),'엑셀에 붙여 넣으세요')},{t:'전체 표 복사',f:()=>copyRows(ckRows(r,'all'),'엑셀에 붙여 넣으세요')},{h:'파일로 받기 (CSV)'},{t:'문제 목록',f:()=>downloadText(nm+' 문제 목록.csv',csvOf(ckRows(r,'bad')),'text/csv')},{t:'전체 표',f:()=>downloadText(nm+' 전체.csv',csvOf(ckRows(r,'all')),'text/csv')},
+   ...(can('backup')?['-',{t:'다음 달 점검 일정 넣기',f:ckNext},{t:'이 점검 지우기',f:()=>confirmDlg('점검 결과 지우기','원문과 표시한 내용이 함께 지워집니다.','지우기',async()=>{try{await api(`checkup/${eT()}/${eU(r.id)}`,{method:'DELETE'});CK.id=CK.r=null;renderCheckup()}catch(x){toast('crit','지우지 못했습니다',x.message)}})}]:[])]);return}});
+function ckNext(){const s=new Date();s.setMonth(s.getMonth()+1);while([0,6].includes(s.getDay()))s.setDate(s.getDate()+1);s.setHours(10,0,0,0);calEdit({title:`정기점검 · ${topoName(S.cur)}`,kind:'work',start:isoLocal(s),end:isoLocal(new Date(+s+72e5)),tid:S.cur,nodes:[]})}
+
+/* ================= 장비 정보 자동 수집 ================= */
+const PT={d:null,q:'',hits:null};
+const ptC=(n,k)=>(n.parts||[]).filter(p=>p.kind===k).length;
+async function renderParts(){const el=$('#v-parts');if(S.mode!=='live'){el.innerHTML=`<div class="vh"><h2>장비 정보 수집</h2></div>`+liveOnly('장비 정보 수집');return}
+ el.innerHTML=`<div class="vh"><h2>장비 정보 수집<small>시리얼 · 모델 · 전원 · 모듈 · 광모듈을 장비에서 직접 읽어 자산 목록을 채움</small></h2>${topoBar('pt')}<button class="btn" type="button" data-pt="csv">CSV 받기</button>${can('backup')?'<button class="btn pri" type="button" data-pt="go">장비에서 읽기</button>':''}</div>
+ <form class="frow ptf" id="ptF"><input class="f mono" id="ptQ" placeholder="시리얼이나 부품 번호로 찾기 (모든 고객사)" value="${esc(PT.q)}" aria-label="시리얼이나 부품 번호" autocomplete="off" spellcheck="false"><button class="btn">찾기</button></form><div id="ptH"></div><div id="ptJ"></div><div id="ptB"><p class="mute">불러오는 중…</p></div>`;
+ wireTopo(el,renderParts);const tid=S.cur;let d;try{d=PT.d=await api('parts/'+eU(tid))}catch(e){$('#ptB').innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+ if(tid!==S.cur||!$('#ptB'))return;if(d.job&&can('backup')){$('#ptJ').innerHTML=jobHTML(d.job);ptWatch(d.job)}ptHits();
+ const todo=d.dev.filter(n=>n.todo.length),got=d.dev.filter(n=>n.t);
+ $('#ptB').innerHTML=!d.dev.length?'<div class="card"><p class="mute" style="margin:0">관리 장비가 없습니다.</p></div>':`${todo.length?`<div class="card note-s"><b>자산 목록과 다른 장비가 ${todo.length}대 있습니다.</b> 읽어 온 시리얼과 모델로 채울 수 있습니다. ${can('edit')?'<button class="btn sm pri" type="button" data-pt="apply">골라서 채우기</button>':'관리자가 채울 수 있습니다.'}</div>`:''}
+ <div class="card" style="padding:0"><div class="scroll"><table class="stack"><thead><tr><th>장비</th><th>모델</th><th>시리얼</th><th>OS 버전</th><th>부품</th><th>읽은 날</th></tr></thead><tbody>${d.dev.map(n=>`<tr class="click" data-ptn="${esc(n.id)}"><td><b>${esc(n.name)}</b>${n.warn.map(w=>`<div class="tbad ptw">${esc(w)}</div>`).join('')}${n.err?`<div class="tbad ptw">읽지 못함: ${esc(n.err)}</div>`:''}</td><td>${esc(n.model||n.reg.model||'—')}${n.chassis>1?` <span class="chip">스택 ${n.chassis}대</span>`:''}</td><td class="mono">${esc(n.serial||n.reg.serial||'—')}</td><td class="mono">${esc(n.ver||'—')}</td>
+ <td>${n.parts?['power','fan','module','optic'].filter(k=>ptC(n,k)).map(k=>`${esc(d.kinds[k])} ${ptC(n,k)}`).join(' · ')||'—':'—'}</td><td class="mono">${n.t?ymdk(n.t):'<span class="mute">아직 안 읽음</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+ ${d.log.length?`<details class="card" style="margin-top:14px" open><summary>바뀐 부품 ${d.log.length}건</summary>${d.log.slice(0,60).map(l=>`<div class="fh"><span class="mono mute">${ymdk(l.t)}</span> <b>${esc(l.name)}</b> ${esc(l.what)}</div>`).join('')}</details>`:got.length?'':'<p class="mute fh">[장비에서 읽기]를 누르면 조회 명령으로 정보를 모읍니다. 토폴로지는 직접 고를 때만 바뀝니다.</p>'}`}
+const ptWatch=j=>jobWatch(j,'#ptJ',r=>{if($('#ptJ'))$('#ptJ').innerHTML='';if(!r)return;if(r.state==='err')toast('crit','장비 정보 수집',r.err);else toast(r.fail?'warn':'ok','장비 정보 수집',`성공 ${r.res?.ok??0}대 · 실패 ${r.fail}대${r.res?.changed?` · 바뀐 부품 ${r.res.changed}건`:''}`);if(curView()==='parts')renderParts()});
+function ptHits(){const h=PT.hits,b=$('#ptH');if(b)b.innerHTML=!h?'':`<div class="card" style="margin-bottom:14px"><h2>찾은 결과<small><button class="lnk" type="button" data-pt="clr">지우기</button></small></h2>${h.hits.length?`<div class="slist">${h.hits.map(x=>`<div class="srw"><span class="grow"><b>${esc(x.topo)} · ${esc(x.name)}</b><small class="mute">${esc([PT.d?.kinds[x.kind]||x.kind,x.slot,x.pid].filter(Boolean).join(' · '))} · <span class="mono">${esc(x.sn)}</span></small></span><button class="btn sm" type="button" data-pto="${esc(x.tid)}|${esc(x.node)}">장비 보기</button></div>`).join('')}</div>${h.more?'<p class="mute fh">더 있습니다. 글자를 더 넣어 좁히세요.</p>':''}`:'<p class="mute" style="margin:0">없습니다. 아직 읽지 않은 장비는 찾을 수 없습니다.</p>'}</div>`}
+function ptDlg(n){const K=PT.d.kinds;dialog(`<h3>${esc(n.name)}</h3>${n.t?`<dl class="kv"><dt>장비 이름</dt><dd class="mono">${esc(n.host||'알 수 없음')}</dd><dt>모델</dt><dd class="mono">${esc(n.model)}</dd><dt>시리얼</dt><dd class="mono">${esc(n.serial)}</dd><dt>OS 버전</dt><dd class="mono">${esc(n.ver)}</dd><dt>읽은 때</dt><dd>${mdhm(n.t)} · ${esc(n.by)}</dd></dl>
+ <div class="scroll" style="max-height:50vh"><table class="stack"><thead><tr><th>종류</th><th>자리</th><th>부품 번호</th><th>시리얼</th></tr></thead><tbody>${['chassis','module','power','fan','optic'].flatMap(k=>n.parts.filter(p=>p.kind===k)).map(p=>`<tr><td>${esc(K[p.kind])}</td><td>${esc(p.slot)}</td><td><span class="mono">${esc(p.pid||'—')}</span>${p.desc&&p.desc!==p.pid?`<div class="mute" style="font-size:12px">${esc(p.desc)}</div>`:''}</td><td class="mono">${esc(p.sn||'—')}</td></tr>`).join('')}</tbody></table></div>`:`<p class="mute" style="margin:0">${n.err?'읽지 못함: '+esc(n.err):'아직 읽지 않았습니다.'}</p>`}<div class="acts"><button class="btn" type="button" data-cancel>닫기</button></div>`,()=>true,{cls:'wide'})}
+function ptApply(){const L=PT.d.dev.filter(n=>n.todo.length),NM={serial:'시리얼',model:'모델'};
+ dialog(`<h3>자산 목록에 채우기</h3><p class="mute" style="margin:0;font-size:13.5px">비어 있던 칸은 미리 골라 두었습니다. 이미 적힌 값을 바꾸는 것은 직접 확인하고 고르세요. 바꾸기 전 토폴로지는 data 폴더의 history 에 남습니다.</p><div class="scroll" style="max-height:52vh"><table class="stack"><thead><tr><th></th><th>장비</th><th>칸</th><th>지금</th><th>읽은 값</th></tr></thead><tbody>${L.flatMap(n=>n.todo.map(k=>`<tr><td><input type="checkbox" data-id="${esc(n.id)}" data-k="${esc(k)}" ${n.reg[k]?'':'checked'} aria-label="${esc(n.name)} ${NM[k]}"></td><td><b>${esc(n.name)}</b></td><td>${NM[k]}</td><td class="mono">${esc(n.reg[k]||'비어 있음')}</td><td class="mono"><b>${esc(n[k])}</b></td></tr>`)).join('')}</tbody></table></div>
+ <div class="acts"><button class="btn" type="button" data-cancel>취소</button><button class="btn pri">채우기</button></div>`,async f=>{const m={};f.querySelectorAll('[data-k]:checked').forEach(i=>(m[i.dataset.id]=m[i.dataset.id]||[]).push(i.dataset.k));const items=Object.entries(m).map(([id,fields])=>({id,fields}));if(!items.length){toast('warn','자산 목록','고른 것이 없습니다');return false}
+  try{const r=await post(`parts/${eT()}/apply`,{items});const t=S.topos.find(x=>x.id===S.cur);for(const x of r.done){const n=t?.nodes.find(q=>q.id===x.id);if(n){Object.assign(n,x);if(x.model)delete n.est}}toast('ok','자산 목록',`${r.done.length}대를 채웠습니다`);renderParts()}catch(e){toast('crit','채우지 못했습니다',e.message);return false}},{cls:'wide'})}
+$('#v-parts').addEventListener('submit',async e=>{if(e.target.id!=='ptF')return;e.preventDefault();PT.q=$('#ptQ').value.trim();if(!PT.q){PT.hits=null;ptHits();return}try{PT.hits=await api('parts-find?q='+eU(PT.q))}catch(x){toast('warn','찾기',x.message);return}ptHits()});
+$('#v-parts').addEventListener('click',async e=>{const t=e.target.closest('[data-pt],[data-ptn],[data-pto]');if(!t)return;const d=t.dataset;
+ if(d.pto){const i=d.pto.indexOf('|'),tid=d.pto.slice(0,i),id=d.pto.slice(i+1);if(S.cur!==tid){switchTopo(tid);await renderParts()}const n=PT.d?.dev.find(x=>x.id===id);if(n)ptDlg(n);return}
+ if(d.ptn){const n=PT.d.dev.find(x=>x.id===d.ptn);if(n)ptDlg(n);return}
+ if(d.pt==='clr'){PT.hits=null;PT.q='';$('#ptQ').value='';ptHits();return}
+ if(d.pt==='apply'){ptApply();return}
+ if(d.pt==='go'){t.disabled=true;try{const j=await post(`parts/${eT()}/collect`,{});$('#ptJ').innerHTML=jobHTML(j);ptWatch(j)}catch(x){toast('crit','시작하지 못했습니다',x.message)}t.disabled=false;return}
+ if(d.pt==='csv'&&PT.d){const K=PT.d.kinds,R=[['장비','종류','자리','부품 번호','설명','시리얼','OS 버전','읽은 날']];for(const n of PT.d.dev)for(const p of n.parts||[])R.push([n.name,K[p.kind],p.slot,p.pid,p.desc,p.sn,p.kind==='chassis'?n.ver:'',ymdk(n.t)]);if(R.length<2){toast('info','CSV','먼저 [장비에서 읽기]를 누르세요');return}downloadText(`장비 정보 ${topoName(S.cur)}.csv`,csvOf(R),'text/csv')}});
+Object.assign(VIEWS,{checkup:'정기점검',parts:'장비 정보 수집'});window.EXTV.checkup=()=>renderCheckup();window.EXTV.parts=()=>renderParts();

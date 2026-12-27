@@ -69,7 +69,7 @@ function aiScreen(){const v=curView(),el=document.querySelector('.view:not([hidd
 
 /* ---------- 길 안내: 화면으로 데려가 버튼을 표시 (대신 누르지는 않음) ---------- */
 const aiWait=ms=>new Promise(r=>setTimeout(r,ms));
-const AITAB=['tab','agt','atab','itab','bsub'];   // 화면 안의 탭만 대신 넘김. 저장 · 실행 같은 버튼은 여기 없음
+const AITAB=['tab','agt','atab','itab','bsub','ft'];   // 화면 안의 탭만 대신 넘김. 저장 · 실행 같은 버튼은 여기 없음
 function aiFind(sel){if(!sel)return null;const ok=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1};
  if(sel[0]==='~')return[...document.querySelectorAll('.view:not([hidden]) button,.drawer.open button')].find(b=>b.textContent.trim()===sel.slice(1)&&ok(b))||null;
  return[...document.querySelectorAll(sel)].find(ok)||null}

@@ -117,7 +117,7 @@ def _gen_params(b: dict) -> dict:
         except (TypeError, ValueError):
             v = d
         return max(lo, min(hi, v))
-    scn = [str(s) for s in (b.get("scn") or []) if str(s) in X.SC] or None
+    scn = [str(s) for s in (b.get("scn") if isinstance(b.get("scn"), list) else []) if str(s) in X.SC] or None
     return {"seed": num("seed", 1, 0, 10_000_000), "lines": num("lines", 70000, 1000, MAX_GEN_LINES), "hosts": num("hosts", 24, 2, 200),
             "days": num("days", 45, 1, 365), "difficulty": num("difficulty", 0.5, 0.0, 1.0, float), "scn": scn}
 
@@ -125,7 +125,7 @@ def _gen_params(b: dict) -> dict:
 @router.post("/api/train/generate")
 async def api_generate(req: Request):
     """합성 로그 생성. mode: preview(요약만) · download(텍스트) · learn(자체 AI 에 학습)"""
-    b = await req.json()
+    b = await A.jbody(req)
     mode = str(b.get("mode") or "preview")
     u = A.need(req, "operator" if mode == "learn" else "viewer")
     A.rate(u, "train-gen", 12)
@@ -166,7 +166,7 @@ async def api_replay(req: Request):
     mode: cold(백지에서 시간순 학습) · warm(지금 모델에서 시작해 계속 학습) · frozen(지금 모델로 고정, 처음 보는 데이터 시험)"""
     u = A.need(req, "operator")
     A.rate(u, "train-replay", 12)
-    b = await req.json()
+    b = await A.jbody(req)
     src = str(b.get("source") or "generated")
     mode = str(b.get("mode") or "cold")
     if mode not in ("cold", "warm", "frozen"):
@@ -280,7 +280,7 @@ def _fam_ok(n: dict) -> str:
 async def api_plan(req: Request):
     """읽기 전용 명령으로 노드의 값(인터페이스 · OSPF 프로세스 · BGP AS · 이웃)을 찾아 후보를 보여 줌. 아무것도 바꾸지 않음"""
     A.need(req, "admin")
-    b = await req.json()
+    b = await A.jbody(req)
     t, n = _lab_node(str(b.get("tid") or ""), str(b.get("node") or ""))
     fam = _fam_ok(n)
     cmds = list(E.PAGER.get(fam, [])) + ["show ip interface brief", "show ip ospf | include Routing Process", "show ip bgp summary",
@@ -390,7 +390,7 @@ async def _run_one(u: str, tid: str, n: dict, sc: dict, params: dict, hold_s: in
 async def api_inject(req: Request):
     u = A.need(req, "admin")
     A.rate(u, "train-inject", 20)
-    b = await req.json()
+    b = await A.jbody(req)
     if str(b.get("confirm") or "") != "LAB":
         raise HTTPException(400, "확인 문구 LAB 을 입력해야 합니다 (랩 노드에만 장애를 냅니다)")
     t, n = _lab_node(str(b.get("tid") or ""), str(b.get("node") or ""))
@@ -412,7 +412,7 @@ async def api_campaign(req: Request):
     """여러 시나리오를 차례로 (사이에 쉬는 시간). 중지 버튼으로 다음 항목부터 멈춤"""
     u = A.need(req, "admin")
     A.rate(u, "train-campaign", 6)
-    b = await req.json()
+    b = await A.jbody(req)
     if str(b.get("confirm") or "") != "LAB":
         raise HTTPException(400, "확인 문구 LAB 을 입력해야 합니다")
     if RUNNING["campaign"] or RUNNING["nodes"]:
