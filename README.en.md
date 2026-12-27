@@ -4,20 +4,22 @@
 
 [![tests](https://github.com/kimminbeom-net/FabricOps/actions/workflows/tests.yml/badge.svg)](https://github.com/kimminbeom-net/FabricOps/actions/workflows/tests.yml)
 
-A web tool for watching network devices on a map and managing config changes from approval to rollback.
-It also has an AI chat that runs on an in-house model, a rack designer, and a simulation lab for practicing failures.
+A web tool for network engineers that puts monitoring, health checks, config changes and customer visits in one place.
+Carry it on a laptop from customer to customer, or install it on one server and leave it monitoring.
 
 ![Monitoring map](docs/images/map.png)
 
-This is demo mode. The topology is an example based on my team project's diagram, not real equipment.
+This is demo mode. The topology is an example based on my team project's diagram, not real equipment. The health check and visit screens below were also taken with programs that imitate devices.
 
 | | |
 |---|---|
 | Type | Personal project, a web app that runs on one server (Windows, Docker) |
 | Stack | Python 3.12, FastAPI, asyncssh, SQLite, JavaScript, three.js |
 | Works with | SNMP v2c and v3, syslog, NetFlow, sFlow, PNETLab, EVE-NG, Ollama, Zabbix, Notion |
-| Devices | Mainly Cisco IOS and NX-OS |
+| Devices | Mainly Cisco IOS and NX-OS. Support for other vendors varies by feature |
 | Checked on | PNETLab. Not on physical devices yet |
+
+To try it, go to [Running it](#running-it). For what has and hasn't been checked, see [Verification](#verification).
 
 ## Why I made it
 
@@ -27,22 +29,60 @@ Once it was built, running it was the next problem. One dead upstream device set
 
 I used an AI tool (Claude) for the implementation. I decided the requirements and design and checked the behavior myself.
 
-## Features
+## Day to day: monitoring
 
-### Monitoring
+Devices are checked every 10 seconds by ICMP and management port. To avoid false alarms from a single drop, only two missed checks in a row count as an outage.
 
-Devices are checked every 10 seconds by ICMP and management port. To avoid false alarms from a single drop, only two missed checks in a row count as an outage. Devices that went down because of an upstream failure are grouped under that one cause, and the map shows how far it reaches.
+When a core switch dies, everything below it stops answering too. Instead of one alert per device, they are grouped under the device that caused it, and the map shows how far it reaches.
 
 ![Dashboard](docs/images/dashboard.png)
 
-- The dashboard lists outages, unacknowledged alarms and overloaded devices in order of urgency.
-- Alerts go to Slack, Teams, Discord, Telegram, email or a webhook, and repeat if nobody acknowledges them within a set time.
-- SNMP reads CPU, memory, interface traffic and errors every 60 seconds. Values are kept for 14 days by default and can be exported in Prometheus format.
-- Each outage gets a report with its knock-on effects, the config changes just before, and logs in time order. You write the cause and prevention notes.
-- It reads CDP and LLDP neighbors to find devices and links missing from the map.
-- SSH and Telnet consoles open in the browser.
+The dashboard lists outages, unacknowledged alarms and overloaded devices in order of urgency. Alerts go to Slack, Teams, Discord, Telegram, email or a webhook, and repeat if nobody acknowledges them within a set time.
 
-### Change management
+SNMP reads CPU, memory, interface traffic and errors every 60 seconds and keeps them for 14 days by default. Each outage gets a report with its knock-on effects, the config changes just before it and the logs in time order. You write the cause and prevention notes.
+
+You can draw the map yourself, or let it read CDP and LLDP neighbors to fill in missing devices and links. SSH and Telnet consoles open in the browser.
+
+## On a customer visit
+
+Press start when you arrive and end when you leave. The devices you opened, the commands you typed and the config that changed in between become one record. Anything you note as unfinished comes up again when the next visit starts.
+
+![Site visit](docs/images/visit.png)
+
+### Health check
+
+Logging in to every device, typing the same commands and comparing by eye is now one button. It reads 20 items with show commands (power, fans, temperature, port errors, redundancy, OSPF and BGP neighbors, optics, unsaved config and so on) and sorts them into ok, warning and bad.
+
+![Health check](docs/images/checkup.png)
+
+From the second check on, results are compared with the last one, so you can tell a port that always had CRC errors from one that got worse this month. Output it can't understand is marked unreadable, never ok, and the raw text is one click away.
+
+Results paste into Excel or download as CSV. Serials, models, power supplies and optics are also read from the devices to fill the asset list, and a serial can be searched across all customers when an RMA comes up.
+
+### Installing a new device
+
+Save the values each customer always uses, such as the management VLAN, NTP, syslog server and management networks. After that, a device name, an IP and the ports are enough to build the initial config.
+
+The config goes in over a console cable, one line at a time. If the device rejects a line, it stops there and shows the error. If the cable is plugged into a device already in use, it asks before sending anything. It never saves (`write memory`) for you.
+
+![Sending the initial config](docs/images/config-send.png)
+
+### Field tools
+
+To find which switch port a PC is on, enter its IP or MAC. It follows the ARP tables, MAC tables and CDP neighbors.
+
+![Port finder](docs/images/field-find.png)
+
+There are a few more:
+
+- Open a USB console cable in the browser. It detects the speed, and pastes long configs line by line so nothing is lost.
+- Check ping, ports, DNS, path, MTU and certificate expiry. It tells a blocked port from a stopped service.
+- Turn on SCP or TFTP briefly to load an OS image. Only listed devices can connect, and it turns itself off.
+- Device accounts are stored separately per customer, with a login test for all devices at once.
+
+In laptop mode only the site you are at is monitored. If the gateway's IP and MAC change, it treats that as a different network and stops, so customer A's password never goes to customer B's device even if their IPs overlap.
+
+## Changing configs
 
 A change plan holds the target devices, the commands, how to verify, and the rollback commands.
 
@@ -54,36 +94,13 @@ flowchart LR
 
 If the commands or target devices change after approval, it won't run until it is approved again. Rollback is never automatic; an operator starts it.
 
-Interface, neighbor, routing and STP state is saved before and after the work, and the differences are shown. For remote work where you might lose access, turn on automatic rollback: it schedules a reload on IOS (`reload in`) or uses `commit confirmed` on Junos, and saves only after it can connect again. Hard-to-undo commands, such as `write erase` or replacing a trunk's whole VLAN list, need a second confirmation.
+For remote work where you might lose access, turn on automatic rollback: it schedules a reload on IOS (`reload in`) or uses `commit confirmed` on Junos, and saves only after it can connect again. Hard-to-undo commands, such as `write erase` or replacing a trunk's whole VLAN list, need a second confirmation.
+
+Interface, neighbor, routing and STP state can be saved before and after the work and compared side by side.
 
 Configs are backed up at a set time (off at first), and you get an alert when lines change. A backup missed because the laptop was off runs when it wakes up. Backups are also compared with rules such as no Telnet, SSH v2, NTP and AAA, and shown in a table per device.
 
-### Health checks and site visits
-
-On a maintenance visit you log in to every device, type the same commands and compare the output by eye. This turns that into one button.
-
-![Health check](docs/images/checkup.png)
-
-- **Health check**: runs show commands on every device and sorts 20 items (power, fans, port errors, redundancy, OSPF and BGP neighbors, optics, unsaved config and so on) into ok, warning and bad. It compares with the last check to find port errors that grew or neighbors that disappeared. Output it can't understand is marked unreadable, never ok. Results paste into Excel or download as CSV.
-- **Inventory scan**: reads serials, models, power supplies and optics from the devices to fill the asset list, and finds which customer's device a serial belongs to.
-- **Initial config**: save a customer's standard values once, then build a new switch's config from its name, IP and ports. It can type the config over a console cable line by line, and stops at the line the device rejects. Saving is left to you.
-- **Site visits**: everything between start and end of a visit (devices opened, commands typed, config that changed) becomes one record. Whatever is left to do shows up when the next visit starts.
-
-### Field tools
-
-For working at a customer site with a laptop.
-
-![Port finder](docs/images/field-find.png)
-
-- **Port finder**: enter an IP or MAC and it follows ARP tables, MAC tables and CDP neighbors to the switch port.
-- **Console cable**: open a USB console cable in the browser. It detects the speed, and pastes long configs line by line so nothing is lost.
-- **Diagnostics**: ping, port, DNS, path, MTU and certificate expiry. It tells a blocked port from a stopped service. A subnet calculator is included.
-- **File server**: turn on SCP or TFTP briefly to load an OS image. Only listed devices can connect, and it turns itself off.
-- **Credentials**: stored separately per customer, with a login test for all devices at once.
-
-In laptop mode only the site you are at is monitored. If the gateway's IP and MAC change, it treats that as a different network and stops, so customer A's password never goes to customer B's device even if their IPs overlap.
-
-### In-house AI
+## Asking the in-house AI
 
 A chat that looks up device status, past outages and documents before answering. It only uses Ollama on an in-house server and refuses models that run externally. I didn't train a model; it attaches the material it finds to the question (RAG).
 
@@ -93,7 +110,6 @@ It is built for questions in Korean, such as:
 - If GS-CORE-1 dies, what gets cut off?
 - An OSPF neighbor is stuck in EXSTART
 - Show me an HSRP config example
-- Explain what is on this screen
 
 Device status and impact range are computed by the server and handed to the model, so it doesn't make up numbers. Answers carry source numbers, and anything without evidence, or an IP that isn't in the sources, is flagged. Passwords and community strings are masked first.
 
@@ -111,6 +127,8 @@ Ask something like "where do I back up configs?" and it marks the button to pres
 
 The AI can't log in to devices or change configs. More in [docs/ASSIST.md](docs/ASSIST.md) (Korean).
 
+## Design and practice
+
 ### Rack design
 
 Place racks on a floor plan and drag in equipment from a catalog of about 60 models. Drag one port to another to connect a cable.
@@ -125,38 +143,11 @@ Build a lab separate from monitoring and see how STP, VLAN, OSPF, BGP, HSRP, NAT
 
 There are 56 failure scenarios to practice with, and you can import PNETLab or EVE-NG labs onto the map and open their real consoles.
 
-### Also included
+## Also included
 
-- OS versions and end-of-support dates, public vulnerability (CVE) lookup
-- IP usage per subnet, duplicate IP checks
-- Top conversations and ports from NetFlow and sFlow
-- Work calendar and on-call shifts, two-way Notion sync
-- Handover notes, maintenance contract reminders
-- A statistical engine that looks for warning signs in log patterns
+OS versions and end-of-support dates, public vulnerability (CVE) lookup, IP usage per subnet and duplicate IPs, and top conversations from NetFlow and sFlow. Work schedules and on-call shifts go on a calendar that syncs both ways with Notion. There are also handover notes, contract expiry reminders, a statistical engine that looks for warning signs in log patterns, and Prometheus export.
 
 The full list is in [docs/FEATURES.md](docs/FEATURES.md) (Korean).
-
-## Things I fixed along the way
-
-- Devices that had never responded were counted as healthy, because the count was "total minus outages". Now only devices that actually responded count, and every screen uses the same calculation.
-- SNMP values lived only in memory and vanished on restart. They now go to SQLite and are restored.
-- Other secrets were encrypted, but SNMP community strings sat in a plaintext file. They are encrypted now, and old files are migrated.
-- Attacking a test server showed that HTML could be injected into the rack view and formulas into exported CSV files. Both are blocked and have tests.
-- When two customers used the same management IP, customer A's password was sent to customer B's device first. The host key is now checked before the password, and keys are remembered per customer.
-- Unplugging the laptop's cable showed all 102 devices as down. It now tells a lost local link from dead devices.
-- A FortiGate question brought up Cisco and VMware documents as evidence. When a question names a vendor, other vendors' documents are now left out.
-
-## Safety rules
-
-An operations tool shouldn't cause an outage, so these are enforced in code, not settings.
-
-- Change jobs don't run without admin approval. Config an admin enters directly through the console or bulk commands has no approval step, but it is written to the audit log.
-- Fault injection is admin only, lab nodes only, and always restores afterwards. It never runs `write memory`.
-- External AI can't be enabled from the UI, only through a server environment variable.
-- It listens on `127.0.0.1` by default. There are three roles (admin, operator, viewer) and two-factor authentication.
-- New devices can require you to confirm their fingerprint, and if a known fingerprint changes it disconnects without sending the password.
-- A partner's account can be limited to chosen customers.
-- Each audit entry is chained to the previous one's hash, so edits show up.
 
 ## Running it
 
@@ -185,6 +176,34 @@ For the in-house AI, install [Ollama](https://ollama.com/download) on the server
 ollama pull qwen3.5:4b
 ```
 
+When you first point it at equipment in service, start with a health check using a read-only account. Get permission first if the devices belong to your company or a customer.
+
+## Safety rules
+
+An operations tool shouldn't cause an outage, so these are enforced in code, not settings.
+
+- Change jobs don't run without admin approval. Config an admin enters directly through the console or bulk commands has no approval step, but it is written to the audit log.
+- Health checks and inventory scans use only the show commands fixed in the code. They can't be changed from the UI.
+- Fault injection is admin only, lab nodes only, and always restores afterwards.
+- External AI can't be enabled from the UI, only through a server environment variable.
+- If a device's SSH fingerprint changes, it disconnects without sending the password.
+- Each audit entry is chained to the previous one's hash, so edits show up.
+
+It listens on `127.0.0.1` by default. There are three roles (admin, operator, viewer) and two-factor authentication, and a partner's account can be limited to chosen customers. A console left alone for 30 minutes is disconnected. When a contract ends, that customer's accounts, config backups and console logs can be erased in one go.
+
+The security design and known limits are in [SECURITY.md](SECURITY.md).
+
+## Things I fixed along the way
+
+- Devices that had never responded were counted as healthy, because the count was "total minus outages". Now only devices that actually responded count, and every screen uses the same calculation.
+- The health check had a similar mistake: devices that timed out were counted as ok. They are now counted as failures, and items whose output was cut off are marked unreadable.
+- When two customers used the same management IP, customer A's password was sent to customer B's device first. The host key is now checked before the password, and keys are remembered per customer.
+- Unplugging the laptop's cable showed all 102 devices as down. It now tells a lost local link from dead devices.
+- A web console stayed open for up to 12 hours after you walked away. It now closes after 30 minutes without input or output, and waits if a file copy is still running.
+- Other secrets were encrypted, but SNMP community strings sat in a plaintext file. They are encrypted now, and old files are migrated.
+- Attacking a test server showed that HTML could be injected into the rack view and formulas into exported CSV files. Both are blocked and have tests.
+- A FortiGate question brought up Cisco and VMware documents as evidence. When a question names a vendor, other vendors' documents are now left out.
+
 ## Architecture
 
 ```mermaid
@@ -199,49 +218,45 @@ flowchart LR
 
 The backend is Python with FastAPI, and the frontend is plain JavaScript with no build step. Data is stored as JSON and SQLite in `data/`. It is meant for a small setup on one server.
 
-File roles, safety rules and storage are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (Korean), and the security design in [SECURITY.md](SECURITY.md).
+File roles and storage are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (Korean).
 
 ## Verification
 
 In PNETLab I checked lab import, console access, applying config, outage detection, and SNMP polling from a Cisco IOS node.
 
-I also ran the field tool and change safety tests and clicked through those screens on a Windows laptop, against programs that imitate devices. The health check, inventory scan, initial config and site visits were tested on Linux only.
-
-Other features were checked with simulated devices and automated tests. Some of the results:
+Everything else was checked with programs that imitate devices and with automated tests. The field tool and change safety tests were also run on a Windows laptop; the health check, inventory scan, initial config and site visits were tested on Linux only.
 
 | Test | Result |
 |---|---|
-| SNMP packets compared with pysnmp | 36/36 |
 | Lab fault injection | 23/23 |
-| Integration test on a running server | 29/29 |
-| Rack engine | 43/43 |
-| In-house AI server (with a fake model server) | 93/93 |
-| Field tools UI (simulated devices, real browser) | 37/37 |
-| Health check, inventory, initial config, visits (simulated devices) | 112/112 |
-| UI for those four (simulated devices, real browser) | 43/43 |
+| Health check, inventory, initial config, visits | 112/112 |
 | Change safety (automatic rollback, risky commands) | 17/17 |
 | SNMP v3, full backup and restore (including against net-snmp) | 52/52 |
+| Per-customer permissions (208 APIs) | 1037/1037 |
 | Attacks from outside | 59/59 |
 | In-house AI search, 236 unseen questions | right source first for 207 |
+
+To see how it copes with more devices, I ran a health check on 105 imitated ones at once. It took 98 seconds and the UI stayed responsive. Real devices answer more slowly, so expect longer.
 
 The full list is in [docs/VERIFICATION.md](docs/VERIFICATION.md) (Korean). Unit tests run in GitHub Actions on every push.
 
 Not checked yet:
 
 - It has not been run on physical devices. The console cable was checked only with a fake port.
-- For the start-at-boot mode I confirmed that it starts, but not the installer that needs administrator rights or an actual reboot.
-- Automatic rollback was checked only with simulated devices. Try it on a lab device first.
+- Automatic rollback and the initial config were checked only with imitated devices. Try them on a lab device first.
+- The health check's parsing was matched against about 250 published device outputs. Some items may be unreadable depending on the OS version.
 - Commands for vendors other than Cisco were written from documentation and not tried on real equipment.
+- For the start-at-boot mode I confirmed that it starts, but not the installer that needs administrator rights or an actual reboot.
 - The in-house AI's accuracy has not been measured with a real model. Small models get things wrong, so read the attached sources too.
-- Answers are slow. Two runs on a PC with 4 GB of graphics memory took 97 and 157 seconds. I worked on speed after that but haven't measured again.
+- The in-house AI is slow. Two runs on a PC with 4 GB of graphics memory took 97 and 157 seconds. I worked on speed after that but haven't measured again.
 - 236 of the 586 built-in topics have not been compared with vendor documentation.
 
 ## Next
 
-1. Run automated fault injection in PNETLab and record the results
-2. Measure the in-house AI's accuracy and speed with a real model
-3. Connect a real Prometheus and Grafana
-4. Check the console cable and automatic rollback on a real switch
+1. Check the health check, initial config, console cable and automatic rollback in PNETLab and on a real switch
+2. Run automated fault injection in PNETLab and record the results
+3. Measure the in-house AI's accuracy and speed with a real model
+4. Connect a real Prometheus and Grafana
 5. Monitor real equipment with a read-only account
 
 Reasons and completion criteria are in [docs/ROADMAP.md](docs/ROADMAP.md), and past changes in [CHANGELOG.md](CHANGELOG.md) (both mostly Korean).
