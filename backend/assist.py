@@ -582,6 +582,8 @@ def sure(cards: list[dict], q: str = "") -> bool:
         return False
     if not cards or cards[0]["cover"] < 0.6 or not cards[0]["fit"]:
         return False
+    if cards[0]["ask"] == "what" and cards[0]["id"].startswith(("base:q-", "base:c-")):      # 뭐냐고 물었는데 명령어나 설정 예시부터 내놓지 않음
+        return False
     if any(not (t := set(K.qtoks(x))) or not t & cards[0]["head"] or any(w[0] < "가" and w not in cards[0]["head"] for w in t) for x in K.sides(q)):      # 'A 와 B 차이'인데 한쪽만 다룬 카드
         return False
     w = [x for x in re.findall(r"[가-힣]{3,}", K._bare(K.core(q))) if len(x) > 2]
@@ -702,7 +704,8 @@ async def api_chat(req: Request):
                     return
             sem = await SM.query(c, q)
             src, terms = await gather(q, tid, prev[:300], sc, sem)
-            follow = bool(prev) and not K.sides(q) and bool(FOLLOW.match(q.lstrip()) or (len(q) < 18 and not terms and not re.search(r"[A-Za-z0-9]", q)))
+            alone = bool(K.TELL.search(q)) and bool((await run_in_threadpool(K.guide, q, K.IDX.items))[0])      # '그럼 BGP 는 뭐야' 는 앞 질문이 없어도 뜻이 통하므로 새 질문
+            follow = bool(prev) and not alone and not K.sides(q) and bool(FOLLOW.match(q.lstrip()) or (len(q) < 18 and not terms and not re.search(r"[A-Za-z0-9]", q)))
             cards = await run_in_threadpool(lambda: K.IDX.search(prev[:300] + " " + q if follow else q, 9, kinds={"base"}, extra=" ".join(b for _, b in terms), loose=True, near=sem))
             if two := await run_in_threadpool(both, q, cards):
                 duo, cards = True, two + [x for x in cards if x["id"] not in {y["id"] for y in two}]
@@ -733,6 +736,8 @@ async def api_chat(req: Request):
                     yield _line({"type": "tok", "t": ("둘을 나란히 비교한 카드는 아직 없어 하나씩 보여 드립니다.\n" if duo else "") + "\n".join(f"## {x['title']}\n{x['md']}" for x in sh[:n])})
                 yield _line({"type": "done", "stat": NOSTAT, "used": list(range(1, n + 1)), "bad": [], "ips": [], "direct": True, "choose": choose, "note": note, "long": long})
             free = b.get("noguide") is not True and (not long or (b.get("long") is not True and bool(cards) and (cards[0]["vs"] or cards[0]["gd"]))) and (plain(q, src, cards, follow) or (follow and bool(cards) and cards[0]["gd"] and bool(K.aspects(q)[1])))
+            if cm and cards and cards[0]["gd"] and not CM.ASK.search(q):      # 'area 0 이 뭐야', '카탈리스트가 뭐야' 처럼 명령이나 장비 이름이면서 기술 이름이면 설명부터
+                cm = {**cm, "sure": False, "cover": 0}
             if cm and b.get("long") is not True and (cm["sure"] and not (cm["kind"] in ("cmp", "each") and cards and cards[0]["vs"]) or (free and cm["kind"] != "near" and cm.get("named") and cm["cover"] >= 0.75 and not (duo or sure(cards, q)))):
                 for x in book():
                     yield x

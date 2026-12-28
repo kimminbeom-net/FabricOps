@@ -235,7 +235,11 @@ OTHER = {v for v, _ in VENDOR} - {"nexus", "asa", "ftd", "aci", "ise", "vmware",
 ASK_SYM = re.compile(r"안\s*(붙|돼|되|된|될|됨|올라|뜨|맺|보|열|나와|넘어|잡|먹|켜)|못\s|끊|멈|막혀|막힘|느려|느린|실패|에러|오류|장애|죽|다운|높아|이상해")
 ASK_CFG = re.compile(r"예시|예제|샘플|설정\s*(명령|방법|하는|하기|해|법|좀|어떻게|$)|명령어|템플릿|세팅|구성\s*(방법|하는|하기|$)|만드는\s*법|만들기|만들려면|넣는\s*법|추가하는|구축")
 ASK_CMD = re.compile(r"명령|커맨드|커멘드|cli\b|치는\s*거|입력하|\bshow\b|\bdisplay\b", re.I)
-ASK_WHAT = re.compile(r"뭐야|뭐지|뭔가|무엇|뜻|차이|원리|설명|개념|왜\s*(써|쓰|나눠|필요)|달라")
+ASK_WHAT = re.compile(r"뭐(?:야|지|였|더라|임|예|에요|죠|냐|길래|라고 ?(?:해|하|했|답|말|불러|부르)|래|고|하는|하냐| ?하는| ?하자)|뭔|무엇|무슨 ?(?:뜻|말|의미)|뜻|정체|차이|원리|설명(?! ?(?:넣|달|바꾸|변경|추가))|개념|하는 ?일|왜\s*(써|쓰|나눠|필요)|달라")
+TELL = re.compile(ASK_WHAT.pattern + r"|알려|가르쳐|정리|궁금|모르|몰라|알고 ?싶|알아\S*\?|소개|요약|무슨 ?일|대답|(?<!답)답(?:해|하)")
+# 뜻 없이 끼는 말. '근데 BGP 가 정확히 뭐였지' 는 'BGP 가 뭐였지' 와 같은 질문
+_CHAT = re.compile(r"(?<![가-힣A-Za-z0-9])(?:근데|그런데|그래서|그러니까|아니|혹시|도대체|정확히|정확하게|진짜|솔직히|대충|일단|잠깐만?|잠시만|있잖아\S*|저기\S*|아+|음+|어+|엄|흠+|오+|헐|야|ㅋ+|ㅎ+|ㅠ+|ㅜ+|요새|갑자기 ?궁금\S*|(?:다시|한 ?번)(?= ?(?:더 ?)?(?:알려|설명|말해|정리|보여|가르쳐)))(?![가-힣A-Za-z0-9])")
+_LOST = re.compile(r"까먹\S*|생각(?:이|도|은)? ?(?:잘 |도저히 )?안 ?나\S*|감(?:이|도)? ?(?:잘 |전혀 )?안 ?\S+|잊어\S*|기억(?:이|도|은)? ?(?:하나도 |전혀 |잘 )?(?:안|못) ?\S+|기억(?:이|도|은)? ?(?:가물\S*|없\S*)|이해(?:가|를|도)? ?(?:하나도 |전혀 |잘 )?(?:안|못) ?\S+|(?:잘|하나도|전혀|아예) ?(?:모르\S*|몰라\S*)")
 
 
 # 무엇을 묻든 붙는 말. 이 말이 많이 든 항목이 정작 물어본 주제(BGP, NAT …)를 이기지 못하게 뺌
@@ -250,6 +254,13 @@ GENERIC = re.compile(r"명령어|명령|커맨드|커멘드|설정 ?(?:값|법|�
 
 
 NOISE = re.compile(r"(?<![A-Za-z0-9_.-])(?:run|int|conf|or|and|in|of|on|a|an|my|vs|pc|ip(?= ?(?:설정|주소)))(?![A-Za-z0-9_.-])|하는데|하려면|하고 ?싶\S*|해야 ?(?:해|돼|하나|되나)\S*|있어\S*|같은|좀|계속|자꾸", re.I)
+
+
+def chat(q: str) -> str:
+    """끼는 말을 빼고, '까먹었어 · 기억이 안 나 · 잘 몰라' 는 '뭐야' 로. 다 빠지면 원래 질문"""
+    a = flat(q)
+    b = flat(_CHAT.sub(" ", _LOST.sub(" 뭐야 ", a)))
+    return b if re.sub(r"뭐야|\W", "", b) else a
 
 
 def core(q: str) -> str:
@@ -325,7 +336,7 @@ def _tail(x: str) -> str:
 
 def versus(q: str, items: list) -> dict:
     """비교 카드마다 이 질문이 그 카드가 견주는 둘을 묻는 것인지. 값은 카드에 없는 남은 말의 길이 (0 이면 딱 그것만 물음)"""
-    q = flat(q)
+    q = flat(_CHAT.sub(" ", flat(q)))
     ask, out = bool(DIFF.search(q)), {}
     for it in items:
         if not it.get("vs"):
@@ -350,7 +361,7 @@ def versus(q: str, items: list) -> dict:
 # ---------------------------------------------------------------- 기술 설명서: 'OSPF 가 뭐야' 처럼 기술 하나를 통째로 물었을 때
 # 물어본 부분 → 먼저 보여 줄 항목 이름
 ASPECT = [(re.compile(a), re.compile(b)) for a, b in (
-    (r"왜\s*(?:쓰|써|필요|사용|하|나[왔눠누])\S*|필요성|필요한\s*이유|쓰는\s*이유|사용\s*이유|이유|목적|용도|쓰임새?|(?:쓰면|도입하면|하면)?\s*뭐가\s*좋\S*|이점|효과\S*|역할|(?:언제|어디에?|어디서)\s*(?:쓰|써|사용)\S*|사용처|활용\S*", r"^왜|언제|어디에 쓰|쓰는 곳|하는 일"),
+    (r"왜\s*(?:쓰|써|필요|사용|하|나[왔눠누온]|있|생|만들)\S*|필요성|필요한\s*이유|쓰는\s*이유|사용\s*이유|이유|목적|용도|쓰임새?|(?:쓰면|도입하면|하면)?\s*뭐가\s*좋\S*|이점|효과\S*|역할|(?:언제|어디에?|어디서)\s*(?:쓰|써|사용)\S*|사용처|활용\S*", r"^왜|언제|어디에 쓰|쓰는 곳|하는 일"),
     (r"특징|특성|장단점|장점|단점|한계|좋은\s*점|나쁜\s*점", r"특징|장점|나아진|달라졌|한계|부담|위험"),
     (r"(?:동작|작동)\s*(?:원리|방식|과정|순서|방법)?\S*|원리|메커니즘|과정|흐름|절차|어떻게\s*(?:동작|작동|돌아|움직)\S*", r"동작|과정|흐름|원리|순서|지나가는|일어나는"),
     (r"용어|구성\s*요소|구조", r"용어|구성 요소|개념|역할|구조|재료"),
@@ -367,6 +378,27 @@ def _josa(w: str) -> str:
     return re.sub(r"(?:이|가|은|는|을|를|의|로|으로)$", "", w).replace("네이버", "이웃") if len(w) > 2 else w
 
 
+_HEADS: dict = {"n": 0, "of": None, "L": [], "w": frozenset()}
+
+
+def _narrow(w: str, names_: list, items: list) -> bool:
+    """남은 낱말이 질문을 좁히는 말인가. 그 기술과 이 낱말을 제목에서 함께 다루는 카드가 있거나('OSPF 인증'), 낱말 자체가 카드 제목이면 그렇다고 봄. '소리 · 후배 · 배운' 같은 말투는 아님"""
+    if w[0] < "가":
+        return True
+    if _HEADS["n"] != len(items) or _HEADS["of"] is not items:
+        L = [(" " + re.sub(r"[^가-힣a-z0-9.+/-]+", " ", (x["title"] + " , " + (x.get("keys") or "")).lower()), x["title"]) for x in items if x["kind"] == "base"]
+        _HEADS.update(n=len(items), of=items, L=[h for h, _ in L], w=frozenset(_josa(y) for _, t in L for y in re.findall(r"[가-힣]+", t)))
+    a = _josa(w)
+    if a in _SMALL or w in _SMALL:
+        return False
+    if len(a) < 2 or a.startswith("누구"):      # '맥' 같은 한 글자 기술 낱말
+        return True
+    return a in _HEADS["w"] or any(" " + a in h and any(rx.search(h) for rx in names_) for h in _HEADS["L"])
+
+
+_SMALL = set("대로 아는대로 나 난 내 저 전 걍 그 이 저 더 막 딱 수 말 일 일을 건 걸 걔 얘 애 자 잘 참 꼭 다 네 응 돼 되 줄 한 번 알고 정의 해야 해야지 해야하 이게 이거 그게 그거 저게 이건 그건 하는 하는거 한다 하면 거지 건데 건지 거예요 거임 거냐 거죠 일이 다시 한번 나는 내가 제가 나한테 저는 면접 면접에서 물어보면 처음 들어 말하면 말로 한마디로 한마디 문장 문장으로 한줄 줄로 놈이야 놈이 녀석 애야 같은 그냥 진짜 요즘 알아 알아야 아는 있는 있지 있어 없는 대해서 보통 주로 많이 자주 먼저 그럼 그러면 지금 오늘 어제 아까 방금 사람 친구 팀장님 선배 선배가 회사 회사에서 수업 수업에서 시간 책에서 어디 어디서 언제 얼마나 공부하 배우 배운".split())
+
+
 def aspects(q: str) -> tuple[str, list]:
     """물은 부분을 떼어 낸 말과, 먼저 보여 줄 항목을 고르는 식"""
     out = []
@@ -379,8 +411,10 @@ def aspects(q: str) -> tuple[str, list]:
 
 def guide(q: str, items: list) -> tuple[str, list]:
     """이 질문이 기술 하나를 통째로(또는 동작 원리, 특징 같은 한 부분만) 묻는 것이면 그 설명서와 먼저 보여 줄 항목. 다른 말이 남으면(OSPF 인증, BGP 이웃 안 붙음) 따로 있는 카드가 답이므로 빈 값"""
+    q = chat(q)
     if ASK_CMD.search(q) or re.search(r"설정|예시|예제|세팅|셋팅|컨피그", q):
         return "", []
+    tell = bool(TELL.search(q))
     best, size, first = "", 0, []
     for it in items:
         if not it.get("gn"):
@@ -394,9 +428,12 @@ def guide(q: str, items: list) -> tuple[str, list]:
             continue
         rest = re.sub(r"\0\s*(?:이란|이라는|라는|에서의|에서|에는|으로|이랑|이나|란|는|은|이|가|을|를|의|에|도|로|과|와)?(?![가-힣])", " ", rest).replace("\0", " ")
         rest, asp = aspects(rest)
-        if it["id"].startswith("base:wd-") and any(r is not ASPECT[0][1] for r in asp):      # 용어 풀이는 짧으므로 종류, 원인, 구조를 물었으면 자세한 카드로
+        if it["id"].startswith("base:wd-") and any(r not in (ASPECT[0][1], ASPECT[2][1]) and not (r is ASPECT[3][1] and "용어" in q) for r in asp):      # 용어 풀이는 짧으므로 종류, 원인, 설계를 물었으면 자세한 카드로
             continue
         left = re.findall(r"[가-힣]+|[A-Za-z0-9]+", _ASKED.sub(" ", _ASKED.sub(" ", rest)))
+        if left and (tell or ASPECT[0][1] in asp) and not ASK_SYM.search(rest):      # '뭐야' 하고 물었으면 말투만 남은 것은 넘김. 질문을 좁히는 낱말(이웃, 인증)이나 영문이 남으면 따로 있는 카드가 답
+            nm = [rx for _, _, rx in it["gn"]]
+            left = [x for x in left if _narrow(x, nm, items)]
         if left and it["id"].startswith("base:gd-"):      # 항목 이름을 콕 집어 물음: 'OSPF 이웃 조건', '802.1X 도입 순서'
             hd = [a for a, _ in it["sec"] if all((_josa(x) or x) in a.replace(" ", "") for x in left)]
             if hd:
@@ -752,6 +789,7 @@ class Index:
     def search(self, q: str, k: int = 6, tid: str = "", kinds: set | None = None, extra: str = "", hint: str = "", loose: bool = False, near: dict | None = None, whole: bool = True) -> list[dict]:
         may = A.F.allowed_topos(A.F.CTX_USER.get())
         self.build()
+        q = chat(q)
         subj = subject(q)
         qt = Counter({w: (1.3 if w[0] < "가" else 1.0) * (1.0 if w in subj else 0.2) for w in qtoks(q)})   # 프로토콜 · 명령 이름(영문)이 조사보다 중요
         for w in dtoks(extra):                      # 용어 사전에서 온 말

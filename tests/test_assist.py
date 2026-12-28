@@ -178,6 +178,10 @@ try:
     _, ev, ans = G(vi, "show vpc brief 가 뭐야")
     _, ev2, ans2 = G(vi, "그럼 화웨이는?", hist=[{"role": "user", "content": "show vpc brief 가 뭐야"}, {"role": "assistant", "content": ans}])
     check("명령의 뜻, 영향, 다른 장비 명령을 바로 답하고 이어 물으면 바꿔 줌", not F.REQS and "**하는 일:**" in ans and "**영향:**" in ans and "| Arista EOS | `show mlag` |" in ans and "display dfs-group 1 m-lag" in ans2, (ans[:200], ans2[:200]))
+    F.REQS.clear()
+    old = [{"role": "user", "content": "OSPF 명령어 알려줘"}, {"role": "assistant", "content": "ospf"}]
+    R = [G(vi, "bgp가 뭐였지 근데?")[2], G(vi, "그럼 BGP는 뭐야?", hist=old)[2], G(vi, "라우팅이 뭐였지", hist=old)[2], G(vi, "area 0 이 뭐야")[2]]
+    check("편한 말투로 뭐냐고 물어도, 앞에 다른 이야기를 했어도 설명부터 바로 답함", not F.REQS and [r.split("\n")[0] for r in R[:3]] == ["## BGP", "## BGP", "## 라우팅"] and all("#### 한마디로" in r[:200] for r in R), [r[:120] for r in R])
     vague = "nxos 하드웨어 tcam 얼마나 썼는지 명령어"
     F.CTL["answer"] = lambda b: "2" if b["options"]["num_predict"] == 8 else "모델 답"
     _, ev, ans = G(vi, vague)

@@ -589,7 +589,7 @@ def _left(q: str) -> str:
 def answer(q: str, hint: str = "") -> dict | None:
     """명령어 질문이면 답, 아니면 None. sure: 카드보다 먼저 낼 만큼 확실한가"""
     BOOK.load()
-    q = re.sub(r"\s+", " ", q).strip()
+    q = K.chat(q)
     if len(q) > 200:
         return None
     os_, rest = which(q)
@@ -716,7 +716,7 @@ def answer(q: str, hint: str = "") -> dict | None:
     near = [x for a, b, x in S[1:7] if a >= s - 0.3]
     if c < 0.7:      # 확실하지 않으면 하나로 단정하지 않고 가까운 것을 나란히
         L = [r, *near]
-        return _ans(f"가까운 명령: {short(r.os)}", note(r.os) + "딱 맞는 명령인지 확실하지 않아 가까운 것부터 보여 드립니다. 하려는 일을 조금 더 적으면 정확해집니다.\n" + "\n".join(_d(x) for x in L), [_chip(r.os, BOOK.os[r.os]["topics"][x]) for x in dict.fromkeys(y.tid for y in L)][:4], L, "near", sure=False, named=named, cover=round(c, 2), ask=ask)
+        return _ans(f"가까운 명령: {short(r.os)}", note(r.os) + "딱 맞는 명령인지 확실하지 않아 가까운 것부터 보여 드립니다. 하려는 일을 조금 더 적으면 정확해집니다.\n" + "\n".join(_d(x) + (f" ({short(x.os)})" if x.os != r.os else "") for x in L), [_chip(i, BOOK.os[i]["topics"][t]) for i, t in dict.fromkeys((y.os, y.tid) for y in L)][:4], L, "near", sure=False, named=named, cover=round(c, 2), ask=ask)
     return {**detail(r, near), "sure": ask, "named": named, "score": round(s, 2), "cover": round(c, 2), "ask": ask, "md": note(r.os) + detail(r, near)["md"]}
 
 

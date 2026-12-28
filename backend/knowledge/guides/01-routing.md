@@ -196,6 +196,13 @@ BGP 는 회사나 통신사처럼 서로 다른 조직(AS)이 경로를 주고�
 3. 가진 경로를 한 번 모두 보내고, 그 뒤에는 바뀐 것만 UPDATE 로 보냅니다.
 4. 경로마다 속성을 비교해 하나를 고르고, 고른 것만 라우팅 표에 넣고 이웃에게 알립니다.
 5. KEEPALIVE 로 살아 있는지 확인합니다(60초마다, 180초 동안 없으면 끊음).
+= 이웃 상태
+Idle, Connect, OpenSent, OpenConfirm, Established 순서로 넘어갑니다.
+- Idle: 시작 전이거나 상대로 가는 경로가 없는 상태
+- Connect: TCP 179 연결을 거는 중
+- Active: 연결이 안 되어 다시 거는 중. 이름과 달리 정상이 아닙니다.
+- OpenSent, OpenConfirm: AS 번호와 인증 같은 값을 맞춰 보는 중
+- Established: 맺어진 상태. 이때부터 경로를 주고받습니다.
 = eBGP 와 iBGP
 | 비교 | eBGP | iBGP |
 | 상대 | 다른 AS | 같은 AS |

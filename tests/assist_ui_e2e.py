@@ -131,6 +131,11 @@ async def main():
                 await pg.evaluate("document.querySelector('#aiB').lastElementChild.previousElementSibling.scrollIntoView()")
                 return await pg.evaluate("[...document.querySelectorAll('.ai-a')].pop().innerText")
             await pg.click("#aiNew")
+            await q("bgp가 뭐였지 근데?")
+            t = await last()
+            assert t.index("한마디로") < t.index("동작 방식") < t.index("이웃 상태") < t.index("show ip bgp summary"), t[:300]
+            await shot("asst_talk")
+            await pg.click("#aiNew")
             await q("NX-OS 명령어 알려줘")
             t = await last()
             assert "Nexus(NX-OS) 명령어" in t and await pg.locator(".ai-op button").count() >= 20, t[:200]
