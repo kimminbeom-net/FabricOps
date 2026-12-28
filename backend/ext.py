@@ -920,7 +920,7 @@ async def ssh_script(tid: str, n: dict, lines: list[str], per_line: float = 20.0
             proc.stdin.write(ln + "\n")
             out.append(await drain(0.9, per_line, wait=not ask))
             for _ in range(5 if ask else 0):           # 장비가 되묻는 말에 정해 둔 답만 함. 답이 None 이면 취소하고 멈춤
-                hit = next(((rx, a) for rx, a in ask if re.search(rx, out[-1][-300:], re.I)), None)
+                hit = next(((rx, a) for rx, a in ask if rx.search(out[-1][-300:])), None)
                 if not hit:
                     break
                 if hit[1] is None:
@@ -1024,7 +1024,7 @@ async def chg_action(cid: str, action: str, req: Request):
 
 
 # ---------------------------------------------------------------- 안전 적용: 내 접속이 끊기면 장비가 스스로 이전 설정으로 돌아감
-RELOAD_ASK = [(r"save\?\s*\[yes/no\]", None), (r"\[confirm\]\s*$|proceed with reload", "")]
+RELOAD_ASK = [(re.compile(r"save\?\s*\[yes/no\]", re.I), None), (re.compile(r"\[confirm\]\s*$|proceed with reload", re.I), "")]
 
 
 async def safe_arm(tid: str, n: dict, f: str, mins: int) -> str:

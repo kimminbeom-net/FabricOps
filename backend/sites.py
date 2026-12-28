@@ -154,6 +154,8 @@ LEGACY = {"kex_algs": "+diffie-hellman-group-exchange-sha1,diffie-hellman-group1
           "mac_algs": "+hmac-sha1,hmac-sha1-96,hmac-md5",
           "server_host_key_algs": "+ssh-rsa,ssh-dss",
           "signature_algs": "+ssh-rsa,ssh-dss"}
+# asyncssh 2.25 부터 ssh-rsa(SHA-1) 서명이 기본에서 빠짐. 그 방식만 되는 스위치가 아직 많아 맨 뒤 순위로 남겨 둠. 새 방식이 되는 장비는 새 방식을 씀
+COMMON = {"server_host_key_algs": "+ssh-rsa", "signature_algs": "+ssh-rsa"}
 
 
 class HostKeyError(Exception):
@@ -238,8 +240,7 @@ async def ssh_connect(host, port, username, password, cred, tid: str = "", legac
         gate(tid)
     port, box = int(port), {"err": None}
     kw = {"client_keys": [cred["key_file"]] if cred.get("key_file") else None, "agent_path": None, "config": None, "x509_trusted_certs": None}
-    if legacy:
-        kw.update(LEGACY)
+    kw.update(LEGACY if legacy else COMMON)
     if A.SSH_KNOWN_HOSTS:
         kw["known_hosts"] = A.SSH_KNOWN_HOSTS
     else:

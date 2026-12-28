@@ -81,7 +81,11 @@ KEEP = "60m"      # 마지막 질문 뒤 이만큼은 모델을 메모리에 둠
 
 
 class ModelError(Exception):
-    pass
+    """화면에 그대로 보여 줄 말만 담음. 안쪽 오류 내용은 넣지 않음"""
+
+    def __init__(self, msg: str):
+        super().__init__(msg)
+        self.msg = msg
 
 
 def _target(c: dict) -> tuple[str, dict]:
@@ -452,7 +456,7 @@ PAST = re.compile(r"지난|예전|전에|과거|그때|저번|이력|사례|고�
 async def gather(q: str, tid: str, prev: str = "", sc=None, near: dict | None = None) -> tuple[list[dict], list[tuple[str, str]]]:
     terms = K.terms_in(q)
     lv = live(tid, q, str((sc or {}).get("sel") or "") if isinstance(sc, dict) else "") if tid else []      # 상태 · 로그는 계속 바뀌는 메모리라 이벤트 루프에서 읽고, 오래 걸리는 기록 검색만 스레드로
-    follow = prev and (re.match(r"\s*(그럼|그러면|그거|그건|그게|이거|이건|방금|아까|왜\b)", q) or (len(q) < 18 and not terms and not re.search(r"[A-Za-z0-9]", q)))
+    follow = prev and (re.match(r"그럼|그러면|그거|그건|그게|이거|이건|방금|아까|왜\b", q.lstrip()) or (len(q) < 18 and not terms and not re.search(r"[A-Za-z0-9]", q)))
     sq = prev + " " + q if follow else q      # "그럼 확인 명령은?" 처럼 이어 묻는 말은 앞 질문과 함께 찾음
     hint = ""
     if tid:
@@ -558,7 +562,7 @@ def prompt(q: str, src: list[dict], terms: list, hist: list[dict], room: int, lo
 
 
 # ================================================================ 모델 없이 바로 답하기
-FOLLOW = re.compile(r"\s*(그럼|그러면|그거|그건|그게|이거|이건|방금|아까|왜\b|위에|위의|앞에|다시)")
+FOLLOW = re.compile(r"그럼|그러면|그거|그건|그게|이거|이건|방금|아까|왜\b|위에|위의|앞에|다시")
 OURS = re.compile(r"우리|저희|내\s|지난|예전|저번|이력|방금|지금|오늘|어제")
 
 
@@ -698,7 +702,7 @@ async def api_chat(req: Request):
                     return
             sem = await SM.query(c, q)
             src, terms = await gather(q, tid, prev[:300], sc, sem)
-            follow = bool(prev) and not K.sides(q) and bool(FOLLOW.match(q) or (len(q) < 18 and not terms and not re.search(r"[A-Za-z0-9]", q)))
+            follow = bool(prev) and not K.sides(q) and bool(FOLLOW.match(q.lstrip()) or (len(q) < 18 and not terms and not re.search(r"[A-Za-z0-9]", q)))
             cards = await run_in_threadpool(lambda: K.IDX.search(prev[:300] + " " + q if follow else q, 9, kinds={"base"}, extra=" ".join(b for _, b in terms), loose=True, near=sem))
             if two := await run_in_threadpool(both, q, cards):
                 duo, cards = True, two + [x for x in cards if x["id"] not in {y["id"] for y in two}]
@@ -791,10 +795,10 @@ async def api_chat(req: Request):
                 for x in book():
                     yield x
             elif not ans and cards and cards[0]["cover"] >= 0.15 and not SCREEN.search(q) and not any(x["kind"] == "live" for x in src):      # 모델 서버가 죽어도 지식 카드로는 답함
-                for x in card(str(e), not (duo or sure(cards, q))):
+                for x in card(e.msg, not (duo or sure(cards, q))):
                     yield x
             else:
-                yield _line({"type": "err", "msg": str(e)})
+                yield _line({"type": "err", "msg": e.msg})
         except Exception as e:
             print("assist chat", type(e).__name__, A.redact(str(e))[:300])
             yield _line({"type": "err", "msg": "답을 만드는 중 오류가 났습니다. 서버 로그를 확인하세요"})
@@ -872,7 +876,7 @@ async def api_speed(req: Request):
         r = await _plain(c, {"messages": [{"role": "user", "content": tx + "\n위 내용을 한국어로 요약하세요."}], "options": {**op, "num_predict": 90}}, 600)
         ps = await loaded(c) or {"size": 0, "vram": 0}
     except ModelError as e:
-        raise HTTPException(409, str(e))
+        raise HTTPException(409, e.msg)
     finally:
         GATE.leave(tk)
     rd = (r.get("prompt_eval_count") or 0) / max(0.001, (r.get("prompt_eval_duration") or 0) / 1e9)
@@ -963,7 +967,7 @@ async def api_test(req: Request):
         i = await server_info(c, True)
         return {"ok": True, "kind": i["kind"], "version": i["version"], "models": i["models"]}
     except ModelError as e:
-        return {"ok": False, "why": str(e), "models": []}
+        return {"ok": False, "why": e.msg, "models": []}
 
 
 @router.get("/api/assist/docs")
@@ -1237,7 +1241,7 @@ async def _eval(job: dict, qs: list[dict]):
                 job["done"] += 1
         job["state"] = "done"
     except ModelError as e:
-        job["state"], job["why"] = "error", str(e)
+        job["state"], job["why"] = "error", e.msg
     except Exception as e:
         print("assist eval", type(e).__name__, A.redact(str(e))[:300])
         job["state"], job["why"] = "error", f"시험 중 오류 ({type(e).__name__})"
@@ -1275,7 +1279,7 @@ async def api_eval(req: Request):
     try:
         await _check_model(c)
     except ModelError as e:
-        raise HTTPException(409, str(e))
+        raise HTTPException(409, e.msg)
     n = b.get("n") if isinstance(b.get("n"), int) and not isinstance(b.get("n"), bool) else 12
     qs = _pick(max(3, min(200, n)))
     modes = ["base", "kb"] if b.get("compare", True) else ["kb"]

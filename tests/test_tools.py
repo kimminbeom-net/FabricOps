@@ -280,6 +280,14 @@ async def main():
             ok("틀린 비밀번호 거절", False)
         except asyncssh.PermissionDenied:
             ok("틀린 비밀번호 거절", True)
+        old = {**K, "server_host_key_algs": ["ssh-rsa"], "signature_algs": ["ssh-rsa"], "kex_algs": ["diffie-hellman-group14-sha1"], "encryption_algs": ["aes128-cbc"]}
+        try:
+            async with asyncssh.connect(username=r["user"], password=r["pw"], **old) as con:
+                await asyncssh.scp((con, "/c2960x.bin"), data + "/got_old.bin")
+            why = ""
+        except (asyncssh.Error, OSError) as e:
+            why = str(e)
+        ok("SCP: ssh-rsa 서명만 되는 옛 스위치도 받아 감", not why, why)
         con = await asyncssh.connect(username=r["user"], password=r["pw"], **K)
         await c.post("/api/files/serve", json={"kind": "scp", "on": False})
         try:

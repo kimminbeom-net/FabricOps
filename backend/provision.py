@@ -24,7 +24,7 @@ STD = {"domain": "", "ntp": [], "syslog": [], "dns": [], "mgmt_nets": [], "user"
 NAME = re.compile(r"^[A-Za-z][A-Za-z0-9\-]{0,62}$")
 WORD = re.compile(r"^[A-Za-z0-9_.\-]{1,32}$")
 TXT = re.compile(r"^[ -~]{0,200}$")                    # 배너 · 설명: 장비가 깨뜨리지 않는 글자(영문 · 숫자 · 기호)만
-PORT = re.compile(r"^([A-Za-z][A-Za-z\-]*?)?\s*-?((?:\d+/)*)(\d+)(?:\s*-\s*(?:[A-Za-z][A-Za-z\-]*?)?\s*-?((?:\d+/)*)(\d+))?$")
+PORT = re.compile(r"^([A-Za-z]+(?:-[A-Za-z]+)*)? ?-?((?:\d+/)*)(\d+)(?: ?- ?(?:[A-Za-z]+(?:-[A-Za-z]+)*)? ?-?((?:\d+/)*)(\d+))?$")
 
 
 class Bad(HTTPException):
@@ -121,10 +121,10 @@ def ports(s: str, o: str, what: str) -> list[tuple[str, int, int]]:
     """'Gi1/0/1-24, Te1/1/1' → [(이름 앞부분, 처음, 끝)]"""
     out = []
     for p in str(s or "").split(","):
-        p = p.strip()
+        p = " ".join(p.split())
         if not p:
             continue
-        m = PORT.match(p)
+        m = PORT.match(p) if len(p) <= 80 else None
         if not m:
             raise Bad(f"{what}: 포트 이름을 확인하세요 ({p[:40]})")
         pre, path, a, path2, b = m[1] or "", m[2], int(m[3]), m[4], int(m[5]) if m[5] else int(m[3])

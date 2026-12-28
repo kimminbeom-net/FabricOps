@@ -662,7 +662,7 @@ def answer(q: str, hint: str = "") -> dict | None:
     if SAMPLE.search(q) or (SYM.search(rest) and not re.search(r"(?:에러|오류|드롭|막[힌혀히혔]|죽은|꺼진|꺼졌|느린|많이|장애|알람)\S*\s*(?:\S+\s*){0,3}(?:확인|보|찾|조회|명령)", q)):
         return None
     many = len(os_) > 1 or bool(_EACH.search(q))
-    r3 = _EACH.sub(" ", K.DIFF.sub(" ", rest) if many else rest)
+    r3 = _EACH.sub(" ", K.DIFF.sub(" ", K.flat(rest)) if many else rest)
     r3 = re.sub(r"(?<![가-힣A-Za-z])(?:에서는|에서|에선|으로|로|랑|이랑|하고|와|과|의|에|용)(?=\s|$)", " ", r3)      # 장비 이름을 뺀 자리에 남은 조사
     subj = _want(r3)
     if subj and set(subj) <= {"show", "display", "debug", "config"}:

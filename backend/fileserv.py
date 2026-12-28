@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import hmac
+import inspect
 import ipaddress
 import os
 import re
@@ -27,6 +28,8 @@ import sites as F
 
 router = APIRouter()
 DIR = A.DATA / "files"
+# 옛 스위치는 ssh-rsa(SHA-1) 서명만 알아들음. asyncssh 2.25 부터 기본에서 빠져서 따로 적음 (2.24 에는 이 옵션이 없고 원래 켜져 있음)
+OLD_SIGN = {"server_host_key_algs": ["rsa-sha2-256", "rsa-sha2-512", "ssh-rsa"]} if "server_host_key_algs" in inspect.signature(asyncssh.SSHServerConnectionOptions.prepare).parameters else {}
 DIR.mkdir(parents=True, exist_ok=True)
 NAME_RX = re.compile(r"^[A-Za-z0-9_\-+][A-Za-z0-9._\-+() ]{0,126}$")
 MAX_FILE = int(os.getenv("FILES_MAX_MB", "4096")) * 1024 * 1024
@@ -421,7 +424,7 @@ async def files_serve(req: Request):
         key, err = await _hostkey(), None
         for port in [int(x) for x in os.getenv("SCP_PORT", "22,2222").split(",")]:
             try:
-                st["srv"] = await asyncssh.create_server(scp_factory(st), st["bind"], port, server_host_keys=[key], sftp_factory=sftp_factory(st), allow_scp=True, process_factory=None,
+                st["srv"] = await asyncssh.create_server(scp_factory(st), st["bind"], port, server_host_keys=[key], **OLD_SIGN, sftp_factory=sftp_factory(st), allow_scp=True, process_factory=None,
                                                          kex_algs="+diffie-hellman-group14-sha1,diffie-hellman-group-exchange-sha1", encryption_algs="+aes128-cbc,aes256-cbc",
                                                          agent_forwarding=False, line_editor=False, login_timeout=30, keepalive_interval=30)
                 st["port"] = port

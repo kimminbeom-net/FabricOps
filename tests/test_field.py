@@ -91,6 +91,11 @@ async def main():
     ok("기본은 약한 방식으로 접속하지 않고 이유를 알려 줌", e is not None and "구형 SSH 허용" in str(e.detail), e)
     ok("허용하면 접속됨", await fails(A.ssh_connect("127.0.0.1", 22950, D.USER, D.PW, c, tid="old", legacy=True)) is None)
     s.close(); await s.wait_closed()
+    # ssh-rsa(SHA-1) 서명만 되는 스위치. asyncssh 2.25 부터 기본에서 빠져 앱이 따로 켜 둠
+    s = await D.start_ssh("구형", 22951, k1, server_host_key_algs=["ssh-rsa"], signature_algs=["ssh-rsa"], kex_algs=["diffie-hellman-group14-sha1"], encryption_algs=["aes256-ctr"], mac_algs=["hmac-sha1"])
+    topo("rsa1", 22951)
+    ok("ssh-rsa 서명만 되는 스위치도 전처럼 바로 접속됨", (e := await fails(A.ssh_connect("127.0.0.1", 22951, D.USER, D.PW, c, tid="rsa1"))) is None, e)
+    s.close(); await s.wait_closed()
 
     print("== 3. 계정: 고객사마다 따로")
     topo("siteB")
