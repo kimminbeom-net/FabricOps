@@ -1,0 +1,29 @@
+% nsx | VMware NSX | nsx, nsx-t, 엔에스엑스, nsx edge, nsx manager
+# mgr | 매니저와 호스트 | 매니저 클러스터 상태 컨트롤러 연결 터널
+get cluster status :: 매니저 클러스터 상태 @ha.show
+get services :: 매니저 서비스 상태 @svc.status
+get managers :: 붙은 매니저(호스트, 엣지)
+get controllers :: 붙은 컨트롤러(호스트, 엣지)
+get version :: 버전 @sys.version
+get logical-switches :: 세그먼트와 VNI @vxlan.vni
+get log-file syslog follow :: 로그 실시간 @log.live
+get support-bundle file nsx.tgz :: 기술 지원 자료 @sys.tech
+get certificate api thumbprint :: 매니저 인증서 지문
+restart service http :: 매니저 웹 다시 시작 @svc.restart
+nsxcli -c get logical-switches :: ESXi 셸에서 NSX 명령 실행
+nsxdp-cli vswitch instance list :: ESXi 의 NSX 스위치와 포트
+vsipioctl getrules -f nic-1234-eth0-vmware-sfw.2 :: 가상 머신에 걸린 분산 방화벽 규칙 @acl.show
+summarize-dvfilter | grep -A3 SRV-WEB01 :: 가상 머신의 필터 이름 찾기
+# edge | 엣지 | 라우터 bgp 경로 이중화 방화벽 로드밸런서 캡처
+get logical-routers :: 엣지의 라우터와 VRF 번호 @vrf.show
+vrf 1 :: 라우터 하나로 들어가기. 이후 명령이 그 라우터 기준
+get bgp neighbor summary :: BGP 이웃(vrf 안) @bgp.sum
+get route :: 라우팅 표(vrf 안) @route.show
+get interfaces :: 인터페이스와 IP(vrf 안) @if.ipbrief
+get high-availability status :: 엣지 이중화 상태(vrf 안)
+get edge-cluster status :: 엣지 클러스터 상태
+get tunnel-ports :: 오버레이 터널 상태 @vxlan.peer
+get firewall interfaces :: 방화벽이 걸린 인터페이스
+get load-balancer :: 로드밸런서 목록 @lb.vs
+start capture interface fp-eth0 direction dual expression host 10.10.30.10 :: 패킷 캡처 @cap.start
+set maintenance-mode enabled :: !엣지를 점검 모드로 @sys.maint

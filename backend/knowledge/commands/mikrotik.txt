@@ -1,0 +1,34 @@
+% mikrotik | MikroTik RouterOS | mikrotik, 마이크로틱, routeros, 미크로틱
+# all | RouterOS 기본 | 인터페이스 ip 경로 방화벽 nat 백업 로그 캡처
+/export :: 설정 전체를 명령 모양으로 @sys.config
+/export file=backup :: 설정을 파일로 @sys.backup
+/system resource print :: 버전, CPU, 메모리, 켜진 시간 @sys.cpu
+/system routerboard print :: 모델과 일련번호 @sys.inv
+/system identity set name=R1 :: 장비 이름 @sys.hostname
+/interface print :: 인터페이스 상태 @if.brief
+/interface monitor-traffic ether1 :: 트래픽 실시간 @if.rate
+/interface disable ether5 :: !포트 끄기 @if.shut
+/interface enable ether5 :: 포트 켜기 @if.noshut
+/ip address print :: IP 목록 @if.ipbrief
+/ip address add address=10.10.0.1/24 interface=ether2 :: IP 넣기 @if.ip
+/ip route print :: 라우팅 표 @route.show
+/ip route add dst-address=0.0.0.0/0 gateway=203.0.113.1 :: 기본 경로 @route.default
+/ip arp print :: ARP 표 @arp.show
+/ip neighbor print :: 옆 장비 @lldp.show
+/interface bridge host print :: MAC 표 @mac.show
+/interface bridge vlan print :: VLAN @vlan.list
+/ip dhcp-server lease print :: 나눠 준 IP @dhcp.bind
+/ip firewall filter print :: 방화벽 규칙과 횟수 @acl.show
+/ip firewall nat print :: NAT 규칙 @nat.stat
+/ip firewall connection print :: 연결 목록 @fw.sess
+/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade :: 여러 명이 공인 IP 하나로 @nat.pat
+/ip firewall nat add chain=dstnat dst-port=443 protocol=tcp in-interface=ether1 action=dst-nat to-addresses=10.10.30.10 :: 포트 하나 열기 @nat.port
+/log print :: 로그 @sys.log
+/tool sniffer quick ip-address=10.10.20.15 :: 패킷 보기 @cap.start
+/tool torch ether1 :: 지금 많이 쓰는 통신 @flow.top
+/ping 10.10.30.10 :: 핑 @net.ping
+/tool traceroute 10.10.30.10 :: 경로 추적 @net.trace
+/system reboot :: !재부팅 @sys.reload
+/system reset-configuration :: !설정 초기화 @sys.factory
+/system package update check-for-updates :: 새 버전 확인
+/system backup save name=before :: 전체 백업 @cfg.save

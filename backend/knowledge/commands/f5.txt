@@ -1,0 +1,66 @@
+% f5 | F5 BIG-IP | f5, big-ip, bigip, 빅아이피, ltm, tmsh, l4 스위치, l7 스위치, 로드밸런서, 로드 밸런서
+# ltm | 가상 서버와 풀 | 가상서버 virtual pool 멤버 서버 빼기 헬스 체크 상태 모니터
+tmsh :: 관리 셸로 들어가기. bash 에서는 앞에 tmsh 를 붙임
+show ltm virtual :: 가상 서버 상태와 연결 수 @lb.vs
+show ltm virtual VS_WEB :: 가상 서버 하나
+list ltm virtual VS_WEB :: 가상 서버 설정
+show ltm pool :: 풀 상태 @lb.pool
+show ltm pool POOL_WEB members :: 풀 멤버별 상태와 연결 수 @lb.member
+list ltm pool POOL_WEB :: 풀 설정
+show ltm node :: 서버(노드) 상태
+modify ltm pool POOL_WEB members modify { 10.10.30.11:443 { session user-disabled } } :: 새 연결만 막기. 있던 연결은 유지 @lb.drain
+modify ltm pool POOL_WEB members modify { 10.10.30.11:443 { state user-down } } :: !멤버를 완전히 빼기 @lb.down
+modify ltm pool POOL_WEB members modify { 10.10.30.11:443 { state user-up session user-enabled } } :: 멤버 다시 넣기 @lb.up
+create ltm pool POOL_WEB members add { 10.10.30.11:443 10.10.30.12:443 } monitor https :: 풀 만들기 @lb.newpool
+create ltm virtual VS_WEB destination 203.0.113.10:443 ip-protocol tcp pool POOL_WEB source-address-translation { type automap } :: 가상 서버 만들기 @lb.newvs
+modify ltm virtual VS_WEB disabled :: !가상 서버 끄기
+modify ltm virtual VS_WEB enabled :: 가상 서버 켜기
+list ltm monitor https :: 상태 확인 방법 목록
+show ltm persistence persist-records :: 같은 서버로 보내는 기록
+delete ltm persistence persist-records :: !고정 기록 지우기
+list ltm rule IR_REDIRECT :: iRule 내용
+show ltm profile client-ssl :: SSL 처리 통계
+list sys crypto cert :: 인증서와 만료일 @cert.show
+# conn | 연결과 문제 찾기 | 연결 세션 캡처 tcpdump 로그 트래픽 통계
+show sys connection cs-client-addr 10.10.20.15 :: 한 IP 의 연결 @fw.sessip
+show sys connection cs-server-port 443 :: 포트로 찾기 @fw.sess
+delete sys connection cs-client-addr 10.10.20.15 :: !한 IP 의 연결 끊기 @fw.sessclear
+show sys performance all-stats :: CPU, 메모리, 연결, 처리량 @sys.cpu
+show sys traffic :: 전체 트래픽 통계
+tcpdump -ni 0.0:nnn host 10.10.20.15 -s0 -w /var/tmp/cap.pcap :: 앞뒤 구간을 같이 캡처. 처리 정보까지 @cap.start
+tcpdump -ni 0.0:nnnp host 10.10.20.15 :: 짝이 되는 뒤쪽 연결까지 보기
+tail -f /var/log/ltm :: 서비스 로그 실시간(bash) @log.live
+curl -kv https://10.10.30.11/ :: 서버에 직접 접속해 보기(bash) @net.http
+show net interface :: 포트 상태 @if.brief
+show net trunk :: 묶음 상태 @lag.show
+show net arp :: ARP 표 @arp.show
+show net route :: 경로 @route.show
+list net self :: 장비가 가진 IP @if.ipbrief
+list net vlan :: VLAN 목록 @vlan.list
+bigtop :: 서버별 연결 실시간(bash)
+# sys | 시스템과 이중화 | 저장 이중화 동기화 백업 업그레이드 라이선스 버전
+save sys config :: 저장. 하지 않으면 재부팅 때 사라짐 @sys.save
+list sys global-settings :: 이름 등 기본 설정
+show sys version :: 버전 @sys.version
+show sys hardware :: 모델, 일련번호 @sys.inv
+show sys license :: 라이선스와 만료일 @lic.show
+show cm sync-status :: 이중화 설정이 같은지 @ha.sync
+show cm failover-status :: 지금 active 인지 standby 인지 @ha.show
+run cm config-sync to-group DG_HA :: !내 설정을 상대에게 보내기
+run sys failover standby :: !이 장비를 standby 로 @ha.switch
+save sys ucs before.ucs :: 전체 설정 백업 @sys.backup
+load sys ucs before.ucs :: !백업으로 되돌리기 @sys.restore
+load sys config verify :: 적용하지 않고 설정 검사 @cfg.check
+load sys config :: !저장된 설정 다시 읽기
+show sys software status :: 영역별 OS @os.show
+install sys software image BIGIP.iso volume HD1.2 :: 다른 영역에 새 OS 설치
+reboot volume HD1.2 :: !새 OS 로 재부팅 @os.install
+show sys service :: 서비스 상태 @svc.status
+restart sys service httpd :: !웹 관리 화면 재시작
+bigstart restart tmm :: !트래픽 처리부 재시작. 통신이 끊김(bash)
+qkview :: 기술 지원 자료(bash) @sys.tech
+list sys management-ip :: 관리 IP @mgmt.show
+modify sys ntp servers add { 10.10.30.5 } :: 시각 서버 @ntp.set
+ntpq -np :: 시각 상태(bash) @ntp.show
+modify sys syslog remote-servers add { LOG { host 10.10.30.20 } } :: 로그 서버 @log.host
+show auth login-failures :: 로그인 실패로 잠긴 계정

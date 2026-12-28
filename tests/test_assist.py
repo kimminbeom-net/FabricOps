@@ -154,7 +154,7 @@ try:
     F.REQS.clear()
     _, ev, ans = G(vi, "BGP 명령어 알려줘")
     d = one(ev, "done")
-    check("주제가 맞는 카드가 있으면 모델 없이 바로", d.get("direct") and not F.REQS and ans.startswith("## BGP 명령어 모음") and "`show ip bgp summary` ::" in ans and "```\nrouter bgp 65010" in ans, ans[:300])
+    check("명령어를 물으면 모델 없이 사전으로 바로", d.get("direct") and not F.REQS and ans.startswith("## BGP 명령어: Cisco IOS-XE") and "`show ip bgp summary` ::" in ans and "#### 설정" in ans and d.get("opts"), ans[:300])
     check("비슷한 카드를 함께 보냄", len(one(ev, "src")["src"]) >= 3 and all(x.get("md") for x in one(ev, "src")["src"] if x["kind"] == "base"))
     chat(vi, "BGP 명령어 알려줘")
     check("AI 에게 풀어 달라고 하면 모델이 답함", len(F.REQS) == 1)
@@ -174,6 +174,25 @@ try:
     check("확실하지 않으면 모델에게 번호만 고르게 함", "pick" in T and one(ev, "done").get("direct") and ans.startswith("## " + lst[1][1]), (T, ans[:80], lst[:3]))
     check("고른 것이 없거나 없는 번호면 모델이 직접 답함", ans0 == ans9 == "모델 답" and not one(ev0, "done").get("direct") and one(ev0, "src"), (ans0, ans9))
     check("고르기 요청도 문맥 길이가 같음 (모델을 다시 불러오지 않게)", {b["options"]["num_ctx"] for b in F.REQS} == {4096})
+    F.REQS.clear()
+    _, ev, ans = G(vi, "show vpc brief 가 뭐야")
+    _, ev2, ans2 = G(vi, "그럼 화웨이는?", hist=[{"role": "user", "content": "show vpc brief 가 뭐야"}, {"role": "assistant", "content": ans}])
+    check("명령의 뜻, 영향, 다른 장비 명령을 바로 답하고 이어 물으면 바꿔 줌", not F.REQS and "**하는 일:**" in ans and "**영향:**" in ans and "| Arista EOS | `show mlag` |" in ans and "display dfs-group 1 m-lag" in ans2, (ans[:200], ans2[:200]))
+    vague = "nxos 하드웨어 tcam 얼마나 썼는지 명령어"
+    F.CTL["answer"] = lambda b: "2" if b["options"]["num_predict"] == 8 else "모델 답"
+    _, ev, ans = G(vi, vague)
+    F.CTL["answer"] = lambda b: "0" if b["options"]["num_predict"] == 8 else "모델 답"
+    _, ev0, ans0 = G(vi, vague)
+    F.CTL["answer"] = None
+    F.CTL["fail"] = 500
+    _, ev5, ans5 = G(vi, vague)
+    F.CTL["fail"] = 0
+    second = re.findall(r"(?m)^2\. (.+?) : ", next(b for b in F.REQS if b["options"]["num_predict"] == 8)["messages"][-1]["content"])
+    check("어느 명령인지 확실하지 않으면 모델이 후보에서 고름", "pick" in [e["type"] for e in ev] and second and f"`{second[0]}` :: " in ans and "**하는 일:**" in ans, (second, ans[:200]))
+    check("고르지 못하거나 모델이 죽으면 가까운 명령을 나란히", all("가까운 명령" in x and x.count("` :: ") >= 3 for x in (ans0, ans5)), (ans0[:200], ans5[:200]))
+    F.REQS.clear()
+    chat(vi, "넥서스 vpc 명령어", long=True)
+    check("모델이 답할 때도 사전의 명령을 근거로 줌", "show vpc role" in F.REQS[-1]["messages"][-1]["content"])
     put(model="")
     F.REQS.clear()
     _, ev, ans = G(vi, "OSPF 명령어 알려줘")
@@ -200,11 +219,11 @@ try:
     check("뜻 검색 모델에도 비밀번호는 가지 않음", "Zxcv9876" not in em and "Hidden77" not in em, "")
     n0 = len(F.EMB)
     _, ev, ans = G(vi, "BGP 명령어 알려줘")
-    check("질문할 때는 질문 하나만 계산", ans.startswith("## BGP 명령어 모음") and len(F.EMB) == n0 + 1)
+    check("질문할 때는 질문 하나만 계산", ans.startswith("## BGP 명령어") and len(F.EMB) == n0 + 1)
     F.CTL["fail"] = 500
     _, ev, ans = G(vi, "BGP 명령어 알려줘")
     F.CTL["fail"] = 0
-    check("뜻 검색 모델이 죽어도 낱말로 찾음", ans.startswith("## BGP 명령어 모음"))
+    check("뜻 검색 모델이 죽어도 낱말로 찾음", ans.startswith("## BGP 명령어"))
     put(embed="")
 
     print("-- 문서 · 용어")
@@ -472,7 +491,7 @@ print('OUT', t1, t3, len(D), self_ok, S.score(no,'자료에서 찾지 못했습�
     code = """
 import app, kb as K, library as LB, re
 ids={x['id'][5:]:x for x in K._base()}
-bad=[i for i,x in ids.items() if not 40<len(x['text'])<1400]
+bad=[i for i,x in ids.items() if not 40<len(x['text'])<(3200 if x.get('sec') else 1400)]
 raw=[l for f in (K.KDIR/'topics').glob('*.md') for l in f.read_text(encoding='utf-8').splitlines() if l.startswith('## ')]
 dup=len(raw)-len({l.split('|')[0] for l in raw}); noref=[l for l in raw if l.split('|')[-1].strip() and not ids[l[3:].split('|')[0].strip()]['ref']]
 D={d['id']:d for d in K.manifest()}; over=[l for l in raw for m in [re.search(r'\\| (\\S+):(\\d+)(?:-(\\d+))?$',l)] if m and int(m[3] or m[2])>D[m[1]]['pages']]
@@ -489,7 +508,7 @@ def run(f):
         if S.sure(r,q): d+=1; ok+=i[0] in w
     return n,a,b,k,d,ok
 ex=K._examples(); exq={re.sub(r'\\s','',q.lower()) for q,_ in ex}
-print('EX', len(ex), all(set(I)<=set(ids) for _,I in ex), len({i for i in ids if i[:2]!='v-'}-{i for _,I in ex for i in I}), sum(re.sub(r'\\s','',q.lower()) in exq for q,_ in load('ask_unseen3.txt')))
+print('EX', len(ex), all(set(I)<=set(ids) for _,I in ex), len({i for i,x in ids.items() if i[:2]!='v-' and not x.get('sec')}-{i for _,I in ex for i in I}), sum(re.sub(r'\\s','',q.lower()) in exq for q,_ in load('ask_unseen3.txt')))
 n,a,b,k,d,ok=run('ask_topics.txt'); print('ALL', *(run('ask_topics2.txt')), *(run('ask_unseen.txt')))
 print('NEW', *run('ask_unseen3.txt'))
 def ans(q):      # 실제 채팅이 바로 보여 줄 카드
@@ -501,6 +520,20 @@ for x in V:      # 비교 카드마다 두 이름으로 네 가지 말투
     c1,c2=[s.split(',')[0].strip() for s in x['keys'].split(' / ')[:2]]
     far+=[(q,ans(q)) for q in (f'{c1}랑 {c2} 차이',f'{c2} vs {c1}',f'{c1}하고 {c2} 뭐가 달라?',f'{c2} 와 {c1} 비교해줘') if ans(q)!=x['id'][5:]]
 print('CMP', len(V), len(no), len(far), len(load('ask_compare.txt'))); print('CMPX', no, far[:12])
+G=[x for x in ids.values() if x.get('sec')]; deep=[x for x in G if x['id'][5:8]=='gd-']; lost=[i for x in G for i in [*x['more'],x['conf'],x['cmd']] if i and i not in ids]
+thin=[x['id'] for x in deep if len(x['sec'])<4 or x['sec'][0][0]!='한마디로']
+tab=[x['id'] for x in G for t in re.findall(r'(?m)(?:^\\|.*\\n?)+',x['text']) if len({l.count('|') for l in t.strip().split('\\n')})>1]
+miss=[]
+for x in G:      # 첫 이름으로 네 가지 말투
+    nm=x['keys'].split(',')[0].strip()
+    for q in (f'{nm}가 뭐야',f'{nm}에 대해 자세히 설명해줘',f'{nm} 개념 정리해줘',nm):
+        r=K.IDX.search(q,3,kinds={'base'},loose=True)
+        if not r or not r[0]['gd'] or r[0]['id']!=x['id']: miss.append((q,x['id'],r and r[0]['id']))
+one=lambda q: (lambda r: (r[0]['id'][5:], K.md(r[0]).split('\\n')[0]) if r and r[0]['gd'] else '-')(K.IDX.search(q,3,kinds={'base'},loose=True))
+wrong=[(q,one(q),w) for q,w in load('ask_guide.txt') if (one(q) if w==['-'] else one(q)[0])!=w[0]]
+part=[one(q)[1] for q in ('OSPF 동작 원리','OSPF 특징','VLAN 왜 써','BGP 문제','OSPF 정의 특징 동작')]
+print('GUIDE', len(deep), len(G)-len(deep), len(lost), len(thin), len(tab), len(miss), len(wrong), part==['#### 동작 방식','#### 특징','#### 왜 쓰나','#### 자주 나는 문제','#### 한마디로'])
+print('GUIDEX', lost[:5], thin, tab, miss[:8], wrong, part)
 K.IDX.ex,K.IDX.inv=[],{}
 print('BARE', *run('ask_topics.txt'), *run('ask_topics2.txt'))
 f=LB.pages_find('ASA 원격 접속 VPN split tunnel 설정'); g=LB.pages_find('FTD 패킷 캡처')
@@ -521,11 +554,12 @@ print('PG', bool(f) and f[0]['doc']=='asa-922-vpn-config' and 1<=f[0]['page']<=D
     check("공식 문서 목록은 여러 명이 동시에 불러도 54개, 받은 파일 이름으로도 알아봄", "MAN True True" in r2.stdout, r2.stdout[-300:])
     check("지식 카드 1,000장 이상, 겹침 없고 길이가 알맞음", v[0] >= 1000 and v[1] == v[2] == 0, tp or r2.stderr[-600:])
     check("출처의 문서와 쪽 번호가 실제 범위 안", bool(tp) and v[3] == v[4] == 0, tp)
-    g = {x.split()[0]: x.split()[1:] for x in r2.stdout.splitlines() if x.split() and x.split()[0] in ("EX", "ALL", "NEW", "BARE", "CMP")}
+    g = {x.split()[0]: x.split()[1:] for x in r2.stdout.splitlines() if x.split() and x.split()[0] in ("EX", "ALL", "NEW", "BARE", "CMP", "GUIDE")}
     for x in g.items():
         print("   ", x)
     m = {t: [int(y) for y in z if y.isdigit()] for t, z in g.items()}
     check("질문 예시 3,000개 이상, 없는 카드를 가리키지 않음, 시험용 질문은 예시에 없음", m["EX"][0] >= 3000 and g["EX"][1] == "True" and m["EX"][1] <= 1 and m["EX"][2] == 0, g["EX"])
+    check("기술 설명서 140편 · 용어 160개 이상: 항목과 표가 온전하고, 이름을 네 가지 말투로 물으면 모두 바로 나오고, 한 부분만 물으면 그 항목이 맨 앞", int(g["GUIDE"][0]) >= 140 and int(g["GUIDE"][1]) >= 160 and g["GUIDE"][2:7] == ["0"] * 5 and g["GUIDE"][7] == "True", next((x for x in r2.stdout.splitlines() if x.startswith("GUIDEX")), r2.stderr[-500:]))
     check("비교 카드 180장 이상, 두 이름을 네 가지 말투로 물으면 모두 바로 나오고 비교가 아닌 질문에는 안 나옴", m["CMP"][0] >= 180 and m["CMP"][1] == m["CMP"][2] == 0, next((x for x in r2.stdout.splitlines() if x.startswith("CMPX")), r2.stderr[-500:]))
     check("아는 질문 836개는 98% 이상 첫째로, 바로 답한 것은 99% 이상 맞음", v[6] >= 0.98 * v[5] and all(m["ALL"][i + 1] >= 0.98 * m["ALL"][i] and m["ALL"][i + 5] >= 0.99 * m["ALL"][i + 4] for i in (0, 6)), (tp, g["ALL"]))
     check("질문 예시를 빼고 낱말만으로도 90% 이상 첫째", all(m["BARE"][i + 1] >= 0.9 * m["BARE"][i] for i in (0, 6)), g["BARE"])

@@ -1,0 +1,87 @@
+% srx | Juniper SRX | srx, 주니퍼 방화벽, juniper 방화벽, vsrx, 주니퍼 srx
+# policy | 정책과 존 | 보안 정책 존 규칙 허용 차단 정책 확인 zone
+show security zones :: 존과 인터페이스 @fw.zone
+show security policies :: 정책 목록 @acl.show
+show security policies hit-count :: 정책별 맞은 횟수
+show security policies from-zone trust to-zone untrust :: 두 존 사이 정책
+show security match-policies from-zone trust to-zone untrust source-ip 10.10.20.15 destination-ip 8.8.8.8 source-port 12345 destination-port 443 protocol tcp :: 어떤 정책에 맞는지 시험 @fw.trace
+{c} set security zones security-zone trust interfaces ge-0/0/1.0 :: 인터페이스를 존에 넣기
+{c} set security zones security-zone trust host-inbound-traffic system-services ssh :: !이 존에서 장비로 SSH 허용 @mgmt.acl
+{c} set security address-book global address WEB01 10.10.30.10/32 :: 주소 이름 붙이기 @fw.obj
+{c} set security policies from-zone trust to-zone untrust policy OUT match source-address any destination-address any application any :: 정책 조건
+{c} set security policies from-zone trust to-zone untrust policy OUT then permit :: 정책 허용 @acl.permit
+{c} set security policies from-zone trust to-zone untrust policy OUT then log session-close :: 끝날 때 기록
+{c} set security policies from-zone untrust to-zone dmz policy BLK then deny :: 정책 막기 @acl.deny
+{c} insert security policies from-zone trust to-zone untrust policy NEW before policy OUT :: 순서 바꾸기
+{c} deactivate security policies from-zone trust to-zone untrust policy OUT :: !정책 잠시 끄기
+{c} set applications application TCP8443 protocol tcp destination-port 8443 :: 포트 이름 만들기
+{c} set security policies default-policy deny-all :: 맞는 정책이 없으면 막기(기본)
+# nat | NAT | 주소 변환 소스 nat 목적지 nat 정적 프록시 arp
+show security nat source summary :: 소스 NAT 요약 @nat.stat
+show security nat source rule all :: 소스 NAT 규칙과 횟수
+show security nat destination rule all :: 목적지 NAT 규칙과 횟수
+show security nat static rule all :: 정적 NAT 규칙
+{c} set security nat source rule-set OUT from zone trust :: 소스 NAT 묶음의 출발 존
+{c} set security nat source rule-set OUT to zone untrust :: 소스 NAT 묶음의 도착 존
+{c} set security nat source rule-set OUT rule R1 match source-address 10.10.0.0/16 :: 변환할 대역
+{c} set security nat source rule-set OUT rule R1 then source-nat interface :: 나가는 인터페이스 IP 로 변환 @nat.pat
+{c} set security nat destination pool WEB01 address 10.10.30.10/32 :: 안쪽 서버 주소
+{c} set security nat destination rule-set IN rule R1 match destination-address 203.0.113.10/32 :: 공인 IP 로 온 것
+{c} set security nat destination rule-set IN rule R1 then destination-nat pool WEB01 :: 안쪽 서버로 보내기 @nat.port
+{c} set security nat static rule-set ST rule R1 then static-nat prefix 10.10.30.10/32 :: 1:1 변환 @nat.static
+{c} set security nat proxy-arp interface ge-0/0/0.0 address 203.0.113.10/32 :: 인터페이스 IP 가 아닌 공인 IP 에 답하기
+# session | 세션과 문제 찾기 | 세션 확인 끊기 추적 드롭 traceoptions
+show security flow session :: 세션 목록 @fw.sess
+show security flow session source-prefix 10.10.20.15 :: 한 IP 의 세션 @fw.sessip
+show security flow session destination-port 443 :: 포트로 찾기
+show security flow session summary :: 세션 수와 한도 @fw.sesscnt
+show security flow statistics :: 처리한 수와 버린 수 @fw.drop
+clear security flow session source-prefix 10.10.20.15 :: !한 IP 의 세션 끊기 @fw.sessclear
+show security monitoring fpc 0 :: CPU, 세션, 메모리 @sys.cpu
+show security screen statistics zone untrust :: 공격 막은 수
+{c} set security flow traceoptions file flow.log :: 패킷 처리 추적 켜기
+{c} set security flow traceoptions flag basic-datapath :: 처리 과정 기록
+{c} set security flow traceoptions packet-filter F1 source-prefix 10.10.20.15/32 :: 추적할 IP 로 좁히기
+show log flow.log | match denied :: 막힌 이유 찾기
+{c} delete security flow traceoptions :: 추적 끄기 @dbg.off
+request security datapath-debug capture start :: 데이터 경로 캡처(대형 모델) @cap.start
+show security alg status :: ALG 켜짐 여부
+{c} set security flow tcp-mss all-tcp mss 1350 :: 터널 때문에 큰 패킷이 막힐 때 MSS 줄이기 @if.mss
+# vpn | IPsec VPN | 터널 ike ipsec 상태 st0
+show security ike security-associations :: 1단계. UP 이 정상 @vpn.p1
+show security ike security-associations detail :: 1단계 상세
+show security ipsec security-associations :: 2단계 @vpn.p2
+show security ipsec statistics :: 암호화, 복호화 수
+show security ipsec inactive-tunnels :: 죽은 터널과 이유
+clear security ike security-associations 198.51.100.2 :: !1단계 다시 맺기
+clear security ipsec security-associations :: !2단계 다시 맺기 @vpn.reset
+{c} set security ike policy IKE-P pre-shared-key ascii-text <공유 키> :: 공유 키
+{c} set security ike gateway GW1 address 198.51.100.2 :: 상대 주소
+{c} set security ipsec vpn VPN1 bind-interface st0.0 :: 터널 인터페이스 붙이기
+{c} set security ipsec vpn VPN1 establish-tunnels immediately :: 통신이 없어도 바로 맺기
+{c} set security ipsec vpn VPN1 vpn-monitor :: 터널이 살아 있는지 확인
+{c} set security ike traceoptions flag all :: 협상 기록 켜기 @vpn.debug
+show log kmd :: VPN 협상 로그
+# cluster | 이중화(섀시 클러스터) | 클러스터 reth 이중화 전환 노드
+show chassis cluster status :: 두 대의 상태와 우선순위 @ha.show
+show chassis cluster interfaces :: 제어, 패브릭 링크 상태
+show chassis cluster statistics :: 신호 주고받은 수
+show chassis cluster information :: 전환 기록과 이유
+request chassis cluster failover redundancy-group 1 node 1 :: !1번 노드로 넘기기 @ha.switch
+request chassis cluster failover reset redundancy-group 1 :: 손으로 넘긴 표시 풀기
+set chassis cluster cluster-id 1 node 0 reboot :: !클러스터 켜기. 재부팅됨
+{c} set chassis cluster redundancy-group 1 node 0 priority 200 :: 우선순위
+{c} set chassis cluster redundancy-group 1 interface-monitor ge-0/0/1 weight 255 :: 이 포트가 죽으면 넘기기
+{c} set interfaces reth0 redundant-ether-options redundancy-group 1 :: 이중화 인터페이스
+request system reboot node 1 :: !한 노드만 재부팅
+# utm | 보안 기능 | ips idp utm 앱 제어 업데이트 라이선스 사용자
+show security idp status :: IPS 상태
+show security idp security-package-version :: 시그니처 버전
+request security idp security-package download :: 시그니처 받기
+request security idp security-package install :: 시그니처 설치
+show security idp counters flow :: IPS 처리 수
+show services application-identification version :: 앱 식별 버전
+show security utm status :: UTM 상태
+show security firewall-authentication users :: 인증한 사용자
+show security dynamic-vpn users :: 원격 접속 사용자 @vpn.user
+show system license :: 라이선스 @lic.show

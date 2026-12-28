@@ -1,0 +1,203 @@
+# 질문 | 답의 첫 명령에 들어 있어야 할 글자 (여러 개면 / 로 나눔). 표의 설명을 보지 않고 평소 말투로 적은 것
+시스코 스위치에서 지금 설정 보는 명령어 | show running-config
+시스코 설정 저장 명령어 | write memory / copy running-config startup-config
+시스코 포트 끄는 명령어 | shutdown
+시스코 포트 켜는 명령어 | no shutdown
+시스코 스위치 포트 상태 한눈에 보는 명령 | show interfaces status / show ip interface brief
+시스코 포트 에러 확인 명령어 | show interfaces counters errors / show interfaces
+에러로 꺼진 포트 찾는 명령어 | err-disabled
+트렁크에 vlan 추가하는 명령어 | trunk allowed vlan add
+트렁크 확인 명령어 | show interfaces trunk
+네이티브 vlan 바꾸는 명령어 | native vlan
+vlan 이름 바꾸는 명령어 | name
+vlan 만드는 명령어 | vlan 20
+음성 vlan 넣는 명령어 | voice vlan
+mac 주소로 포트 찾는 명령어 | show mac address-table address
+arp 테이블 보는 명령어 | show ip arp / show arp
+스패닝트리 루트 확인 명령어 | show spanning-tree root
+portfast 설정 명령어 | portfast
+이더채널 상태 확인 명령어 | show etherchannel summary
+옆 장비 확인하는 명령어 | show cdp neighbors / show lldp neighbors
+기본 게이트웨이 넣는 명령어 | ip route 0.0.0.0 / ip default-gateway
+정적 경로 추가 명령어 | ip route
+라우팅 테이블 보는 명령어 | show ip route
+bgp 이웃 상태 확인 명령어 | show ip bgp summary
+bgp 끊지 않고 정책 다시 적용하는 명령어 | soft
+hsrp 우선순위 바꾸는 명령어 | priority
+hsrp 상태 확인 명령어 | show standby
+acl 적용하는 명령어 | ip access-group
+acl 맞은 횟수 보는 명령어 | show access-lists / show ip access-lists
+nat 변환 목록 보는 명령어 | show ip nat translations
+dhcp 로 나눠준 ip 확인 명령어 | show ip dhcp binding
+dhcp 릴레이 설정 명령어 | helper-address
+시스코 시리얼 번호 확인 명령어 | show inventory / show version
+시스코 장비 켜진 시간 확인 명령어 | show version
+시스코 온도 확인 명령어 | show environment
+시스코 cpu 많이 쓰는 프로세스 보는 명령어 | show processes cpu
+광모듈 신호 세기 보는 명령어 | transceiver
+스위치 재부팅 예약 명령어 | reload in / reload at
+재부팅 예약 취소 명령어 | reload cancel
+장비 이름 바꾸는 명령어 | hostname
+관리자 계정 만드는 명령어 | username
+텔넷 막고 ssh 만 허용하는 명령어 | transport input ssh
+ntp 서버 설정 명령어 | ntp server
+로그 서버 설정 명령어 | logging host
+로그 보는 명령어 | show logging
+snmp 커뮤니티 설정 명령어 | snmp-server community
+화면 안 끊기게 하는 명령어 | terminal length 0
+로그 실시간으로 보는 명령어 | terminal monitor
+poe 전력 확인 명령어 | show power inline
+poe 끄는 명령어 | power inline never
+스택 상태 확인 명령어 | show switch
+스택 우선순위 바꾸는 명령어 | priority 15
+포트 설정 초기화 명령어 | default interface
+포트 미러링 설정 명령어 | monitor session
+ios 업그레이드 명령어 | install add
+설정 되돌리는 명령어 | configure replace / configure revert
+디버그 끄는 명령어 | undebug all
+포트 보안 설정 명령어 | port-security
+802.1x 인증 상태 확인 명령어 | authentication sessions / access-session
+ipsec 터널 상태 확인 명령어 | show crypto
+vrf 목록 보는 명령어 | show vrf
+넥서스 기능 켜는 명령어 | feature
+넥서스 설정 저장 명령어 | copy running-config startup-config
+넥서스 vpc 상태 확인 명령어 | show vpc
+넥서스 vpc 역할 확인 명령어 | show vpc role
+넥서스 vpc 설정 일치하는지 확인하는 명령어 | consistency-parameters
+넥서스 포트 설명 바꾸는 명령어 | description
+넥서스 포트채널 확인 명령어 | show port-channel summary
+넥서스 포트채널에 포트 넣는 명령어 | channel-group
+넥서스 mtu 바꾸는 명령어 | mtu 9216
+넥서스 체크포인트 만드는 명령어 | checkpoint
+넥서스 롤백 명령어 | rollback running-config
+넥서스 업그레이드 명령어 | install all
+넥서스 재부팅 이유 확인 명령어 | reset-reason / show version
+넥서스 vni 상태 확인 명령어 | show nve vni
+넥서스 vtep 피어 확인 명령어 | show nve peers
+넥서스 ospf 이웃 확인 명령어 | show ip ospf neighbors
+넥서스 관리 포트로 핑 보내는 명령어 | vrf management
+넥서스 cpu 확인 명령어 | show system resources / show processes cpu
+넥서스 hsrp 확인 명령어 | show hsrp
+넥서스 누가 명령 쳤는지 보는 명령어 | show accounting log
+주니퍼 설정 저장 명령어 | commit
+주니퍼 5분 뒤 자동 되돌리기 명령어 | commit confirmed
+주니퍼 바뀐 설정 비교 명령어 | show | compare / rollback compare
+주니퍼 포트 끄는 명령어 | disable
+주니퍼 포트 상태 확인 명령어 | show interfaces terse
+주니퍼 vlan 만드는 명령어 | vlan-id
+주니퍼 mac 테이블 보는 명령어 | show ethernet-switching table
+주니퍼 버추얼 섀시 상태 확인 명령어 | show virtual-chassis
+주니퍼 재부팅 명령어 | request system reboot
+주니퍼 공장 초기화 명령어 | zeroize / factory-default
+주니퍼 bgp 받은 경로 확인 명령어 | receive-protocol bgp
+주니퍼 set 형식으로 설정 보는 명령어 | display set
+srx 세션 확인 명령어 | show security flow session
+srx 정책 확인 명령어 | show security policies
+srx 클러스터 상태 명령어 | show chassis cluster status
+아리스타 mlag 상태 확인 명령어 | show mlag
+아리스타 포트 상태 확인 명령어 | show interfaces status
+아리스타 저장 명령어 | write memory
+아루바 cx vlan 만드는 명령어 | vlan 20
+아루바 cx vsx 상태 확인 명령어 | show vsx
+아루바 cx 되돌리기 명령어 | checkpoint rollback
+aos-s 트렁크 태그 넣는 명령어 | tagged
+aos-s 포트 이름 넣는 명령어 | name
+화웨이 저장 명령어 | save
+화웨이 포트 상태 확인 명령어 | display interface brief
+화웨이 트렁크에 vlan 추가 명령어 | port trunk allow-pass vlan
+화웨이 라우팅 테이블 확인 명령어 | display ip routing-table
+화웨이 스택 확인 명령어 | display stack
+h3c irf 확인 명령어 | display irf
+h3c 포트 켜는 명령어 | undo shutdown
+익스트림 vlan 만드는 명령어 | create vlan
+익스트림 포트 끄는 명령어 | disable ports
+익스트림 저장 명령어 | save configuration
+포티게이트 세션 확인 명령어 | session list / session filter
+포티게이트 세션 끊는 명령어 | session clear
+포티게이트 패킷 캡처 명령어 | sniffer packet
+포티게이트 라우팅 테이블 보는 명령어 | routing-table
+포티게이트 이중화 상태 확인 명령어 | ha status
+포티게이트 vpn 터널 상태 명령어 | tunnel
+포티게이트 cpu 확인 명령어 | performance status / sys top
+포티게이트 공장 초기화 명령어 | factoryreset
+포티게이트 어떤 정책에 걸리는지 확인하는 명령어 | iprope lookup
+팔로알토 커밋 명령어 | commit
+팔로알토 세션 끊는 명령어 | clear session
+팔로알토 어떤 정책에 맞는지 확인하는 명령어 | security-policy-match
+팔로알토 버린 패킷 이유 보는 명령어 | show counter global
+팔로알토 이중화 상태 확인 명령어 | high-availability
+팔로알토 재부팅 명령어 | request restart system
+asa 패킷 트레이서 명령어 | packet-tracer
+asa 연결 수 확인 명령어 | show conn count
+asa 이중화 상태 확인 명령어 | show failover
+asa 원격 접속 사용자 끊는 명령어 | logoff
+asa 막힌 패킷 이유 보는 명령어 | asp drop
+ftd 어떤 규칙에 걸리는지 보는 명령어 | firewall-engine-debug
+체크포인트 이중화 상태 확인 명령어 | cphaprob state
+체크포인트 막힌 패킷 보는 명령어 | zdebug
+9800 ap 목록 보는 명령어 | show ap summary
+9800 접속한 단말 보는 명령어 | show wireless client summary
+9800 ap 재부팅 명령어 | reset
+aci 단말 위치 찾는 명령어 | show endpoints / show endpoint
+aci 스위치 등록 상태 확인 명령어 | fnvread / fabric membership
+sd-wan 제어 연결 확인 명령어 | control connections
+sd-wan bfd 확인 명령어 | bfd sessions
+ise 서비스 상태 확인 명령어 | show application status ise
+브로케이드 조닝 확인 명령어 | cfgshow / cfgactvshow
+브로케이드 조닝 적용 명령어 | cfgenable
+브로케이드 포트 에러 확인 명령어 | porterrshow
+mds 로그인한 서버 확인 명령어 | flogi
+mds 조닝 적용 명령어 | zoneset activate
+f5 풀 멤버 상태 확인 명령어 | show ltm pool
+f5 멤버 빼는 명령어 | user-down / user-disabled
+f5 저장 명령어 | save sys config
+리눅스 ip 확인 명령어 | ip -br a / ip a / hostname -I
+리눅스 열린 포트 확인 명령어 | ss -tlnp
+리눅스 서비스 재시작 명령어 | systemctl restart
+리눅스 디스크 용량 확인 명령어 | df -h
+리눅스 메모리 확인 명령어 | free -h
+리눅스 폴더별 크기 보는 명령어 | du -sh
+리눅스 방화벽 포트 여는 명령어 | --add-port / ufw allow / iptables
+리눅스 고정 ip 설정 명령어 | nmcli
+리눅스 dns 조회 명령어 | dig / nslookup
+리눅스 패킷 캡처 명령어 | tcpdump
+리눅스 시간대 바꾸는 명령어 | set-timezone
+리눅스 lvm 늘리는 명령어 | lvextend
+윈도우 ip 확인 명령어 | ipconfig
+윈도우 dns 캐시 지우는 명령어 | flushdns
+윈도우 포트 열렸는지 확인하는 명령어 | Test-NetConnection
+윈도우 정적 경로 추가 명령어 | route -p add
+윈도우 서비스 재시작 명령어 | Restart-Service
+윈도우 그룹 정책 다시 받는 명령어 | gpupdate
+윈도우 계정 잠금 푸는 명령어 | Unlock-ADAccount
+윈도우 ad 복제 상태 확인 명령어 | repadmin
+esxi 가상머신 목록 보는 명령어 | getallvms
+esxi 가상머신 강제 종료 명령어 | vm process kill / power.off
+esxi 유지보수 모드 명령어 | maintenanceMode
+esxi 물리 랜카드 상태 확인 명령어 | network nic list
+esxi 점보 프레임 확인 명령어 | vmkping
+도커 컨테이너 로그 보는 명령어 | docker logs
+도커 컨테이너 안으로 들어가는 명령어 | docker exec
+도커 안 쓰는 이미지 지우는 명령어 | prune
+쿠버네티스 파드 목록 보는 명령어 | kubectl get pods
+쿠버네티스 파드 로그 보는 명령어 | kubectl logs
+쿠버네티스 배포 되돌리는 명령어 | rollout undo
+쿠버네티스 노드 비우는 명령어 | drain
+idrac 재시작 명령어 | racreset
+ipmi 로 서버 전원 켜는 명령어 | power on
+넷앱 볼륨 늘리는 명령어 | volume size
+넷앱 이중화 상태 확인 명령어 | failover show
+nginx 설정 검사 명령어 | nginx -t
+mysql 백업 명령어 | mysqldump
+postgresql 접속 상태 확인 명령어 | pg_stat_activity / pg_isready
+깃 마지막 커밋 취소 명령어 | git reset / git revert
+앤서블 적용 전에 확인만 하는 명령어 | --check
+nmap 으로 살아 있는 장비 찾는 명령어 | nmap -sn
+aws 보안 그룹 확인 명령어 | describe-security-groups
+프록스목스 가상머신 목록 명령어 | qm list
+mpls 라벨 표 보는 명령어 | show mpls forwarding-table
+qos 정책 적용 명령어 | service-policy
+멀티캐스트 rp 확인 명령어 | rp mapping
+netflow 많이 쓰는 ip 보는 명령어 | flow monitor
+ios-xr 설정 적용 명령어 | commit
+ios-xr 마지막 적용 되돌리기 명령어 | rollback configuration

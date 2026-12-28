@@ -1,0 +1,21 @@
+% cucm | Cisco CUCM(콜매니저) | cucm, 콜매니저, callmanager, 콜 매니저, cisco ip 전화
+# all | 서버 관리 | 서비스 상태 재시작 복제 디스크 인증서 버전
+utils service list :: 서비스 상태 @svc.status
+utils service restart Cisco CallManager :: !전화 처리 서비스 다시 시작. 전화기가 다시 등록됨 @svc.restart
+utils dbreplication runtimestate :: 서버 사이 데이터 복제 상태. 2 가 정상 @ha.sync
+utils diagnose test :: 전체 점검
+show status :: CPU, 메모리, 디스크 @sys.cpu
+show version active :: 지금 쓰는 버전 @sys.version
+show version inactive :: 예비 영역 버전 @os.show
+show network eth0 detail :: IP, DNS, 게이트웨이 @if.ipbrief
+utils network ping 10.10.30.5 :: 핑 @net.ping
+utils network capture eth0 file cap size all count 100000 :: 패킷 캡처 @cap.start
+utils ntp status :: 시각 상태 @ntp.show
+show cert list own :: 인증서 목록과 만료일 @cert.show
+utils disaster_recovery status backup :: 백업 진행
+show risdb query phone :: 등록된 전화기 목록
+file list activelog cm/trace/ccm/sdl detail :: 로그 파일 목록
+utils core active list :: 죽은 기록 @sys.core
+utils system switch-version :: !예비 영역 버전으로 바꾸고 재부팅 @os.install
+utils system restart :: !재부팅 @sys.reload
+utils system shutdown :: !끄기 @sys.off

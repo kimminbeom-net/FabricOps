@@ -1,0 +1,117 @@
+% exos | Extreme EXOS | extreme, exos, 익스트림, x440, x460, x465, x670, switch engine
+# basic | 기본 조작과 상태 | 저장 버전 로그 cpu 업그레이드 재부팅 모드 없음
+show configuration :: 지금 설정. 설정 모드가 따로 없음 @sys.config
+show configuration vlan :: 모듈 이름을 붙이면 그 부분만
+show configuration detail :: 기본값까지
+save configuration :: 저장 @sys.save
+save configuration before :: 이름을 붙여 저장 @cfg.save
+use configuration before :: !다음 부팅에 쓸 설정 고르기 @cfg.rollback
+show switch :: 이름, 모델, OS, 켜진 시간 @sys.inv
+show version :: 버전과 일련번호 @sys.version
+show version images :: 두 영역의 OS @os.show
+show cpu-monitoring :: CPU @sys.cpu
+show memory :: 메모리 @sys.mem
+show temperature :: 온도 @sys.env
+show power :: 전원
+show fans :: 팬
+show log :: 로그. 최근 것이 위 @sys.log
+show log match "link" :: 글자로 찾기 @log.filter
+clear log :: 로그 지우기 @log.clear
+disable clipaging :: 화면을 끊지 않기 @term.len
+configure snmp sysName SW-3F :: 장비 이름 @sys.hostname
+show licenses :: 라이선스 @lic.show
+show tech-support :: 기술 지원 자료 @sys.tech
+show session :: 접속한 사람 @sys.users
+download image 10.10.30.20 summitX.xos vr VR-Mgmt secondary :: 새 OS 받기 @file.get
+use image secondary :: 다음 부팅에 쓸 영역 @os.install
+reboot :: !재부팅 @sys.reload
+unconfigure switch all :: !공장 초기화 @sys.factory
+# intf | 포트와 묶음 | 포트 상태 오류 끄기 켜기 광모듈 poe lag sharing
+show ports no-refresh :: 포트 상태. no-refresh 가 없으면 화면이 계속 바뀜 @if.brief
+show ports 10 information detail :: 포트 하나 상세 @if.detail
+show ports rxerrors no-refresh :: 받은 오류 @if.err
+show ports txerrors no-refresh :: 보낸 오류
+show ports congestion no-refresh :: 버린 수
+show ports utilization :: 사용률 @if.rate
+show ports 49 transceiver information detail :: 광 신호 세기 @if.optic
+show ports description :: 포트 설명 @if.desc
+configure ports 10 display-string "3F-desk" :: 포트 이름
+configure ports 10 description-string "3F desk 12" :: 포트 설명 @if.setdesc
+disable ports 10 :: !포트 끄기 @if.shut
+enable ports 10 :: 포트 켜기 @if.noshut
+configure ports 10 auto off speed 1000 duplex full :: 속도 고정 @if.speed
+enable jumbo-frame ports all :: 큰 프레임 허용 @if.mtu
+clear counters ports 10 :: 카운터 지우기 @if.clear
+run diagnostics cable ports 10 :: 구리선 검사. 검사 동안 끊길 수 있음 @if.tdr
+show ports 10 cable diagnostics :: 구리선 검사 결과
+show inline-power info ports 10 :: PoE 전력 @poe.show
+disable inline-power ports 10 :: !PoE 끄기 @poe.off
+enable inline-power ports 10 :: PoE 켜기 @poe.on
+enable sharing 47 grouping 47-48 algorithm address-based L3 lacp :: 포트 묶기. 47 이 대표 포트 @lag.join
+disable sharing 47 :: !묶음 풀기 @lag.leave
+show ports sharing :: 묶음 상태 @lag.show
+show lacp lag 47 detail :: LACP 상태 @lag.nei
+show mlag peer :: MLAG 상대 상태 @vpc.show
+show mlag ports :: MLAG 포트 상태
+show stacking :: 스택 멤버와 역할 @stack.show
+show stacking stack-ports :: 스택 포트 @stack.port
+# l2 | VLAN, MAC, STP | vlan 태그 언태그 fdb eaps stp 루프
+show vlan :: VLAN 목록 @vlan.list
+show vlan USERS :: VLAN 하나의 포트와 태그
+create vlan USERS tag 20 :: VLAN 만들기 @vlan.create
+delete vlan USERS :: !VLAN 지우기 @vlan.delete
+configure vlan USERS add ports 1-24 untagged :: PC 포트 넣기 @vlan.access
+configure vlan USERS add ports 47 tagged :: 업링크 넣기 @trunk.add
+configure vlan USERS delete ports 47 :: !VLAN 에서 포트 빼기 @trunk.del
+configure vlan Default delete ports 1-24 :: 기본 VLAN 에서 포트 빼기. 먼저 필요
+show fdb :: MAC 표 @mac.show
+show fdb 00:1a:2b:3c:4d:5e :: MAC 하나 찾기 @mac.find
+show fdb ports 10 :: 포트에 붙은 MAC @mac.port
+clear fdb :: MAC 표 지우기 @mac.clear
+show iparp :: ARP 표 @arp.show
+clear iparp :: ARP 지우기 @arp.clear
+show lldp neighbors :: 옆 장비 @lldp.show
+show lldp ports 47 neighbors detailed :: 옆 장비 상세 @lldp.detail
+show edp ports all :: 옆 Extreme 장비
+show stpd s0 :: STP 상태 @stp.show
+show stpd s0 ports :: STP 포트 상태
+enable stpd s0 :: STP 켜기 @stp.mode
+configure stpd s0 priority 4096 :: !루트 우선순위 @stp.prio
+show eaps :: 링 이중화(EAPS) 상태. Complete 가 정상
+show elrp :: 루프 감지 상태
+enable elrp-client :: 루프 감지 켜기
+# l3 | 라우팅과 관리 | 경로 정적 ospf bgp vrrp vr 계정 ssh ntp acl
+configure vlan USERS ipaddress 10.10.20.1/24 :: VLAN 게이트웨이 IP @svi.create
+enable ipforwarding vlan USERS :: 이 VLAN 에서 라우팅 켜기. 빠뜨리기 쉬움 @route.enable
+show ipconfig :: VLAN 별 IP @if.ipbrief
+show iproute :: 라우팅 표 @route.show
+rtlookup 10.20.0.10 :: IP 하나의 경로 @route.find
+configure iproute add default 203.0.113.1 :: 기본 경로 @route.default
+configure iproute add 10.20.0.0/16 10.1.1.2 :: 정적 경로 @route.static
+configure iproute delete 10.20.0.0/16 10.1.1.2 :: !정적 경로 지우기 @route.delete
+configure iproute add default 10.10.99.1 vr VR-Mgmt :: 관리 포트의 게이트웨이 @mgmt.gw
+show virtual-router :: VR(VRF) 목록 @vrf.show
+ping vr VR-Mgmt 10.10.99.1 :: 관리 포트로 핑 @vrf.ping
+show ospf neighbor :: OSPF 이웃 @ospf.nei
+configure ospf add vlan USERS area 0.0.0.0 :: OSPF 에 VLAN 넣기 @ospf.network
+enable ospf :: OSPF 켜기 @ospf.enable
+show bgp neighbor :: BGP 이웃 @bgp.sum
+show vrrp :: VRRP 상태 @fhrp.show
+enable bootprelay vlan USERS :: DHCP 릴레이 켜기
+configure bootprelay add 10.10.30.5 vr VR-Default :: DHCP 요청 넘길 서버 @dhcp.relay
+create account admin ops :: 관리자 계정 @user.add
+enable ssh2 :: SSH 켜기 @ssh.enable
+disable telnet :: !텔넷 끄기 @ssh.only
+configure ntp server add 10.10.30.5 vr VR-Mgmt :: 시각 서버 @ntp.set
+show ntp server :: 시각 서버 상태 @ntp.show
+configure timezone 540 noautodst :: 시간대. 540분은 한국 @clock.tz
+configure syslog add 10.10.30.20 vr VR-Mgmt local0 :: 로그 서버 @log.host
+show access-list :: ACL 걸린 곳 @acl.show
+configure access-list USERIN ports 10 ingress :: !정책 파일을 포트에 걸기 @acl.apply
+check policy USERIN :: 정책 파일 문법 확인
+create mirror M1 to port 48 :: 미러링 보낼 포트 @span.dst
+configure mirror M1 add port 10 ingress-and-egress :: 복사할 포트 @span.src
+enable mirror M1 :: 미러링 시작
+show mirror :: 미러링 상태 @span.show
+ping 10.10.30.10 :: 핑 @net.ping
+traceroute 10.10.30.10 :: 경로 추적 @net.trace

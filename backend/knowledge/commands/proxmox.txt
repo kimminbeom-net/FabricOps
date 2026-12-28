@@ -1,0 +1,31 @@
+% proxmox | Proxmox VE | proxmox, 프록스목스, 프록시목스, pve
+# vm | 가상 머신과 컨테이너 | vm 목록 켜기 끄기 스냅숏 백업 이동
+qm list :: 가상 머신 목록 @vm.list
+qm start 100 :: 켜기 @vm.on
+qm shutdown 100 :: !정상 종료 @vm.shutdown
+qm stop 100 :: !전원 바로 끄기 @vm.off
+qm config 100 :: 설정 보기 @sys.config
+qm set 100 --memory 8192 --cores 4 :: 메모리와 CPU 바꾸기
+qm set 100 --net0 virtio,bridge=vmbr0,tag=30 :: !네트워크와 VLAN 바꾸기 @vlan.access
+qm snapshot 100 before :: 스냅숏 @vm.snap
+qm rollback 100 before :: !스냅숏으로 되돌리기 @cfg.rollback
+qm migrate 100 pve2 --online :: 켠 채로 다른 노드로
+qm unlock 100 :: 잠긴 상태 풀기
+qm resize 100 scsi0 +50G :: 디스크 늘리기
+pct list :: 컨테이너 목록
+pct enter 200 :: 컨테이너 안으로
+vzdump 100 --storage backup --mode snapshot :: 백업 @sys.backup
+qmrestore /backup/vzdump-qemu-100.vma.zst 110 :: !백업에서 되살리기 @sys.restore
+# sys | 클러스터와 저장소 | 클러스터 상태 저장소 버전 서비스 네트워크
+pveversion -v :: 버전 @sys.version
+pvecm status :: 클러스터 상태와 정족수 @ha.show
+pvecm nodes :: 클러스터 노드
+pvecm expected 1 :: !정족수를 임시로 낮추기. 갈라질 위험
+ha-manager status :: HA 상태
+pvesm status :: 저장소와 용량 @file.free
+ceph -s :: Ceph 상태
+zpool status :: ZFS 상태
+systemctl restart pveproxy :: 웹 화면 다시 시작 @svc.restart
+ifreload -a :: !/etc/network/interfaces 적용
+pveperf :: 성능 간단히 재기
+pvereport :: 분석 자료 @sys.tech

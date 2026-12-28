@@ -194,41 +194,41 @@ nginx 리버스 프록시 설정 | c-nginx
 내부 ca 만들기 openssl | c-ca
 포티게이트 원격접속 ipsec 설정 | c-fgtdial
 nexus 처음 설정 | c-nxl3
-bgp가 뭐야 | b-bgp
-bgp 개념 설명해줘 | b-bgp
+bgp가 뭐야 | b-bgp gd-bgp
+bgp 개념 설명해줘 | b-bgp gd-bgp
 bgp active 상태가 무슨 뜻이야 | b-bgpstate bgp-idle
 bgp 상태 종류 | b-bgpstate
 bgp 메시지 종류 | b-bgpstate
-bgp 속성 설명 | b-bgpattr
+bgp 속성 설명 | b-bgpattr gd-bgpattr
 local preference랑 med 차이 | b-bgpattr v-lp-med
-ospf가 뭐야 | b-ospf
-ospf 동작 원리 | b-ospf
+ospf가 뭐야 | b-ospf gd-ospf
+ospf 동작 원리 | b-ospf gd-ospf
 ospf 상태 순서 설명 | b-ospfstate
 ospf 패킷 종류 | b-ospfstate
-eigrp가 뭐야 | b-eigrp
+eigrp가 뭐야 | b-eigrp gd-eigrp
 feasible successor 뜻 | b-eigrp
 ospf랑 eigrp 차이 | b-igpcmp v-ospf-eigrp
 라우팅 프로토콜 비교 | b-igpcmp b-routing
 stp 포트 상태 설명 | b-stpstate
 listening learning 뜻 | b-stpstate
-3way handshake 설명 | b-tcphand
+3way handshake 설명 | b-tcphand gd-tcp
 syn만 계속 보이고 응답이 없어 | b-tcphand
 rst 패킷 뜻 | b-tcphand
 이더넷 프레임 구조 | b-frame
-ttl이 뭐야 | b-frame
+ttl이 뭐야 | b-frame wd-ttl
 rib fib 차이 | b-cef v-rib-fib
-cef가 뭐야 | b-cef
+cef가 뭐야 | b-cef wd-cef
 control plane data plane 차이 | b-cef
-ecmp가 뭐야 | b-ecmp
+ecmp가 뭐야 | b-ecmp gd-ecmp
 l2 스위치 l3 스위치 차이 | b-l2l3 v-l2-l3
 라우터랑 스위치 차이 | b-l2l3 v-switch-router
-loopback 왜 써 | b-loopback
+loopback 왜 써 | b-loopback gd-loopback
 gratuitous arp가 뭐야 | b-garp
 proxy arp 뜻 | b-garp
 slaac이 뭐야 | b-ipv6nd ipv6-basic
 언더레이 오버레이 차이 | b-planes v-underover
-sdn이 뭐야 | b-planes
-oid가 뭐야 | b-mib
+sdn이 뭐야 | b-planes gd-sdn
+oid가 뭐야 | b-mib gd-snmp
 cpu oid 알려줘 | b-mib
 san nas 차이 | b-san v-san-nas
 wwpn이 뭐야 | b-san
@@ -239,29 +239,29 @@ stateful 방화벽이 뭐야 | b-stateful
 acl이랑 방화벽 차이 | b-stateful v-acl-fw
 서브넷 마스크 표 | b-subnettable
 /27이면 ip 몇 개야 | b-subnettable
-sfp 종류 | b-optic
+sfp 종류 | b-optic gd-fiber
 sr lr 차이 | b-optic
-지터가 뭐야 | b-perf
+지터가 뭐야 | b-perf wd-지터
 전이중 반이중 차이 | b-autoneg v-duplex
 as 번호 어떻게 받아 | b-as
-ftp 패시브 모드 | b-ftp
+ftp 패시브 모드 | b-ftp gd-ftp
 sftp ftps 차이 | b-ftp v-sftp-ftps
-spf dkim이 뭐야 | b-mail
+spf dkim이 뭐야 | b-mail gd-mail
 ad 방화벽 포트 뭐 열어야 해 | b-ldap
-sip rtp 설명 | b-voip
-dhcp 옵션 43 | b-dhcpopt
+sip rtp 설명 | b-voip gd-voip
+dhcp 옵션 43 | b-dhcpopt wd-dhcp-옵션
 option 82가 뭐야 | b-dhcpopt
 가상머신 컨테이너 차이 | b-vmcont v-vm-container
 active standby active active 차이 | b-haact v-as-aa
-스플릿 브레인이 뭐야 | b-haact
-vxlan이 뭐야 | b-vxlan vxlan-basic
-mpls가 뭐야 | b-mpls
-vrf가 뭐야 | b-vrfwhat
-hsrp 동작 원리 | b-fhrpwhat
+스플릿 브레인이 뭐야 | b-haact wd-스플릿-브레인
+vxlan이 뭐야 | b-vxlan vxlan-basic gd-vxlan
+mpls가 뭐야 | b-mpls gd-mpls
+vrf가 뭐야 | b-vrfwhat gd-vrf
+hsrp 동작 원리 | b-fhrpwhat gd-fhrp
 mac 주소 제조사 찾기 | b-l2addr
 2진수 변환 방법 | b-binhex
 ospf 프로토콜 번호 | b-proto
-네이티브 vlan이 뭐야 | b-multiwhat
+네이티브 vlan이 뭐야 | b-multiwhat wd-네이티브-vlan
 윈도우 네트워크 명령어 | q-win
 윈도우에서 포트 열렸는지 확인 명령 | q-win win-port
 리눅스 네트워크 명령어 | q-lin
@@ -270,7 +270,7 @@ ospf 프로토콜 번호 | b-proto
 윈도우 서버 명령어 | q-winadm q-win
 인증서 만료일 확인 명령어 | q-openssl
 openssl 명령어 | q-openssl
-와이어샤크 필터 알려줘 | q-wireshark
+와이어샤크 필터 알려줘 | q-wireshark gd-capture
 wireshark 재전송 필터 | q-wireshark
 esxi 명령어 | q-vmware
 esxcli 명령어 모음 | q-vmware
@@ -288,8 +288,8 @@ idrac 접속 방법 | srv-bmc
 서버가 부팅이 안 돼 | srv-boot
 iscsi 연결 안 됨 | stor-iscsi vs-iscsi
 백업 복구 순서 | bk-restore
-rto rpo 뜻 | bk-restore m-sla
-전산실 전력 구성 | dc-power
+rto rpo 뜻 | bk-restore m-sla wd-rto-와-rpo
+전산실 전력 구성 | dc-power gd-power
 전산실 적정 온도 | dc-cool
 전산실 온도 경고 떴어 | dc-cool
 랙 실장 순서 | dc-rack
@@ -300,9 +300,9 @@ idc 갈 때 준비물 | dc-rules
 폐쇄망에 필요한 서버 | cn-basic
 폐쇄망에 파일 반입하는 절차 | cn-import
 폐쇄망에서 ai 쓰는 법 | cn-ai
-점프 서버가 뭐야 | cn-jump
+점프 서버가 뭐야 | cn-jump wd-점프-서버-베스천
 콘솔 서버 구성 | cn-console
-야간 작업 순서 | ops-change
+야간 작업 순서 | ops-change gd-changework
 장애 보고서 쓰는 법 | ops-report m-incident
 인수인계 항목 | ops-handover
 정기 점검 항목 | ops-inspect

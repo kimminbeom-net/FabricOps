@@ -1,0 +1,249 @@
+% asa | Cisco ASA | asa, 아사, cisco 방화벽, 시스코 방화벽, asav, anyconnect
+# basic | 기본 조작과 상태 | 모드 버전 저장 필터 cpu 연결 수 성능
+enable :: 관리자 모드
+configure terminal :: 설정 모드 @cfg.enter
+show version :: 버전, 켜진 시간, 라이선스, 일련번호 @sys.version
+show running-config :: 지금 설정 @sys.config
+show running-config all :: 기본값까지
+more system:running-config :: 가려진 비밀번호까지 보이는 설정
+show startup-config :: 저장된 설정 @sys.startup
+write memory :: 저장 @sys.save
+show cpu usage :: CPU 사용률 @sys.cpu
+show cpu detailed :: 코어별 CPU
+show processes cpu-usage sorted :: CPU 를 많이 쓰는 프로세스
+show memory :: 메모리 @sys.mem
+show environment :: 전원, 팬, 온도 @sys.env
+show inventory :: 부품과 일련번호 @sys.inv
+show perfmon :: 초당 연결, 변환 수
+show traffic :: 인터페이스별 트래픽 @if.rate
+show resource usage :: 연결 등 자원 사용량과 한도
+show mode :: 단일인지 다중 컨텍스트인지
+show firewall :: 라우터 방식인지 투명 방식인지
+show clock :: 시각 @sys.clock
+terminal pager 0 :: 화면을 끊지 않기 @term.len
+terminal monitor :: 로그 실시간 @log.live
+show running-config | include nat :: 글자가 든 줄만 @filter.inc
+show tech-support :: 기술 지원 자료 @sys.tech
+{c} hostname FW1 :: 장비 이름 @sys.hostname
+reload :: !재부팅 @sys.reload
+write erase :: !저장된 설정 지우기 @sys.erase
+{c} clear configure all :: !지금 설정을 모두 지우기
+show running-config access-list :: ACL 설정만
+show running-config interface :: 인터페이스 설정만
+show running-config timeout :: 연결을 지우는 시간 설정
+show blocks :: 패킷을 담는 메모리 상태. 0 이 되면 막힘
+show processes memory :: 프로세스별 메모리
+show crashinfo :: 죽었을 때의 기록 @sys.core
+show module :: 추가 모듈 상태
+{c} timeout conn 1:00:00 :: 쓰지 않는 TCP 연결을 지우는 시간
+{c} sysopt connection tcpmss 1360 :: 터널 때문에 막히는 큰 패킷 줄이기 @if.mss
+reload in 10 :: !10분 뒤 재부팅 @sys.reloadin
+reload cancel :: 예약 취소 @sys.reloadcancel
+# intf | 인터페이스 | nameif 보안 수준 security-level ip 상태 vlan
+show interface ip brief :: 포트와 IP 한 줄씩 @if.brief
+show interface :: 상태, 트래픽, 오류 @if.detail
+show nameif :: 인터페이스 이름과 보안 수준
+show ip address :: 인터페이스 IP @if.ipbrief
+{c} interface GigabitEthernet0/1 :: 포트 설정으로 @if.enter
+{if} nameif inside :: 구역 이름. 없으면 통신하지 않음
+{if} security-level 100 :: 보안 수준. 높은 곳에서 낮은 곳으로는 기본 허용
+{if} ip address 10.10.0.1 255.255.255.0 standby 10.10.0.2 :: IP 와 예비 장비 IP @if.ip
+{if} no shutdown :: 포트 켜기 @if.noshut
+{if} shutdown :: !포트 끄기 @if.shut
+{c} interface GigabitEthernet0/1.20 :: 서브 인터페이스
+{if} vlan 20 :: 서브 인터페이스의 VLAN @if.dot1q
+{if} channel-group 1 mode active :: 포트 묶기 @lag.join
+show port-channel summary :: 묶음 상태 @lag.show
+{c} same-security-traffic permit inter-interface :: 보안 수준이 같은 인터페이스끼리 통신 허용
+{c} same-security-traffic permit intra-interface :: 들어온 인터페이스로 다시 나가는 통신 허용
+{c} mtu outside 1400 :: MTU @if.mtu
+clear interface GigabitEthernet0/1 :: 카운터 지우기 @if.clear
+show interface detail :: 내부 카운터까지
+{if} no nameif :: !구역 이름 지우기. 이 인터페이스의 설정이 함께 지워짐
+{c} interface BVI1 :: 투명 모드의 관리 IP 인터페이스
+{if} bridge-group 1 :: 투명 모드에서 인터페이스 묶기
+{c} dhcpd address 10.10.20.50-10.10.20.200 inside :: 방화벽이 DHCP 주기
+{c} dhcprelay server 10.10.30.5 inside :: DHCP 요청 넘기기 @dhcp.relay
+show dhcpd binding :: 나눠 준 IP @dhcp.bind
+# acl | ACL 과 정책 | 액세스 리스트 허용 차단 규칙 object 막힘
+show access-list :: 규칙과 맞은 횟수(hitcnt) @acl.show
+show access-list OUTSIDE-IN | include hitcnt=0 :: 한 번도 맞지 않은 규칙
+show running-config access-group :: 어디에 걸렸는지 @acl.where
+{c} access-list OUTSIDE-IN extended permit tcp any host 10.10.30.10 eq https :: 허용 규칙. 변환 전 실제 IP 를 씀 @acl.permit
+{c} access-list OUTSIDE-IN line 1 extended deny ip host 198.51.100.9 any log :: 맨 위에 막는 규칙 넣기 @acl.deny
+{c} no access-list OUTSIDE-IN extended permit tcp any host 10.10.30.10 eq https :: !규칙 지우기 @acl.delline
+{c} access-group OUTSIDE-IN in interface outside :: !인터페이스에 걸기 @acl.apply
+{c} access-group GLOBAL-IN global :: !모든 인터페이스에 걸기
+{c} object network WEB01 :: 주소 이름 붙이기 @fw.obj
+{obj} host 10.10.30.10 :: 주소 하나
+{obj} subnet 10.10.20.0 255.255.255.0 :: 대역
+{c} object-group network SERVERS :: 주소 묶음
+{c} object-group service WEB tcp :: 포트 묶음
+show running-config object :: 이름 붙인 주소 목록
+{c} time-range WORK :: 시간대 만들기
+show access-list OUTSIDE-IN brief :: 규칙 번호와 횟수만
+{c} access-list OUTSIDE-IN remark WEB 서버 공개 :: 규칙 설명
+{c} access-list OUTSIDE-IN line 3 extended permit icmp any any echo-reply :: 원하는 자리에 넣기
+{c} object service TCP8443 :: 포트 이름
+{obj} service tcp destination eq 8443 :: 포트 번호(object service 안)
+{c} object network FQDN-UPDATE :: 이름으로 허용할 대상
+{obj} fqdn v4 update.example.com :: 도메인 이름(object network 안)
+clear access-list OUTSIDE-IN counters :: 맞은 횟수 지우기
+show running-config object-group :: 묶음 설정
+# nat | NAT | 주소 변환 오버로드 서버 공개 포트 포워딩 변환 확인 예외
+show xlate :: 지금 변환 목록 @nat.show
+show nat detail :: 변환 규칙과 맞은 횟수 @nat.stat
+show running-config nat :: 변환 설정
+{obj} nat (inside,outside) dynamic interface :: 여러 명이 공인 IP 하나로(object network 안) @nat.pat
+{obj} nat (dmz,outside) static 203.0.113.10 :: 서버를 공인 IP 와 1:1(object network 안) @nat.static
+{obj} nat (dmz,outside) static interface service tcp https https :: 포트 하나만 열기 @nat.port
+{c} nat (inside,outside) source static HQ HQ destination static BRANCH BRANCH no-proxy-arp route-lookup :: VPN 으로 갈 통신은 변환하지 않기 @nat.exempt
+{c} nat (inside,outside) after-auto source dynamic any interface :: 맨 마지막에 볼 변환 규칙
+clear xlate :: !모든 변환 지우기. 연결이 끊김 @nat.clear
+clear xlate local 10.10.20.15 :: 한 IP 의 변환만 지우기
+# conn | 연결과 문제 찾기 | 세션 packet-tracer 캡처 드롭 막힌 이유
+show conn :: 지금 연결 목록 @fw.sess
+show conn address 10.10.20.15 :: 한 IP 의 연결 @fw.sessip
+show conn address 10.10.20.15 detail :: 연결 표시(플래그) 풀이까지
+show conn count :: 연결 수와 최고치 @fw.sesscnt
+show local-host 10.10.20.15 :: 한 IP 의 연결과 변환
+clear conn address 10.10.20.15 :: !한 IP 의 연결 끊기 @fw.sessclear
+packet-tracer input inside tcp 10.10.20.15 12345 10.10.30.10 443 detailed :: 이 통신이 허용되는지, 어디서 막히는지 시험 @fw.trace
+show asp drop :: 버린 패킷을 이유별로 @fw.drop
+clear asp drop :: 버린 수 다시 세기
+capture CAP interface inside match ip host 10.10.20.15 any :: 패킷 캡처 시작 @cap.start
+capture ASP type asp-drop all :: 버린 패킷만 캡처
+show capture CAP :: 캡처한 내용 @cap.show
+show capture CAP packet-number 1 trace :: 잡은 패킷이 처리된 과정
+copy /pcap capture:CAP tftp://10.10.30.20/cap.pcap :: 캡처를 파일로 내보내기
+no capture CAP :: 캡처 지우기
+show service-policy :: 검사 기능과 처리 수
+show threat-detection statistics top :: 많이 쓰는 IP
+show shun :: 차단한 IP
+shun 198.51.100.9 :: !이 IP 바로 차단. 재부팅하면 풀림 @fw.block
+no shun 198.51.100.9 :: 차단 풀기
+ping inside 10.10.30.10 :: 핑 @net.ping
+ping tcp 10.10.30.10 443 :: 포트가 열렸는지 @net.port
+traceroute 8.8.8.8 :: 경로 추적 @net.trace
+undebug all :: 디버그 모두 끄기 @dbg.off
+show conn all :: 장비로 향한 연결까지
+show conn long :: 연결 상세
+show conn port 443 :: 포트로 찾기
+capture CAP type raw-data buffer 10000000 circular-buffer interface inside :: 큰 버퍼로 돌려 가며 캡처
+clear capture CAP :: 캡처 내용만 비우기
+show asp cluster counter :: 클러스터에서 버린 수
+show service-policy inspect sip :: 검사 기능 하나의 통계
+{c} policy-map global_policy :: 전체 검사 정책 설정으로
+{c} no threat-detection basic-threat :: 위협 감지 끄기
+debug icmp trace :: 핑이 지나가는지 보기
+# route | 라우팅 | 정적 경로 기본 경로 ospf bgp arp
+show route :: 라우팅 표 @route.show
+show route 10.20.0.10 :: IP 하나의 경로 @route.find
+{c} route outside 0.0.0.0 0.0.0.0 203.0.113.1 1 track 1 :: 기본 경로. 회선 확인과 함께 @route.default
+{c} route inside 10.20.0.0 255.255.0.0 10.10.0.254 :: 정적 경로 @route.static
+{c} route backup 0.0.0.0 0.0.0.0 198.51.100.1 254 :: 예비 기본 경로 @route.float
+show asp table routing :: 실제 전달에 쓰는 경로 @route.fib
+show arp :: ARP 표 @arp.show
+clear arp inside 10.10.0.10 :: ARP 지우기 @arp.clear
+show ospf neighbor :: OSPF 이웃 @ospf.nei
+show bgp summary :: BGP 이웃 @bgp.sum
+show sla monitor operational-state :: 회선 확인 결과 @sla.show
+show track :: track 상태 @track.show
+{c} asp rule-engine transactional-commit access-group :: 규칙이 많을 때 적용하는 동안 끊기지 않게
+{c} sla monitor 1 :: 회선 확인 작업 만들기
+{c} track 1 rtr 1 reachability :: 확인 결과를 track 으로
+{c} router ospf 1 :: OSPF 켜기 @ospf.enable
+{c} router bgp 65010 :: BGP 켜기 @bgp.enable
+show running-config route :: 정적 경로 설정 @route.showstatic
+{c} policy-route route-map PBR :: 정책 라우팅 걸기(인터페이스 안) @pbr.apply
+# failover | 이중화(Failover) | 액티브 스탠바이 이중화 전환 동기화
+show failover :: 두 대의 상태, 전환 시각, 인터페이스 확인 @ha.show
+show failover state :: 상태와 마지막 전환 이유만
+show failover history :: 전환 기록
+failover active :: !이 장비를 Active 로(Standby 에서) @ha.switch
+no failover active :: !이 장비를 Standby 로(Active 에서)
+write standby :: 설정을 상대에게 다시 보내기 @ha.sync
+{c} failover :: !이중화 켜기
+{c} failover lan unit primary :: 이 장비를 1번으로
+{c} failover lan interface FOLINK GigabitEthernet0/3 :: 상태를 주고받을 링크
+{c} failover link STATE GigabitEthernet0/4 :: 연결 정보를 넘길 링크
+{c} failover interface ip FOLINK 169.254.1.1 255.255.255.252 standby 169.254.1.2 :: 이중화 링크 IP
+{c} monitor-interface inside :: 이 인터페이스가 죽으면 전환
+failover exec mate show version :: 상대 장비에서 명령 실행
+failover reload-standby :: !예비 장비만 재부팅
+{c} prompt hostname priority state :: 화면에 Active, Standby 표시
+show cluster info :: 클러스터 상태
+# vpn | VPN | ipsec anyconnect ssl 터널 원격 접속 사용자
+show crypto ikev2 sa detail :: IKEv2 1단계 @vpn.p1
+show crypto ikev1 sa :: IKEv1 1단계. MM_ACTIVE 가 정상
+show crypto ipsec sa peer 198.51.100.2 :: 2단계 패킷 수 @vpn.p2
+show vpn-sessiondb l2l :: 지점 간 VPN 목록 @vpn.sess
+show vpn-sessiondb anyconnect :: 원격 접속 사용자 @vpn.user
+show vpn-sessiondb summary :: 접속 수 요약
+vpn-sessiondb logoff name user01 :: !사용자 접속 끊기 @vpn.kick
+vpn-sessiondb logoff tunnel-group 198.51.100.2 :: !터널 하나 끊기 @vpn.reset
+show running-config crypto :: VPN 설정
+show running-config tunnel-group :: 상대별 설정
+show running-config group-policy :: 사용자 정책
+debug crypto condition peer 198.51.100.2 :: 디버그를 상대 하나로 좁히기
+debug crypto ikev2 protocol 127 :: 1단계 협상 보기 @vpn.debug
+debug crypto ipsec 127 :: 2단계 협상 보기
+clear crypto ipsec sa peer 198.51.100.2 :: !2단계 다시 맺기
+show ssl :: SSL 버전과 인증서
+show crypto ca certificates :: 인증서와 만료일 @cert.show
+show crypto ikev2 stats :: IKEv2 통계
+show crypto protocol statistics all :: 암호화 처리 통계
+show vpn-sessiondb detail l2l filter ipaddress 198.51.100.2 :: 터널 하나 상세
+show vpn-sessiondb detail anyconnect filter name user01 :: 사용자 하나 상세
+show webvpn anyconnect :: 올려 둔 접속 프로그램 버전
+{c} crypto ikev2 enable outside :: 바깥 인터페이스에서 IKEv2 켜기
+{c} tunnel-group 198.51.100.2 type ipsec-l2l :: 상대 등록
+{c} crypto map OUTMAP 10 match address VPN-ACL :: 암호화할 통신 고르기
+{c} crypto map OUTMAP 10 set peer 198.51.100.2 :: 상대 주소
+{c} crypto map OUTMAP interface outside :: !인터페이스에 VPN 걸기
+{c} ip local pool VPNPOOL 10.99.0.10-10.99.0.250 mask 255.255.255.0 :: 원격 사용자에게 줄 IP
+show ip local pool VPNPOOL :: 원격 사용자 IP 사용량
+{c} interface Tunnel1 :: 경로 기반 VPN(VTI) 만들기
+debug webvpn anyconnect 127 :: 원격 접속 과정 보기
+# mgmt | 관리와 로그 | 계정 ssh asdm 로그 ntp snmp aaa 백업
+{c} username admin password <비밀번호> privilege 15 :: 관리자 계정 @user.add
+{c} ssh 10.10.99.0 255.255.255.0 inside :: !SSH 를 허용할 곳 @mgmt.acl
+{c} aaa authentication ssh console LOCAL :: SSH 로그인을 장비 계정으로
+{c} crypto key generate rsa modulus 3072 :: SSH 열쇠 @ssh.key
+{c} http server enable :: ASDM 접속 켜기
+{c} http 10.10.99.0 255.255.255.0 inside :: ASDM 을 허용할 곳
+show ssh sessions :: SSH 접속한 사람 @sys.users
+show logging :: 쌓인 로그 @sys.log
+show logging | include 10.10.20.15 :: 한 IP 의 로그 @log.filter
+{c} logging enable :: 로그 켜기
+{c} logging host inside 10.10.30.20 :: 로그 서버 @log.host
+{c} logging trap informational :: 보낼 수준
+{c} ntp server 10.10.30.5 :: 시각 서버 @ntp.set
+show ntp associations :: 시각 상태 @ntp.show
+{c} snmp-server host inside 10.10.30.25 community <문자열> version 2c :: SNMP 받을 서버 @snmp.trap
+{c} aaa-server TAC protocol tacacs+ :: 인증 서버 묶음
+test aaa-server authentication TAC host 10.10.30.40 username admin password <비밀번호> :: 인증 시험 @aaa.test
+dir disk0: :: 파일 목록 @file.dir
+copy running-config tftp://10.10.30.20/fw1.cfg :: 설정 백업 @sys.backup
+copy tftp://10.10.30.20/asa.bin disk0: :: 이미지 받기 @file.get
+verify /md5 disk0:/asa.bin :: 파일 해시 확인 @file.md5
+{c} boot system disk0:/asa.bin :: 부팅할 이미지 @os.install
+{c} asdm image disk0:/asdm.bin :: 쓸 ASDM 파일
+changeto context CTX1 :: 다른 컨텍스트로 가기 @ctx.enter
+show context :: 컨텍스트 목록 @ctx.show
+{c} no username olduser :: !계정 지우기 @user.del
+{c} enable password <비밀번호> :: 관리자 모드 비밀번호 @user.enable
+{c} console timeout 10 :: 콘솔 자동 로그아웃(분)
+{c} ssh timeout 10 :: SSH 자동 로그아웃(분) @term.timeout
+{c} logging buffered informational :: 장비 안에 쌓을 수준
+{c} logging message 106023 level notifications :: 로그 하나의 수준 바꾸기
+{c} no logging message 302013 :: 로그 하나 끄기
+clear logging buffer :: 로그 지우기 @log.clear
+{c} clock timezone KST 9 :: 시간대 @clock.tz
+clock set 14:30:00 27 December 2026 :: 시각 손으로 맞추기 @clock.set
+{c} snmp-server community <문자열> :: SNMP v2c @snmp.v2
+show snmp-server statistics :: SNMP 통계 @snmp.show
+backup location disk0:/backup.zip :: 인증서까지 전체 백업
+{c} crypto ca trustpoint TP1 :: 인증서 묶음 만들기
+{c} crypto ca import TP1 pkcs12 disk0:/web.pfx <비밀번호> :: 인증서 파일 넣기
+{c} ssl trust-point TP1 outside :: 바깥 접속에 쓸 인증서

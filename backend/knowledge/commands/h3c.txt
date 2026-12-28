@@ -1,0 +1,140 @@
+% h3c | H3C / HPE Comware | h3c, comware, 컴웨어, hpe 5130, hpe 5510, hpe 5940, s5130, s6800, hp 5130, hpe 5700
+# basic | 기본 조작과 상태 | 모드 저장 버전 cpu 로그 시리얼 되돌리기
+system-view :: 설정 모드 @cfg.enter
+display current-configuration :: 지금 설정 @sys.config
+display current-configuration interface GigabitEthernet1/0/10 :: 포트 하나의 설정 @if.config
+display this :: 지금 들어와 있는 위치의 설정
+display saved-configuration :: 저장된 설정 @sys.startup
+save force :: 묻지 않고 저장 @sys.save
+display diff current-configuration saved-configuration :: 저장된 설정과 비교 @cfg.diff
+{c} configuration replace file flash:/before.cfg :: !파일 설정으로 되돌리기 @cfg.rollback
+display version :: 버전 @sys.version
+display device :: 장비와 카드 상태
+display device manuinfo :: 일련번호 @sys.inv
+display cpu-usage :: CPU @sys.cpu
+display memory :: 메모리 @sys.mem
+display environment :: 온도 @sys.env
+display power :: 전원
+display fan :: 팬
+display logbuffer :: 로그 @sys.log
+display clock :: 시각 @sys.clock
+display users :: 접속한 사람 @sys.users
+display diagnostic-information :: 기술 지원 자료 @sys.tech
+screen-length disable :: 화면을 끊지 않기 @term.len
+terminal monitor :: 로그 실시간 @log.live
+display current-configuration | include ospf :: 글자가 든 줄만 @filter.inc
+{c} sysname SW-3F :: 장비 이름 @sys.hostname
+# intf | 인터페이스 | 포트 상태 설정 오류 광모듈 poe
+display interface brief :: 포트 한 줄씩 @if.brief
+display interface GigabitEthernet1/0/10 :: 상태, 트래픽, 오류 @if.detail
+display ip interface brief :: IP 가 있는 인터페이스 @if.ipbrief
+display interface brief description :: 설명을 끝까지 @if.desc
+display transceiver diagnosis interface Ten-GigabitEthernet1/0/49 :: 광 신호 세기 @if.optic
+display packet-drop interface GigabitEthernet1/0/10 :: 버린 수
+reset counters interface GigabitEthernet1/0/10 :: 카운터 지우기 @if.clear
+{c} interface GigabitEthernet1/0/10 :: 포트 설정으로 @if.enter
+{c} interface range GigabitEthernet1/0/1 to GigabitEthernet1/0/24 :: 여러 포트 한꺼번에
+{if} default :: !포트 설정을 처음으로 @if.default
+{if} description 3F desk :: 설명 @if.setdesc
+{if} shutdown :: !끄기 @if.shut
+{if} undo shutdown :: 켜기 @if.noshut
+{if} port link-mode route :: !라우팅 포트로 @if.l3
+{if} port link-mode bridge :: !L2 포트로 @if.l2
+{if} ip address 10.1.1.1 30 :: IP @if.ip
+{if} jumboframe enable 9216 :: 큰 프레임 허용 @if.mtu
+{if} speed 1000 :: 속도 고정 @if.speed
+{if} dhcp select relay :: DHCP 릴레이 켜기
+{if} dhcp relay server-address 10.10.30.5 :: DHCP 요청 넘길 서버 @dhcp.relay
+display poe interface :: PoE 전력 @poe.show
+{if} undo poe enable :: !PoE 끄기 @poe.off
+# l2 | VLAN, MAC, STP, 묶음 | vlan 액세스 트렁크 pvid bridge-aggregation mac 스패닝
+display vlan :: VLAN 목록 @vlan.list
+display vlan 20 :: VLAN 하나의 포트
+{c} vlan 20 :: VLAN 만들기 @vlan.create
+{vlan} name USERS :: 이름 @vlan.name
+{c} undo vlan 20 :: !VLAN 지우기 @vlan.delete
+{if} port link-type access :: 액세스 포트로 @vlan.mode
+{if} port access vlan 20 :: VLAN 에 넣기 @vlan.access
+{if} port link-type trunk :: 트렁크로 @trunk.mode
+{if} port trunk permit vlan 20 30 :: 허용 VLAN 더하기 @trunk.add
+{if} undo port trunk permit vlan 30 :: !허용 VLAN 빼기 @trunk.del
+{if} port trunk pvid vlan 999 :: 네이티브 VLAN @trunk.native
+display port trunk :: 트렁크 포트와 VLAN @trunk.show
+{c} interface Vlan-interface20 :: VLAN 게이트웨이 @svi.create
+display mac-address :: MAC 표 @mac.show
+display mac-address 001a-2b3c-4d5e :: MAC 하나 찾기 @mac.find
+display mac-address interface GigabitEthernet1/0/10 :: 포트에 붙은 MAC @mac.port
+display arp :: ARP 표 @arp.show
+reset arp dynamic :: ARP 지우기 @arp.clear
+display lldp neighbor-information list :: 옆 장비 @lldp.show
+display lldp neighbor-information interface GigabitEthernet1/0/47 verbose :: 옆 장비 상세 @lldp.detail
+{c} lldp global enable :: LLDP 켜기 @lldp.enable
+display stp brief :: STP 포트 상태 @stp.show
+display stp root :: 루트 @stp.root
+{c} stp global enable :: STP 켜기 @stp.mode
+{c} stp root primary :: !루트로 만들기 @stp.prio
+{if} stp edged-port :: PC 포트를 바로 열기 @stp.edge
+{c} stp bpdu-protection :: edge 포트에 스위치가 꽂히면 끄기 @stp.bpdug
+{if} stp root-protection :: 루트를 뺏지 못하게 @stp.rootg
+display link-aggregation verbose Bridge-Aggregation 10 :: 묶음 상태. S 가 묶인 포트 @lag.show
+display link-aggregation summary :: 묶음 요약
+{c} interface Bridge-Aggregation10 :: 묶음 만들기 @lag.enter
+{po} link-aggregation mode dynamic :: LACP 로
+{if} port link-aggregation group 10 :: 포트를 묶음에 넣기 @lag.join
+{if} undo port link-aggregation group :: !묶음에서 빼기 @lag.leave
+# irf | IRF, M-LAG | 스택 irf 우선순위 mad 멤버
+display irf :: 스택 멤버와 역할 @stack.show
+display irf link :: 스택 링크 @stack.port
+display irf configuration :: 스택 설정
+display mad verbose :: 갈라짐 감지 상태
+{c} irf member 1 priority 32 :: 주 장비가 될 우선순위 @stack.prio
+{c} irf member 1 renumber 2 :: !멤버 번호 바꾸기. 재부팅해야 적용
+{c} irf-port 1/1 :: 스택 포트 설정으로
+{irf} port group interface Ten-GigabitEthernet1/0/49 :: 스택에 쓸 물리 포트
+{c} irf-port-configuration active :: !스택 설정 적용
+display m-lag summary :: M-LAG 상태. 옛 버전은 display drni summary @vpc.show
+# l3 | 라우팅과 관리 | 경로 정적 ospf bgp vrrp 계정 ssh ntp acl 업그레이드 재부팅
+display ip routing-table :: 라우팅 표 @route.show
+display ip routing-table 10.20.0.10 :: IP 하나의 경로 @route.find
+{c} ip route-static 0.0.0.0 0 203.0.113.1 :: 기본 경로 @route.default
+{c} ip route-static 10.20.0.0 16 10.1.1.2 :: 정적 경로 @route.static
+display ospf peer :: OSPF 이웃 @ospf.nei
+{c} ospf 1 router-id 10.255.0.1 :: OSPF 켜기 @ospf.enable
+{area} network 10.1.1.0 0.0.0.3 :: 대역 넣기(area 안) @ospf.network
+display bgp peer ipv4 :: BGP 이웃 @bgp.sum
+display bgp routing-table ipv4 10.20.0.0 16 :: 대역의 경로 @bgp.path
+{c} bgp 65010 :: BGP 켜기 @bgp.enable
+{bgp} peer 203.0.113.1 as-number 64500 :: 이웃 등록 @bgp.addnei
+display vrrp verbose :: VRRP 상태 @fhrp.show
+{if} vrrp vrid 20 virtual-ip 10.10.20.1 :: 대표 IP @fhrp.vip
+{if} vrrp vrid 20 priority 110 :: 우선순위 @fhrp.prio
+{c} ip vpn-instance CCTV :: VRF 만들기 @vrf.create
+{if} ip binding vpn-instance CCTV :: !인터페이스를 VRF 에 넣기 @vrf.if
+{c} local-user admin class manage :: 관리자 계정 @user.add
+{luser} password simple <비밀번호> :: 비밀번호
+{luser} service-type ssh :: SSH 허용
+{luser} authorization-attribute user-role network-admin :: 관리자 권한
+{c} public-key local create rsa :: SSH 열쇠 @ssh.key
+{c} ssh server enable :: SSH 켜기 @ssh.enable
+{c} undo telnet server enable :: !텔넷 끄기 @ssh.only
+{c} ssh server acl 2000 :: !접속을 허용할 곳 @mgmt.acl
+{c} ntp-service unicast-server 10.10.30.5 :: 시각 서버. ntp-service enable 도 필요 @ntp.set
+display ntp-service status :: 시각 상태 @ntp.show
+{c} info-center loghost 10.10.30.20 :: 로그 서버 @log.host
+{c} snmp-agent community read <문자열> :: SNMP v2c @snmp.v2
+{c} acl advanced 3000 :: 확장 ACL @acl.create
+{if} packet-filter 3000 inbound :: !포트에 걸기 @acl.apply
+display packet-filter statistics interface GigabitEthernet1/0/10 inbound :: 맞은 횟수 @acl.show
+{c} mirroring-group 1 local :: 미러링 묶음 만들기
+{c} mirroring-group 1 mirroring-port GigabitEthernet1/0/10 both :: 복사할 포트 @span.src
+{c} mirroring-group 1 monitor-port GigabitEthernet1/0/48 :: 보낼 포트 @span.dst
+ping -a 10.255.0.1 10.10.30.10 :: 출발지를 정해 핑 @net.pingsrc
+ping 10.10.30.10 :: 핑 @net.ping
+tracert 10.10.30.10 :: 경로 추적 @net.trace
+boot-loader file flash:/new.ipe all main :: 다음에 부팅할 OS @os.install
+display boot-loader :: 부팅할 이미지 @os.show
+reboot :: !재부팅 @sys.reload
+scheduler reboot delay 10 :: !10분 뒤 재부팅 @sys.reloadin
+undo scheduler reboot :: 예약 취소 @sys.reloadcancel
+reset saved-configuration :: !저장된 설정 지우기 @sys.erase
+restore factory-default :: !공장 초기화 @sys.factory

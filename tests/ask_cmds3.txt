@@ -1,0 +1,66 @@
+# 찾는 규칙을 다 정한 뒤에 새로 낸 문제. 이 묶음을 보고 표나 규칙을 고치지 않음. 첫 측정값을 docs/VERIFICATION.md 에 적음
+nx-os에서 vpc 두 대 설정 다른 거 있는지 보는 명령어 | consistency-parameters
+nxos 하드웨어 tcam 얼마나 썼는지 명령어 | access-list resource utilization / show hardware capacity
+nxos vlan에 vni 매핑하는 명령어 | vn-segment
+nxos evpn 타입5 경로만 보는 명령어 | route-type 5
+nxos hsrp preempt 거는 명령어 | preempt
+nxos 인터페이스 카운터 0 아닌 것만 보는 명령어 | non-zero
+nxos 이중화 역할 우선순위 바꾸는 명령어 vpc | role priority
+시스코 스위치 vlan 게이트웨이 ip 넣는 명령어 | interface Vlan20 / ip address
+시스코 설정에서 특정 단어 들어간 줄만 보는 명령어 | include
+시스코 bgp 이웃 비밀번호 설정 명령어 | password
+시스코 ospf hello 타이머 바꾸는 명령어 | hello-interval
+시스코 트렁크에서 vlan 하나 빼는 명령어 | allowed vlan remove
+시스코 dot1x 포트 재인증시키는 명령어 | clear authentication sessions
+시스코 tcp mss 줄이는 명령어 | tcp adjust-mss
+시스코 스위치 저장 공간 정리하는 명령어 | install remove inactive
+시스코 로그인 실패 여러 번이면 막는 명령어 | login block-for / max-fail
+시스코 인증서 만료일 보는 명령어 | show crypto pki certificates
+시스코 qos 드롭 확인하는 명령어 | queue stats / policy-map interface
+시스코 라우터 dmvpn 상태 보는 명령어 | show dmvpn
+시스코 udld로 꺼진 포트 살리는 명령어 | udld reset
+시스코 vtp 끄는 명령어 | vtp mode off / vtp mode transparent
+주니퍼 포트 설명 넣는 명령어 | description
+주니퍼 인터페이스 에러 보는 명령어 | extensive
+주니퍼 설정 문법만 검사하는 명령어 | commit check
+주니퍼 이전 설정이랑 비교하는 명령어 | compare
+주니퍼 트렁크에 vlan 추가하는 명령어 | vlan members
+주니퍼 파일 해시 확인 명령어 | file checksum
+srx 어떤 정책에 걸리는지 확인 명령어 | match-policies
+srx 노드 넘기는 명령어 | failover redundancy-group
+아리스타 vxlan vtep 확인 명령어 | show vxlan vtep
+아리스타 tcpdump 명령어 | tcpdump
+아루바 cx 포트 채널 만드는 명령어 | lag 10 / interface lag
+아루바 cx 재부팅 이유 보는 명령어 | boot-history
+화웨이 포트 끄는 명령어 | shutdown
+화웨이 ospf 이웃 확인하는 명령어 | display ospf peer
+화웨이 acl 거는 명령어 | traffic-filter
+화웨이 dhcp로 나눠준 ip 보는 명령어 | display ip pool
+h3c vlan 만드는 명령어 | vlan 20
+익스트림 이웃 장비 보는 명령어 | show lldp neighbors / show edp
+델 스위치 vlt 상태 명령어 | show vlt
+루커스 icx vlan에 포트 넣는 명령어 | untagged
+포티게이트 인터페이스 ip 바꾸는 명령어 | set ip / config system interface
+포티게이트 특정 ip 통신 왜 막히는지 보는 명령어 | debug flow / iprope lookup
+포티게이트 ssl vpn 접속자 보는 명령어 | vpn ssl monitor
+포티게이트 메모리 확인 명령어 | sysinfo memory / performance status
+팔로알토 ha 넘기는 명령어 | state suspend
+팔로알토 특정 ip 세션 보는 명령어 | show session all filter source
+asa 정책 규칙 추가하는 명령어 | access-list
+asa 라우팅 추가하는 명령어 | route
+체크포인트 이중화 넘기는 명령어 | clusterXL_admin down
+브로케이드 포트에 뭐가 붙었는지 보는 명령어 | switchshow / nsshow / portloginshow
+mds 존 만드는 명령어 | zone name
+알테온 실서버 빼는 명령어 | /oper/slb/dis / real 3/dis
+리눅스 특정 포트 듣고 있는지 확인하는 명령어 | ss -tlnp / lsof -i
+리눅스 큰 파일 찾는 명령어 | find / / du -
+리눅스 서비스 로그 보는 명령어 | journalctl -u
+윈도우 방화벽에 포트 여는 명령어 | New-NetFirewallRule / advfirewall firewall add
+윈도우 도메인 가입 명령어 | Add-Computer
+esxi 패치 설치하는 명령어 | profile update / vib install
+도커 이미지 만드는 명령어 | docker build
+쿠버네티스 파드 왜 안 뜨는지 보는 명령어 | describe pod / logs
+쿠버네티스 배포 다시 시작 명령어 | rollout restart
+넷앱 스냅샷 목록 보는 명령어 | snapshot show
+구형 wlc ap 목록 보는 명령어 | show ap summary
+aruba 무선 컨트롤러 접속 단말 보는 명령어 | show user-table

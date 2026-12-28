@@ -1,0 +1,120 @@
+# 점수를 맞추는 데 쓰지 않은 질문 (형식은 ask_cmds.txt 와 같음). 틀려도 고치지 않고 그대로 두어 처음 보는 말투의 정답률을 잼
+시스코에서 vlan 20 지우려면 뭐라고 쳐야 해 | no vlan 20
+카탈리스트에서 특정 포트 켜졌다 꺼졌다 한 기록 볼 때 치는 명령어 | show logging
+시스코 스위치 랜선 불량인지 보는 명령어 | test cable-diagnostics
+스위치 어디 있는지 불 켜는 명령 | locator / beacon
+시스코 라우터에서 특정 목적지 어디로 빠지는지 보는 명령어 | show ip route
+스위치에서 이 pc 어디 꽂혔는지 찾는 명령 | mac address-table
+시스코 인터페이스 카운터 리셋 명령어 | clear counters
+루트 브리지로 만드는 명령어 | root primary / priority
+시스코 관리자 비번 거는 명령어 | enable
+시스코 부팅 이미지 확인 명령어 | show boot / show version / show install
+eigrp 이웃 보는 명령어 | show ip eigrp neighbors
+gre 터널 만드는 명령어 | interface Tunnel / tunnel
+시스코 ip sla 결과 보는 명령어 | show ip sla
+stp 막힌 포트 보는 명령어 | blockedports
+포트 여러 개 한꺼번에 설정하는 명령어 | interface range
+넥서스에서 포트 하나만 설정 보는 명령 | show running-config interface
+넥서스 피어링크 설정하는 명령어 | vpc peer-link
+넥서스 킵얼라이브 상태 보는 명령어 | peer-keepalive
+넥서스 어떤 기능 켜져 있는지 보는 명령어 | show feature
+넥서스 패킷 캡처 명령어 | ethanalyzer
+넥서스에서 광 신호 세기 보는 명령어 | transceiver
+넥서스 유지보수 모드 명령어 | system mode maintenance
+넥서스 vrf 만드는 명령어 | vrf context
+넥서스 bgp 이웃 요약 명령어 | show ip bgp summary / show bgp
+넥서스 이미지 해시 확인 명령어 | md5sum / sha512sum
+주니퍼 lldp 이웃 보는 명령어 | show lldp neighbors
+주니퍼 로그 보는 명령어 | show log messages
+주니퍼 시리얼 확인 명령어 | show chassis hardware
+주니퍼 lacp 상태 확인 명령어 | show lacp interfaces
+주니퍼 기본 게이트웨이 설정 명령어 | static route 0.0.0.0/0
+주니퍼 포트 vlan 할당 명령어 | vlan members
+주니퍼 ospf 이웃 보는 명령어 | show ospf neighbor
+주니퍼 poe 확인 명령어 | show poe
+주니퍼 커밋 취소 명령어 | rollback
+srx 세션 끊는 명령어 | clear security flow session
+srx vpn 상태 확인 명령어 | security-associations
+아리스타 광모듈 확인 명령어 | transceiver
+아리스타 버전 확인 명령어 | show version
+아리스타 vlan 목록 명령어 | show vlan
+아리스타 bgp 이웃 확인 명령어 | show ip bgp summary
+아루바 cx 광모듈 신호 확인 명령어 | transceiver
+아루바 cx 포트 끄는 명령어 | shutdown
+aos-s poe 끄는 명령어 | no interface 10 power-over-ethernet
+화웨이 mac 테이블 보는 명령어 | display mac-address
+화웨이 시리얼 번호 명령어 | esn / manufacture-info
+화웨이 vlan 여러 개 만드는 명령어 | vlan batch
+화웨이 재부팅 명령어 | reboot
+h3c 이웃 장비 확인 명령어 | display lldp
+h3c 로그 보는 명령어 | display logbuffer
+익스트림 mac 테이블 보는 명령어 | show fdb
+익스트림 포트 상태 보는 명령어 | show ports
+포티게이트 버전 확인 명령어 | get system status
+포티게이트 설정 백업 명령어 | execute backup
+포티게이트 정책 순서 바꾸는 명령어 | move
+포티게이트 arp 확인 명령어 | arp
+포티게이트 bgp 이웃 확인 명령어 | bgp summary
+포티게이트 접속한 관리자 보는 명령어 | admin list
+포티게이트 sd-wan 회선 상태 명령어 | sdwan health-check
+팔로알토 라우팅 테이블 명령어 | show routing route
+팔로알토 시리얼 확인 명령어 | show system info
+팔로알토 vpn 터널 확인 명령어 | show vpn
+팔로알토 관리 ip 바꾸는 명령어 | deviceconfig system ip-address
+asa 라우팅 테이블 명령어 | show route
+asa nat 목록 보는 명령어 | show xlate / show nat
+asa cpu 확인 명령어 | show cpu
+asa 캡처 명령어 | capture
+ftd 엑스퍼트 모드 들어가는 명령어 | expert
+체크포인트 연결 수 확인 명령어 | connections -s
+체크포인트 버전 확인 명령어 | fw ver / show version
+9800 ap 이름 바꾸는 명령어 | name AP
+9800 채널 확인 명령어 | dot11
+aci 장애 목록 보는 명령어 | show faults / faultInst
+sdwan omp 경로 보는 명령어 | show sdwan omp routes
+브로케이드 광 신호 확인 명령어 | sfpshow
+브로케이드 별칭 만드는 명령어 | alicreate
+mds vsan 확인 명령어 | show vsan
+f5 가상 서버 상태 보는 명령어 | show ltm virtual
+f5 이중화 상태 확인 명령어 | failover-status
+리눅스 라우팅 테이블 보는 명령어 | ip route
+리눅스 로그 실시간으로 보는 명령어 | journalctl / tail -f
+리눅스 재부팅 명령어 | shutdown -r
+리눅스 사용자 추가 명령어 | useradd
+리눅스 랜카드 속도 확인 명령어 | ethtool
+리눅스 특정 포트 쓰는 프로세스 찾는 명령어 | lsof -i / ss -tlnp
+리눅스 폴더에서 글자 찾는 명령어 | grep -rn
+리눅스 압축 푸는 명령어 | tar xzf
+리눅스 부팅할 때 서비스 자동 시작 명령어 | systemctl enable
+우분투 업데이트 명령어 | apt
+윈도우 라우팅 테이블 명령어 | route print
+윈도우 열린 포트 보는 명령어 | netstat
+윈도우 재부팅 명령어 | shutdown /r
+윈도우 시리얼 번호 확인 명령어 | Win32_BIOS
+윈도우 고정 ip 넣는 명령어 | New-NetIPAddress / netsh interface ip set address
+윈도우 와이파이 신호 확인 명령어 | netsh wlan show interfaces
+윈도우 서버 역할 설치 명령어 | Install-WindowsFeature
+esxi 버전 확인 명령어 | version get / vmware -v
+esxi 데이터스토어 용량 확인 명령어 | storage filesystem list
+esxi 가상 스위치 확인 명령어 | vswitch standard list
+esxi 재부팅 명령어 | shutdown reboot
+도커 컨테이너 재시작 명령어 | docker restart
+도커 네트워크 목록 명령어 | docker network ls
+쿠버네티스 서비스 목록 명령어 | kubectl get svc
+쿠버네티스 파드 안으로 들어가는 명령어 | kubectl exec
+헬름 롤백 명령어 | helm rollback
+ipmi 하드웨어 로그 보는 명령어 | sel
+넷앱 lun 목록 명령어 | lun show
+넷앱 스냅샷 만드는 명령어 | snapshot create
+haproxy 설정 검사 명령어 | haproxy -c
+postgresql 백업 명령어 | pg_dump
+깃 변경사항 임시로 치워두는 명령어 | git stash
+와이어샤크 재전송 필터 | tcp.analysis
+iperf 반대 방향 측정 명령어 | -R
+aws 인스턴스 목록 명령어 | describe-instances
+프록스목스 백업 명령어 | vzdump
+ios-xr bgp 이웃 확인 명령어 | show bgp summary
+ios-xr 인터페이스 상태 명령어 | show interfaces brief / show ip interface brief
+ise 재시작 명령어 | application stop / application start / reload
+cimc ip 바꾸는 명령어 | set v4-addr
+ucs 장애 확인 명령어 | show fault

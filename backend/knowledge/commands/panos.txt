@@ -1,0 +1,224 @@
+% panos | Palo Alto(PAN-OS) | palo alto, 팔로알토, 팔로 알토, panos, pan-os, paloalto, 팔로, pa-220, pa-440, panorama, 파노라마
+# basic | 기본 조작과 상태 | 모드 커밋 commit 저장 버전 시리얼 cpu 비교 되돌리기
+configure :: 설정 모드 @cfg.enter
+{c} commit :: 바꾼 설정 적용. 하지 않으면 동작하지 않음 @sys.save
+{c} commit description "CR-1234" :: 설명을 남기며 적용
+{c} commit partial admin admin1 :: 한 사람이 바꾼 것만 적용
+{c} validate full :: 적용하지 않고 검사 @cfg.check
+{c} show | match 10.10.30.10 :: 설정에서 글자 찾기
+{c} save config to before.xml :: 지금 설정을 파일로 @cfg.save
+{c} load config from before.xml :: !파일 설정 불러오기. commit 해야 적용 @cfg.rollback
+{c} load config last-saved :: 마지막 저장으로
+{c} revert config :: 적용하지 않은 변경 버리기 @cfg.discard
+show config diff :: 적용 전과 후 비교 @cfg.diff
+show config audit info :: 설정 버전 기록 @cfg.history
+show config running :: 지금 동작 중인 설정 @sys.config
+set cli config-output-format set :: 설정을 set 명령 모양으로 보기
+set cli pager off :: 화면을 끊지 않기 @term.len
+show system info :: 이름, IP, 일련번호, 버전 @sys.version
+show system resources :: 관리부 CPU 와 메모리 @sys.cpu
+show running resource-monitor :: 데이터 처리부 CPU 와 버퍼
+show system environmentals :: 온도, 팬, 전원 @sys.env
+show system disk-space :: 디스크 @file.free
+show system software status :: 프로세스 상태 @svc.status
+show jobs all :: 커밋, 설치 등 작업 목록
+show jobs id 123 :: 작업 하나의 결과와 오류
+show admins :: 접속한 관리자 @sys.users
+show clock :: 시각 @sys.clock
+request license info :: 라이선스 @lic.show
+request tech-support dump :: 기술 지원 자료 만들기 @sys.tech
+{c} set deviceconfig system hostname FW1 :: 장비 이름 @sys.hostname
+{c} set deviceconfig system ip-address 10.10.99.21 netmask 255.255.255.0 default-gateway 10.10.99.1 :: !관리 IP @mgmt.ip
+request restart system :: !재부팅 @sys.reload
+request shutdown system :: !끄기 @sys.off
+request system private-data-reset :: !설정과 로그 지우고 초기화 @sys.factory
+{c} show network interface :: 설정 모드에서 부분 설정 보기
+{c} show | compare :: 바꾼 내용 보기(일부 버전)
+{c} edit rulebase security :: 그 위치로 들어가기
+{c} top :: 맨 위로
+{c} copy rulebase security rules A to B :: 정책 복사
+{c} rename address WEB01 to WEB-OLD :: 이름 바꾸기
+{c} commit force :: !경고를 무시하고 모두 적용
+{c} load config version 12 :: !저장된 버전 불러오기
+save config to snapshot.xml :: 설정을 파일로(운영 모드)
+show system masterkey-properties :: 마스터 키 만료일
+show system logdb-quota :: 로그 저장 공간 나눈 비율
+show system files :: 죽은 기록(core) 파일 @sys.core
+show running tcp state :: TCP 처리 상태
+show system setting ssl-decrypt memory :: SSL 복호화 메모리
+show session meter :: 가상 시스템별 세션
+request license fetch :: 라이선스 다시 받기
+set cli op-command-xml-output on :: 결과를 XML 로
+scp export configuration from running-config.xml to admin@10.10.30.20:/backup :: 설정을 서버로 @sys.backup
+scp import software from admin@10.10.30.20:/PanOS_11.1.4 :: 새 버전 파일 올리기
+# intf | 인터페이스와 라우팅 | 포트 상태 존 경로 arp ospf bgp 가상 라우터
+show interface all :: 포트 상태, 존, IP @if.brief
+show interface ethernet1/1 :: 포트 하나 상세 @if.detail
+show interface logical :: 존과 가상 라우터 @fw.zone
+show interface management :: 관리 포트
+show system state filter-pretty sys.s1.p1.phy :: 광모듈 신호 세기. p1 은 포트 번호 @if.optic
+show counter interface ethernet1/1 :: 포트 카운터 @if.err
+show arp all :: ARP 표 @arp.show
+clear arp ethernet1/1 :: ARP 지우기 @arp.clear
+show mac all :: MAC 표(L2 로 쓸 때) @mac.show
+show lldp neighbors all :: 옆 장비 @lldp.show
+show lacp aggregate-ethernet all :: 묶음 상태 @lag.show
+show routing route :: 라우팅 표 @route.show
+show routing fib :: 실제 전달에 쓰는 경로 @route.fib
+test routing fib-lookup virtual-router default ip 10.20.0.10 :: IP 하나의 경로 @route.find
+show routing protocol ospf neighbor :: OSPF 이웃 @ospf.nei
+show routing protocol bgp summary :: BGP 이웃 @bgp.sum
+show routing protocol bgp peer peer-name ISP1 :: 이웃 상세 @bgp.nei
+show routing protocol bgp rib-out :: 알린 경로 @bgp.adv
+test routing bgp virtual-router default restart peer ISP1 :: !BGP 이웃 다시 맺기 @bgp.reset
+show advanced-routing route :: 새 라우팅 엔진을 켠 장비의 라우팅 표
+show pbf rule all :: 정책 기반 전달 상태 @pbr.show
+show dhcp server lease interface all :: 나눠 준 IP @dhcp.bind
+{c} set network virtual-router default routing-table ip static-route DEF destination 0.0.0.0/0 nexthop ip-address 203.0.113.1 :: 기본 경로 @route.default
+{c} set network virtual-router default routing-table ip static-route S1 destination 10.20.0.0/16 nexthop ip-address 10.1.1.2 :: 정적 경로 @route.static
+{c} set network interface ethernet ethernet1/1 layer3 ip 203.0.113.2/30 :: IP @if.ip
+{c} set network interface ethernet ethernet1/1 link-state down :: !포트 끄기 @if.shut
+show interface hardware :: 물리 포트만
+show system state filter sys.s1.p1.detail :: 포트 자세한 통계
+{c} set network interface ethernet ethernet1/2 aggregate-group ae1 :: 포트를 묶음에 넣기 @lag.join
+{c} set network interface ethernet ethernet1/3 layer3 units ethernet1/3.20 tag 20 :: VLAN 서브 인터페이스 @if.dot1q
+{c} set zone trust network layer3 ethernet1/2 :: 존에 인터페이스 넣기
+{c} set network virtual-router default interface ethernet1/2 :: 가상 라우터에 넣기
+{c} set network profiles interface-management-profile MGMT ping yes ssh yes https yes :: 인터페이스로 받을 관리 접속
+show routing resource :: 경로 수와 한도 @route.sum
+show routing protocol ospf interface :: OSPF 포트 @ospf.if
+show routing protocol bgp loc-rib :: BGP 표 @bgp.table
+show routing protocol bgp rib-in :: 받은 경로 @bgp.recv
+show routing path-monitor :: 정적 경로의 회선 확인 @sla.show
+show bfd summary :: BFD 상태 @bfd.show
+clear routing bgp virtual-router default peer ISP1 soft-reset :: 끊지 않고 다시 적용 @bgp.soft
+# policy | 정책과 NAT | 보안 정책 규칙 어떤 정책 맞는지 주소 nat 횟수 앱
+test security-policy-match from trust to untrust source 10.10.20.15 destination 8.8.8.8 destination-port 443 protocol 6 application ssl :: 이 통신이 어떤 정책에 맞는지 @fw.trace
+test nat-policy-match from trust to untrust source 10.10.20.15 destination 8.8.8.8 protocol 6 destination-port 443 :: 어떤 NAT 규칙에 맞는지
+show running security-policy :: 동작 중인 정책 @acl.show
+show running nat-policy :: 동작 중인 NAT 규칙
+show rule-hit-count vsys vsys-name vsys1 rule-base security rules all :: 정책별 맞은 횟수
+show running ippool :: NAT 주소 사용량 @nat.stat
+{c} set address WEB01 ip-netmask 10.10.30.10/32 :: 주소 이름 @fw.obj
+{c} set service TCP8443 protocol tcp port 8443 :: 포트 이름
+{c} set rulebase security rules ALLOW-WEB from untrust to dmz source any destination WEB01 application [ ssl web-browsing ] service application-default action allow :: 허용 정책 @acl.permit
+{c} set rulebase security rules BLOCK-BAD from any to any source BAD-IP destination any application any service any action deny :: 막는 정책 @acl.deny
+{c} set rulebase security rules ALLOW-WEB disabled yes :: !정책 끄기
+{c} delete rulebase security rules OLD :: !정책 지우기 @acl.delline
+{c} move rulebase security rules ALLOW-WEB top :: 순서를 맨 위로
+{c} set rulebase nat rules OUT source-translation dynamic-ip-and-port interface-address interface ethernet1/1 :: 나가는 IP 로 변환 @nat.pat
+{c} set rulebase nat rules WEB-IN destination-translation translated-address 10.10.30.10 :: 공인 IP 를 안쪽 서버로 @nat.port
+show running pbf-policy :: 동작 중인 PBF
+show running decryption-policy :: 동작 중인 복호화 정책
+show running qos-policy :: 동작 중인 QoS 정책
+show running url-cache statistics :: 웹 분류 기억 통계
+test pbf-policy-match from trust source 10.10.20.15 destination 8.8.8.8 protocol 6 destination-port 443 :: 어떤 PBF 에 맞는지
+test decryption-policy-match from trust to untrust source 10.10.20.15 destination 8.8.8.8 :: 복호화 대상인지
+{c} set address-group SERVERS static [ WEB01 WEB02 ] :: 주소 묶음
+{c} set rulebase security rules ALLOW-WEB log-end yes :: 끝날 때 기록
+{c} set rulebase security rules ALLOW-WEB log-setting LOG-FWD :: 로그 보내기 설정
+{c} set rulebase security rules ALLOW-WEB profile-setting group default :: 보안 검사 묶음 걸기
+request system external-list refresh type ip name BLOCK-LIST :: 외부 차단 목록 다시 받기
+request system external-list show type ip name BLOCK-LIST :: 외부 차단 목록 내용
+# session | 세션과 문제 찾기 | 세션 드롭 카운터 캡처 flow basic 막힌 이유
+show session all filter source 10.10.20.15 :: 한 IP 의 세션 @fw.sessip
+show session all :: 세션 목록 @fw.sess
+show session id 12345 :: 세션 하나의 앱, 정책, NAT, 끝난 이유
+show session info :: 세션 수와 한도 @fw.sesscnt
+clear session all filter source 10.10.20.15 :: !한 IP 의 세션 끊기 @fw.sessclear
+clear session id 12345 :: !세션 하나 끊기
+show counter global filter severity drop delta yes :: 방금 버린 이유별 수 @fw.drop
+debug dataplane packet-diag set filter match source 10.10.20.15 destination 8.8.8.8 :: 추적할 통신 정하기
+debug dataplane packet-diag set filter on :: 조건 켜기
+debug dataplane packet-diag set capture stage drop file drop.pcap :: 버린 패킷만 캡처
+debug dataplane packet-diag set capture on :: 캡처 시작 @cap.start
+debug dataplane packet-diag set capture off :: 캡처 끝내기
+debug dataplane packet-diag clear all :: 추적 설정 지우기 @dbg.off
+show counter global filter packet-filter yes delta yes :: 조건에 맞는 통신의 처리 결과
+view-pcap filter-pcap drop.pcap :: 캡처 보기 @cap.show
+tcpdump filter "host 10.10.99.5" snaplen 0 :: 관리 포트 캡처
+scp export filter-pcap from drop.pcap to admin@10.10.30.20:/tmp :: 캡처를 서버로
+ping source 10.10.0.1 host 8.8.8.8 :: 출발지를 정해 핑 @net.pingsrc
+ping host 8.8.8.8 :: 핑. 그냥 치면 관리 포트로 나감 @net.ping
+traceroute host 8.8.8.8 :: 경로 추적 @net.trace
+show user ip-user-mapping all :: IP 와 사용자 짝
+show user ip-user-mapping ip 10.10.20.15 :: IP 하나의 사용자
+test url example.com :: 웹 분류 확인
+show session all filter destination 10.10.30.10 destination-port 443 :: 목적지로 찾기
+show session all filter state active count yes :: 조건에 맞는 세션 수
+show session all filter rule ALLOW-WEB :: 정책 하나의 세션
+show counter global :: 모든 전역 카운터
+show counter global filter aspect flow :: 흐름 처리 카운터만
+show counter management-server :: 관리부 카운터
+debug dataplane packet-diag show setting :: 추적 설정 보기
+debug dataplane packet-diag set log feature flow basic :: 처리 과정 기록 항목
+debug dataplane packet-diag set log on :: 처리 과정 기록 시작
+debug dataplane packet-diag aggregate-logs :: 기록을 한 파일로 모으기
+show running resource-monitor second last 60 :: 최근 1분 처리부 부하
+show user group list :: AD 그룹 목록
+show user group name "corp\\vpn-users" :: 그룹의 사용자
+show user user-id-agent state all :: 사용자 정보 수집 서버 상태
+clear user-cache all :: IP 와 사용자 짝 지우기
+debug user-id refresh group-mapping all :: AD 그룹 다시 읽기
+show url-cloud status :: 웹 분류 서버 연결
+show dns-proxy statistics all :: DNS 프록시 통계
+# vpn | VPN 과 원격 접속 | ipsec ike 터널 globalprotect 사용자
+show vpn ike-sa :: 1단계 @vpn.p1
+show vpn ipsec-sa :: 2단계 @vpn.p2
+show vpn flow :: 터널별 오간 양과 상태 @vpn.sess
+show vpn flow tunnel-id 1 :: 터널 하나 상세
+test vpn ike-sa gateway GW1 :: 1단계 맺어 보기
+test vpn ipsec-sa tunnel TUN1 :: 2단계 맺어 보기
+clear vpn ike-sa gateway GW1 :: !1단계 끊기
+clear vpn ipsec-sa tunnel TUN1 :: !2단계 끊기 @vpn.reset
+tail follow yes mp-log ikemgr.log :: 협상 로그 실시간 @vpn.debug
+show global-protect-gateway current-user :: 원격 접속 사용자 @vpn.user
+show vpn gateway :: VPN 상대 설정
+show vpn tunnel :: 터널 설정
+show running tunnel flow info :: 터널별 처리 상태
+debug ike global on debug :: IKE 자세한 로그 켜기
+debug ike global on normal :: IKE 로그를 보통으로
+request global-protect-gateway client-logout gateway GW user user01 reason force-logout :: !원격 사용자 끊기 @vpn.kick
+show global-protect-gateway statistics :: 원격 접속 통계
+show global-protect-gateway gateway :: 게이트웨이 설정
+# ha | 이중화와 업그레이드 | ha 전환 동기화 업그레이드 업데이트 파노라마 로그
+show high-availability state :: 이중화 상태 @ha.show
+show high-availability all :: 이중화 전체
+request high-availability state suspend :: !이 장비를 쉬게 해서 넘기기 @ha.switch
+request high-availability state functional :: 다시 참여시키기
+request high-availability sync-to-remote running-config :: 설정을 상대에게 보내기 @ha.sync
+show high-availability transitions :: 전환 횟수
+request system software info :: 받을 수 있는 버전 @os.show
+request system software download version 11.1.4 :: 새 버전 받기 @file.get
+request system software install version 11.1.4 :: !설치. 재부팅해야 적용 @os.install
+request content upgrade check :: 앱, 위협 데이터 확인
+request content upgrade install version latest :: 앱, 위협 데이터 설치
+show panorama-status :: Panorama 연결 상태 @fw.mgr
+show log traffic direction equal backward :: 통신 로그를 최근 것부터 @sys.log
+show log system severity equal critical :: 심각한 시스템 로그 @log.filter
+show log traffic query equal "( addr.src in 10.10.20.15 )" :: 조건으로 찾기
+show log config direction equal backward :: 누가 설정을 바꿨는지 @log.cmd
+less mp-log ms.log :: 관리 서버 로그
+show logging-status :: 로그 전송 상태
+{c} set deviceconfig system ntp-servers primary-ntp-server ntp-server-address 10.10.30.5 :: 시각 서버 @ntp.set
+show ntp :: 시각 상태 @ntp.show
+{c} set deviceconfig system timezone Asia/Seoul :: 시간대 @clock.tz
+{c} set mgt-config users admin2 permissions role-based superuser yes :: 관리자 계정 @user.add
+{c} set deviceconfig system permitted-ip 10.10.99.0/24 :: !관리 접속을 허용할 곳 @mgmt.acl
+debug software restart process management-server :: !관리부 다시 시작. 통신은 유지
+test authentication authentication-profile AP1 username user01 password :: 인증 시험 @aaa.test
+show high-availability path-monitoring :: 경로 감시 결과
+show high-availability link-monitoring :: 링크 감시 결과
+show high-availability session-synchronization :: 세션 동기화 수
+request batch license info :: 관리 중인 장비 라이선스(Panorama)
+show devices connected :: 연결된 방화벽(Panorama)
+commit-all shared-policy device-group DG1 :: !방화벽들에 정책 내려보내기(Panorama)
+request anti-virus upgrade install version latest :: 백신 데이터 설치
+request wildfire upgrade install version latest :: WildFire 데이터 설치
+{c} delete mgt-config users olduser :: !관리자 계정 지우기 @user.del
+set password :: 내 비밀번호 바꾸기 @user.passwd
+{c} set deviceconfig system dns-setting servers primary 10.10.30.5 :: DNS 서버
+{c} set shared log-settings syslog SYSLOG server S1 server 10.10.30.20 :: 로그 서버 @log.host
+clear log traffic :: !통신 로그 지우기 @log.clear
+tail follow yes mp-log ms.log :: 관리 로그 실시간 @log.live
+debug software restart process web-server :: 웹 관리 화면 다시 시작

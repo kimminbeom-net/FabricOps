@@ -1,0 +1,62 @@
+% mds | Cisco MDS(SAN) | mds, 엠디에스, mds 9000, cisco san, 시스코 san
+# login | 로그인과 이름 | flogi fcns wwn 서버 스토리지 붙었는지 별칭
+show flogi database :: 이 스위치에 로그인한 서버와 스토리지 @fc.flogi
+show flogi database interface fc1/1 :: 포트 하나에 붙은 장비
+show fcns database :: 전체 패브릭의 이름표 @fc.ns
+show fcns database detail :: 제조사, 노드 이름까지
+show device-alias database :: WWN 별칭 목록 @fc.alias
+{c} device-alias database :: 별칭 넣는 메뉴로
+{da} device-alias name SRV01-HBA1 pwwn 10:00:00:10:9b:12:34:56 :: 별칭 만들기 @fc.addalias
+{c} device-alias commit :: 별칭 적용(enhanced, distribute 를 쓸 때)
+show fcs ie :: 패브릭의 스위치
+fcping device-alias SRV01-HBA1 vsan 10 :: FC 핑 @net.ping
+fctrace device-alias SRV01-HBA1 vsan 10 :: FC 경로 추적
+# zone | 조닝 | 존 만들기 존셋 적용 활성화 zoneset
+show zoneset active vsan 10 :: 지금 쓰는 조닝. * 는 로그인한 장비 @fc.zactive
+show zoneset brief vsan 10 :: 존셋 목록
+show zone vsan 10 :: 존 목록 @fc.zone
+show zone status vsan 10 :: 조닝 방식과 잠금 상태
+show zone pending-diff vsan 10 :: 적용 전 바뀐 내용(enhanced) @cfg.diff
+{c} zone name SRV01-STG01 vsan 10 :: 존 만들기 @fc.zcreate
+{zone} member device-alias SRV01-HBA1 :: 존에 넣기 @fc.zadd
+{zone} member pwwn 50:0a:09:81:00:00:00:01 :: WWN 으로 넣기
+{c} zoneset name ZS-A vsan 10 :: 존셋 만들기
+{zset} member SRV01-STG01 :: 존셋에 존 넣기
+{c} zoneset activate name ZS-A vsan 10 :: !조닝 적용. 다른 존이 빠지면 통신이 끊김 @fc.zapply
+{c} zone commit vsan 10 :: 바뀐 내용 적용(enhanced)
+{c} zone mode enhanced vsan 10 :: enhanced 방식으로
+zone copy active-zoneset full-zoneset vsan 10 :: 지금 쓰는 조닝을 전체 목록으로 복사
+{c} zoneset distribute full vsan 10 :: 전체 목록도 다른 스위치로 보내기
+# vsan | VSAN 과 포트 | vsan 만들기 포트 상태 isl 트렁크 오류 광
+show vsan :: VSAN 목록 @fc.vsan
+show vsan membership :: VSAN 별 포트
+{c} vsan database :: VSAN 메뉴로
+{vsan} vsan 10 name PROD-A :: VSAN 만들기
+{vsan} vsan 10 interface fc1/1 :: !포트를 VSAN 에 넣기
+show interface brief :: 포트 상태 @if.brief
+show interface fc1/1 :: 속도, 트래픽, 오류 @if.detail
+show interface fc1/1 counters :: 오류 카운터 @if.err
+show interface fc1/1 transceiver details :: 광 신호 세기 @if.optic
+show interface fc1/1 bbcredit :: 버퍼 크레딧. 바닥나면 느려짐
+{if} switchport mode F :: 서버, 스토리지용
+{if} switchport mode E :: 스위치끼리 잇기
+{if} switchport speed 32000 :: 속도 고정 @if.speed
+{if} no shutdown :: 포트 켜기 @if.noshut
+{if} shutdown :: !포트 끄기 @if.shut
+show topology :: 연결된 스위치
+show port-channel summary :: ISL 묶음 @lag.show
+show fcdomain domain-list vsan 10 :: 도메인 번호와 주 스위치
+show logging onboard error-stats :: 포트 오류 기록
+# sys | 시스템 | 버전 저장 백업 업그레이드 라이선스
+show version :: 버전 @sys.version
+show module :: 모듈 상태
+show environment :: 전원, 팬, 온도 @sys.env
+show license usage :: 라이선스 @lic.show
+show port-license :: 포트 라이선스
+copy running-config startup-config :: 저장 @sys.save
+copy running-config startup-config fabric :: 패브릭 전체 스위치 저장
+show running-config :: 설정 @sys.config
+show logging log :: 로그 @sys.log
+install all system bootflash:sys.bin kickstart bootflash:kick.bin :: !업그레이드(옛 방식). 새 버전은 이미지가 하나 @os.install
+show install all impact :: 올리면 끊기는지 미리 보기 @os.impact
+show tech-support details :: 기술 지원 자료 @sys.tech

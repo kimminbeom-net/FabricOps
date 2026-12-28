@@ -1,0 +1,30 @@
+% alteon | Alteon(Radware) | alteon, 알테온, radware, 라드웨어, 알테온 l4
+# all | Alteon 기본 | 가상서버 그룹 실서버 빼기 세션 저장 이중화 vrrp
+/info/slb/dump :: 서버, 그룹, 가상 서버 상태 한꺼번에 @lb.vs
+/info/slb/real 3 :: 실서버 하나의 상태 @lb.member
+/info/slb/virt 1 :: 가상 서버 하나의 상태
+/info/slb/sess/cip 10.10.20.15 :: 한 IP 의 세션 @fw.sessip
+/stat/slb/real 3 :: 실서버 통계
+/stat/slb/virt 1 :: 가상 서버 통계
+/oper/slb/dis 3 n :: 실서버 3번에 새 연결 막기. 있던 연결은 유지 @lb.drain
+/oper/slb/ena 3 :: 실서버 3번 다시 넣기 @lb.up
+/oper/slb/clear :: !세션 표 비우기
+/cfg/slb/real 3/dis :: !실서버 3번을 설정으로 끄기. apply 필요 @lb.down
+/cfg/slb/real 3/ena :: 실서버 3번을 설정으로 켜기. apply 필요
+/cfg/slb/group 1/add 3 :: 그룹에 실서버 넣기
+/cfg/dump :: 설정 전체 @sys.config
+diff :: 적용하지 않은 변경 보기 @cfg.diff
+apply :: 바꾼 설정 적용
+save :: 저장 @sys.save
+revert :: 적용하지 않은 변경 버리기 @cfg.discard
+/info/sys/general :: 버전, 일련번호, 켜진 시간 @sys.version
+/info/link :: 포트 상태 @if.brief
+/info/l3/vrrp :: 이중화(VRRP) 상태 @ha.show
+/oper/vrrp/back 1 :: !가상 라우터 1번을 예비로 넘기기 @ha.switch
+/info/l3/arp/dump :: ARP 표 @arp.show
+/info/l3/route/dump :: 라우팅 표 @route.show
+/info/l2/fdb/dump :: MAC 표 @mac.show
+/info/sys/log :: 로그 @sys.log
+/stat/mp/cpu :: 관리부 CPU @sys.cpu
+/maint/tsdmp :: 기술 지원 자료 @sys.tech
+/boot/reset :: !재부팅 @sys.reload

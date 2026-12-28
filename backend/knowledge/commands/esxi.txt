@@ -1,0 +1,142 @@
+% esxi | VMware ESXi | esxi, vmware, 브이엠웨어, vsphere, 이에스엑스아이, esxcli, vcenter, 브이센터
+# net | 네트워크 | 가상 스위치 포트그룹 vmnic vmk 업링크 vlan mtu 경로
+esxcli network nic list :: 물리 랜카드 상태와 속도 @if.brief
+esxcli network nic stats get -n vmnic0 :: 랜카드 오류 @if.err
+esxcli network nic get -n vmnic0 :: 드라이버, 펌웨어, 속도 @if.detail
+esxcli network ip interface ipv4 get :: 관리 포트(vmk) IP @if.ipbrief
+esxcli network ip interface list :: vmk 목록과 MTU
+esxcli network vswitch standard list :: 표준 스위치와 업링크 @vm.switch
+esxcli network vswitch dvs vmware list :: 분산 스위치
+esxcli network vswitch standard portgroup list :: 포트 그룹과 VLAN @vlan.list
+esxcli network vswitch standard portgroup set -p "VM Network" -v 30 :: !포트 그룹의 VLAN 바꾸기 @vlan.access
+esxcli network vswitch standard add -v vSwitch1 :: 표준 스위치 만들기
+esxcli network vswitch standard uplink add -u vmnic1 -v vSwitch1 :: 업링크 붙이기
+esxcli network vswitch standard set -m 9000 -v vSwitch1 :: 스위치 MTU @if.mtu
+esxcli network ip interface set -m 9000 -i vmk1 :: vmk MTU
+esxcli network ip interface ipv4 set -i vmk0 -I 10.10.99.51 -N 255.255.255.0 -t static :: !관리 IP 바꾸기 @mgmt.ip
+esxcli network ip route ipv4 list :: 라우팅 표 @route.show
+esxcli network ip route ipv4 add -g 10.10.99.1 -n default :: 기본 게이트웨이 @route.default
+esxcli network ip neighbor list :: ARP 표 @arp.show
+esxcli network ip connection list :: 열린 연결과 포트 @net.listen
+esxcli network ip dns server list :: DNS 서버
+esxcli network nic down -n vmnic1 :: !업링크 끄기 @if.shut
+esxcli network nic up -n vmnic1 :: 업링크 켜기 @if.noshut
+esxcli network firewall ruleset list :: 방화벽 규칙 @acl.show
+esxcli network firewall ruleset set -r sshClient -e true :: 규칙 켜기 @acl.permit
+esxcli network vm list :: 가상 머신별 연결된 포트 그룹
+esxcli network diag ping -I vmk1 -H 10.10.40.10 :: vmk 를 정해 핑
+vmkping -I vmk1 -d -s 8972 10.10.40.10 :: 점보 프레임이 끝까지 가는지 @net.pingmtu
+vmkping -I vmk0 10.10.99.1 :: 관리 포트로 핑 @net.ping
+nc -z 10.10.99.60 902 :: 포트가 열렸는지 @net.port
+vim-cmd hostsvc/net/query_networkhint --pnic-name=vmnic0 :: CDP, LLDP 로 붙은 스위치와 포트 @lldp.show
+pktcap-uw --uplink vmnic0 -o /tmp/cap.pcap :: 물리 포트에서 캡처 @cap.start
+pktcap-uw --switchport 67108870 -o /tmp/cap.pcap :: 가상 머신 포트에서 캡처
+tcpdump-uw -i vmk0 host 10.10.99.60 :: 관리 포트 패킷 보기
+net-stats -l :: 가상 포트 번호 찾기
+esxcli network ip interface tag get -i vmk1 :: vmk 의 쓰임(vMotion, 관리)
+esxcli network ip interface tag add -i vmk1 -t VMotion :: vmk 를 vMotion 용으로
+esxcli network vswitch standard policy failover get -v vSwitch0 :: 랜카드 묶는 방식
+esxcli network port stats get -p 67108870 :: 가상 포트 드롭 수
+esxcli network nic set -n vmnic0 -S 10000 -D full :: !속도 고정 @if.speed
+esxcfg-vswitch -l :: 스위치, 포트 그룹, 업링크 한꺼번에
+esxcfg-nics -l :: 랜카드 한 줄씩
+esxcfg-vmknic -l :: vmk 목록
+esxcfg-route 10.10.99.1 :: 기본 게이트웨이 정하기
+esxcli network vswitch dvs vmware lacp status get :: LACP 상태 @lag.show
+openssl s_client -connect 10.10.99.60:443 :: 인증서 확인
+# storage | 스토리지 | 데이터스토어 디스크 경로 다중 경로 lun 재검색 nfs iscsi
+esxcli storage filesystem list :: 데이터스토어와 용량 @file.free
+esxcli storage core device list :: 디스크(LUN) 목록
+esxcli storage core path list :: 디스크로 가는 길
+esxcli storage nmp device list :: 디스크별 경로 정책
+esxcli storage core adapter list :: HBA 목록
+esxcli storage san fc list :: FC HBA 의 WWN 과 상태
+esxcli storage core adapter rescan --all :: 새 디스크 다시 찾기
+esxcli storage nfs list :: NFS 데이터스토어
+esxcli storage nfs add -H 10.10.40.10 -s /vol/ds1 -v NFS-DS1 :: NFS 붙이기
+esxcli storage core device stats get :: 디스크 오류 수
+esxcli iscsi adapter list :: iSCSI 어댑터
+esxcli iscsi session list :: iSCSI 연결
+esxcli storage vmfs extent list :: 데이터스토어가 쓰는 디스크
+vmkfstools -Ph /vmfs/volumes/DS1 :: 데이터스토어 정보
+vmkfstools -X 200G disk.vmdk :: 가상 디스크 늘리기
+esxcli vsan cluster get :: vSAN 클러스터 상태
+esxcli vsan health cluster list :: vSAN 점검 결과
+esxcli storage vmfs snapshot list :: 복사본으로 보이는 데이터스토어
+esxcli storage nmp device set -d naa.6000 -P VMW_PSP_RR :: 경로를 돌아가며 쓰기
+esxcli storage core device vaai status get :: 스토리지 가속 지원
+esxcli storage core path set --state=off -p vmhba2:C0:T0:L1 :: !경로 하나 끄기
+esxcli iscsi adapter discovery sendtarget add -A vmhba64 -a 10.10.40.10 :: iSCSI 대상 더하기
+esxcli nvme device list :: NVMe 디스크
+vmkfstools -i a.vmdk b.vmdk -d thin :: 가상 디스크 복사
+vmkfstools -K a.vmdk :: 빈 곳 되돌려 받기
+voma -m vmfs -f check -d /vmfs/devices/disks/naa.6000:1 :: 데이터스토어 검사
+esxcli vsan network list :: vSAN 이 쓰는 vmk
+esxcli vsan storage list :: vSAN 디스크
+# vm | 가상 머신 | vm 목록 켜기 끄기 강제 종료 스냅숏 등록
+vim-cmd vmsvc/getallvms :: 가상 머신 목록과 번호 @vm.list
+vim-cmd vmsvc/power.getstate 12 :: 켜짐 여부
+vim-cmd vmsvc/power.on 12 :: 켜기 @vm.on
+vim-cmd vmsvc/power.shutdown 12 :: !OS 를 정상 종료(VMware Tools 필요) @vm.shutdown
+vim-cmd vmsvc/power.off 12 :: !전원 바로 끄기 @vm.off
+esxcli vm process list :: 켜진 가상 머신과 World ID
+esxcli vm process kill -t soft -w 123456 :: !멈춘 가상 머신 끝내기. soft, hard, force 순서로
+vim-cmd vmsvc/snapshot.get 12 :: 스냅숏 목록
+vim-cmd vmsvc/snapshot.create 12 before :: 스냅숏 만들기 @vm.snap
+vim-cmd vmsvc/snapshot.removeall 12 :: !스냅숏 모두 합치기. 오래 걸릴 수 있음
+vim-cmd solo/registervm /vmfs/volumes/DS1/SRV/SRV.vmx :: 가상 머신 등록
+vim-cmd vmsvc/get.guest 12 :: 게스트 IP 와 OS
+vim-cmd vmsvc/power.reset 12 :: !강제 재시작
+vim-cmd vmsvc/get.summary 12 :: 가상 머신 요약
+vim-cmd vmsvc/device.getdevices 12 :: 가상 머신 장치와 랜카드
+vim-cmd vmsvc/unregister 12 :: 목록에서 빼기. 파일은 남음
+vim-cmd vmsvc/reload 12 :: vmx 파일 다시 읽기
+vim-cmd vmsvc/snapshot.revert 12 1 0 :: !스냅숏으로 되돌리기 @cfg.rollback
+# sys | 호스트 상태와 관리 | 버전 시리얼 패치 업데이트 로그 재부팅 유지보수 모드 서비스 백업
+esxcli system version get :: 버전과 빌드 @sys.version
+vmware -vl :: 버전 한 줄
+esxcli hardware platform get :: 모델과 일련번호 @sys.inv
+esxcli hardware cpu global get :: CPU
+esxcli hardware memory get :: 메모리 @sys.mem
+esxtop :: CPU, 메모리, 네트워크 실시간. n 은 네트워크, d 는 디스크 @sys.cpu
+esxcli hardware ipmi sdr list :: 온도, 팬, 전원 @sys.env
+esxcli hardware ipmi sel list :: 하드웨어 이벤트 기록 @log.hw
+esxcli system maintenanceMode set -e true :: !유지 보수 모드. 가상 머신을 먼저 옮길 것 @sys.maint
+esxcli system maintenanceMode set -e false :: 유지 보수 모드 끝내기
+esxcli system hostname set --host=esx01 :: 이름 @sys.hostname
+esxcli system ntp get :: 시각 서버 설정 @ntp.show
+esxcli system ntp set -s 10.10.30.5 -e true :: 시각 서버(7.0 이상) @ntp.set
+esxcli system syslog config set --loghost='udp://10.10.30.20:514' :: 로그 서버 @log.host
+esxcli system syslog reload :: 로그 설정 적용
+esxcli software vib list :: 설치된 드라이버와 패키지 @os.show
+esxcli software profile get :: 설치된 이미지 이름
+esxcli software sources profile list -d /vmfs/volumes/DS1/patch.zip :: 패치 파일 안의 프로파일
+esxcli software profile update -d /vmfs/volumes/DS1/patch.zip -p ESXi-8.0U3-standard :: !패치 설치. 재부팅해야 적용 @os.install
+esxcli software vib install -d /vmfs/volumes/DS1/driver.zip :: !드라이버 설치
+tail -f /var/log/vmkernel.log :: 커널 로그 실시간 @log.live
+tail -f /var/log/hostd.log :: 관리 서비스 로그 실시간
+tail -f /var/log/vobd.log :: 링크, 디스크 이벤트
+vm-support :: 기술 지원 자료 @sys.tech
+/etc/init.d/hostd restart :: 관리 서비스 다시 시작. 가상 머신은 그대로 @svc.restart
+/etc/init.d/vpxa restart :: vCenter 연결 서비스 다시 시작
+services.sh restart :: !관리 서비스 모두 다시 시작. LACP 를 쓰면 주의
+vim-cmd hostsvc/firmware/sync_config :: 바꾼 설정을 디스크에 저장 @sys.save
+vim-cmd hostsvc/firmware/backup_config :: 설정 백업 파일 만들기 @sys.backup
+vim-cmd hostsvc/enable_ssh :: SSH 켤 수 있게 하기 @ssh.enable
+dcui :: 콘솔 화면 메뉴 띄우기
+esxcli system shutdown reboot -r "patch" :: !재부팅. 유지 보수 모드여야 함 @sys.reload
+esxcli system shutdown poweroff -r "move" :: !끄기 @sys.off
+service-control --status --all :: vCenter 서비스 상태(vCenter 셸) @svc.status
+service-control --restart vsphere-ui :: vCenter 화면 다시 시작(vCenter 셸)
+esxcli system settings advanced list -o /Net/FollowHardwareMac :: 고급 설정 보기
+esxcli system account list :: 계정
+esxcli system account set -i root -p <비밀번호> -c <비밀번호> :: root 비밀번호 바꾸기 @user.passwd
+esxcli system permission list :: 권한
+esxcli software acceptance get :: 패키지 허용 수준
+esxcli hardware pci list :: PCI 장치
+esxcli system coredump partition get :: 죽었을 때 기록할 곳
+esxcli system stats uptime get :: 켜진 시간
+esxcli system time set -d 27 -M 12 -y 2026 -H 5 -m 30 :: 시각 손으로 맞추기(UTC) @clock.set
+esxcli vm process kill -t force -w 123456 :: !가상 머신 강제로 끝내기(마지막 방법)
+cmsso-util lsa list :: vCenter 연결 서비스 목록(vCenter 셸)
+/usr/lib/vmware-vmca/bin/certificate-manager :: vCenter 인증서 바꾸는 메뉴(vCenter 셸)

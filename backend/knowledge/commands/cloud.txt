@@ -1,0 +1,31 @@
+% cloud | 클라우드 CLI(AWS, Azure) | aws, 아마존, azure, 애저, 클라우드, cloud, aws cli, az cli
+# aws | AWS CLI | 인스턴스 보안 그룹 vpc 서브넷 경로 로그 vpn
+aws sts get-caller-identity :: 지금 어떤 계정인지
+aws ec2 describe-instances --output table :: 서버 목록 @vm.list
+aws ec2 start-instances --instance-ids i-0123456789abcdef0 :: 서버 켜기 @vm.on
+aws ec2 stop-instances --instance-ids i-0123456789abcdef0 :: !서버 끄기 @vm.shutdown
+aws ec2 describe-security-groups --group-ids sg-0123456789abcdef0 :: 보안 그룹 규칙 @acl.show
+aws ec2 authorize-security-group-ingress --group-id sg-0123456789abcdef0 --protocol tcp --port 443 --cidr 203.0.113.0/24 :: 포트 열기 @acl.permit
+aws ec2 revoke-security-group-ingress --group-id sg-0123456789abcdef0 --protocol tcp --port 22 --cidr 0.0.0.0/0 :: !포트 닫기 @acl.delline
+aws ec2 describe-vpcs :: VPC 목록 @vrf.show
+aws ec2 describe-subnets :: 서브넷과 남은 IP
+aws ec2 describe-route-tables :: 경로 표 @route.show
+aws ec2 describe-vpn-connections :: VPN 터널 상태 @vpn.sess
+aws ec2 describe-transit-gateway-attachments :: 트랜짓 게이트웨이 연결
+aws elbv2 describe-target-health --target-group-arn <ARN> :: 로드밸런서 뒤 서버 상태 @lb.member
+aws logs tail /aws/vpc/flowlogs --follow :: 통신 기록 실시간 @log.live
+aws s3 ls :: 버킷 목록
+aws s3 sync ./data s3://bucket/data :: 바뀐 것만 올리기
+aws ssm start-session --target i-0123456789abcdef0 :: SSH 없이 서버 접속 @ssh.to
+# azure | Azure CLI | 가상 머신 nsg vnet 경로 유효 규칙
+az login :: 로그인
+az account show :: 지금 어떤 구독인지
+az vm list -d -o table :: 서버 목록과 상태, IP
+az vm start -g RG1 -n VM1 :: 서버 켜기
+az vm deallocate -g RG1 -n VM1 :: !서버 끄기. 요금도 멈춤
+az network vnet list -o table :: 가상 네트워크
+az network nsg rule list -g RG1 --nsg-name NSG1 -o table :: 보안 규칙
+az network nic list-effective-nsg -g RG1 -n NIC1 :: 랜카드에 실제 적용된 규칙
+az network nic show-effective-route-table -g RG1 -n NIC1 -o table :: 랜카드에 실제 적용된 경로
+az network vpn-connection show -g RG1 -n CONN1 :: VPN 상태
+az network watcher test-ip-flow -g RG1 --vm VM1 --direction Inbound --protocol TCP --local 10.1.0.4:443 --remote 203.0.113.5:50000 :: 이 통신이 허용되는지 시험 @fw.trace

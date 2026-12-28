@@ -1,0 +1,82 @@
+% checkpoint | Check Point(Gaia) | check point, checkpoint, 체크포인트, 체크 포인트, gaia, 가이아
+# basic | 기본과 상태 | clish expert 버전 cpu 저장 정책 이름 백업
+clish :: 기본 셸(Gaia)
+expert :: 리눅스 셸로 들어가기
+show version all :: Gaia 버전 @sys.version
+fw ver :: 방화벽 버전
+cpinfo -y all :: 설치된 핫픽스
+show asset all :: 모델, 일련번호, 메모리 @sys.inv
+cpview :: CPU, 메모리, 연결, 트래픽을 한 화면에 @sys.cpu
+cpstat os -f all :: OS 상태
+cpstat fw :: 설치된 정책과 막은 수
+show configuration :: OS 설정(clish) @sys.config
+save config :: 저장(clish) @sys.save
+lock database override :: 다른 사람이 잡은 설정 잠금 가져오기(clish)
+set hostname FW1 :: 장비 이름(clish) @sys.hostname
+cplic print :: 라이선스 @lic.show
+cpwd_admin list :: 프로세스 상태 @svc.status
+cpstop :: !방화벽 서비스 멈추기 @svc.stop
+cpstart :: 방화벽 서비스 켜기 @svc.start
+cpstop -fwflag -proc :: 정책은 유지하고 프로세스만 멈추기
+add backup local :: 설정 백업(clish) @sys.backup
+add snapshot BEFORE :: 디스크 전체 스냅숏(clish) @cfg.save
+set snapshot revert BEFORE :: !스냅숏으로 되돌리기. 재부팅됨(clish) @cfg.rollback
+cpinfo -z -o /var/log/cpinfo :: 기술 지원 자료 @sys.tech
+reboot :: !재부팅 @sys.reload
+show commands :: 쓸 수 있는 명령(clish)
+# net | 네트워크 | 인터페이스 ip 경로 arp ospf bgp 핑 vlan bond
+show interfaces all :: 인터페이스 상태(clish) @if.brief
+show interface eth1 :: 포트 하나(clish) @if.detail
+set interface eth1 ipv4-address 10.10.0.1 mask-length 24 :: IP(clish) @if.ip
+set interface eth1 state off :: !포트 끄기(clish) @if.shut
+set interface eth1 state on :: 포트 켜기(clish) @if.noshut
+add interface eth1 vlan 20 :: VLAN 인터페이스(clish) @if.dot1q
+add bonding group 1 interface eth2 :: 포트 묶기(clish) @lag.join
+show route :: 라우팅 표(clish) @route.show
+show route destination 10.20.0.10 :: IP 하나의 경로(clish) @route.find
+set static-route default nexthop gateway address 203.0.113.1 on :: 기본 경로(clish) @route.default
+set static-route 10.20.0.0/16 nexthop gateway address 10.1.1.2 on :: 정적 경로(clish) @route.static
+show ospf neighbors :: OSPF 이웃(clish) @ospf.nei
+show bgp peers :: BGP 이웃(clish) @bgp.sum
+show arp dynamic all :: ARP 표(clish) @arp.show
+fw getifs :: 인터페이스와 IP 를 한 줄씩
+ping 10.10.30.10 :: 핑 @net.ping
+ethtool -S eth1 :: 포트 오류(expert) @if.err
+show ntp active :: 시각 서버(clish) @ntp.show
+set ntp server primary 10.10.30.5 version 4 :: 시각 서버(clish) @ntp.set
+set timezone Asia / Seoul :: 시간대(clish) @clock.tz
+# policy | 정책과 연결 | 설치된 정책 막힌 이유 드롭 연결 세션 캡처 fw monitor
+fw stat :: 설치된 정책 이름과 시각 @acl.show
+fw ctl zdebug + drop | grep 10.10.20.15 :: 막힌 이유 실시간 보기. Ctrl+C 로 끝냄 @fw.trace
+fw tab -t connections -s :: 연결 수 @fw.sesscnt
+fw ctl conntab -sip=10.10.20.15 :: 한 IP 의 연결 @fw.sessip
+fw ctl pstat :: 커널 메모리, 연결 통계
+fw monitor -F "10.10.20.15,0,10.10.30.10,443,0" :: 방화벽 앞뒤 네 지점에서 패킷 보기. i I o O @cap.start
+fw monitor -e "accept host(10.10.20.15);" -o /var/log/cap.pcap :: 파일로 저장(옛 방식)
+tcpdump -nni eth1 host 10.10.20.15 :: 인터페이스에서 패킷 보기(expert)
+cppcap -i eth1 -f "host 10.10.20.15" :: 가벼운 캡처
+fw unloadlocal :: !정책 내리기. 모든 통신이 열리고 라우팅이 멈출 수 있음 @fw.unload
+fw fetch 10.10.99.30 :: 관리 서버에서 정책 다시 받기
+fw log -n -t :: 로그 실시간(옛 방식)
+fw sam -t 3600 -I src 198.51.100.9 :: !IP 를 한 시간 차단 @fw.block
+fwaccel stat :: 가속(SecureXL) 상태
+fwaccel stats -s :: 가속된 비율
+fwaccel off :: !가속 끄기. 문제 찾을 때만
+fw ctl multik stat :: 코어별 연결 수
+ips stat :: IPS 상태
+mgmt_cli show access-rulebase name "Network" --format json :: 정책을 API 로 보기(관리 서버)
+mgmt_cli install-policy policy-package "Standard" targets.1 "FW1" :: !정책 설치(관리 서버)
+api status :: 관리 API 상태(관리 서버)
+# ha | 이중화와 VPN | clusterxl 이중화 전환 동기화 vpn 터널 끊기
+cphaprob state :: 이중화 상태 @ha.show
+cphaprob -a if :: 감시하는 인터페이스
+cphaprob -l list :: 상태를 결정하는 항목. 문제 있는 것 찾기
+cphaprob syncstat :: 동기화 상태 @ha.sync
+clusterXL_admin down :: !이 장비를 내려서 넘기기 @ha.switch
+clusterXL_admin up :: 다시 참여시키기
+vpn tu :: VPN 메뉴. SA 보기와 지우기 @vpn.reset
+vpn tu tlist :: 터널 목록 @vpn.sess
+vpn debug trunc :: 협상 기록 시작. ike.elg 에 쌓임 @vpn.debug
+vpn debug off :: 협상 기록 끝내기
+vpn overlap_encdom :: 겹치는 암호화 도메인 찾기
+cpconfig :: 방화벽 기본 설정 메뉴

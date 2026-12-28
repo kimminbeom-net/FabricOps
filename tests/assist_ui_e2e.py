@@ -105,7 +105,7 @@ async def main():
             await pg.keyboard.press("Enter")
             await pg.wait_for_selector(".ai-a footer", timeout=20000)
             t = await pg.text_content(".ai-a")
-            assert "BGP 명령어 모음" in t and "이웃 상태" in t and await pg.locator(".ai-cr").count() >= 7 and "router bgp 65010" in await pg.text_content(".ai-a > .ai-pre"), t[:300]
+            assert "BGP 명령어: Cisco IOS-XE" in t and await pg.locator(".ai-a > .ai-cr").count() >= 40 and "router bgp 65010" in t, t[:300]
             assert " :: " not in t and "```" not in t and "함께 볼 카드" in t
             top = await pg.evaluate("document.querySelector('#aiB .ai-a').getBoundingClientRect().top-document.querySelector('#aiB').getBoundingClientRect().top")
             assert 0 <= top < 120, top      # 긴 카드도 첫 줄부터 보임
@@ -120,6 +120,45 @@ async def main():
             assert "모델" not in (await pg.locator(".ai-a").nth(1).text_content())[:20] and await pg.locator(".ai-a").nth(1).locator(".ai-ref").count()
             await pg.click("#aiNew")
         await step("카드로 바로 답하기 · 명령 복사 · 함께 볼 카드 · AI 에게 풀어 달라고 하기", card)
+
+        async def book():
+            async def q(x):
+                await pg.fill("#aiQ", x)
+                await pg.keyboard.press("Enter")
+                await last()
+            async def last():
+                await pg.wait_for_function("()=>{const f=[...document.querySelectorAll('.ai-a')];return f.length&&f[f.length-1].querySelector('footer')}", timeout=20000)
+                await pg.evaluate("document.querySelector('#aiB').lastElementChild.previousElementSibling.scrollIntoView()")
+                return await pg.evaluate("[...document.querySelectorAll('.ai-a')].pop().innerText")
+            await pg.click("#aiNew")
+            await q("NX-OS 명령어 알려줘")
+            t = await last()
+            assert "Nexus(NX-OS) 명령어" in t and await pg.locator(".ai-op button").count() >= 20, t[:200]
+            await shot("asst_cmd_os")
+            n = await pg.locator(".ai-a").count()
+            await pg.locator(".ai-op button", has_text="vPC").first.click()      # 주제를 누르면 이어서 물음
+            await pg.wait_for_function("n=>document.querySelectorAll('.ai-a').length>n", arg=n)
+            t = await last()
+            assert "vPC 명령어" in t and "show vpc role" in t and await pg.locator(".ai-a:last-child .ai-dg").count() >= 1 and await pg.locator(".ai-a:last-child .ai-at").count() >= 5, t[:200]
+            await shot("asst_cmd_topic")
+            await q("show vpc brief 가 뭐야")
+            t = await last()
+            assert "하는 일:" in t and "영향:" in t and "show mlag" in t, t[:300]
+            await shot("asst_cmd_one")
+            await q("그럼 화웨이는?")
+            t = await last()
+            assert "display dfs-group 1 m-lag" in t, t[:300]
+            await q("넥서스에서 stp 토폴로지 변경 확인하는 명령어")
+            t = await last()
+            assert "show spanning-tree detail | include occurred|from|exec" in t and "¦" not in t, t[:300]
+            await q("시스코랑 주니퍼 vlan 명령어 비교")
+            t = await last()
+            rows = await pg.evaluate("[...[...document.querySelectorAll('.ai-a')].pop().querySelectorAll(':scope > .ai-tb tr')].map(r=>r.cells.length)")
+            assert len(rows) >= 6 and set(rows) == {3}, rows
+            assert await pg.evaluate("(e=>e.scrollWidth<=e.clientWidth+1)([...document.querySelectorAll('.ai-a')].pop().querySelector('.ai-tb'))")
+            await shot("asst_cmd_cmp")
+            await pg.click("#aiNew")
+        await step("명령어 사전 · 주제 단추 · 뜻과 영향 · 다른 장비로 이어 묻기 · 비교표", book)
 
         async def versus():
             async def q(x):
@@ -141,6 +180,33 @@ async def main():
             assert "ARP" in t and "DNS" in t and "하나씩 보여" in t, t[:200]
             await shot("asst_versus2")
             await pg.click("#aiNew")
+        async def guide():
+            async def q(x):
+                await pg.fill("#aiQ", x)
+                await pg.keyboard.press("Enter")
+                await pg.wait_for_function("()=>{const f=[...document.querySelectorAll('.ai-a')];return f.length&&f[f.length-1].querySelector('footer')}", timeout=20000)
+                return await pg.evaluate("[...[...document.querySelectorAll('.ai-a')].pop().children].filter(e=>e.classList.contains('ai-sec')).map(e=>e.innerText)")
+            await pg.click("#aiNew")
+            s = await q("OSPF에 대해 알려줘")
+            assert s[0] == "한마디로" and {"왜 쓰나", "특징", "동작 방식", "설정 예시", "확인 명령", "자주 나는 문제"} <= set(s), s
+            assert await pg.locator(".ai-a > .ai-toc button").count() == len(s) and "OSPF 이웃이 아예 안 보임" in await pg.text_content(".ai-a")
+            await shot("asst_tech")
+            await pg.click(".ai-a > .ai-toc button:has-text('자주 나는 문제')")
+            await pg.wait_for_function("()=>{const h=[...document.querySelectorAll('.ai-sec')].find(e=>e.innerText==='자주 나는 문제').getBoundingClientRect(),b=document.querySelector('#aiB').getBoundingClientRect();return h.top>=b.top-2&&h.bottom<=b.bottom}")
+            await shot("asst_tech2")
+            await pg.locator(".ai-toc").first.evaluate("e=>e.scrollIntoView()")
+            n = await pg.locator(".ai-a").count()
+            await pg.fill("#aiQ", "동작 원리는?")      # 이어서 한 부분만 물어도 모델 없이
+            await pg.keyboard.press("Enter")
+            await pg.wait_for_function("n=>{const f=document.querySelectorAll('.ai-a');return f.length>n&&f[n].querySelector('footer')}", arg=n, timeout=20000)
+            s = await pg.evaluate("n=>[...document.querySelectorAll('.ai-a')[n].children].filter(e=>e.classList.contains('ai-sec')).map(e=>e.innerText)", n)
+            assert s[:1] == ["동작 방식"], s
+            await pg.click("#aiNew")
+            s = await q("DTP가 뭐야")
+            assert s == ["한마디로", "실무에서"] and await pg.locator(".ai-a > .ai-toc").count() == 0, s
+            await shot("asst_term")
+            await pg.click("#aiNew")
+        await step("기술 설명서: 항목별 설명 · 바로 가기 · 이어 묻기 · 용어 풀이", guide)
         await step("A 와 B 차이: 비교표 · 표 복사 · 없으면 둘을 하나씩", versus)
 
         async def ask():

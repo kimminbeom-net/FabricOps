@@ -1,0 +1,43 @@
+% tools | 네트워크 도구(Nmap, tshark, iperf, SNMP) | nmap, 엔맵, tshark, wireshark, 와이어샤크, iperf, iperf3, snmpwalk
+# nmap | Nmap | 포트 검사 스캔 살아 있는 장비 버전 확인
+nmap -sn 10.10.20.0/24 :: 살아 있는 장비 찾기. 허락받은 망에서만
+nmap -p 22,443 10.10.30.10 :: 정한 포트만
+nmap -p- 10.10.30.10 :: 모든 TCP 포트. 시간이 걸림
+nmap -sV 10.10.30.10 :: 열린 포트의 프로그램과 버전
+nmap -sU -p 53,161 10.10.30.10 :: UDP 포트
+nmap -Pn 10.10.30.10 :: 핑에 답하지 않아도 검사
+nmap --script ssl-enum-ciphers -p 443 10.10.30.10 :: 쓰는 TLS 버전과 암호
+nmap --script ssl-cert -p 443 10.10.30.10 :: 인증서 @cert.show
+nmap --script broadcast-dhcp-discover :: DHCP 서버 찾기. 허락 없는 서버 확인
+# wireshark | Wireshark, tshark | 필터 표시 필터 재전송 핸드셰이크 분석
+tshark -i eth0 -f "host 10.10.20.15" -w cap.pcapng :: 캡처해서 저장 @cap.start
+tshark -r cap.pcapng -Y "tcp.analysis.retransmission" :: 재전송만 보기
+tshark -r cap.pcapng -q -z conv,ip :: IP 짝별 양
+ip.addr == 10.10.20.15 :: 화면 필터. 한 IP
+tcp.port == 443 :: 화면 필터. 한 포트
+tcp.flags.syn == 1 && tcp.flags.ack == 0 :: 화면 필터. 연결 시작만
+tcp.analysis.flags :: 화면 필터. 재전송 등 이상한 것 모두
+tcp.flags.reset == 1 :: 화면 필터. 연결 거절
+dns.flags.rcode != 0 :: 화면 필터. DNS 오류
+tls.handshake.type == 1 :: 화면 필터. TLS 시작. 접속하려는 이름 확인
+arp.duplicate-address-detected :: 화면 필터. IP 충돌
+eth.addr == 00:1a:2b:3c:4d:5e :: 화면 필터. 한 MAC
+vlan.id == 20 :: 화면 필터. 한 VLAN
+dhcp :: 화면 필터. DHCP. 옛 버전은 bootp
+icmp :: 화면 필터. 핑
+http.response.code >= 400 :: 화면 필터. 웹 오류
+# perf | iperf3 | 속도 대역폭 측정 udp 지터 양방향
+iperf3 -s :: 받는 쪽 실행
+iperf3 -c 10.10.30.10 :: 보내는 쪽. 10초 측정 @net.speed
+iperf3 -c 10.10.30.10 -R :: 반대 방향 측정
+iperf3 -c 10.10.30.10 -P 8 :: 동시에 8개. 여러 회선을 쓰는지 볼 때
+iperf3 -c 10.10.30.10 -u -b 100M :: UDP 100Mbps. 손실과 지터 확인
+# snmp | SNMP 와 기타 시험 | snmpwalk oid radius tftp ntp 시험
+snmpwalk -v2c -c <문자열> 10.10.99.12 1.3.6.1.2.1.1 :: 장비 기본 정보 읽기
+snmpwalk -v2c -c <문자열> 10.10.99.12 1.3.6.1.2.1.31.1.1.1.1 :: 포트 이름 읽기(ifName)
+snmpget -v2c -c <문자열> 10.10.99.12 1.3.6.1.2.1.1.3.0 :: 켜진 시간 읽기
+snmpwalk -v3 -l authPriv -u mon -a SHA -A <인증 비밀번호> -x AES -X <암호화 비밀번호> 10.10.99.12 system :: v3 로 읽기
+snmptrap -v2c -c <문자열> 10.10.30.25 '' 1.3.6.1.6.3.1.1.5.3 :: 시험 트랩 보내기
+radtest user01 <비밀번호> 10.10.30.41 0 <공유 키> :: RADIUS 시험 @aaa.test
+ntpdate -q 10.10.30.5 :: 시각 서버가 답하는지
+whois 203.0.113.10 :: IP 를 가진 곳 찾기

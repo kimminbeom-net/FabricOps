@@ -339,6 +339,109 @@ def versus(q: str, items: list) -> dict:
     return out
 
 
+# ---------------------------------------------------------------- 기술 설명서: 'OSPF 가 뭐야' 처럼 기술 하나를 통째로 물었을 때
+# 물어본 부분 → 먼저 보여 줄 항목 이름
+ASPECT = [(re.compile(a), re.compile(b)) for a, b in (
+    (r"왜\s*(?:쓰|써|필요|사용|하|나[왔눠누])\S*|필요성|필요한\s*이유|쓰는\s*이유|사용\s*이유|이유|목적|용도|쓰임새?|(?:쓰면|도입하면|하면)?\s*뭐가\s*좋\S*|이점|효과\S*|역할|(?:언제|어디에?|어디서)\s*(?:쓰|써|사용)\S*|사용처|활용\S*", r"^왜|언제|어디에 쓰|쓰는 곳|하는 일"),
+    (r"특징|특성|장단점|장점|단점|한계|좋은\s*점|나쁜\s*점", r"특징|장점|나아진|달라졌|한계|부담|위험"),
+    (r"(?:동작|작동)\s*(?:원리|방식|과정|순서|방법)?\S*|원리|메커니즘|과정|흐름|절차|어떻게\s*(?:동작|작동|돌아|움직)\S*", r"동작|과정|흐름|원리|순서|지나가는|일어나는"),
+    (r"용어|구성\s*요소|구조", r"용어|구성 요소|개념|역할|구조|재료"),
+    (r"기본값|타이머|수치|기준값|값", r"값|기준|주소|크기"),
+    (r"설계\S*|(?:어떻게|잘)\s*(?:써야|쓰|써|짜|나누)\S*|짜는\s*\S*|주의\s*(?:할\s*)?(?:점|사항)?|유의\s*(?:점|사항)|팁|요령|노하우|고려\s*(?:할\s*)?(?:점|사항)?|베스트\s*프랙티스|권장\S*|운영", r"설계|요령|주의|조심|지킬|기억|정할|운영|권장|할 것|잘 쓰는"),
+    (r"종류|유형|방식|모드|타입", r"종류|방식|모드|방법|타입|세 가지|규격|고르기|등급|표준$"),
+    (r"문제\S*|장애\S*|트러블\s*슈팅|트러블슈팅|고장|원인|안\s*될\s*때|자주\s*나는\S*", r"문제|안 될|증상|끊겼"),
+    (r"확인\S*|점검\S*", r"확인|문제 찾기|보는 법"))]
+_ASKED = re.compile(r"(?<![가-힣A-Za-z0-9])(?:이란\S*|란|는|은|이|가|을|를|의|에|도|좀|에\s*대해\S*|에\s*관해\S*|대해\S*|관해\S*|대한|관한|알려\S*|설명\S*|정리\S*|가르쳐\S*|말해\S*|보여\S*|소개\S*|요약\S*|총정리|뭐\S*|뭔\S*|무엇\S*|무슨|어떤\S*|어떻게|왜|정의|뜻\S*|의미\S*|개념\S*|개요|기초\S*|기본\S*|핵심\S*|이해\S*|공부\S*|전체\S*|전반\S*|체계\S*|항목\S*|나눠\S*|나누\S*|쉽게|간단\S*|자세\S*|상세\S*|꼼꼼\S*|처음\S*|초보\S*|신입\S*|현업\S*|실무\S*|현장\S*|프로토콜|기술|기능\S*|네트워크\S*|이야|야|요|임|인가\S*|인지|건가\S*|거야|것|거|게|데야|데|때|할|장비\S*|시스템\S*|프로그램\S*|해줘\S*|해\S{0,2}|줘|주세요|줄래\S*|궁금\S*|모르겠\S*|싶\S*|하는|되는|쓰는|나는|있어\S*|있나\S*|그리고|또|및|등\S*|각각|cisco|시스코|what|is|explain|about|the|에서|으로|로|까지|부터)(?![가-힣A-Za-z0-9])", re.I)
+
+
+def _josa(w: str) -> str:
+    """'네이버가' → '이웃'"""
+    return re.sub(r"(?:이|가|은|는|을|를|의|로|으로)$", "", w).replace("네이버", "이웃") if len(w) > 2 else w
+
+
+def aspects(q: str) -> tuple[str, list]:
+    """물은 부분을 떼어 낸 말과, 먼저 보여 줄 항목을 고르는 식"""
+    out = []
+    for a, b in ASPECT:
+        if a.search(q):
+            q = a.sub(" ", q)
+            out.append(b)
+    return q, out
+
+
+def guide(q: str, items: list) -> tuple[str, list]:
+    """이 질문이 기술 하나를 통째로(또는 동작 원리, 특징 같은 한 부분만) 묻는 것이면 그 설명서와 먼저 보여 줄 항목. 다른 말이 남으면(OSPF 인증, BGP 이웃 안 붙음) 따로 있는 카드가 답이므로 빈 값"""
+    if ASK_CMD.search(q) or re.search(r"설정|예시|예제|세팅|셋팅|컨피그", q):
+        return "", []
+    best, size, first = "", 0, []
+    for it in items:
+        if not it.get("gn"):
+            continue
+        rest, w = q, 0
+        for _, n, rx in it["gn"]:
+            r2 = rx.sub(" \0 ", rest)
+            if r2 != rest:
+                rest, w = r2, w + n
+        if w <= size:
+            continue
+        rest = re.sub(r"\0\s*(?:이란|이라는|라는|에서의|에서|에는|으로|이랑|이나|란|는|은|이|가|을|를|의|에|도|로|과|와)?(?![가-힣])", " ", rest).replace("\0", " ")
+        rest, asp = aspects(rest)
+        if it["id"].startswith("base:wd-") and any(r is not ASPECT[0][1] for r in asp):      # 용어 풀이는 짧으므로 종류, 원인, 구조를 물었으면 자세한 카드로
+            continue
+        left = re.findall(r"[가-힣]+|[A-Za-z0-9]+", _ASKED.sub(" ", _ASKED.sub(" ", rest)))
+        if left and it["id"].startswith("base:gd-"):      # 항목 이름을 콕 집어 물음: 'OSPF 이웃 조건', '802.1X 도입 순서'
+            hd = [a for a, _ in it["sec"] if all((_josa(x) or x) in a.replace(" ", "") for x in left)]
+            if hd:
+                best, size, first = it["id"], w, [re.compile(re.escape(hd[0]))]
+                continue
+        if not left or (len(asp) == 1 and asp[0] is ASPECT[4][1] and all(x in it["text"] for x in left)):      # 'HSRP 우선순위 기본값' 처럼 값 하나를 물은 것까지
+            best, size, first = it["id"], w, asp
+    return best, first if len(first) == 1 else []      # 여러 부분을 함께 물었으면 원래 순서대로 다
+
+
+def _guides() -> list[dict]:
+    """guides/*.md: '@ id | 제목 | 부르는 이름들 | 설정 예시 카드 | 명령어 카드 | 함께 볼 카드' 와 '= 항목 이름' 으로 나눈 본문"""
+    out = []
+    for f in sorted((KDIR / "guides").glob("*.md")):
+        for c in re.split(r"(?m)^@ ", f.read_text(encoding="utf-8"))[1:]:
+            h, body = c.split("\n", 1)
+            i, t, k, conf, cmd, more = (x.strip() for x in (h.split("|") + [""] * 5)[:6])
+            sec = [tuple(x.strip("\n").split("\n", 1)) for x in re.split(r"(?m)^= ", body)[1:]]
+            out.append({"id": "base:gd-" + i, "kind": "base", "title": t, "keys": k, "text": "\n".join(f"{a}\n{b}" for a, b in sec).strip(), "ref": {}, "mk": makers(t), "sec": sec, "conf": conf, "cmd": cmd, "more": more.split()})
+    p = KDIR / "guides" / "terms.txt"      # 용어 사전: 한 줄에 용어 하나
+    for ln in p.read_text(encoding="utf-8").splitlines() if p.exists() else []:
+        if ln.strip() and ln[0] != "#":
+            k, t, a, b, more = (x.strip() for x in ln.split(" | "))
+            out.append({"id": "base:wd-" + re.sub(r"[^a-z0-9가-힣]+", "-", t.lower()).strip("-"), "kind": "base", "title": t, "keys": k, "text": f"{a}\n{b}", "ref": {}, "mk": makers(t), "sec": [("한마디로", a), ("실무에서", b)], "conf": "", "cmd": "", "more": more.split()})
+    return out
+
+
+def guide_md(it: dict, by: dict, first: list = ()) -> str:
+    """설명서 하나를 글로. 설정 예시와 확인 명령은 이미 있는 카드에서 가져와 붙이고, 물어본 항목을 앞으로"""
+    S = [(a, article(b)) for a, b in it["sec"]]
+    has = lambda r: any(re.search(r, a) for a, _ in S)
+    add = []
+    c = by.get("base:" + it["conf"]) if it["conf"] else None
+    if c and not has(r"^설정|^기본 설정|적는 (?:방법|요령)|켜기|설정 순서"):
+        add.append(("설정 예시", article(c["text"])))
+    c = by.get("base:" + it["cmd"]) if it["cmd"] else None
+    if c and not has(r"확인하는 법|자주 쓰는 명령|매일 쓰는|상태 보기"):
+        rows, on = [], True
+        for ln in article(c["text"]).split("\n"):
+            if ln.startswith("### "):
+                on = not rows or bool(re.search(r"확인|상태|보기", ln))
+            elif on and re.match(r"`.+` :: .", ln) and re.match(r"`(?:show|display|get|diagnose|test|ping|ip|ss|ipconfig|esxcli|kubectl|docker|nslookup|Get-|Test-)", ln):
+                rows.append(ln)
+        if len(rows) > 1:
+            add.append(("확인 명령", "\n".join(rows[:8])))
+    at = next((n for n, (a, _) in enumerate(S) if re.search(r"문제|안 될 때", a)), len(S))
+    S[at:at] = add
+    if first:
+        hit = [x for x in S if any(r.search(x[0]) for r in first)]
+        S = hit + [x for x in S if x not in hit]
+    return "\n".join(f"#### {a}\n{b}" for a, b in S)
+
+
 # ---------------------------------------------------------------- 지식 카드 → 읽기 좋은 글 (모델을 거치지 않고 그대로 보여 줄 때)
 _VERB = r"(?:permit|deny|show|display|debug|undebug|clear|reset|diagnose|execute|get|test|ip|ipv6|no|switchport|spanning-tree|channel-group|standby|vrrp|neighbor|network|router|interface|vlan|aaa|snmp-server|logging|ntp|crypto|service-policy|copy|write|reload|install|request|set|commit|rollback|esxcli|vim-cmd|kubectl|docker|systemctl|journalctl|nmcli|firewall-cmd|openssl|ping|traceroute|tracert|nslookup|dig|netstat|ipconfig|gpupdate|gpresult|dcdiag|repadmin|w32tm|chkdsk|sfc|tcpdump|iperf3|packet-tracer|capture|failover)"
 _INLINE = re.compile(r"(?<![\w`./\-])(" + _VERB + r"(?: [A-Za-z0-9<][^\s가-힣,()`]*(?:<[^<>]{1,24}>)?){1,9})(?=[\s,.()]|$)")
@@ -410,7 +513,7 @@ def _base() -> list[dict]:
                 out[i] = cur
             elif cur is not None:
                 cur["text"] += ln + "\n"
-    return [{**x, "text": x["text"].strip()} for x in out.values()]
+    return [{**x, "text": x["text"].strip()} for x in out.values()] + _guides()
 
 
 def docs_list() -> list[dict]:
@@ -514,7 +617,7 @@ def _examples() -> list[tuple[str, list[str]]]:
 def kd_fit(it: dict, mk: set, ask: str) -> bool:
     """물어본 장비의 카드인가. 화웨이를 물었는데 Cisco 명령을 답으로 내지 않게, 그 반대도"""
     m = it.get("mk") or set()
-    if it["kind"] != "base" or it.get("vs") or (it["id"][5:7] == "b-" and (ask == "what" or not mk & OTHER)):
+    if it["kind"] != "base" or it.get("vs") or it.get("sec") or (it["id"][5:7] == "b-" and (ask == "what" or not mk & OTHER)):
         return True
     return bool(m & mk) if mk & OTHER else not m or bool(m & mk)
 
@@ -572,7 +675,7 @@ class Index:
         for w in dtoks(it.get("keys", "")):
             tf[w] += 3
         tt = about(it["title"]) if it["kind"] == "base" else frozenset()
-        return {**it, "vs": names(it["keys"]) if it["id"].startswith("base:v-") else None, "low": (it["title"] + it["text"]).lower() if it["id"].startswith("base:v-") else "", "tf": tf, "len": sum(tf.values()) or 1, "head": frozenset(dtoks(it["title"] + " " + it.get("keys", ""))), "tt": tt, "ta": tt | frozenset(qtoks(it["title"]))}
+        return {**it, "gn": names(it["keys"].replace(" / ", ", ")) if it.get("sec") else None, "vs": names(it["keys"]) if it["id"].startswith("base:v-") else None, "low": (it["title"] + it["text"]).lower() if it["id"].startswith("base:v-") else "", "tf": tf, "len": sum(tf.values()) or 1, "head": frozenset(dtoks(it["title"] + " " + it.get("keys", ""))), "tt": tt, "ta": tt | frozenset(qtoks(it["title"]))}
 
     def build(self) -> None:
         tok = A.F.CTX_USER.set(None)                    # 색인은 전체 자료로 만들고, 찾을 때 사용자 권한으로 거름
@@ -590,7 +693,7 @@ class Index:
         self.checked = now
         if st == self.stamp:
             return
-        ks = tuple((p.name, p.stat().st_mtime_ns) for p in (KDIR / "network.md", KDIR / "asks.txt", *sorted((KDIR / "topics").glob("*.md"))) if p.exists())
+        ks = tuple((p.name, p.stat().st_mtime_ns) for p in (KDIR / "network.md", KDIR / "asks.txt", *sorted((KDIR / "topics").glob("*.md")), *sorted((KDIR / "guides").glob("*.*"))) if p.exists())
         if self.base_cache is None or self.base_cache[0] != ks:      # 카드와 질문 예시는 파일이 바뀔 때만 다시 준비 (기록이 하나 늘 때마다 하면 2초씩 걸림)
             ex = [(frozenset(qtoks(q)), makers(q), ids) for q, ids in _examples()]
             inv: dict = {}
@@ -638,14 +741,15 @@ class Index:
                     out[i] = sim
         return out
 
-    def search(self, q: str, k: int = 6, tid: str = "", kinds: set | None = None, extra: str = "", hint: str = "", loose: bool = False, near: dict | None = None) -> list[dict]:
+    def search(self, q: str, k: int = 6, tid: str = "", kinds: set | None = None, extra: str = "", hint: str = "", loose: bool = False, near: dict | None = None, whole: bool = True) -> list[dict]:
         may = A.F.allowed_topos(A.F.CTX_USER.get())
         self.build()
         subj = subject(q)
         qt = Counter({w: (1.3 if w[0] < "가" else 1.0) * (1.0 if w in subj else 0.2) for w in qtoks(q)})   # 프로토콜 · 명령 이름(영문)이 조사보다 중요
         for w in dtoks(extra):                      # 용어 사전에서 온 말
             qt[w] = max(qt[w], 0.9)
-        if not qt or not self.items:
+        gd, first = guide(q, self.items) if whole and (not kinds or "base" in kinds) and not versus(q, self.items) else ("", [])
+        if not (qt or gd) or not self.items:
             return []
         N, out = len(self.items), []
         idf = {w: math.log(1 + (N - self.df.get(w, 0) + 0.5) / (self.df.get(w, 0) + 0.5)) for w in qt}
@@ -679,7 +783,7 @@ class Index:
                 if f:
                     s += qw * idf[w] * f * 2.2 / (f + 1.2 * (0.35 + 0.65 * it["len"] / self.avg))
             al = like.get(it["id"], 0.0)
-            if s <= 0 and al < 0.5 and it["id"] != best:
+            if s <= 0 and al < 0.5 and it["id"] not in (best, gd):
                 continue
             kd, bm = it["kind"], 0.0
             ca, ck = cover(sa, ta, it), cover(sk, tk_, it)
@@ -698,6 +802,12 @@ class Index:
                 s *= (1.5 if m & mk else 0.25 if m else 0.42 if mk & OTHER else 0.9) if mk else (0.6 if m & OTHER else 0.82 if m else 1.0)
                 bm = s
                 s += top * P_ALIKE * al ** 2 * (0.4 if mk and m and not m & mk else 1.0)
+                if it.get("sec"):      # 기술 하나를 통째로 물었으면 설명서, 아니면 따로 있는 짧은 카드 먼저
+                    if it["id"] == gd:
+                        s += top * 6
+                        ca = ck = 1.0
+                    else:
+                        s *= 0.3
                 if it.get("vs") and it["id"] not in vs:      # 둘을 함께 묻지 않았으면 비교 카드는 뒤로
                     s *= 0.35 if ask in ("sym", "cmd", "cfg") else 0.5
                 elif it["id"] == best and vs[best][0] <= 2:      # 딱 이 둘을 물음
@@ -719,13 +829,32 @@ class Index:
             if per[src] >= 2:
                 continue
             per[src] += 1
-            res.append({x: it[x] for x in ("id", "kind", "title", "text", "ref", "keys") if x in it} | {"t": it.get("t", ""), "view": it.get("view", ""), "node": it.get("node", ""), "score": round(min(1, rel), 3), "raw": s, "bm": bm, "cover": round(cv, 3), "ask": ask, "fit": kd_fit(it, mk, ask), "vs": it["id"] == best and vs[best][0] <= 2, "head": it["head"]})
+            res.append({x: it[x] for x in ("id", "kind", "title", "text", "ref", "keys") if x in it} | {"t": it.get("t", ""), "view": it.get("view", ""), "node": it.get("node", ""), "score": round(min(1, rel), 3), "raw": s, "bm": bm, "cover": round(cv, 3), "ask": ask, "fit": kd_fit(it, mk, ask), "vs": it["id"] == best and vs[best][0] <= 2, "gd": it["id"] == gd, "first": first, "head": it["head"]})
             if len(res) >= k:
                 break
         return res
 
 
 IDX = Index()
+
+
+def cards_by(ids: list) -> dict:
+    """색인에 올라 있는 기본 지식 카드 (설명서에 붙일 것과 함께 볼 카드)"""
+    w = set(ids)
+    return {x["id"]: x for x in IDX.items if x["id"] in w}
+
+
+def md(c: dict) -> str:
+    """카드 하나를 화면에 보일 글로"""
+    it = cards_by([c["id"]]).get(c["id"]) if c["id"].startswith(("base:gd-", "base:wd-")) else None
+    return guide_md(it, cards_by(["base:" + it["conf"], "base:" + it["cmd"]]), c.get("first") or ()) if it else article(c["text"])
+
+
+def beside(c: dict) -> list[dict]:
+    """설명서와 함께 볼 카드. 설명서에 적어 둔 순서대로"""
+    it = cards_by([c["id"]]).get(c["id"]) or {}
+    d = cards_by(["base:" + i for i in it.get("more", [])])
+    return [{k: d[i].get(k, "") for k in ("id", "kind", "title", "text", "ref", "keys")} | {"cover": 1.0, "raw": 0.0, "fit": True, "vs": False, "gd": False, "head": d[i]["head"]} for i in ("base:" + x for x in it.get("more", [])) if i in d]
 
 
 def eval_questions() -> list[dict]:

@@ -39,6 +39,9 @@ jobs:
       - name: In-house AI (search, permissions, masking, queue, no external model)
         run: python -W ignore tests/test_assist.py
 
+      - name: Command dictionary (format, abbreviations, vendor translation)
+        run: python -W ignore tests/test_cmds.py
+
       - name: Rack design rules
         run: node tests/rackcore_test.js
 

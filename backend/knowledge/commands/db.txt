@@ -1,0 +1,39 @@
+% db | 데이터베이스(MySQL, PostgreSQL) | mysql, mariadb, postgresql, postgres, 마이에스큐엘, 포스트그레, db 서버, redis
+# mysql | MySQL, MariaDB | 접속 목록 백업 복구 느린 쿼리 복제 계정
+mysql -u root -p :: 접속
+SHOW DATABASES; :: 데이터베이스 목록
+SHOW FULL PROCESSLIST; :: 지금 도는 쿼리와 접속 @fw.sess
+KILL 1234; :: !쿼리 끊기
+SHOW VARIABLES LIKE 'max_connections'; :: 최대 접속 수
+SHOW STATUS LIKE 'Threads_connected'; :: 지금 접속 수
+SHOW REPLICA STATUS\G :: 복제 상태. 옛 버전은 SHOW SLAVE STATUS @ha.show
+SHOW ENGINE INNODB STATUS\G :: 잠금과 내부 상태
+SELECT VERSION(); :: 버전 @sys.version
+CREATE USER 'app'@'10.10.30.%' IDENTIFIED BY '<비밀번호>'; :: 계정 만들기 @user.add
+GRANT SELECT, INSERT, UPDATE, DELETE ON appdb.* TO 'app'@'10.10.30.%'; :: 권한 주기
+SHOW GRANTS FOR 'app'@'10.10.30.%'; :: 권한 보기
+mysqldump --single-transaction -u root -p appdb > appdb.sql :: 백업 @sys.backup
+mysql -u root -p appdb < appdb.sql :: !백업 되돌리기 @sys.restore
+# pg | PostgreSQL | psql 접속 백업 복구 쿼리 복제 크기
+psql -h 10.10.30.30 -U app appdb :: 접속
+\l :: 데이터베이스 목록(psql 안)
+\dt :: 표 목록(psql 안)
+\du :: 계정 목록(psql 안)
+\x :: 세로로 보기(psql 안)
+SELECT pid, usename, state, query FROM pg_stat_activity; :: 지금 접속한 세션과 도는 쿼리 @fw.sess
+SELECT pg_cancel_backend(1234); :: 쿼리만 멈추기
+SELECT pg_terminate_backend(1234); :: !접속 끊기
+SELECT pg_size_pretty(pg_database_size('appdb')); :: 크기
+SELECT * FROM pg_stat_replication; :: 복제 상태 @ha.show
+SELECT pg_is_in_recovery(); :: 예비 서버인지
+SELECT pg_reload_conf(); :: 끊지 않고 설정 다시 읽기
+pg_dump -Fc -f appdb.dump appdb :: 백업 @sys.backup
+pg_restore -d appdb appdb.dump :: !백업 되돌리기 @sys.restore
+pg_isready -h 10.10.30.30 :: 접속을 받는지 @net.port
+# redis | Redis | 접속 메모리 키 지우기 복제
+redis-cli -h 10.10.30.31 ping :: 살아 있는지. PONG 이 정상 @net.port
+redis-cli info memory :: 메모리 @sys.mem
+redis-cli info replication :: 복제 상태 @ha.show
+redis-cli --bigkeys :: 큰 키 찾기
+redis-cli monitor :: 명령 실시간. 바쁜 서버에서는 짧게만
+redis-cli flushall :: !모든 자료 지우기

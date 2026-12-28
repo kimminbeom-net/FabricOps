@@ -1,0 +1,291 @@
+% huawei | Huawei VRP | huawei, 화웨이, vrp, cloudengine, 클라우드엔진, s5700, s5720, s5735, ce6800, netengine
+# basic | 기본 조작과 상태 | 모드 저장 버전 display undo cpu 메모리 로그 시리얼
+system-view :: 설정 모드 @cfg.enter
+quit :: 한 단계 나오기. return 은 한 번에 나오기
+display current-configuration :: 지금 설정 @sys.config
+display current-configuration interface GigabitEthernet0/0/10 :: 포트 하나의 설정 @if.config
+display this :: 지금 들어와 있는 위치의 설정
+display saved-configuration :: 저장된 설정 @sys.startup
+save :: 저장 @sys.save
+compare configuration :: 저장된 설정과 다른 곳 @cfg.diff
+{c} commit :: 적용. CloudEngine 처럼 두 단계 모드인 장비만
+display configuration commit list :: 적용한 기록(두 단계 모드)
+rollback configuration last 1 :: !마지막 적용 되돌리기(두 단계 모드) @cfg.rollback
+undo terminal monitor :: 화면에 로그가 뜨지 않게
+terminal monitor :: 로그 실시간 @log.live
+screen-length 0 temporary :: 화면을 끊지 않기 @term.len
+display current-configuration | include ospf :: 글자가 든 줄만 @filter.inc
+display version :: 버전, 켜진 시간 @sys.version
+display device :: 장비와 카드 상태
+display device manufacture-info :: 일련번호(모델에 따라 display esn) @sys.inv
+display esn :: 일련번호
+display cpu-usage :: CPU. CloudEngine 은 display cpu @sys.cpu
+display memory-usage :: 메모리. CloudEngine 은 display memory @sys.mem
+display temperature all :: 온도 @sys.env
+display power :: 전원
+display fan :: 팬
+display alarm active :: 지금 난 경고 @log.fault
+display logbuffer :: 로그 @sys.log
+display trapbuffer :: 경고 기록
+display clock :: 시각 @sys.clock
+display users :: 접속한 사람 @sys.users
+display license :: 라이선스 @lic.show
+display diagnostic-information :: 기술 지원 자료 @sys.tech
+{c} sysname SW-3F :: 장비 이름 @sys.hostname
+display history-command :: 친 명령
+display elabel brief :: 부품 라벨 정보
+display health :: CPU, 메모리, 온도, 전원 한꺼번에(CloudEngine)
+display reboot-info :: 재부팅 이유
+display patch-information :: 패치 상태
+save before.cfg :: 설정을 이름 붙여 저장 @cfg.save
+{c} commit trial 300 :: 5분 안에 확정하지 않으면 되돌리기(두 단계 모드) @cfg.confirm
+{c} clear configuration candidate :: 적용하지 않은 변경 버리기(두 단계 모드) @cfg.discard
+free user-interface vty 2 :: !접속 하나 끊기 @sys.kick
+language-mode Chinese :: 화면 언어를 중국어로. 영어는 language-mode English
+display interface ethernet brief :: 물리 포트만
+# intf | 인터페이스 | 포트 상태 오류 광모듈 설정 끄기 켜기 poe
+display interface brief :: 포트 한 줄씩 @if.brief
+display ip interface brief :: 포트와 IP @if.ipbrief
+display interface GigabitEthernet0/0/10 :: 상태, 트래픽, 오류 @if.detail
+display interface description :: 설명 @if.desc
+display counters error inbound interface GigabitEthernet0/0/10 :: 들어온 오류 @if.err
+display transceiver interface GigabitEthernet0/0/49 verbose :: 광 신호 세기 @if.optic
+display error-down recovery :: 보호 기능이 끈 포트와 이유 @if.errdis
+reset counters interface GigabitEthernet0/0/10 :: 카운터 지우기 @if.clear
+{c} interface GigabitEthernet0/0/10 :: 포트 설정으로 @if.enter
+{c} port-group group-member GigabitEthernet0/0/1 to GigabitEthernet0/0/24 :: 여러 포트 한꺼번에
+{c} clear configuration interface GigabitEthernet0/0/10 :: !포트 설정을 처음으로 @if.default
+{if} description 3F desk :: 설명 @if.setdesc
+{if} shutdown :: !끄기 @if.shut
+{if} undo shutdown :: 켜기 @if.noshut
+{if} undo portswitch :: !라우팅 포트로 @if.l3
+{if} ip address 10.1.1.1 30 :: IP @if.ip
+{if} jumboframe enable 9216 :: 큰 프레임 허용 @if.mtu
+{if} undo negotiation auto :: 자동 협상 끄기 @if.speed
+{if} dhcp select relay :: DHCP 릴레이 켜기
+{if} dhcp relay server-ip 10.10.30.5 :: DHCP 요청 넘길 서버 @dhcp.relay
+display poe power :: PoE 전력 @poe.show
+{if} undo poe enable :: !PoE 끄기 @poe.off
+{if} virtual-cable-test :: 구리선 검사. 검사 동안 끊김 @if.tdr
+display interface counters :: 포트별 패킷 수
+display interface transceiver brief :: 꽂힌 광모듈
+{c} set flow-stat interval 30 :: 트래픽 평균 시간
+{c} interface LoopBack0 :: Loopback 만들기 @if.loop
+{if} port-mirroring to observe-port 1 inbound :: 들어오는 것만 복사
+{if} poe enable :: PoE 켜기 @poe.on
+{if} poe priority critical :: 전력이 모자랄 때 먼저 지키기
+{if} carrier up-hold-time 2000 :: 링크가 살아난 것을 늦게 반영
+{c} error-down auto-recovery cause bpdu-protection interval 300 :: 꺼진 포트 저절로 살리기
+{if} mtu 1500 :: L3 MTU
+# l2 | VLAN, MAC, STP, 묶음 | vlan 액세스 트렁크 하이브리드 pvid eth-trunk mac 스패닝
+display vlan :: VLAN 목록 @vlan.list
+display vlan 20 verbose :: VLAN 하나 상세
+display port vlan :: 포트별 종류와 VLAN @if.switchport
+{c} vlan 20 :: VLAN 만들기 @vlan.create
+{c} vlan batch 20 30 40 to 45 :: 여러 개 만들기
+{vlan} name USERS :: 이름. 기본 화면에는 description 이 보임 @vlan.name
+{c} undo vlan 20 :: !VLAN 지우기 @vlan.delete
+{if} port link-type access :: 액세스 포트로 @vlan.mode
+{if} port default vlan 20 :: VLAN 에 넣기 @vlan.access
+{if} port link-type trunk :: 트렁크로 @trunk.mode
+{if} port trunk allow-pass vlan 20 30 :: 허용 VLAN 더하기 @trunk.add
+{if} undo port trunk allow-pass vlan 30 :: !허용 VLAN 빼기 @trunk.del
+{if} port trunk pvid vlan 999 :: 네이티브 VLAN @trunk.native
+{if} port hybrid untagged vlan 20 :: 태그를 떼고 내보내기(hybrid)
+{if} voice-vlan 40 enable :: 전화기 VLAN @vlan.voice
+{c} interface Vlanif20 :: VLAN 게이트웨이 만들기 @svi.create
+display mac-address :: MAC 표 @mac.show
+display mac-address 001a-2b3c-4d5e :: MAC 하나 찾기 @mac.find
+display mac-address GigabitEthernet0/0/10 :: 포트에 붙은 MAC @mac.port
+undo mac-address dynamic :: MAC 표 지우기(설정 모드) @mac.clear
+display arp :: ARP 표 @arp.show
+reset arp dynamic :: ARP 지우기 @arp.clear
+display lldp neighbor brief :: 옆 장비 @lldp.show
+display lldp neighbor interface GigabitEthernet0/0/47 :: 옆 장비 상세 @lldp.detail
+{c} lldp enable :: LLDP 켜기 @lldp.enable
+display stp brief :: STP 포트 상태 @stp.show
+display stp :: STP 상세와 루트 @stp.root
+display stp topology-change :: 토폴로지 변경 기록 @stp.tcn
+{c} stp mode rstp :: STP 방식 @stp.mode
+{c} stp root primary :: !루트로 만들기 @stp.prio
+{if} stp edged-port enable :: PC 포트를 바로 열기 @stp.edge
+{c} stp bpdu-protection :: edge 포트에 스위치가 꽂히면 끄기 @stp.bpdug
+{if} stp root-protection :: 루트를 뺏지 못하게 @stp.rootg
+{if} loopback-detect enable :: 루프 감지 켜기
+display eth-trunk 10 :: 묶음 상태 @lag.show
+{c} interface Eth-Trunk10 :: 묶음 만들기 @lag.enter
+{po} mode lacp :: LACP 로. 일부 모델은 mode lacp-static
+{if} eth-trunk 10 :: 포트를 묶음에 넣기 @lag.join
+{if} undo eth-trunk :: !묶음에서 빼기 @lag.leave
+{if} storm-control broadcast min-rate 1000 max-rate 2000 :: 방송 제한 @storm.set
+display mac-address flapping record :: MAC 이 옮겨 다닌 기록
+display mac-address total-number :: MAC 수
+{c} mac-address aging-time 300 :: MAC 을 기억하는 시간
+{c} mac-address flapping detection :: MAC 이동 감지 켜기
+display stp region-configuration :: MST 구성
+{c} stp region-configuration :: MST 설정으로
+{c} stp instance 0 priority 4096 :: !우선순위 직접 정하기
+{if} stp disable :: !이 포트의 STP 끄기
+display lacp statistics eth-trunk 10 :: LACP 신호 수 @lag.nei
+{po} least active-linknumber 2 :: 최소 회선 수
+{po} load-balance src-dst-ip :: 나눠 보내는 기준
+{if} port trunk allow-pass vlan all :: 모든 VLAN 허용
+{if} port-isolate enable group 1 :: 같은 묶음 포트끼리 통신 막기
+display port-isolate group 1 :: 격리한 포트
+{c} mux-vlan :: 대표, 보조 VLAN 으로 나누기(MUX VLAN, VLAN 안에서)
+# stack | 스택, CSS, M-LAG | 스택 우선순위 iStack css mlag dfs
+display stack :: 스택 멤버와 역할 @stack.show
+{c} stack slot 1 priority 200 :: 주 장비가 될 우선순위 @stack.prio
+{c} stack slot 2 renumber 3 :: !멤버 번호 바꾸기. 재부팅해야 적용
+display css status :: 대형 스위치 두 대 묶음(CSS) 상태
+display dfs-group 1 m-lag :: M-LAG 두 대의 상태 @vpc.show
+display dfs-group consistency-check status :: 설정이 다른 곳 @vpc.consist
+{c} dfs-group 1 :: M-LAG 묶음 만들기 @vpc.domain
+{po} peer-link 1 :: 두 대를 잇는 링크 @vpc.peerlink
+{po} dfs-group 1 m-lag 10 :: 이 묶음을 M-LAG 10 으로 @vpc.member
+# l3 | 라우팅 | 경로 정적 ospf bgp vrf vpn-instance vrrp
+display ip routing-table :: 라우팅 표 @route.show
+display ip routing-table 10.20.0.10 :: IP 하나의 경로 @route.find
+display ip routing-table statistics :: 경로 수 @route.sum
+display fib :: 하드웨어 경로 @route.fib
+{c} ip route-static 0.0.0.0 0 203.0.113.1 :: 기본 경로 @route.default
+{c} ip route-static 10.20.0.0 16 10.1.1.2 :: 정적 경로 @route.static
+{c} ip route-static 0.0.0.0 0 198.51.100.1 preference 200 :: 예비 기본 경로 @route.float
+{c} undo ip route-static 10.20.0.0 16 10.1.1.2 :: !정적 경로 지우기 @route.delete
+{c} ip vpn-instance CCTV :: VRF 만들기 @vrf.create
+{if} ip binding vpn-instance CCTV :: !인터페이스를 VRF 에 넣기. IP 가 지워짐 @vrf.if
+display ip vpn-instance :: VRF 목록 @vrf.show
+display ip routing-table vpn-instance CCTV :: VRF 의 경로 @vrf.route
+ping -vpn-instance CCTV 10.50.0.1 :: VRF 안에서 핑 @vrf.ping
+display ospf peer brief :: OSPF 이웃 @ospf.nei
+display ospf interface :: OSPF 포트 @ospf.if
+display ospf lsdb :: LSA 목록 @ospf.db
+display ospf error :: OSPF 오류별 수
+{c} ospf 1 router-id 10.255.0.1 :: OSPF 켜기 @ospf.enable
+{ospf} area 0 :: 영역으로
+{area} network 10.1.1.0 0.0.0.3 :: 대역 넣기 @ospf.network
+{ospf} silent-interface all :: 이웃 맺지 않게 @ospf.passive
+{ospf} default-route-advertise :: 기본 경로 알리기 @ospf.default
+{ospf} bandwidth-reference 100000 :: 비용 기준 @ospf.refbw
+{if} ospf network-type p2p :: 1:1 링크로 @ospf.p2p
+{if} ospf cost 10 :: 비용 @ospf.cost
+reset ospf process :: !OSPF 다시 시작 @ospf.reset
+display bgp peer :: BGP 이웃 @bgp.sum
+display bgp routing-table :: BGP 표 @bgp.table
+display bgp routing-table 10.20.0.0 16 :: 대역의 경로 @bgp.path
+display bgp peer 203.0.113.1 verbose :: 이웃 상세 @bgp.nei
+display bgp routing-table peer 203.0.113.1 advertised-routes :: 알린 경로 @bgp.adv
+display bgp routing-table peer 203.0.113.1 received-routes :: 받은 경로 @bgp.recv
+{c} bgp 65010 :: BGP 켜기 @bgp.enable
+{bgp} peer 203.0.113.1 as-number 64500 :: 이웃 등록 @bgp.addnei
+{bgp} peer 10.255.0.2 connect-interface LoopBack0 :: Loopback 주소로 @bgp.src
+{af} peer 203.0.113.1 enable :: 주소 체계에서 이웃 켜기
+{bgp} network 10.10.0.0 16 :: 우리 대역 알리기 @bgp.network
+{af} peer 10.255.0.2 next-hop-local :: 다음 홉을 나로 @bgp.nhs
+refresh bgp all import :: 끊지 않고 정책 다시 적용 @bgp.soft
+reset bgp 203.0.113.1 :: !이웃 다시 맺기 @bgp.reset
+display vrrp brief :: VRRP 상태 @fhrp.show
+{if} vrrp vrid 20 virtual-ip 10.10.20.1 :: 대표 IP @fhrp.vip
+{if} vrrp vrid 20 priority 110 :: 우선순위 @fhrp.prio
+{if} vrrp vrid 20 preempt-mode timer delay 60 :: 60초 뒤 넘겨받기 @fhrp.preempt
+display bfd session all :: BFD 상태 @bfd.show
+display vxlan peer :: 상대 VTEP @vxlan.peer
+display vxlan vni :: VNI 상태 @vxlan.vni
+display bgp evpn peer :: EVPN 이웃 @evpn.sum
+{c} ospf 1 vpn-instance CCTV :: VRF 안에서 OSPF
+{area} stub no-summary :: 영역을 stub 으로
+{ospf} import-route static :: 정적 경로 넣기
+{if} ospf enable 1 area 0 :: 인터페이스에서 OSPF 켜기
+{if} ospf authentication-mode md5 1 cipher <비밀번호> :: OSPF 인증
+display ospf brief :: OSPF 요약 @ospf.proc
+display ospf routing :: OSPF 경로 @ospf.route
+{bgp} peer 203.0.113.1 password cipher <비밀번호> :: BGP 인증
+{bgp} peer 203.0.113.1 ebgp-max-hop 2 :: 직접 연결이 아닌 eBGP
+{af} peer 203.0.113.1 route-policy IN-ISP import :: 받은 경로 정책 @bgp.policy
+{af} peer 10.255.0.2 reflect-client :: RR 클라이언트로
+{bgp} peer 203.0.113.1 ignore :: !이웃 내리기 @bgp.shut
+{c} route-policy IN-ISP permit node 10 :: 경로 정책 만들기
+{c} ip ip-prefix NET10 index 10 permit 10.0.0.0 8 less-equal 24 :: 대역 목록
+{c} traffic policy :: 정책 라우팅, QoS 정책 설정으로
+{if} traffic-policy PBR inbound :: 정책 걸기 @pbr.apply
+display traffic policy statistics interface GigabitEthernet0/0/10 inbound :: 정책 통계 @qos.show
+display mpls ldp session :: LDP 이웃 @mpls.ldp
+display mpls lsp :: 라벨 표 @mpls.fwd
+display isis peer :: IS-IS 이웃 @isis.nei
+display pim neighbor :: PIM 이웃 @mc.pim
+display igmp-snooping :: IGMP 스누핑 @mc.snoop
+{c} bfd :: BFD 켜기
+{vrf} route-distinguisher 65010:50 :: VRF 의 RD
+display ip interface Vlanif20 :: 게이트웨이 상태 @svi.show
+# mgmt | 관리, 보안, 시험 | 계정 ssh ntp 로그 snmp acl nat 미러링 업그레이드 재부팅
+{c} aaa :: 계정과 인증 설정으로
+{aaa} local-user admin password irreversible-cipher <비밀번호> :: 계정 만들기 @user.add
+{aaa} local-user admin privilege level 15 :: 권한
+{aaa} local-user admin service-type ssh :: SSH 만 쓰는 계정
+{c} stelnet server enable :: SSH 서버 켜기 @ssh.enable
+{c} rsa local-key-pair create :: SSH 열쇠 @ssh.key
+{c} user-interface vty 0 4 :: 원격 접속 설정으로
+{vty} authentication-mode aaa :: 계정으로 로그인
+{vty} protocol inbound ssh :: !SSH 만 @ssh.only
+{vty} idle-timeout 10 0 :: 10분 쓰지 않으면 끊기 @term.timeout
+{vty} acl 2000 inbound :: !접속을 허용할 곳 @mgmt.acl
+{c} ntp-service unicast-server 10.10.30.5 :: 시각 서버 @ntp.set
+display ntp-service status :: 시각 상태 @ntp.show
+clock timezone KST add 09:00:00 :: 시간대 @clock.tz
+{c} info-center loghost 10.10.30.20 :: 로그 서버 @log.host
+{c} snmp-agent community read cipher <문자열> :: SNMP v2c @snmp.v2
+{c} snmp-agent target-host trap address udp-domain 10.10.30.25 params securityname cipher <문자열> v2c :: 트랩 보낼 곳 @snmp.trap
+{c} acl 3000 :: 확장 ACL 만들기(3000~3999) @acl.create
+{acl} rule 10 permit tcp source 10.10.20.0 0.0.0.255 destination 10.10.30.10 0 destination-port eq 443 :: 허용 @acl.permit
+{acl} rule 20 deny ip :: 막기 @acl.deny
+{if} traffic-filter inbound acl 3000 :: !포트에 걸기 @acl.apply
+display acl 3000 :: ACL 과 맞은 횟수 @acl.show
+{if} nat outbound 2000 :: 여러 명이 공인 IP 하나로(라우터) @nat.pat
+{if} nat server protocol tcp global current-interface 443 inside 10.10.30.10 443 :: 포트 하나 열기(라우터) @nat.port
+display nat session all :: 변환 목록 @nat.show
+{c} dhcp snooping enable :: DHCP Snooping 켜기
+{if} dhcp snooping trusted :: 믿는 포트 @snoop.trust
+display dhcp snooping user-bind all :: 표 보기 @snoop.bind
+display ip pool :: DHCP 범위 @dhcp.pool
+{if} port-security enable :: 포트 보안 켜기 @psec.on
+display dot1x :: 802.1X 상태 @dot1x.show
+{c} observe-port 1 interface GigabitEthernet0/0/48 :: 미러링 보낼 포트 @span.dst
+{if} port-mirroring to observe-port 1 both :: 이 포트를 복사 @span.src
+display observe-port :: 미러링 상태 @span.show
+ping -a 10.255.0.1 -c 100 10.10.30.10 :: 출발지를 정해 핑 @net.pingsrc
+ping -f -s 1472 10.10.30.10 :: 쪼개지 않고 핑 @net.pingmtu
+ping 10.10.30.10 :: 핑 @net.ping
+tracert 10.10.30.10 :: 경로 추적 @net.trace
+telnet 10.10.30.10 443 :: 포트 확인 @net.port
+dir flash: :: 파일 목록 @file.dir
+startup system-software flash:/new.cc :: 다음에 부팅할 OS @os.install
+display startup :: 부팅에 쓸 파일 @os.show
+reboot :: !재부팅 @sys.reload
+schedule reboot delay 10 :: !10분 뒤 재부팅 @sys.reloadin
+undo schedule reboot :: 예약 취소 @sys.reloadcancel
+reset saved-configuration :: !저장된 설정 지우기 @sys.erase
+undo debugging all :: 디버그 끄기 @dbg.off
+{aaa} undo local-user olduser :: !계정 지우기 @user.del
+{c} undo telnet server enable :: !텔넷 끄기
+{c} ssh user admin authentication-type password :: SSH 사용자 인증 방식
+{c} header login information "경고 문구" :: 로그인 문구
+{c} radius-server template RAD :: RADIUS 서버 묶음
+{c} hwtacacs-server template TAC :: TACACS+ 서버 묶음
+{c} snmp-agent usm-user v3 mon authentication-mode sha :: SNMPv3 계정 @snmp.v3
+{c} info-center timestamp log date precision-time millisecond :: 로그에 정확한 시각
+reset logbuffer :: 로그 지우기 @log.clear
+clock datetime 14:30:00 2026-12-27 :: 시각 손으로 맞추기 @clock.set
+{c} dhcp enable :: DHCP 기능 켜기. 먼저 필요
+{c} ip pool USER :: DHCP 범위 만들기 @dhcp.create
+{if} dhcp select global :: 이 인터페이스에서 DHCP 주기
+display ip pool name USER used :: 나눠 준 IP @dhcp.bind
+display arp anti-attack configuration all :: ARP 공격 막기 설정
+{c} dot1x enable :: 802.1X 켜기(옛 방식)
+{if} dot1x enable :: !포트에 802.1X(옛 방식)
+display access-user :: 인증한 단말
+capture-packet interface GigabitEthernet0/0/10 destination file cap.cap packet-num 100 :: 패킷 캡처(지원 모델) @cap.start
+copy flash:/vrpcfg.zip flash:/backup.zip :: 파일 복사
+delete /unreserved flash:/old.cc :: !파일 완전히 지우기 @file.del
+tftp 10.10.30.20 put vrpcfg.zip :: 설정 파일을 서버로 @sys.backup
+tftp 10.10.30.20 get new.cc :: 새 OS 받기 @file.get
+debugging ospf packet hello :: OSPF 신호 보기. terminal debugging 도 필요 @ospf.debug

@@ -1,0 +1,82 @@
+% fos | Brocade FOS(SAN) | brocade, 브로케이드, fabric os, fos, san 스위치, g620, g720, 6510, fc 스위치
+# switch | 스위치와 포트 | 포트 상태 오류 광 신호 켜기 끄기 버전 라이선스
+switchshow :: 스위치 상태와 모든 포트에 붙은 장비 @if.brief
+switchstatusshow :: 전체 상태와 나쁜 이유
+version :: FOS 버전. firmwareshow 와 함께 확인 @sys.version
+firmwareshow :: 두 영역의 펌웨어 @os.show
+chassisshow :: 부품과 일련번호 @sys.inv
+portshow 5 :: 포트 하나의 상태 @if.detail
+porterrshow :: 모든 포트의 오류. enc out, crc err, disc c3 확인 @if.err
+portstatsshow 5 :: 포트 하나의 자세한 통계
+portstatsclear 5 :: 포트 통계 지우기 @if.clear
+statsclear :: 모든 포트 통계 지우기
+sfpshow 5 :: 광모듈과 신호 세기 @if.optic
+sfpshow -all :: 모든 광모듈
+portperfshow :: 포트별 속도 실시간 @if.rate
+portenable 5 :: 포트 켜기 @if.noshut
+portdisable 5 :: !포트 끄기. 재부팅하면 다시 켜짐 @if.shut
+portpersistentdisable 5 :: !재부팅해도 꺼진 채로 두기
+portpersistentenable 5 :: 계속 켜 두기
+portname 5 -n SRV01-HBA1 :: 포트 이름 @if.setdesc
+portcfgshow :: 포트 설정 @if.config
+portcfgspeed 5 32 :: 속도 고정 @if.speed
+portcfgdefault 5 :: !포트 설정 처음으로 @if.default
+portbuffershow :: 버퍼 크레딧. 먼 거리 연결에서 중요
+islshow :: 스위치끼리 이은 링크
+trunkshow :: ISL 묶음 @lag.show
+fabricshow :: 패브릭의 스위치. > 가 주 스위치 @fc.fabric
+topologyshow :: 다른 스위치로 가는 길
+mapsdb --show :: 감시(MAPS) 결과와 경고 @log.fault
+licenseshow :: 라이선스. 새 버전은 license --show @lic.show
+# login | 로그인과 이름 | nsshow wwn 서버 스토리지 찾기 별칭
+nsshow :: 이 스위치에 로그인한 장비 @fc.flogi
+nscamshow :: 다른 스위치에 로그인한 장비 @fc.ns
+nodefind 10:00:00:10:9b:12:34:56 :: WWN 이 어느 포트에 있는지, 어느 별칭인지
+portloginshow 5 :: 포트에 로그인한 WWN(NPIV 포함)
+alicreate "SRV01_HBA1","10:00:00:10:9b:12:34:56" :: 별칭 만들기 @fc.addalias
+alishow :: 별칭 목록 @fc.alias
+alidelete "SRV01_HBA1" :: !별칭 지우기
+fcping 10:00:00:10:9b:12:34:56 :: FC 핑 @net.ping
+# zone | 조닝 | 존 만들기 설정 적용 cfgenable cfgsave
+cfgshow :: 저장된 조닝과 지금 쓰는 조닝 @fc.zone
+cfgactvshow :: 지금 쓰는 조닝만 @fc.zactive
+zonecreate "SRV01_STG01","SRV01_HBA1; STG01_P1" :: 존 만들기 @fc.zcreate
+zoneadd "SRV01_STG01","STG01_P2" :: 존에 넣기 @fc.zadd
+zoneremove "SRV01_STG01","STG01_P2" :: !존에서 빼기
+zonedelete "SRV01_STG01" :: !존 지우기
+zoneshow "SRV01_STG01" :: 존 하나 보기
+zonecreate --peerzone STG01_PEER -principal "50:0a:09:81:00:00:00:01" -members "10:00:00:10:9b:12:34:56" :: 피어 존 만들기
+cfgadd "PROD_CFG","SRV01_STG01" :: 설정에 존 넣기
+cfgsave :: 저장만. 아직 적용되지 않음
+cfgenable "PROD_CFG" :: !조닝 적용. 전체 설정이 이것으로 바뀜 @fc.zapply
+cfgtransshow :: 저장하지 않은 조닝 변경이 있는지 @cfg.diff
+cfgtransabort :: 저장하지 않은 변경 버리기 @cfg.discard
+defzone --show :: 존이 없을 때 통신 허용 여부
+# sys | 시스템 관리 | 백업 업그레이드 재부팅 로그 ip 계정 시각
+configupload :: 설정 백업 @sys.backup
+configdownload :: !설정 되돌리기. 스위치를 끄고 해야 함 @sys.restore
+supportsave :: 기술 지원 자료 @sys.tech
+errdump :: 이벤트 로그 전체 @sys.log
+errshow :: 로그를 하나씩
+auditdump -s :: 누가 무엇을 했는지 @log.cmd
+firmwaredownload :: !펌웨어 올리기. 디렉터급이 아니면 HBA 이중화를 확인 @os.install
+firmwaredownloadstatus :: 펌웨어 진행 상태
+ipaddrshow :: 관리 IP @mgmt.show
+ipaddrset :: !관리 IP 바꾸기 @mgmt.ip
+tempshow :: 온도 @sys.env
+psshow :: 전원
+fanshow :: 팬
+date :: 시각 @sys.clock
+tsclockserver "10.10.30.5" :: 시각 서버 @ntp.set
+tstimezone Asia/Seoul :: 시간대 @clock.tz
+syslogadmin --set -ip 10.10.30.20 :: 로그 서버 @log.host
+snmpconfig --show snmpv3 :: SNMP 설정 @snmp.show
+userconfig --show -a :: 계정 목록
+passwd admin :: 비밀번호 바꾸기 @user.passwd
+switchname SAN-A :: 스위치 이름 @sys.hostname
+switchdisable :: !스위치 전체 끄기. 모든 포트가 끊김
+switchenable :: 스위치 켜기
+reboot :: !재부팅 @sys.reload
+hareboot :: 끊지 않고 관리부만 넘기기 @ha.switch
+hashow :: 관리부 이중화 상태 @ha.show
+fosexec --fid 128 -cmd "switchshow" :: 가상 스위치 하나에서 명령 실행

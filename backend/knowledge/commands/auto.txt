@@ -1,0 +1,43 @@
+% auto | 자동화와 버전 관리(Ansible, Git, Terraform) | ansible, 앤서블, git, 깃, terraform, 테라폼, github, 깃허브
+# ansible | Ansible | 플레이북 실행 확인만 접속 시험 인벤토리 비밀번호
+ansible all -i hosts.ini -m ping :: 접속 되는지 시험
+ansible-playbook -i hosts.ini site.yml --check --diff :: 적용하지 않고 바뀔 곳만 보기 @cfg.diff
+ansible-playbook -i hosts.ini site.yml :: !실행
+ansible-playbook -i hosts.ini site.yml --limit sw1 :: !한 대만 실행
+ansible-playbook site.yml --syntax-check :: 문법 확인 @cfg.check
+ansible-playbook site.yml --list-hosts :: 적용될 장비 목록
+ansible sw1 -i hosts.ini -m cisco.ios.ios_command -a "commands='show version'" :: 명령 하나만
+ansible sw1 -i hosts.ini -m cisco.ios.ios_facts :: 장비 정보 모으기
+ansible-inventory -i hosts.ini --graph :: 장비 묶음 보기
+ansible-galaxy collection install cisco.ios :: 모듈 묶음 설치
+ansible-vault encrypt secrets.yml :: 비밀번호 파일 암호화
+ansible-vault edit secrets.yml :: 암호화한 파일 고치기
+ansible-doc cisco.ios.ios_vlans :: 모듈 설명과 예시
+# git | Git | 커밋 올리기 받기 되돌리기 브랜치 충돌 기록
+git status :: 바뀐 파일
+git diff :: 바뀐 내용 @cfg.diff
+git add -A :: 올릴 목록에 담기
+git commit -m "message" :: 기록하기 @sys.save
+git push :: 서버에 올리기
+git pull :: 서버에서 받기
+git fetch :: 받아만 두고 합치지는 않기
+git log --oneline -10 :: 최근 기록 10개 @cfg.history
+git branch -a :: 브랜치 목록
+git switch -c feature :: 새 브랜치 만들고 옮기기
+git merge feature :: 브랜치 합치기
+git merge --abort :: 충돌 난 합치기 그만두기
+git restore file :: !파일을 마지막 기록으로 되돌리기 @cfg.discard
+git revert <커밋> :: !그 기록을 취소하는 새 기록 만들기 @cfg.rollback
+git reset --soft HEAD~1 :: 마지막 기록만 취소. 바꾼 내용은 남음
+git reset --hard HEAD~1 :: !마지막 기록과 바꾼 내용 모두 버리기
+git stash :: 바꾼 내용을 잠시(임시로) 치워 두기
+git stash pop :: 치워 둔 것 꺼내기
+git clone https://github.com/user/repo.git :: 저장소 통째로 받기
+git blame file :: 줄마다 누가 바꿨는지
+# terraform | Terraform | 계획 적용 상태 지우기
+terraform init :: 처음 준비
+terraform plan :: 바뀔 것 미리 보기 @cfg.diff
+terraform apply :: !적용
+terraform destroy :: !모두 지우기
+terraform state list :: 관리하는 자원
+terraform validate :: 문법 확인 @cfg.check

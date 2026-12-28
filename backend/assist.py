@@ -24,6 +24,7 @@ from starlette.concurrency import run_in_threadpool
 
 import agent as AG
 import app as A
+import cmds as CM
 import ext as E
 import howto as H
 import kb as K
@@ -571,11 +572,16 @@ def plain(q: str, src: list[dict], cards: list[dict], follow: bool) -> bool:
 
 def sure(cards: list[dict], q: str = "") -> bool:
     """첫 카드가 질문의 주제를 다 담고 있고 둘째와 차이가 나는가"""
-    if cards and cards[0].get("vs"):
+    if cards and (cards[0].get("vs") or cards[0].get("gd")):
         return True
+    if cards and cards[0]["id"].startswith(("base:gd-", "base:wd-")):      # 설명서는 통째로 물었을 때만 바로 답으로
+        return False
     if not cards or cards[0]["cover"] < 0.6 or not cards[0]["fit"]:
         return False
     if any(not (t := set(K.qtoks(x))) or not t & cards[0]["head"] or any(w[0] < "가" and w not in cards[0]["head"] for w in t) for x in K.sides(q)):      # 'A 와 B 차이'인데 한쪽만 다룬 카드
+        return False
+    w = [x for x in re.findall(r"[가-힣]{3,}", K._bare(K.core(q))) if len(x) > 2]
+    if cards[0]["ask"] == "what" and w and not any(x in (t0 := cards[0]["title"] + cards[0].get("keys", "") + cards[0]["text"]) or x.replace(" ", "") in t0.replace(" ", "") for x in w):      # 글자 두 개씩만 겹친 엉뚱한 카드 ('라우드니스' 에 '클라우드')
         return False
     gap = cards[1]["raw"] / cards[0]["raw"] if len(cards) > 1 else 0
     return gap < 0.85 or (cards[0]["cover"] >= 0.95 and gap < 0.95)
@@ -589,11 +595,26 @@ def both(q: str, cards: list[dict]) -> list[dict]:
     out = []
     for x in L:
         t = set(K.qtoks(x))
-        c = next((c for c in K.IDX.search(x + " 뭐야", 4, kinds={"base"}, loose=True) if not c["id"].startswith("base:v-") and c["cover"] >= 0.6 and c["fit"] and t and t <= c["head"]), None)
+        c = next((c for c in K.IDX.search(x + " 뭐야", 6, kinds={"base"}, loose=True, whole=False) if not c["id"].startswith(("base:v-", "base:gd-", "base:wd-")) and c["cover"] >= 0.6 and c["fit"] and t and t <= c["head"]), None)
         if not c or any(c["id"] == o["id"] for o in out):
             return []
         out.append(c)
     return out
+
+
+def command(q: str, prev: str = "", tid: str = "") -> dict | None:
+    """명령어 사전의 답. 이어 묻는 말('그럼 주니퍼는?')과 지도에 있는 장비 이름('CORE-01 에서 …')도 알아들음"""
+    hint = ""
+    if tid:
+        try:
+            for n in _named(A.load_topo(tid), q):
+                hint += f" {n.get('vendor', '')} {n.get('os', '')} {n.get('model', '')}"
+                q = re.sub(re.escape(n["name"]) + r"(?:에서는|에서|의|에)?", " ", q, flags=re.I)      # 'CORE-01 에서 vlan 확인 명령어' 의 장비 이름은 찾는 말이 아님
+        except HTTPException:
+            pass
+    if prev and len(q) < 30 and (q2 := CM.follow(q, prev[:200])):
+        return CM.answer(q2)
+    return CM.answer(q, hint)
 
 
 PICK = "질문에 가장 알맞은 카드 하나를 고르세요. 번호 하나만 숫자로 답하고 설명은 쓰지 마세요. 알맞은 카드가 없으면 0 이라고만 답하세요."
@@ -601,7 +622,7 @@ PICK = "질문에 가장 알맞은 카드 하나를 고르세요. 번호 하나�
 
 async def pick(c: dict, q: str, cards: list[dict]) -> int:
     """작은 모델은 글을 새로 쓰면 자주 틀리지만 제목을 보고 고르는 일은 잘함. 고른 번호 (1부터), 못 고르면 0"""
-    L = "\n".join(f"{i}. {x['title']} ({(x.get('keys') or '')[:50]})" for i, x in enumerate(cards, 1))
+    L = "\n".join(f"{i}. {x['title']}" + (f" ({x['keys'][:50]})" if x.get("keys") else "") for i, x in enumerate(cards, 1))
     out = ""
     async for k, v in generate(c, [{"role": "system", "content": PICK}, {"role": "user", "content": f"카드 목록:\n{L}\n\n질문: {q}\n번호:"}], 8):
         if k == "tok":
@@ -666,7 +687,7 @@ async def api_chat(req: Request):
     tk = GATE.enter(u)      # 근거를 찾기 전에 자리를 잡아 같은 사람이 여러 개를 동시에 보내지 못하게
 
     async def go():
-        ans, cards, src, duo = "", [], [], False
+        ans, cards, src, duo, near, cm = "", [], [], False, False, None
         try:
             prev = next((h["content"] for h in reversed(hist) if h["role"] == "user"), "")
             how = [] if b.get("noguide") is True else H.find(q)
@@ -675,33 +696,57 @@ async def api_chat(req: Request):
                 if how[0]["sure"]:      # 앱 사용법은 정해진 안내가 정확하고 빠름. 모델을 부르지 않음
                     yield _line({"type": "done", "stat": {"sec": 0, "first": 0, "tps": 0, "tokens": 0, "prompt": 0, "cut": False}, "used": [], "bad": [], "ips": [], "guide": True, "long": long})
                     return
-            near = await SM.query(c, q)
-            src, terms = await gather(q, tid, prev[:300], sc, near)
+            sem = await SM.query(c, q)
+            src, terms = await gather(q, tid, prev[:300], sc, sem)
             follow = bool(prev) and not K.sides(q) and bool(FOLLOW.match(q) or (len(q) < 18 and not terms and not re.search(r"[A-Za-z0-9]", q)))
-            cards = await run_in_threadpool(lambda: K.IDX.search(prev[:300] + " " + q if follow else q, 9, kinds={"base"}, extra=" ".join(b for _, b in terms), loose=True, near=near))
+            cards = await run_in_threadpool(lambda: K.IDX.search(prev[:300] + " " + q if follow else q, 9, kinds={"base"}, extra=" ".join(b for _, b in terms), loose=True, near=sem))
             if two := await run_in_threadpool(both, q, cards):
                 duo, cards = True, two + [x for x in cards if x["id"] not in {y["id"] for y in two}]
             if cards and cards[0]["vs"]:      # 같은 둘을 짧게 다룬 카드는 함께 볼 카드에서 뺌
                 t0 = K.about(cards[0]["title"])
                 cards = cards[:1] + [x for x in cards[1:] if K.about(x["title"]) != t0]
+            if cards and cards[0]["gd"]:
+                L = [x for x in K.beside(cards[0]) if K.about(x["title"]) != K.about(cards[0]["title"]) or not x["id"].startswith("base:b-")]
+                cards = cards[:1] + L + [x for x in cards[1:] if x["id"] not in {y["id"] for y in L}]
             mo = await more(q, src, terms)
+            cm = None if b.get("noguide") is True and not long else await run_in_threadpool(command, q, prev, tid)
+
+            def book():      # 명령어 사전으로 바로 답함. 카드와 우리 회사 기록은 함께 볼 자료로
+                L = [x for x in cards if x["fit"] and x["cover"] >= 0.5][:5]
+                sh = [{"n": 1, "kind": "base", "label": "명령어 사전", "title": cm["title"], "text": CM.plain(cm, 60) or cm["title"], "md": cm["md"], "ref": {}, "view": "", "node": "", "t": ""}]
+                sh += [{k: s.get(k, "") for k in ("kind", "title", "text", "ref")} | {"n": i, "label": K.KIND["base"], "view": "", "node": "", "t": "", "md": K.md(s)} for i, s in enumerate(L, 2)]
+                sh += [{k: s.get(k, "") for k in ("kind", "title", "text", "view", "node", "t")} | {"n": len(sh) + i, "label": K.KIND[s["kind"]], "ref": {}} for i, s in enumerate([x for x in src if x["kind"] in OWN][:3], 1)]
+                yield _line({"type": "src", "src": sh, "terms": terms, "more": mo})
+                yield _line({"type": "tok", "t": f"## {cm['title']}\n{cm['md']}"})
+                yield _line({"type": "done", "stat": NOSTAT, "used": [1], "bad": [], "ips": [], "direct": True, "choose": False, "note": "", "long": long, "opts": cm["opts"][:45]})
 
             def card(note: str = "", choose: bool = False):      # 카드를 그대로 답으로. 첫 카드가 답이고 나머지는 함께 볼 자료
-                sh = [{k: s.get(k, "") for k in ("kind", "title", "text", "ref")} | {"n": i, "label": K.KIND["base"], "view": "", "node": "", "t": "", "md": K.article(s["text"])} for i, s in enumerate(cards[:6], 1)]
+                sh = [{k: s.get(k, "") for k in ("kind", "title", "text", "ref")} | {"n": i, "label": K.KIND["base"], "view": "", "node": "", "t": "", "md": K.md(s)} for i, s in enumerate(cards[:6], 1)]
                 sh += [{k: s.get(k, "") for k in ("kind", "title", "text", "view", "node", "t")} | {"n": len(sh) + i, "label": K.KIND[s["kind"]], "ref": {}} for i, s in enumerate([x for x in src if x["kind"] in OWN][:3], 1)]      # 관련된 우리 회사 기록도 함께
                 yield _line({"type": "src", "src": sh, "terms": terms, "more": mo})
                 n = 0 if choose else 2 if duo else 1
                 if n:
                     yield _line({"type": "tok", "t": ("둘을 나란히 비교한 카드는 아직 없어 하나씩 보여 드립니다.\n" if duo else "") + "\n".join(f"## {x['title']}\n{x['md']}" for x in sh[:n])})
                 yield _line({"type": "done", "stat": NOSTAT, "used": list(range(1, n + 1)), "bad": [], "ips": [], "direct": True, "choose": choose, "note": note, "long": long})
-            free = b.get("noguide") is not True and (not long or (b.get("long") is not True and bool(cards) and cards[0]["vs"])) and plain(q, src, cards, follow)
-            if free and (duo or sure(cards, q)):
+            free = b.get("noguide") is not True and (not long or (b.get("long") is not True and bool(cards) and (cards[0]["vs"] or cards[0]["gd"]))) and (plain(q, src, cards, follow) or (follow and bool(cards) and cards[0]["gd"] and bool(K.aspects(q)[1])))
+            if cm and b.get("long") is not True and (cm["sure"] and not (cm["kind"] in ("cmp", "each") and cards and cards[0]["vs"]) or (free and cm["kind"] != "near" and cm.get("named") and cm["cover"] >= 0.75 and not (duo or sure(cards, q)))):
+                for x in book():
+                    yield x
+                return
+            near = bool(cm and b.get("long") is not True and cm["kind"] == "near" and cm["ask"] and free and not (duo or sure(cards, q) and cards[0]["ask"] == "cmd" and cards[0]["cover"] >= 0.9))      # 명령을 물었는데 어느 것인지 확실하지 않음
+            if near and not c["model"]:
+                for x in book():
+                    yield x
+                return
+            if free and not near and (duo or sure(cards, q)):
                 for x in card():
                     yield x
                 return
+            if cm and cm["rows"] and (cm["sure"] or cm.get("cover", 0) >= 0.7):      # 모델이 답할 때도 사전의 명령을 근거로 줌
+                src = [x for x in src if x["kind"] in ("live", "screen")] + [{"id": "cmd", "kind": "base", "title": cm["title"], "text": CM.plain(cm), "view": "", "node": "", "t": ""}] + [x for x in src if x["kind"] not in ("live", "screen")]
             src = pack(src, c["evidence"] if long or any(s["kind"] in ("live", "screen") for s in src) else min(c["evidence"], BRIEF_EV))
             found = _line({"type": "src", "src": [{k: s.get(k, "") for k in ("n", "kind", "title", "text", "view", "node", "t", "fid", "page", "pdf", "ref")} | {"text": s.get("full") or s["text"], "label": K.KIND.get(s["kind"], "실시간")} for s in src], "terms": terms, "more": mo})
-            free = free and len(cards) > 1 and cards[0]["cover"] >= 0.15
+            free = near or (free and len(cards) > 1 and cards[0]["cover"] >= 0.15)
             if not (free and c["model"]):
                 yield found
             if not c["model"]:
@@ -720,6 +765,12 @@ async def api_chat(req: Request):
                 await asyncio.sleep(0.2)
             if free:      # 카드가 있기는 한데 어느 것인지 확실하지 않음 → 모델에게 고르게만 함
                 yield _line({"type": "pick"})
+                if near:      # 사전의 후보 가운데 고르게
+                    if n := await pick(c, q, [{"title": f"{r.cmd} : {r.desc}"} for r in cm["rows"]]):
+                        cm = CM.chosen(cm, n)
+                    for x in book():
+                        yield x
+                    return
                 n = await pick(c, q, cards)
                 if n:
                     cards = [cards[n - 1]] + cards[:n - 1] + cards[n:]
@@ -736,7 +787,10 @@ async def api_chat(req: Request):
                 else:
                     yield _line({"type": "done", "stat": v, "long": long, **verify(ans, src, q)})
         except ModelError as e:
-            if not ans and cards and cards[0]["cover"] >= 0.15 and not SCREEN.search(q) and not any(x["kind"] == "live" for x in src):      # 모델 서버가 죽어도 지식 카드로는 답함
+            if not ans and near:
+                for x in book():
+                    yield x
+            elif not ans and cards and cards[0]["cover"] >= 0.15 and not SCREEN.search(q) and not any(x["kind"] == "live" for x in src):      # 모델 서버가 죽어도 지식 카드로는 답함
                 for x in card(str(e), not (duo or sure(cards, q))):
                     yield x
             else:
@@ -856,7 +910,7 @@ async def api_cfg(req: Request):
             good, bad = good + bool(r.get("good")), bad + (not r.get("good"))
             if not r.get("good"):
                 recent.append({"t": r["t"], "by": r.get("by"), "q": r.get("q", "")[:200]})
-    return {**cfg(), "ready": ready(cfg()), "stats": await run_in_threadpool(K.stats), "semantic": SM.state(), "feedback": {"good": good, "bad": bad, "recent": list(recent)[::-1]}}
+    return {**cfg(), "ready": ready(cfg()), "stats": await run_in_threadpool(K.stats) | {"cmds": await run_in_threadpool(CM.stats)}, "semantic": SM.state(), "feedback": {"good": good, "bad": bad, "recent": list(recent)[::-1]}}
 
 
 @router.put("/api/assist/config")
