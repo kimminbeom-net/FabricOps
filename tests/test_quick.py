@@ -53,7 +53,7 @@ check("장비 이름은 고치지 않음", TY.fix("DAJEON 스위치", {"DAJEON"}
 check("붙여 넣은 글은 건드리지 않음", TY.fix("valn\nvaln") == ("valn\nvaln", []))
 
 print("-- 붙여 넣은 출력")
-S = re.split(r"^=== ", (ROOT / "tests" / "pastes.txt").read_text(encoding="utf-8"), flags=re.M)[1:]
+S = [b for f in ("pastes.txt", "pastes2.txt") for b in re.split(r"^=== ", (ROOT / "tests" / f).read_text(encoding="utf-8"), flags=re.M)[1:]]
 for b in S:
     h, body = b.split("\n", 1)
     n, want, no = (x.strip() for x in (h + " ").split("|"))
@@ -203,7 +203,7 @@ def walk(w):
 for k in D0:
     walk(T.Walk(k, []))
 check(f"보기를 누르는 모든 길 {ways}개가 결론 {len(ends)}개에 닿음", len(ends) == sum(len(d["end"]) for d in D0.values()))
-for f in ("triage.txt", "triage2.txt"):
+for f in ("triage.txt", "triage2.txt", "triage3.txt"):
     n, bad = 0, []
     for l in lines(f):
         a, q, w = [x.strip() for x in (l + " ").split(" | ")][:3]

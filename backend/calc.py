@@ -346,7 +346,7 @@ def answer(q: str) -> dict | None:
         if p is None and ask and re.search(r"네트워크\s*주소|브로드|범위|계산", rest):
             return _mk("마스크가 필요합니다", f"같은 IP라도 마스크에 따라 답이 다릅니다. `{a}/24` 처럼 적어 주세요. 흔히 쓰는 /24로 보면 네트워크 주소는 {a.rsplit('.', 1)[0]}.0입니다.")
     if not L and not _NOT.search(q):
-        if (m := re.search(r"(?<![\d/])/\s?(\d{1,2})(?![\d/])", q)) and int(m[1]) <= 32 and re.search(r"마스크|호스트|몇\s*개|대역|서브넷|와일드|프리픽스|뭐야|ip|아이피", q, re.I):
+        if (m := re.search(r"(?<![\dA-Za-z/])/\s?(\d{1,2})(?![\d/])", q)) and int(m[1]) <= 32 and re.search(r"마스크|호스트|몇\s*개|대역|서브넷|와일드|프리픽스|뭐야|ip|아이피", q, re.I):
             return mask(int(m[1]))
         if (m := re.search(r"(?:사용자|호스트|직원|단말|장비|pc|컴퓨터|카메라|폰|사람|인원)?\s*(\d{1,5})\s*(?:대|명|개|인)", q, re.I)) and re.search(r"서브넷|마스크|프리픽스|대역|/\?|몇\s*비트", q) and re.search(r"뭐|뭘|몇|어떤|얼마|필요|적당|크기|잡아|써야|하면|맞는", q) and 1 <= int(m[1]) <= 60000 and not re.search(r"vlan|나눠|스위치|무선|ap\b", q, re.I):
             return size(int(m[1]))

@@ -33,6 +33,8 @@ FW = ["fortios", "asa", "panos", "srx", "ftd", "checkpoint"]
 SHORT = {"iosxe": "Cisco", "nxos": "Nexus", "eos": "Arista", "aoscx": "Aruba CX", "junos": "Juniper", "huawei": "Huawei", "h3c": "H3C", "fortios": "FortiGate", "asa": "ASA", "panos": "Palo Alto", "srx": "SRX", "ftd": "FTD", "checkpoint": "Check Point"}
 NONE = "모르겠어요, 확인하는 방법은?"
 LIST = "질문 없이 답만 보기"
+SEND = "담당자에게 넘길 글 만들기"
+GIVE = re.compile(r"넘길\s*글|(?:담당자|서버\s*팀|통신사|업체|개발\s*팀)\S*\s*(?:에게|한테|에|께)?\s*(?:넘|보낼|전달|물어볼|요청)|인계\s*(?:글|문)|메일\s*(?:써|만들)", re.I)
 _lock = threading.Lock()
 _mem: dict = {"t": 0.0, "d": None}
 
@@ -78,13 +80,15 @@ def load() -> dict:
                 node["opts"].append({"t": a, "rx": _rx(b), "to": c})
             elif s.startswith("! "):
                 a, b = _cut(s[2:])
-                node = cur["end"][a] = {"id": a, "title": b, "head": "", "why": [], "pc": [], "sw": [], "fw": [], "card": []}
+                node = cur["end"][a] = {"id": a, "title": b, "head": "", "why": [], "who": ("", ""), "pc": [], "sw": [], "fw": [], "card": []}
             elif s.startswith("- "):
                 a, b = s[2:].split(" :: ", 1)
                 node["why"].append((a.strip(), b.strip()))
             elif s.startswith("pc:"):
                 a, b = _cut(s[3:])
                 node["pc"].append((a, b))
+            elif s.startswith("who:"):
+                node["who"] = tuple(_cut(s[4:]))
             elif re.match(r"(?:sw|fw|card):", s):
                 k, v = s.split(":", 1)
                 (node or cur)[k] = [x.strip() for x in v.split(",")]
@@ -200,6 +204,7 @@ _PLAIN = re.compile(
     r"인터넷|네트워크|네트웍|사내망|업무망|통신|와이파이|wi-?fi|무선|유선|랜선?|케이블|선|전화기|인터넷\s*전화|내선|통화|소리|vpn|브이피엔|터널|서버|프린터|복합기|그룹웨어|파일\s*서버|공유\s*폴더|nas|카메라|cctv|화면|영상|출력|인쇄|"
     r"업링크|포트|인터페이스|링크|스위치|코어|층|라우터|방화벽|네트워크\s*장비|장비|ssh|텔넷|ip|주소|dhcp|vlan|브이랜|대역|핑|ping|접속|연결|로그인|원격|신호|속도|사이트|홈페이지|웹|불빛|램프|불|"
     r"\d+\s*층|[가-힣]{1,4}(?:팀|부서|지점|지사|공장|사업장|매장)|회사|본사|건물|사무실|회의실|자리|컴퓨터|노트북|pc|휴대폰|제|저만|저|나만|내|저희|우리|혼자|한\s*(?:대|명|사람|층|부서|곳)|여러\s*(?:대|명)|사람들?|직원들?|사용자들?|전체|전부|모두|다들|다|아무도|일부|특정|재택(?:인데|근무)?|집|출장|"
+    r"erp|\bsap\b|\bmes\b|\bwms\b|\bcrm\b|전자\s*결재|결재|업무|인사|회계|주문|예약|재고|생산|물류|시스템|프로그램|포털|인트라넷|쇼핑몰|오류|에러|\b[45]\d\d\b|뜨\S*|떠\S*|떴\S*|열리\S*|열려\S*|문제인지|탓\S*|쪽\S*|어느\s*쪽|어떻게\s*(?:알|구분|가려)\S*|구분\S*|가리\S*|나와\S*|이거|이게|혹시|사내|난대\S*|난리\S*|난다\S*|나요|모르\S*|헷갈\S*|하얀|흰|빈|경고|인증서|로딩\S*|멈\S*|죽었\S*|터졌\S*|"
     r"갑자기|자꾸|계속|요즘|오늘|어제|아침|점심|오전|오후|부터|지금|방금|너무|엄청|많이|매우|좀|조금|가끔|간헐적?(?:으로)?|자주|수시로|또|아예|전혀|이상|하루\s*종일|항상|"
     r"신고|문의|연락|들어왔?\S*|왔\S*|왔|합니다|하는데|한다고|한대\S*|하네\S*|같아\S*|같은데|왜|이러\S*|이래\S*|그래\S*|어떡\S*|어떻게\s*(?:해|하)\S*|뭐부터\S*|봐야\S*|도와\S*|급해\S*|해결\S*|문제\S*|상황\S*|꽂았\S*|꽂아도|꽂혀\S*|있는데|했는데|하면|"
     r"(?:다른|옆|나머지)\s*(?:층|부서|자리|vlan|사람|pc|곳|데|건물)\S*|되는데|되고|돼|됨|됩니다|잘|받아\S*|받는데|안에서|사이|끼리|간에?|서로|\b\d{1,4}\b|169\.254\S*", re.I)
@@ -245,6 +250,8 @@ def step(tok, q: str) -> dict | None:
         return show(Walk(w.root, w.path[:-1], w.sw, w.fw))
     os_ = C.which(s)[0] if len(s) < 40 else []
     if w.end:
+        if GIVE.search(s) and len(s) < 40:
+            return give(w)
         if os_ and re.search(r"명령|으로|로\b|에서|는\??$", s) and (x := next((o for o in os_ if o in SW + FW), "")):
             w.sw, w.fw = (x, w.fw) if x in SW else (w.sw, x)
             return show(w)
@@ -314,7 +321,7 @@ def show(w: Walk, first: bool = False, help_: bool = False, every: bool = False)
             opts.append({"t": "뒤로", "q": "뒤로", "c": 1})
         return {"title": D[w.root]["title"], "md": "\n".join(md), "opts": opts, "diag": w.key(), "cards": [f"base:{x}" for x in D[w.root]["card"]] if first else [], "end": False}
     e = w.end
-    md = [*said, *([e["head"]] if e["head"] else []), "#### 의심되는 순서"]
+    md = [*said, *([f"#### 어디 문제인가\n**{e['who'][1]}**"] if e["who"][1] else []), *([e["head"]] if e["head"] else []), "#### 의심되는 순서"]
     md += [f"{i}. **{a}:** {b}" for i, (a, b) in enumerate(e["why"], 1)]
     if e["pc"]:
         md += ["#### PC에서 확인", *(f"`{a}` :: {b}" for a, b in e["pc"])]
@@ -328,13 +335,29 @@ def show(w: Walk, first: bool = False, help_: bool = False, every: bool = False)
         md.append("명령의 포트 번호와 IP는 예시입니다. 실제 값으로 바꿔서 치세요.")
     md.append("방금 한 작업 뒤에 생긴 일이면 원인을 찾기 전에 그 작업부터 되돌려 보세요. 명령의 출력을 여기에 붙여 넣으면 읽어 드립니다.")
     opts = [{"t": f"{SHORT[o]} 명령으로", "q": f"{SHORT[o]} 명령으로 보기"} for o in ([x for x in SW[:7] if x != sw] if e["sw"] else []) + ([x for x in FW[:4] if x != fw] if e["fw"] else []) if o in SHORT]
-    opts += [{"t": "뒤로", "q": "뒤로", "c": 1}, {"t": "처음부터 다시", "q": "처음부터 다시", "c": 1}]
+    opts += [{"t": SEND, "q": SEND, "c": 1}, {"t": "뒤로", "q": "뒤로", "c": 1}, {"t": "처음부터 다시", "q": "처음부터 다시", "c": 1}]
     return {"title": e["title"], "md": "\n".join(md), "opts": opts, "diag": w.key(), "cards": [f"base:{x}" for x in e["card"]], "end": True}
+
+
+def give(w: Walk, names: list | None = None) -> dict:
+    """좁힌 결과를 담당자에게 넘길 글로. 답한 것을 '확인한 것'으로 적음"""
+    import askbox as AB
+    e = w.end
+    o = AB.owner("", e["who"][0] or "net")
+    done = [f"{a.rstrip('?')}: {b}" for a, b in w.said]
+    L = ["안녕하세요. 아래 증상을 확인하다가 담당하시는 쪽의 확인이 필요해 연락드립니다.", "", f"1. 증상: {load()[w.root]['title'].split(':')[0]}", "2. 시작된 때: ", "3. 확인한 것"]
+    L += [f"   - {x}" for x in done] or ["   - "]
+    L += [f"4. 지금까지의 판단: {e['title']}" + (f". {e['who'][1]}" if e["who"][1] else ""), "5. 확인을 부탁드리는 것"]
+    L += [f"   - {a}" for a, _ in e["why"][:4]]
+    L += ["6. 함께 보내는 자료", *(f"   - {x}" for x in o["take"]), "", "확인 결과와 예상 복구 시간을 알려 주시면 사용자에게 안내하겠습니다. 감사합니다."]
+    md = [f"**{o['name']}**에게 보낼 글입니다. 빈칸을 채우고, 서버 이름과 시각을 꼭 넣으세요.", "```", *L, "```", "명령의 결과(핑, 포트 시험, 오류 화면)를 함께 붙이면 다시 묻는 일이 줄어듭니다."]
+    return {"title": "담당자에게 넘길 글", "md": "\n".join(md), "opts": [{"t": "뒤로", "q": "뒤로", "c": 1}, {"t": "처음부터 다시", "q": "처음부터 다시", "c": 1}], "diag": w.key(), "cards": [], "end": True}
 
 
 def check() -> list[str]:
     """자료 검사: 없는 곳으로 가는 보기, 쓰이지 않는 물음과 결론, 사전에 없는 열쇠, 없는 카드"""
-    D, bad, used = load(), [], set()
+    import askbox as AB
+    D, bad, used, owners = load(), [], set(), AB.owners()
     keys = {k for o in C.BOOK.load().values() for k in o["key"]}
     ids = {c["id"] for c in K.IDX.items} if K.IDX.items else set()
     for t, d in D.items():
@@ -355,5 +378,7 @@ def check() -> list[str]:
             if (t, "", e["id"]) not in used:
                 bad.append(f"{t}: 결론 {e['id']} 에 가는 길이 없음")
             bad += [f"{e['id']}: 사전에 없는 열쇠 {k}" for k in e["sw"] + e["fw"] if k not in keys]
+            if e["who"][0] and e["who"][0] not in {o["id"] for o in owners}:
+                bad.append(f"{e['id']}: 없는 담당 {e['who'][0]}")
             bad += [f"{e['id']}: 없는 카드 {c}" for c in e["card"] if ids and f"base:{c}" not in ids]
     return bad

@@ -125,7 +125,7 @@ async def main():
 
     print("== 조회 계정이 바꾸는 API 를 쓸 수 없는지")
     # 자기 계정 · 자기 대화 · 메모처럼 조회 계정에도 열어 둔 것
-    own = re.compile(r"^/api/(me|assist/(chat|feedback|search|warm)|assist/chats|logout|agent/whatif|train/generate|x/)")
+    own = re.compile(r"^/api/(me|assist/(chat|feedback|search|warm|asks)|assist/chats|logout|agent/whatif|train/generate|x/)")
     for m, p in rs:
         if m == "GET" or (m, p) in SKIP or own.match(p):
             continue

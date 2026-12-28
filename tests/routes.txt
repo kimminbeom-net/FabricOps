@@ -10,6 +10,10 @@ GET /api/agent/jobs/{jid}
 POST /api/agent/local/test
 POST /api/agent/run
 POST /api/agent/whatif
+GET /api/assist/asks
+POST /api/assist/asks
+DELETE /api/assist/asks/{aid}
+PUT /api/assist/asks/{aid}
 POST /api/assist/chat
 GET /api/assist/chats
 DELETE /api/assist/chats/{cid}
@@ -37,6 +41,8 @@ POST /api/assist/speed
 GET /api/assist/status
 POST /api/assist/test
 POST /api/assist/warm
+GET /api/assist/word
+GET /api/assist/words
 GET /api/audit
 GET /api/audit/verify
 GET /api/backups/{tid}/{nid}

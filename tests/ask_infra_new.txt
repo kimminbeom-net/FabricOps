@@ -1,0 +1,62 @@
+# 카드를 다 쓴 뒤 새로 지은 질문 60개와 맞는 카드(여럿이면 어느 것이든). '-' 는 맞는 카드가 없음.
+# 처음 물었을 때: 바로 답한 11개 가운데 8개가 맞고 3개가 틀림(앞 버전은 21개 가운데 9개가 맞고 12개가 틀림), 후보를 보여 준 46개 가운데 25개에 맞는 카드가 있었음. 그 뒤 카드 7장과 예시 7개를 더함
+서버에 백신 두 개 깔아도 돼? | so-edr
+윈도우 서버 정품 인증 상태 확인 | win-kms
+사용자가 비밀번호를 스스로 바꾸게 하려면 | so-pwpolicy ex-pwexpire
+도메인에서 뺐다가 다시 넣어도 돼? | win-join
+서버 랜카드 속도 고정해야 해? | b-autoneg
+리눅스에서 사용자 지우면 파일은 어떻게 돼 | lin-user
+리눅스 메모리가 계속 늘어나 | lin-oom
+yum 업데이트하다가 끊겼어 | lin-patch
+VM 하나가 다른 VM을 느리게 만들어 | vs-cpuready vs-esxtop
+가상 서버 몇 대까지 올릴 수 있어 | srv-spec
+스토리지 컨트롤러 하나 꺼졌는데 서비스는 돼 | stor-ctrl
+중복 제거 켜면 느려져? | stor-dedupe
+백업 서버가 고장나면 | -
+클라우드 서버를 껐는데도 요금이 나와 | cl-cost
+온프렘 AD를 클라우드에서 쓰기 | id-entra
+컨테이너 재시작하면 IP가 바뀌어 | b-dockernet docker-net
+쿠버네티스 업그레이드 순서 | k8s-cert ez-maint
+nginx에서 특정 IP 막기 | app-nginx
+톰캣 로그가 어디 있어 | app-tomcat
+로그인 페이지만 유난히 느려 | -
+DB 테이블 하나 실수로 지웠어 | ez-dropped
+DB 이중화 전환 후 앱이 접속을 못 해 | db-ha
+공용 메일함 만들기 | ez-sharedmbx
+메일 발신자 이름이 이상하게 나와 | ez-sharedmbx
+VPN 계정 공유해도 돼? | ez-shareacct
+방화벽 정책 순서가 중요해? | d-fwrule
+서버실에 CCTV 달아야 해? | fa-access
+외부에서 들어온 USB 허용 절차 | cn-import
+보안 패치 적용했더니 서비스가 안 돼 | so-patch
+악성 메일 첨부를 열었어 | so-phish
+UPS 배터리 직접 갈아도 돼? | fa-battery
+랙 PDU 전류가 불균형이야 | dc-power fa-power
+서버실 바닥에 물기가 있어 | fa-leak
+단일모드 광모듈로 가까운 거리 연결해도 돼? | cable-type b-optic
+천장 배선 업체에 뭘 요구해 | ez-subcon
+인터넷 전화 외부로 거는 게 안 돼 | te-siptrunk
+회선 이중화했는데 전환이 안 됐어 | d-dualisp ts-failslow
+통신사에서 IP를 바꾼대 | ez-ispip
+IDC 랙 전기를 더 쓰고 싶어 | te-idc
+고객이 긴급 출동하래 | wk-hard ex-emergchg
+견적서 유효 기간 | wk-quote
+라이선스를 다른 장비로 옮길 수 있어? | wk-license it-lic
+작업 후 모니터링 얼마나 해 | ez-afterwork
+회의 때 모르는 질문 받으면 | wk-meeting ex-rfpask
+알람 기준을 어떻게 정해 | f-monitor
+서버 로그를 엑셀로 분석 | -
+파워셸로 여러 PC에 프로그램 설치 | win-psremote
+네트워크 도면 프로그램 추천 | wk-diagram
+서브넷 마스크 왜 있어 | gd-ipaddr b-subnettable
+포트가 65535개인 이유 | -
+와이파이가 특정 자리에서만 안 돼 | f-wifidrop w-design
+노트북을 도킹에 꽂으면 인터넷이 끊겨 | ey-dualnic
+PC 여러 대가 동시에 느려졌어 | -
+프린터 토너 부족 알림 끄기 | -
+듣기 평가 방송 네트워크 | -
+AI 카메라 서버 용량 | -
+LLM 서버를 폐쇄망에 넣으려면 | cn-ai
+재택근무자 PC 보안 어떻게 관리해 | ez-homepc
+사무실에 랜선 없이 와이파이로만 써도 돼? | ez-wifionly
+팀에 도구 하나 도입하자고 설득하기 | -

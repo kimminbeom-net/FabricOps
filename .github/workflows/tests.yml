@@ -48,6 +48,9 @@ jobs:
       - name: Rule-based answers (typos, pasted output, subnet math, config drafts, guided troubleshooting)
         run: python -W ignore tests/test_quick.py
 
+      - name: Wider knowledge, unknown questions and question box
+        run: python -W ignore tests/test_infra.py
+
       - name: Rack design rules
         run: node tests/rackcore_test.js
 

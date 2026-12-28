@@ -24,10 +24,12 @@ from starlette.concurrency import run_in_threadpool
 
 import agent as AG
 import app as A
+import askbox as AB
 import cmds as CM
 import ext as E
 import howto as H
 import kb as K
+import learn as LN
 import library as LB
 import quick as QK
 import semantic as SM
@@ -599,6 +601,8 @@ def sure(cards: list[dict], q: str = "") -> bool:
     """첫 카드가 질문의 주제를 다 담고 있고 둘째와 차이가 나는가"""
     if cards and (cards[0].get("vs") or cards[0].get("gd")):
         return True
+    if cards and cards[0].get("said") and cards[0]["fit"]:      # 질문 예시와 글자까지 같음
+        return True
     if cards and cards[0]["id"].startswith(("base:gd-", "base:wd-")):      # 설명서는 통째로 물었을 때만 바로 답으로
         return False
     if not cards or cards[0]["cover"] < 0.6 or not cards[0]["fit"]:
@@ -611,7 +615,7 @@ def sure(cards: list[dict], q: str = "") -> bool:
     if cards[0]["ask"] == "what" and w and not any(x in (t0 := cards[0]["title"] + cards[0].get("keys", "") + cards[0]["text"]) or x.replace(" ", "") in t0.replace(" ", "") for x in w):      # 글자 두 개씩만 겹친 엉뚱한 카드 ('라우드니스' 에 '클라우드')
         return False
     gap = cards[1]["raw"] / cards[0]["raw"] if len(cards) > 1 else 0
-    return gap < 0.85 or (cards[0]["cover"] >= 0.95 and gap < 0.95)
+    return (gap < 0.85 or (cards[0]["cover"] >= 0.95 and gap < 0.95)) and not (q and AB.loose(q, cards[0], gap > 0.72))
 
 
 def both(q: str, cards: list[dict]) -> list[dict]:
@@ -722,11 +726,16 @@ async def api_chat(req: Request):
         ans, cards, src, duo, near, cm, seen = "", [], [], False, False, None, None
 
         def direct(r: dict, note: str = ""):      # 규칙으로 바로 낸 답 (출력 읽기, 계산, 설정 초안, 장애 좁히기)
-            sh = [{"n": 1, "kind": "base", "label": r["label"], "title": r["title"], "text": r["title"], "md": r["md"], "ref": {}, "view": "", "node": "", "t": ""}]
+            sh = [{"n": 1, "kind": "base", "label": r["label"], "title": r["title"], "text": r["title"], "md": r["md"], "ref": {}, "view": "", "node": "", "t": "", "id": r.get("id", "")}]
             sh += [{k: s.get(k, "") for k in ("kind", "title", "text", "ref")} | {"n": i, "label": K.KIND["base"], "view": "", "node": "", "t": "", "md": K.md(s)} for i, s in enumerate(r["cards"], 2)]
             yield _line({"type": "src", "src": sh, "terms": [], "more": []})
             yield _line({"type": "tok", "t": f"## {r['title']}\n{note}{r['md']}"})
-            yield _line({"type": "done", "stat": NOSTAT, "used": [1], "bad": [], "ips": [], "direct": True, "choose": False, "note": "", "long": False, "opts": r["opts"], "rule": r["kind"], "diag": r["diag"], "ask": not r["end"]})
+            yield _line({"type": "done", "stat": NOSTAT, "used": [1], "bad": [], "ips": [], "direct": True, "choose": False, "note": "", "long": False, "opts": r["opts"], "rule": r["kind"], "diag": r["diag"], "ask": not r["end"], "box": r.get("box", "")})
+
+        def lost(why: str, odd: list = ()):      # 모른다고 답하고 질문함에 남김
+            sim = [x for x in cards if x["fit"] and x["cover"] >= 0.3 and not x["id"].startswith("base:wd-")][:3] if why != "ours" else []
+            box = AB.keep(q, u, why, tid if tid else "") if why != "off" else None
+            return QK.unknown(q, why, sim, [n.get("name", "") for n in (top or {}).get("nodes", [])], list(odd), box)
         try:
             prev = next((h["content"] for h in reversed(hist) if h["role"] == "user"), "")
             top = _topo(tid)
@@ -752,7 +761,25 @@ async def api_chat(req: Request):
                 for x in direct(r):
                     yield x
                 return
+            may = A.F.allowed_topos(u)
+            if rule and b.get("noguide") is not True and (r := await run_in_threadpool(QK.known, q, tid, may)):      # 전에 아는 사람이 답을 남긴 질문
+                for x in direct(r):
+                    yield x
+                return
+            last = str(b.get("last") or "")[:80]      # 방금 본 카드. '더 쉽게' 처럼 이름 없이 묻는 말이 무엇을 가리키는지
+            if rule and b.get("noguide") is not True and not await run_in_threadpool(K.said, q) and (r := await run_in_threadpool(QK.learn, q, last, next((h["content"] for h in reversed(hist) if h["role"] == "assistant"), "") if last else "")):
+                for x in direct(r):
+                    yield x
+                return
             how = [] if seen or odd or b.get("noguide") is True else H.find(q)
+            if how and how[0]["sure"] and b.get("noguide") is not True and (await run_in_threadpool(AB.ours, q) or await run_in_threadpool(AB.strange, q, " ".join(n.get("name", "") for n in (top or {}).get("nodes", [])))):
+                how = [{**h, "sure": False} for h in how]      # 'VPN 신청 방법' 에 앱의 변경 요청 화면을 답이라고 하지 않고, 찾던 기능인지만 물어봄
+            elif how and how[0]["sure"] and b.get("noguide") is not True and (await run_in_threadpool(K.said, q) or not H.WHERE.search(q) and AB.loose(q, {"text": H.text(how[0])})):      # '와이파이 비밀번호 바꾸면' 에 '내 비밀번호 바꾸기'
+                how = [{**h, "sure": False} for h in how]
+            elif how and how[0]["sure"] and b.get("noguide") is not True and how[0]["cov"] < 0.8 and not H.WHERE.search(q):      # '파일 서버를 옮기는 방법' 처럼 낱말 몇 개만 겹친 화면 안내보다, 딱 맞는 지식 카드가 있으면 그쪽
+                kc = await run_in_threadpool(K.IDX.search, q, 3, "", {"base"}, "", "", True)
+                if sure(kc, q) and kc[0]["cover"] >= 0.95 and not AB.lacks(q, kc[0]):
+                    how = [{**h, "sure": False} for h in how]
             sayh = lambda: _line({"type": "how", "items": [{k: h[k] for k in ("id", "title", "role", "steps", "path", "hi")} for h in how], "sure": how[0]["sure"]})      # noqa: E731
             if how and how[0]["sure"]:      # 앱 사용법은 정해진 안내가 정확하고 빠름. 모델을 부르지 않음
                 yield sayh()
@@ -782,6 +809,17 @@ async def api_chat(req: Request):
             if cards and cards[0]["gd"]:
                 L = [x for x in K.beside(cards[0]) if K.about(x["title"]) != K.about(cards[0]["title"]) or not x["id"].startswith("base:b-")]
                 cards = cards[:1] + L + [x for x in cards[1:] if x["id"] not in {y["id"] for y in L}]
+            ask1 = rule and b.get("noguide") is not True and not follow
+            if ask1 and AB.ours(q) and not (cards and cards[0].get("said")):      # 회사마다 답이 다른 질문. 올려 둔 문서나 기록에 있으면 그것으로, 없으면 모른다고 함
+                own = [s for s in src if s["kind"] in ("doc", "note") and s["cover"] >= 0.6]
+                if not own and not any(s["kind"] == "live" for s in src):
+                    for x in direct(await run_in_threadpool(lost, "ours")):
+                        yield x
+                    return
+                if own and not c["model"]:
+                    for x in direct(QK.found(own)):
+                        yield x
+                    return
             mo = await more(q, src, terms)
             cm = None if seen or odd or b.get("noguide") is True and not long else await run_in_threadpool(command, q, prev, tid)
 
@@ -795,7 +833,7 @@ async def api_chat(req: Request):
                 yield _line({"type": "done", "stat": NOSTAT, "used": [1], "bad": [], "ips": [], "direct": True, "choose": False, "note": "", "long": long, "opts": cm["opts"][:45]})
 
             def card(note: str = "", choose: bool = False):      # 카드를 그대로 답으로. 첫 카드가 답이고 나머지는 함께 볼 자료
-                sh = [{k: s.get(k, "") for k in ("kind", "title", "text", "ref")} | {"n": i, "label": K.KIND["base"], "view": "", "node": "", "t": "", "md": K.md(s)} for i, s in enumerate(cards[:6], 1)]
+                sh = [{k: s.get(k, "") for k in ("id", "kind", "title", "text", "ref")} | {"n": i, "label": K.KIND["base"], "view": "", "node": "", "t": "", "md": K.md(s)} for i, s in enumerate(cards[:6], 1)]
                 sh += [{k: s.get(k, "") for k in ("kind", "title", "text", "view", "node", "t")} | {"n": len(sh) + i, "label": K.KIND[s["kind"]], "ref": {}} for i, s in enumerate([x for x in src if x["kind"] in OWN][:3], 1)]      # 관련된 우리 회사 기록도 함께
                 yield _line({"type": "src", "src": sh, "terms": terms, "more": mo})
                 n = 0 if choose else 2 if duo else 1
@@ -805,10 +843,31 @@ async def api_chat(req: Request):
             free = b.get("noguide") is not True and (not long or (b.get("long") is not True and bool(cards) and (cards[0]["vs"] or cards[0]["gd"]))) and (plain(q, src, cards, follow) or (follow and bool(cards) and cards[0]["gd"] and bool(K.aspects(q)[1])))
             if cm and cards and cards[0]["gd"] and not CM.ASK.search(q):      # 'area 0 이 뭐야', '카탈리스트가 뭐야' 처럼 명령이나 장비 이름이면서 기술 이름이면 설명부터
                 cm = {**cm, "sure": False, "cover": 0}
+            if cm and cards and cards[0].get("said") and not cm["sure"]:      # 이 질문에 정해 둔 카드가 있으면, 어림잡은 명령보다 그것부터
+                cm = None
+            if cm and b.get("long") is not True and free and cm["kind"] != "near" and cm.get("cover", 0) >= 0.6 and await run_in_threadpool(K.said, q) == "base:q-docker":      # '파드 재시작', '컨테이너 로그 보기' 는 증상 카드보다 콕 집은 명령부터
+                for x in book():
+                    yield x
+                return
             if cm and b.get("long") is not True and (cm["sure"] and not (cm["kind"] in ("cmp", "each") and cards and cards[0]["vs"]) or (free and cm["kind"] != "near" and cm.get("named") and cm["cover"] >= 0.75 and not (duo or sure(cards, q)))):
                 for x in book():
                     yield x
                 return
+            if ask1 and not (cm and cm["sure"]) and not any(s["kind"] in ("live", "screen", "lib") or s["kind"] in OWN and (s["cover"] >= 0.6 or PAST.search(q)) for s in src):
+                near_txt = " ".join([*(n.get("name", "") for n in (top or {}).get("nodes", [])), (top or {}).get("name", ""), *(f"{x} {y}" for x, y in terms), *(s["title"] + " " + s["text"][:1500] for s in src if s["kind"] in OWN)])
+                od = await run_in_threadpool(AB.odd, q, cards[0]["ask"] if cards else "", near_txt)
+                if await run_in_threadpool(AB.off, q, od):
+                    for x in direct(await run_in_threadpool(lost, "off")):
+                        yield x
+                    return
+                if od:      # 자료 어디에도 없는 이름을 묻는 말. 비슷한 카드를 답인 것처럼 내놓지 않음
+                    for x in direct(await run_in_threadpool(lost, "odd", od)):
+                        yield x
+                    return
+                if not (duo or sure(cards, q)) and (cm is None or cm.get("cover", 0) < 0.5) and await run_in_threadpool(AB.far, q, cards):
+                    for x in direct(await run_in_threadpool(lost, "none")):
+                        yield x
+                    return
             near = bool(cm and b.get("long") is not True and cm["kind"] == "near" and cm["ask"] and free and not (duo or sure(cards, q) and cards[0]["ask"] == "cmd" and cards[0]["cover"] >= 0.9))      # 명령을 물었는데 어느 것인지 확실하지 않음
             if near and not c["model"]:
                 for x in book():
@@ -826,7 +885,7 @@ async def api_chat(req: Request):
             if not (free and c["model"]):
                 yield found
             if not c["model"]:
-                if cards and not SCREEN.search(q) and not any(s["kind"] == "live" for s in src):      # 화면을 읽어 줄 모델이 없으니, 화면을 콕 집어 묻지 않았으면 카드로
+                if cards and (not SCREEN.search(q) or not sc) and not any(s["kind"] == "live" for s in src):      # 화면을 읽어 줄 모델이 없으니, 화면을 콕 집어 묻지 않았으면 카드로
                     for x in card("nomodel", not (duo or sure(cards, q))):
                         yield x
                 else:
@@ -972,6 +1031,99 @@ async def api_feedback(req: Request):
     r = {"t": A.now_iso(), "by": u, "good": bool(b.get("good")), "q": K.scrub(str(b.get("q") or ""))[:MAX_Q], "a": K.scrub(str(b.get("a") or ""))[:4000], "model": cfg()["model"]}
     with FB_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    return {"ok": True}
+
+
+# ================================================================ 모르는 말 바로 배우기
+@router.get("/api/assist/words")
+async def api_words(req: Request):
+    """답에서 밑줄을 그을 용어 이름"""
+    A.need(req)
+    return {"w": await run_in_threadpool(LN.names)}
+
+
+@router.get("/api/assist/word")
+async def api_word(req: Request, w: str = ""):
+    u = A.need(req)
+    A.rate(u, "assist-word", 120)
+    r = await run_in_threadpool(LN.term, w[:60])
+    if not r:
+        raise HTTPException(404, "아직 풀이가 없는 말입니다")
+    return r
+
+
+# ================================================================ 질문함: 답하지 못한 질문을 모으고, 아는 사람이 답함
+def _box(x: dict, full: bool) -> dict:
+    r = {k: x.get(k, "") for k in ("id", "q", "a", "who", "at", "why", "t", "last", "cnt", "tid", "alt")}
+    return r | ({"by": x.get("by", [])[:20]} if full else {})
+
+
+@router.get("/api/assist/asks")
+async def api_asks(req: Request):
+    """운영자 이상은 볼 수 있는 고객의 질문 전부, 그 밖에는 내가 남긴 것만. 일부 고객만 맡은 계정은 고객이 적히지 않은 남의 질문도 못 봄"""
+    u = A.need(req)
+    may, full = A.F.allowed_topos(u), A.who(req)[1] in ("operator", "admin")
+    L = [x for x in await run_in_threadpool(AB.load) if (may is None or x.get("tid") in may or not x.get("tid") and u in x.get("by", [])) and (full or u in x.get("by", []))]
+    return {"rows": [_box(x, full) for x in sorted(L, key=lambda x: (bool(x.get("a")), -int(x.get("cnt", 1)), x.get("last", "")))], "open": sum(1 for x in L if not x.get("a"))}
+
+
+@router.post("/api/assist/asks")
+async def api_ask_add(req: Request):
+    u = A.need(req)
+    A.rate(u, "assist-ask", 20)
+    b = await A._body(req)
+    q, tid = str(b.get("q") or "").strip(), str(b.get("tid") or "")
+    if tid:
+        A.safe_id(tid)
+        if not A.F.can_topo(u, tid):
+            raise HTTPException(404, "not found")
+    if len(q) < 3 or len(q) > 300:
+        raise HTTPException(400, "질문은 3자부터 300자까지 남길 수 있습니다")
+    x = await run_in_threadpool(AB.keep, q, u, "user", tid)
+    if not x:
+        raise HTTPException(409, "질문함이 가득 찼습니다. 관리자에게 알려 주세요")
+    return _box(x, False)
+
+
+def _box_get(req: Request, u: str, aid: str) -> dict:
+    x = next((x for x in AB.load() if x["id"] == aid), None) if K.DOC_ID.fullmatch(aid) else None
+    may = A.F.allowed_topos(u)
+    if not x or may is not None and (x["tid"] not in may if x.get("tid") else u not in x.get("by", [])):
+        raise HTTPException(404, "not found")
+    return x
+
+
+@router.put("/api/assist/asks/{aid}")
+async def api_ask_answer(aid: str, req: Request):
+    """답 남기기와 고치기. 빈 답을 보내면 다시 '답 없음'으로"""
+    u = A.need(req, "operator")
+    A.rate(u, "assist-ask", 60)
+    b = await A._body(req)
+    x = await run_in_threadpool(_box_get, req, u, aid)
+    a, q = K.scrub(str(b.get("a") or "")).strip(), K.scrub(K.flat(b.get("q") or x["q"]))[:300]
+    alt = [K.scrub(K.flat(v))[:300] for v in (b.get("alt") if isinstance(b.get("alt"), list) else x.get("alt", []))[:10] if str(v).strip()]
+    if len(a) > 4000:
+        raise HTTPException(413, "답은 4,000자까지 쓸 수 있습니다. 더 길면 문서로 올려 주세요")
+    if len(q) < 3:
+        raise HTTPException(400, "질문이 너무 짧습니다")
+    if A.F.allowed_topos(u) is not None and (b.get("only") is not True or not x.get("tid")):      # 고객이 정해지지 않은 질문의 답은 모두에게 보임
+        raise HTTPException(403, "일부 고객만 맡은 계정은 그 고객에게만 보이는 답을 남길 수 있습니다")
+    await run_in_threadpool(AB.answer, aid, q, a, alt, u, b.get("only") is True)
+    A.audit(u, "질문함 답변" if a else "질문함 답 지움", q[:80])
+    return {"ok": True}
+
+
+@router.delete("/api/assist/asks/{aid}")
+async def api_ask_del(aid: str, req: Request):
+    """운영자 이상, 또는 나 혼자 남겼고 아직 답이 없는 질문"""
+    u = A.need(req)
+    x = await run_in_threadpool(_box_get, req, u, aid)
+    mine = not x.get("a") and x.get("by") == [u]
+    if not mine and (A.who(req)[1] not in ("operator", "admin") or A.F.allowed_topos(u) is not None and not x.get("tid")):
+        raise HTTPException(403, "내가 남겼고 아직 답이 없는 질문만 뺄 수 있습니다")
+    await run_in_threadpool(AB.drop, aid)
+    if x.get("a"):
+        A.audit(u, "질문함 삭제", x["q"][:80])
     return {"ok": True}
 
 

@@ -110,6 +110,8 @@ def wipe(tid: str) -> dict:
         jb.remove(j)
     if old:
         G.save_jobs()
+    import askbox as AB
+    n["질문함"] = AB.wipe(tid)
     us, hit = A.users(), False
     for r in us.values():
         if isinstance(r.get("topos"), list) and tid in r["topos"]:

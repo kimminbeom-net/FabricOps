@@ -45,6 +45,11 @@ def _load():
     return _C
 
 
+def text(h: dict) -> str:
+    """안내 하나의 글. 질문의 낱말이 여기 있는지 볼 때 씀"""
+    return " ".join([h["title"], h["keys"], *h["steps"]])
+
+
 def find(q: str, k: int = 3) -> list[dict]:
     """[{…, sure: 모델을 거치지 않고 바로 안내해도 되는지}]"""
     c = _load()

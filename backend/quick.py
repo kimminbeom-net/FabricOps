@@ -9,16 +9,18 @@ from __future__ import annotations
 
 import re
 
+import askbox as AB
 import calc as CA
 import cmds as C
 import draft as DR
 import kb as K
+import learn as LN
 import readout as RO
 import triage as TR
 import typo as TY
 
 MAX_PASTE = 20000
-LABEL = {"paste": "붙여 넣은 출력", "calc": "계산", "draft": "설정 초안", "diag": "장애 좁히기", "help": "안내"}
+LABEL = {"paste": "붙여 넣은 출력", "calc": "계산", "draft": "설정 초안", "diag": "장애 좁히기", "help": "안내", "ask": "모르는 질문", "qa": "사내 답변", "learn": "쉬운 설명"}
 _HI = re.compile(r"(?:안녕(?:하세요|하십니까)?|하이|헬로|hi|hello|ㅎㅇ|반가워요?|고마워요?|감사합니다|감사해요|땡큐|thanks?|ㄱㅅ|수고(?:했어|하셨습니다|해)?|오케이|ok|[ㅋㅎㅠㅜ]+)[\s.!~?ㅎㅋ^]*", re.I)
 _WHAT = re.compile(r"(?:너는?|넌|네가|니가|여기서|이거|ai|에이아이)?\s*(?:뭐|뭘|무엇을?|무슨\s*일을?|어떤\s*(?:걸|것을?|질문을?))\s*(?:를|을)?\s*(?:할|해\s*줄|도와\s*줄|물어\s*볼|물어봐도|답할)\s*(?:수\s*)?(?:있어|있니|있나|있냐|있나요|있어요|있습니까|돼|되)\S*[\s?!.]*|(?:사용법|도움말|help|기능)\s*(?:알려\s*줘|좀|이?\s*뭐야)?[\s?!.]*", re.I)
 _KO = re.compile(r"[가-힣]")
@@ -46,7 +48,7 @@ def is_paste(raw: str) -> bool:
 def paste(raw: str, diag: str = "") -> dict | None:
     """붙여 넣은 장비 출력이나 설정의 풀이. 읽을 줄 모르면 None"""
     r = RO.read(raw)
-    if not r or "\n" not in raw.strip() and "%" not in raw and r["parts"][0]["name"] == "명령 오류":      # 'no matching key exchange 오류' 는 그 뜻을 묻는 질문
+    if not r or "\n" not in raw.strip() and "%" not in raw and r["parts"][0]["name"] in ("명령 오류", "오류 문장"):      # 'no matching key exchange 오류' 는 그 뜻을 묻는 질문
         return None
     q = said(raw)
     cards = [c for c in K.IDX.search(q, 3, kinds={"base"}, loose=True) if c["fit"] and c["cover"] >= 0.75][:2] if q and "\n" in raw.strip() else []
@@ -99,6 +101,28 @@ def _follow(q: str, prev: str) -> dict | None:
         return None
     base = C.which(prev)
     return DR.answer(base[1] if base[0] else prev, q)
+
+
+def known(q: str, tid: str = "", may=None) -> dict | None:
+    """전에 답하지 못했다가 아는 사람이 답을 남긴 질문"""
+    x = AB.match(q, tid, may)
+    return _out("qa", AB.reply_known(x)) if x else None
+
+
+def learn(q: str, last: str = "", text: str = "") -> dict | None:
+    r = LN.answer(q, last, text)
+    return _out("learn", r) | {"id": r["id"]} if r else None
+
+
+def unknown(q: str, why: str, cards: list, names: list, odd: list, box: dict | None) -> dict:
+    return _out("ask", AB.reply(q, why, cards, names, odd, bool(box))) | {"box": (box or {}).get("id", "")}
+
+
+def found(L: list) -> dict:
+    """회사마다 다른 질문의 답을 올려 둔 문서나 인수인계에서 찾음. 요약하지 않고 그 부분을 그대로"""
+    md = ["회사마다 답이 다른 질문이라 올려 둔 자료에서 찾은 부분을 그대로 보여 드립니다."]
+    md += [f"#### {s['title']}\n" + "\n".join(x.strip() for x in s["text"].strip()[:900].split("\n") if x.strip()) for s in L[:2]]
+    return _out("qa", {"title": "사내 자료에서 찾았습니다", "md": "\n".join(md)})
 
 
 def step(diag: str, first: str, q: str) -> dict | None:

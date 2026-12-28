@@ -219,14 +219,14 @@ def _ref(s: str) -> dict:
 
 
 VENDOR = [("fortinet", r"포티|forti"), ("paloalto", r"팔로|palo|pan-?os|파노라마|panorama"), ("juniper", r"주니퍼|juniper|junos|\bsrx\b"), ("aruba", r"아루바|aruba|procurve|프로커브|aos-s"),
-          ("aws", r"\baws\b|\bec2\b|아마존"), ("windows", r"윈도우|windows|active directory|\bad\b|\bgpo\b|그룹 ?정책|도메인 (?:로그인|컨트롤러)|\brdp\b|원격 ?데스크톱"),
-          ("linux", r"리눅스|linux|우분투|ubuntu|rhel|rocky|centos|systemctl|nmcli|netplan"), ("nexus", r"nexus|넥서스|nx-?os"), ("asa", r"\basa\b|아사(?![가-힣])|anyconnect|애니커넥트|secure client"), ("ftd", r"\bftd\b|\bfmc\b|firepower|파이어파워"),
+          ("aws", r"\baws\b|\bec2\b|아마존|\bs3\b|\biam\b|트랜짓 ?게이트웨이|transit gateway|direct connect"), ("windows", r"윈도우|windows|active directory|\bad\b|\bgpo\b|그룹 ?정책|도메인 (?:로그인|컨트롤러)|\brdp\b|원격 ?데스크톱|블루 ?스크린|이벤트 ?뷰어|\bfsmo\b|\biis\b|\bkms\b|\blaps\b|\bdfsr?\b|레지스트리|작업 ?스케줄러|파워 ?셸|powershell|\bad ?cs\b|sysprep|페이지 ?파일|스풀러"),
+          ("linux", r"리눅스|linux|우분투|ubuntu|rhel|rocky|centos|systemctl|nmcli|netplan|\bsudo\b|\binodes?\b|\bfstab\b|crontab|크론|systemd|\bgrub\b|커널 ?패닉|\brsync\b|\bvim?\b|\bswap\b|journalctl|\bsamba\b|삼바|\bsysctl\b|\bchmod\b|oom ?killer|좀비 ?프로세스|too many open files"), ("nexus", r"nexus|넥서스|nx-?os"), ("asa", r"\basa\b|아사(?![가-힣])|anyconnect|애니커넥트|secure client"), ("ftd", r"\bftd\b|\bfmc\b|firepower|파이어파워"),
           ("aci", r"\baci\b|\bapic\b"), ("ise", r"\bise\b"), ("vmware", r"vmware|vsphere|esxi?\b|esxcli|vcenter|vsan|\bnsx\b|브이엠웨어|브이센터"), ("wlc", r"\bwlc\b|\b9800\b|무선 ?컨트롤러"), ("sdwan", r"sd-?wan"),
           ("veeam", r"veeam|\b빔\b"), ("piolink", r"파이오링크|piolink|pas-?k"), ("ubiquoss", r"유비쿼스|ubiquoss"), ("dasan", r"다산|dasan"), ("secui", r"시큐아이|secui|bluemax|블루맥스"),
           ("ahnlab", r"안랩|ahnlab|trusguard|트러스가드"), ("wins", r"윈스|sniper"), ("genian", r"지니안|genian"), ("arista", r"아리스타|arista"), ("extreme", r"익스트림|extreme|exos"), ("meraki", r"머라키|meraki"),
           ("iosxr", r"ios[ -]?xr|asr ?9"), ("checkpoint", r"체크포인트|check ?point"), ("huawei", r"화웨이|huawei"), ("ruckus", r"루커스|ruckus"), ("a10", r"\ba10\b"), ("netscaler", r"netscaler|넷스케일러|citrix|시트릭스"),
           ("alteon", r"알테온|alteon"), ("f5", r"\bf5\b|big-?ip"), ("cucm", r"cucm|콜매니저|callmanager"), ("ucs", r"\bucs\b"), ("h3c", r"\bh3c\b|comware"), ("brocade", r"브로케이드|brocade"), ("mds", r"\bmds\b"), ("korea", r"국산"), ("haproxy", r"haproxy|keepalived"), ("nginx", r"nginx"), ("iosxe-wlc", r"\bwlc\b"), ("nutanix", r"nutanix|뉴타닉스"), ("proxmox", r"proxmox|프록스목스"), ("netapp", r"netapp|넷앱|ontap"),
-          ("gcp", r"\bgcp\b|구글 ?클라우드|google cloud"), ("azure", r"azure|애저"), ("ncloud", r"ncloud|네이버 ?클라우드"), ("ktcloud", r"kt ?cloud|nhn ?cloud|kt ?클라우드"), ("zabbix", r"zabbix|자빅스"), ("docker", r"docker|도커"), ("k8s", r"kubernetes|쿠버|k8s|kubectl")]
+          ("gcp", r"\bgcp\b|구글 ?클라우드|google cloud"), ("azure", r"azure|애저"), ("ncloud", r"ncloud|네이버 ?클라우드"), ("ktcloud", r"kt ?cloud|nhn ?cloud|kt ?클라우드"), ("zabbix", r"zabbix|자빅스"), ("docker", r"docker|도커|컨테이너 ?(?:가|를|이|로그|볼륨|재시작)|컴포즈"), ("k8s", r"kubernetes|쿠버|k8s|kubectl|파드|\bpods?\b|\bhelm\b|헬름|인그레스|crashloop|imagepull|\betcd\b")]
 _VRX = [(v, re.compile("(?ia)" + r)) for v, r in VENDOR]      # a: "asa에서" 처럼 조사가 붙어도 낱말 끝으로 봄
 OTHER = {v for v, _ in VENDOR} - {"nexus", "asa", "ftd", "aci", "ise", "vmware", "wlc", "sdwan", "iosxr", "cucm", "ucs", "mds", "haproxy", "nginx", "iosxe-wlc"}      # 이름을 대지 않으면 Cisco · 일반 지식을 먼저
 
@@ -303,10 +303,14 @@ _LINK = re.compile(r" ?(?:(?<=[가-힣A-Za-z0-9+)])(?:이랑|랑|하고|과|와)
 _FILL = re.compile(r"(?<![가-힣])(?:말고|대신|의|은|는|이|가|을|를|과|와|랑|이랑|하고|도|좀|그|각각|서로|둘|두|둘의|사이|간|간의|점|점이|에|에서|대해|대한|알려\S*|설명\S*|정리\S*|가르쳐\S*|말해\S*|보여\S*|뭐\S*|뭔\S*|무엇\S*|어떤|어떻게\S*|왜|쉽게|간단히|간단하게|자세히|표로|한눈에|있어\S*|있나\S*|인가\S*|이야|야|임|요|해줘|줘|주세요|궁금\S*|모르겠\S*|헷갈\S*|헷깔\S*|기가비트|1기가|10기가|장단점\S*|특징\S*|개념\S*|우리|회사\S*|사내\S*|사무실\S*|지점\S*|본사\S*|서버실\S*|전산실\S*|보통|요즘|실무\S*|네트워크|프로토콜|방식|기능|장비|제품|방법|기술|인증|vpn|포트|스위치|주소|서버|케이블|모드|버전|레코드|백업|cisco|시스코)(?![가-힣A-Za-z0-9])", re.I)
 
 
+_TAILED = r"(?![가-힣](?<![은는이가을를의에도로과와랑란하으라뭐뭔무차만야좀부까나처고]))"
+
+
 def _name(a: str):
     """이름 하나를 찾는 식. 띄어쓰기는 있어도 없어도 되고, SFP 가 SFP+ 나 SFP28 안에서 맞지 않게 함"""
     r = r"[\s-]*".join(re.escape(x) for x in a.lower().split())
-    return re.compile((r"(?<![a-z0-9])" if a[0].isascii() else r"(?<![가-힣])" if len(a) < 3 else "") + r + (r"(?![a-z0-9+]|[.-]\d)" if a[-1].isascii() else ""), re.I | re.A)
+    tail = r"(?![a-z0-9+]|[.-]\d)" if a[-1].isascii() else _TAILED if len(a) < 4 else ""      # 짧은 한글 이름은 뒤에 다른 말이 붙으면 다른 낱말 ('런' 과 '런북', '서버' 와 '서버리스')
+    return re.compile((r"(?<![a-z0-9])" if a[0].isascii() else r"(?<![가-힣])" if len(a) < 3 else "") + r + tail, re.I | re.A)
 
 
 def names(keys: str) -> list:
@@ -378,6 +382,8 @@ def _josa(w: str) -> str:
     return re.sub(r"(?:이|가|은|는|을|를|의|로|으로)$", "", w).replace("네이버", "이웃") if len(w) > 2 else w
 
 
+# 생활 말로 제목을 지은 카드(42-everyday 부터). '후배, 공부, 소리' 같은 말이 기술 낱말로 섞이지 않게 함
+DAILY = ("ev-", "ex-", "ey-", "ez-")
 _HEADS: dict = {"n": 0, "of": None, "L": [], "w": frozenset()}
 
 
@@ -387,7 +393,7 @@ def _narrow(w: str, names_: list, items: list) -> bool:
         return True
     if _HEADS["n"] != len(items) or _HEADS["of"] is not items:
         L = [(" " + re.sub(r"[^가-힣a-z0-9.+/-]+", " ", (x["title"] + " , " + (x.get("keys") or "")).lower()), x["title"]) for x in items if x["kind"] == "base"]
-        _HEADS.update(n=len(items), of=items, L=[h for h, _ in L], w=frozenset(_josa(y) for _, t in L for y in re.findall(r"[가-힣]+", t)))
+        _HEADS.update(n=len(items), of=items, L=[h for h, _ in L], w=frozenset(_josa(y) for x in items if x["kind"] == "base" and x["id"][5:8] not in DAILY and x["id"][5:8] not in ("wk-", "it-") for t in [x["title"]] for y in re.findall(r"[가-힣]+", t)))
     a = _josa(w)
     if a in _SMALL or w in _SMALL:
         return False
@@ -396,7 +402,7 @@ def _narrow(w: str, names_: list, items: list) -> bool:
     return a in _HEADS["w"] or any(" " + a in h and any(rx.search(h) for rx in names_) for h in _HEADS["L"])
 
 
-_SMALL = set("대로 아는대로 나 난 내 저 전 걍 그 이 저 더 막 딱 수 말 일 일을 건 걸 걔 얘 애 자 잘 참 꼭 다 네 응 돼 되 줄 한 번 알고 정의 해야 해야지 해야하 이게 이거 그게 그거 저게 이건 그건 하는 하는거 한다 하면 거지 건데 건지 거예요 거임 거냐 거죠 일이 다시 한번 나는 내가 제가 나한테 저는 면접 면접에서 물어보면 처음 들어 말하면 말로 한마디로 한마디 문장 문장으로 한줄 줄로 놈이야 놈이 녀석 애야 같은 그냥 진짜 요즘 알아 알아야 아는 있는 있지 있어 없는 대해서 보통 주로 많이 자주 먼저 그럼 그러면 지금 오늘 어제 아까 방금 사람 친구 팀장님 선배 선배가 회사 회사에서 수업 수업에서 시간 책에서 어디 어디서 언제 얼마나 공부하 배우 배운".split())
+_SMALL = set("고객 고객이 고객사 회사 회사에서 회사와 사무실 협력사 업체 학교 병원 무엇 무엇부터 어디 어디에 시작하나 너무 바로 아직 전에 안에 앞 뒤에서 한꺼번에 똑같 되나 답하기 물어봄 같을 필요할 없이 대로 아는대로 나 난 내 저 전 걍 그 이 저 더 막 딱 수 말 일 일을 건 걸 걔 얘 애 자 잘 참 꼭 다 네 응 돼 되 줄 한 번 알고 정의 해야 해야지 해야하 이게 이거 그게 그거 저게 이건 그건 하는 하는거 한다 하면 거지 건데 건지 거예요 거임 거냐 거죠 일이 다시 한번 나는 내가 제가 나한테 저는 면접 면접에서 물어보면 처음 들어 말하면 말로 한마디로 한마디 문장 문장으로 한줄 줄로 놈이야 놈이 녀석 애야 같은 그냥 진짜 요즘 알아 알아야 아는 있는 있지 있어 없는 대해서 보통 주로 많이 자주 먼저 그럼 그러면 지금 오늘 어제 아까 방금 사람 친구 팀장님 선배 선배가 회사 회사에서 수업 수업에서 시간 책에서 어디 어디서 언제 얼마나 공부하 배우 배운".split())
 
 
 def aspects(q: str) -> tuple[str, list]:
@@ -419,11 +425,12 @@ def guide(q: str, items: list) -> tuple[str, list]:
     for it in items:
         if not it.get("gn"):
             continue
-        rest, w = q, 0
-        for _, n, rx in it["gn"]:
-            r2 = rx.sub(" \0 ", rest)
-            if r2 != rest:
-                rest, w = r2, w + n
+        rest, w, own = q, 0, False
+        for _, _, rx in it["gn"]:
+            if m := rx.search(rest):
+                own = own or bool(rx.search(it["title"]))
+                rest, w = rx.sub(" \0 ", rest), w + len(re.sub(r"[\s-]", "", m[0]))
+        w += 0.5 * own if w else 0     # 제목이 바로 그 이름이면 다른 설명서에 곁들여 나온 이름보다 먼저 ('SOAR' 는 SIEM 설명서보다 SOAR 풀이)
         if w <= size:
             continue
         rest = re.sub(r"\0\s*(?:이란|이라는|라는|에서의|에서|에는|으로|이랑|이나|란|는|은|이|가|을|를|의|에|도|로|과|와)?(?![가-힣])", " ", rest).replace("\0", " ")
@@ -512,6 +519,11 @@ def article(text: str) -> str:
     lst = lambda x: re.match(r"\s*(?:- |\d+[.)] )", x)
     while i < len(L):
         ln = L[i]
+        if ln.strip() == "```":      # 통째로 복사할 스크립트. 닫는 줄까지 그대로
+            j = next((k for k in range(i + 1, len(L)) if L[k].strip() == "```"), len(L) - 1)
+            out += L[i:j + 1]
+            i = j + 1
+            continue
         if ln.startswith("|"):      # 비교표는 그대로
             out.append(ln)
             i += 1
@@ -667,6 +679,10 @@ def kd_fit(it: dict, mk: set, ask: str) -> bool:
     return bool(m & mk) if mk & OTHER else not m or bool(m & mk)
 
 
+def _same(q: str) -> str:
+    return re.sub(r"[\s?!.,~'\"]+", "", str(q)).lower()
+
+
 class Index:
     """원본이 바뀌었을 때만 다시 만듦. 장비 설정은 백업 파일 이름이 바뀐 장비만 다시 읽음"""
 
@@ -677,6 +693,7 @@ class Index:
         self.base_cache: tuple | None = None
         self.ex: list = []
         self.inv: dict = {}
+        self.same: dict = {}
         self.avg = 1.0
         self.cfg_cache: dict = {}
         self.checked = 0.0
@@ -740,12 +757,16 @@ class Index:
             return
         ks = tuple((p.name, p.stat().st_mtime_ns) for p in (KDIR / "network.md", KDIR / "asks.txt", *sorted((KDIR / "topics").glob("*.md")), *sorted((KDIR / "guides").glob("*.*"))) if p.exists())
         if self.base_cache is None or self.base_cache[0] != ks:      # 카드와 질문 예시는 파일이 바뀔 때만 다시 준비 (기록이 하나 늘 때마다 하면 2초씩 걸림)
-            ex = [(frozenset(qtoks(q)), makers(q), ids) for q, ids in _examples()]
+            E0 = _examples()
+            ex = [(frozenset(qtoks(q)), makers(q), ids) for q, ids in E0]
+            same: dict = {}
+            for q, ids in E0:
+                same.setdefault(_same(q), set()).update("base:" + i for i in ids)
             inv: dict = {}
             for n, (ws, _, _) in enumerate(ex):
                 for w in ws:
                     inv.setdefault(w, []).append(n)
-            self.base_cache = (ks, [self._prep(x) for x in _base()], ex, inv)
+            self.base_cache = (ks, [self._prep(x) for x in _base()], ex, inv, same)
         items = list(self.base_cache[1])
         for p in DOCS.glob("*.json"):
             d = A.jread(p, None)
@@ -761,7 +782,7 @@ class Index:
         df = Counter()
         for it in items:
             df.update(it["tf"].keys())
-        self.ex, self.inv = self.base_cache[2:]
+        self.ex, self.inv, self.same = self.base_cache[2:]
         self.items, self.df = items, df
         self.avg = sum(x["len"] for x in items) / max(1, len(items))
         self.stamp = st
@@ -789,7 +810,7 @@ class Index:
     def search(self, q: str, k: int = 6, tid: str = "", kinds: set | None = None, extra: str = "", hint: str = "", loose: bool = False, near: dict | None = None, whole: bool = True) -> list[dict]:
         may = A.F.allowed_topos(A.F.CTX_USER.get())
         self.build()
-        q = chat(q)
+        raw, q = q, chat(q)
         subj = subject(q)
         qt = Counter({w: (1.3 if w[0] < "가" else 1.0) * (1.0 if w in subj else 0.2) for w in qtoks(q)})   # 프로토콜 · 명령 이름(영문)이 조사보다 중요
         for w in dtoks(extra):                      # 용어 사전에서 온 말
@@ -814,6 +835,8 @@ class Index:
         like = {"base:" + i: v for i, v in self._alike(q, mk).items()} if not kinds or "base" in kinds else {}
         for i, v in (near or {}).items():      # 뜻으로 찾은 것 (켰을 때만)
             like[i] = max(like.get(i, 0.0), v)
+        said = self.same.get(_same(raw), ()) or self.same.get(_same(q), ())      # 질문 예시와 글자까지 같은 질문. 사람이 정해 둔 카드가 하나면 그것이 먼저 (명령어 모음은 사전이 더 콕 집어 답하므로 뺌)
+        said = said if len(said) == 1 and (not (i := next(iter(said))).startswith("base:q-") or i in ("base:q-linadm", "base:q-winadm")) else ()
         vs = versus(q, self.items) if not kinds or "base" in kinds else {}
         best = min(vs, key=lambda i: vs[i]) if vs else ""
         for it in self.items:
@@ -846,6 +869,8 @@ class Index:
                 hit2 = wt(it["ta"] & subj)
                 s *= P_BASE + P_PREC * hit / (wt(it["tt"]) or 1) + P_TIT * hit2 / (wt(subj) or 1)
                 s *= (1.5 if m & mk else 0.25 if m else 0.42 if mk & OTHER else 0.9) if mk else (0.6 if m & OTHER else 0.82 if m else 1.0)
+                if mk and it["id"][5:8] in DAILY:      # 'nexus 재부팅 원인' 처럼 장비를 콕 집었으면, 서버와 PC 이야기를 두루 다룬 카드는 뒤로
+                    s *= 0.6
                 bm = s
                 s += top * P_ALIKE * al ** 2 * (0.4 if mk and m and not m & mk else 1.0)
                 if it.get("sec"):      # 기술 하나를 통째로 물었으면 설명서, 아니면 따로 있는 짧은 카드 먼저
@@ -854,6 +879,9 @@ class Index:
                         ca = ck = 1.0
                     else:
                         s *= 0.3
+                if it["id"] in said:
+                    s += top * 2.5
+                    ca = ck = 1.0
                 if it.get("vs") and it["id"] not in vs:      # 둘을 함께 묻지 않았으면 비교 카드는 뒤로
                     s *= 0.35 if ask in ("sym", "cmd", "cfg") else 0.5
                 elif it["id"] == best and vs[best][0] <= 2:      # 딱 이 둘을 물음
@@ -875,13 +903,20 @@ class Index:
             if per[src] >= 2:
                 continue
             per[src] += 1
-            res.append({x: it[x] for x in ("id", "kind", "title", "text", "ref", "keys") if x in it} | {"t": it.get("t", ""), "view": it.get("view", ""), "node": it.get("node", ""), "score": round(min(1, rel), 3), "raw": s, "bm": bm, "cover": round(cv, 3), "ask": ask, "fit": kd_fit(it, mk, ask), "vs": it["id"] == best and vs[best][0] <= 2, "gd": it["id"] == gd, "first": first, "head": it["head"]})
+            res.append({x: it[x] for x in ("id", "kind", "title", "text", "ref", "keys") if x in it} | {"t": it.get("t", ""), "view": it.get("view", ""), "node": it.get("node", ""), "score": round(min(1, rel), 3), "raw": s, "bm": bm, "cover": round(cv, 3), "ask": ask, "fit": it["id"] in said or kd_fit(it, mk, ask), "vs": it["id"] == best and vs[best][0] <= 2, "gd": it["id"] == gd, "said": it["id"] in said, "first": first, "head": it["head"]})
             if len(res) >= k:
                 break
         return res
 
 
 IDX = Index()
+
+
+def said(q: str) -> str:
+    """질문 예시와 글자까지 같은 질문이면 그 카드. 여럿이면 빈 글"""
+    IDX.build()
+    d = IDX.same.get(_same(q)) or ()
+    return next(iter(d)) if len(d) == 1 else ""
 
 
 def cards_by(ids: list) -> dict:

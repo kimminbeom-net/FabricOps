@@ -62,3 +62,9 @@ body:not(.ai-ready) .ai-on-only{display:none}
 .ai-pst{white-space:normal;width:86%}.ai-pst summary{cursor:pointer;font-weight:600}.ai-pst small{display:block;font:12px/1.5 var(--mono);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ai-pst pre{margin:8px 0 2px;font:12px/1.5 var(--mono);white-space:pre;overflow:auto;max-height:320px}
 .ai-fx{font-size:13px;color:var(--mute)}.ai-fx b{color:var(--ink)}.ai-fx button{background:none;border:0;color:var(--b);font:inherit;padding:2px 4px;text-decoration:underline;cursor:pointer}
 .ai-prw{position:relative}.ai-prw button{position:absolute;top:6px;right:6px;padding:4px 10px;font-size:12px;border:1px solid var(--ln);border-radius:6px;background:var(--p1);color:var(--mute);cursor:pointer}.ai-prw button:hover{color:var(--ink);border-color:var(--b)}
+
+/* 모르는 말 바로 배우기: 점선 밑줄 낱말과 뜻 상자 */
+.ai-w1{display:inline;padding:0;margin:0;border:0;border-bottom:1px dotted var(--mute);background:none;color:inherit;font:inherit;line-height:inherit;text-align:inherit;cursor:help;border-radius:0}.ai-w1:hover,.ai-w1:focus-visible{border-bottom:1px solid var(--b);color:var(--b)}
+.ai-b{position:relative}.ai-pop{position:absolute;z-index:5;background:var(--bg2);color:var(--ink);border:1px solid var(--ln2);border-radius:10px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.22);font-size:13.5px}.ai-pop p{margin:6px 0 0;line-height:1.55}.ai-pop div{display:flex;gap:6px;margin-top:10px}
+.ai-op.ln button{background:none}
+.ai-box td{vertical-align:top}.ai-box textarea{width:100%;font-family:inherit;min-height:74px}.ai-box .qa{white-space:pre-wrap;margin:4px 0 0}.ai-box form{display:grid;gap:8px;margin-top:8px}.ai-box form label{font-size:13px}.ai-bq{border-top:1px solid var(--ln);padding:12px 0}.ai-bq:first-of-type{border-top:0}.ai-bq>b{font-weight:600}.ai-bq small{display:block;margin:2px 0 0}

@@ -114,7 +114,7 @@ def can_topo(u: str | None, tid: str) -> bool:
 # 일부 토폴로지만 볼 수 있는 계정이 쓸 수 있는 API. 여기 없는 것은 모두 거절 (고객사 구분 없이 자료를 모아 보여 주는 기능을 새로 만들어도 새지 않게)
 SCOPED_OK = re.compile(r"^/api/(me|logout|health|site|topologies|status|history|events|syslog|maintenance|tools/ping|backups|x/(cal|chg|note|net|ipr)|changes|compliance|versions|cve|ipam|discover|bulk|"
                        r"incidents|field|serial|jobs|checkup|checkup-opts|parts|parts-find|provision|visits|visits-open|snmp/(status|history|profiles)|agent/(check|inspect|collect|whatif|exec|change|config)|topo/ifcmd|people|oncall|rack/catalog|eve/(?!import|push)|"
-                       r"assist/(status|chat|chats|warm|search|feedback|glossary))(/|$)")
+                       r"assist/(status|chat|chats|warm|search|feedback|glossary|asks|word|words))(/|$)")
 
 
 def check_path(path: str) -> None:

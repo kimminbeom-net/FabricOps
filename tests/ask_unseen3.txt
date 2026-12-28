@@ -82,7 +82,7 @@ aes256이 뭐야 | b-crypto
 ca가 뭐하는 데야 | b-pki gd-pki
 컴퓨터 100대면 마스크 몇으로 해 | b-subnettable subnet-calc
 snmp로 cpu 값 가져오려면 번호가 뭐야 | b-mib
-회사에서 자기 as 가지려면 | b-as
+회사에서 자기 as 가지려면 | b-as te-as
 메일이 상대방 스팸함에 들어가 설정 뭐 봐 | b-mail f-mail
 전화는 울리는데 받으면 조용해 | b-voip f-voip
 윈도우에서 어디까지 가다 끊기는지 | q-win t-mtr read-trace

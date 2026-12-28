@@ -15,7 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PORT, PW = 8794, "Rk9!sutVe-51mb"
 U = f"http://127.0.0.1:{PORT}/"
-JOBS = [("howto_e2e.py", [U]), ("status_count_e2e.py", [U]), ("assist_ui_e2e.py", [U]), ("rack_ui_e2e.py", [U, "live"]), ("rack_ports_e2e.py", []), ("rack_edge_e2e.py", []), ("rack_xss_e2e.py", [U, "live"]),
+JOBS = [("howto_e2e.py", [U]), ("status_count_e2e.py", [U]), ("assist_ui_e2e.py", [U]), ("learn_ui_e2e.py", [U]), ("rack_ui_e2e.py", [U, "live"]), ("rack_ports_e2e.py", []), ("rack_edge_e2e.py", []), ("rack_xss_e2e.py", [U, "live"]),
         ("rack_api_security.py", []), ("security_probe.py", [U, PW]), ("field_ui_e2e.py", []), ("round_ui_e2e.py", [])]
 
 

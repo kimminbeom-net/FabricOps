@@ -1,0 +1,985 @@
+# 서버, 클라우드, DB, 보안, 시설, 통신, 업무 질문과 바로 나와야 하는 카드. 카드를 쓰면서 함께 만든 것이라 '처음 보는 질문' 시험이 아님
+이벤트 뷰어에서 뭘 봐야 해 | win-events
+윈도우 업데이트하고 부팅이 안 돼 | win-noboot
+윈도우 업데이트가 자꾸 실패해 | win-wufail
+블루스크린이 떠 | win-bsod
+윈도우 서버 CPU 100%인데 뭐가 먹는지 | win-perf
+작업 스케줄러가 안 돌아 | win-task
+서비스가 자꾸 멈춰 | win-service
+원격 데스크톱 동시 접속 인원 늘리기 | win-rdslic
+원격 데스크톱 라이선스 유예 기간 끝남 | win-rdslic
+KMS 인증이 안 돼 | win-kms
+FSMO 역할이 뭐야 | wd-fsmo
+도메인 컨트롤러 교체하는 순서 | win-fsmo
+AD 삭제한 계정 복구 | win-adrecycle
+도메인 신뢰 관계 실패 | win-secchan
+신뢰 관계 맺기 다른 도메인 | win-trust
+OU랑 그룹 차이 | win-ou
+NTFS 권한이랑 공유 권한 차이 | v-share-ntfs
+파일 서버 용량 할당량 걸기 | win-quota
+DFS가 뭐야 | win-dfs
+사내 인증 기관 AD CS 만들기 | win-adcs
+서비스 계정 비밀번호 바꾸면 뭐가 멈춰 | win-svcacct
+로컬 관리자 비밀번호 관리 LAPS | win-laps
+파워셸로 여러 서버에 명령 | win-psremote
+윈도우 서버 2016 지원 언제 끝나 | win-eol
+sysprep이 뭐야 | win-sysprep
+디스크 관리 GPT MBR 차이 | v-gpt-mbr
+윈도우 디스크 용량 늘리기 | win-extend
+페이지 파일 얼마로 잡아 | win-pagefile
+성능 모니터에서 볼 값 | win-perf
+IIS 사이트가 안 열려 | win-iis
+리눅스 부팅이 grub에서 멈춰 | lin-grub
+커널 패닉 | lin-grub
+OOM killer가 프로세스를 죽여 | lin-oom
+디스크는 남았는데 no space left | lin-inode
+too many open files | lin-nofile
+로드 애버리지가 높은데 CPU는 놀아 | lin-load
+좀비 프로세스 | lin-zombie
+권한 755가 뭐야 | lin-perm
+sudo 권한 주기 | lin-sudo
+리눅스 계정 만들고 잠그기 | lin-user
+ssh 키로 로그인하는 법 | lin-sshkey
+rsync로 서버끼리 복사 | lin-rsync
+systemd 서비스 파일 만들기 | lin-unit
+크론탭 시간 쓰는 법 | lin-crontab
+스왑 늘리기 | lin-swap
+파일시스템이 읽기 전용이 됐어 | lin-rofs
+iostat 보는 법 | lin-load
+삭제했는데 디스크 용량이 안 줄어 | lin-deleted
+센트OS 7 끝났는데 뭐로 가야 해 | lin-distro
+rocky랑 rhel 차이 | lin-distro
+yum 업데이트 해도 돼? | lin-patch
+sysctl 커널 파라미터 튜닝 | lin-sysctl
+포트 고갈 TIME_WAIT 너무 많아 | lin-ports
+journalctl 쓰는 법 | lin-journal
+삼바 서버 만들기 | lin-samba
+리눅스 해킹 당했는지 확인 | lin-hacked
+vi 저장하고 나가기 | lin-vi
+find grep awk 자주 쓰는 것 | lin-text
+리눅스 서버 보안 기본 설정 | lin-harden
+로그가 안 쌓여 | s-logkeep
+가상 서버 CPU를 많이 주면 빨라져? | vs-cpuready
+CPU ready가 뭐야 | vs-cpuready
+메모리 벌루닝 | vs-balloon
+씬 프로비저닝 씩 차이 | v-thick-thin
+VM 디스크 늘리기 | vs-disk
+VMware에서 다른 하이퍼바이저로 옮기기 | b-hypermove
+Hyper-V 클러스터 만들기 | hyperv-cluster
+Proxmox로 VMware 대체 가능해? | b-hypermove
+vCenter 없이 ESXi만 써도 돼? | vs-noVC
+VDI가 뭐야 | gd-vdi
+스토리지 IOPS가 뭐야 | stor-iops
+RAID 5 디스크 두 개 죽으면 | stor-spare
+핫스페어가 뭐야 | wd-핫스페어
+SSD NVMe SAS SATA 차이 | stor-media
+스토리지 이중화 컨트롤러 전환 | stor-ctrl
+중복 제거 압축이 뭐야 | stor-dedupe
+스냅샷이 백업이야? | v-snap-backup
+RPO RTO가 뭐야 | v-rto-rpo
+백업 정책 어떻게 짜 | bk-policy
+테이프 백업 아직 써? | stor-tape
+재해복구 센터 구성 방식 | bk-dr
+백업이 너무 오래 걸려 | bk-slow
+랜섬웨어에 안 당하는 백업 | bk-immutable
+NAS 사는데 뭐 봐야 해 | stor-nas
+오브젝트 스토리지가 뭐야 | v-block-file
+HCI가 뭐야 | gd-vsan
+서버 메모리 에러 ECC | srv-ecc
+서버 살 때 스펙 정하는 법 | srv-spec
+서버 펌웨어 업데이트 순서 | srv-firmware
+GPU 서버 구성할 때 주의할 점 | srv-gpu
+클라우드 비용이 너무 많이 나와 | cl-cost
+리전이랑 가용 영역 차이 | cl-region
+IaaS PaaS SaaS 차이 | v-iaas
+AWS IAM 권한 에러 | aws-iam
+EC2 ssh 접속이 안 돼 | aws-sg
+S3 접근 거부 403 | aws-s3
+NAT 게이트웨이 비용 | cl-cost
+온프레미스랑 클라우드 연결 방식 | cl-connect
+트랜짓 게이트웨이가 뭐야 | aws-tgw
+클라우드 백업 어떻게 해 | cl-backup
+오토스케일링이 뭐야 | cl-autoscale
+서버리스가 뭐야 | wd-서버리스
+네이버 클라우드 vpc | ncloud
+공공 클라우드 CSAP | cl-public
+테라폼이 뭐야 | wd-terraform
+쿠버네티스가 뭐야 | gd-k8s
+CrashLoopBackOff | k8s-crash
+ImagePullBackOff | k8s-image
+쿠버네티스 인그레스 안 됨 | k8s-ingress
+쿠버네티스 네트워크 CNI | k8s-cni
+헬름이 뭐야 | wd-helm
+도커 컨테이너가 바로 죽어 | docker-exit
+도커 볼륨 데이터 사라짐 | docker-volume
+도커 컴포즈 | docker-compose
+사설 이미지 저장소 harbor | docker-registry
+서비스 메시가 뭐야 | b-mesh
+쿠버네티스 인증서 만료 | k8s-cert
+etcd 백업 | k8s-cert
+클라우드 마이그레이션 순서 | cl-migrate
+502 504 차이 | app-502
+nginx 설정 문법 확인 | app-nginx
+톰캣이 안 떠 | app-tomcat
+자바 힙 메모리 부족 OutOfMemory | app-heap
+was 스레드가 꽉 참 | app-tomcat
+DB 커넥션 풀이 꽉 찼어 | app-pool
+DB가 느린데 뭐부터 봐 | db-slow
+락 걸려서 멈춤 데드락 | db-lock
+오라클 리스너 접속 안 됨 ORA-12541 | db-ora-net
+ORA-12154 | db-ora-net
+오라클 테이블스페이스 부족 | db-ora-space
+오라클 아카이브 로그 꽉 참 | db-ora-space
+MSSQL 접속이 안 돼 | db-mssql
+MSSQL 트랜잭션 로그 꽉 참 | db-mssql
+MySQL too many connections | db-mysql
+MySQL 복제 끊김 | db-mysql
+PostgreSQL 접속 거부 pg_hba | db-pg
+DB 백업 방법 | db-backup
+DB 이중화 방식 | db-ha
+RAC가 뭐야 | wd-rac
+인덱스가 뭐야 | b-index
+레디스가 뭐야 | b-redis
+세션 클러스터링 | b-redis
+아파치 로그 보는 법 | app-apache
+SSL 인증서 적용했는데 체인 오류 | app-chain
+HTTP 상태 코드 499 | app-502
+CORS 에러 | b-apigw
+API 게이트웨이가 뭐야 | b-apigw
+메시지 큐 카프카 | wd-메시지-큐
+웹 서버랑 WAS 차이 | v-web-was
+메일이 안 와 | mail-noin
+메일이 안 나가 | mail-noout
+메일 서버 이전할 때 순서 | mail-move
+SPF 설정하는 법 | mail-auth
+DMARC 정책 어떻게 시작해 | mail-auth
+대용량 첨부가 안 돼 | mail-large
+아웃룩이 비밀번호를 계속 물어 | mail-pw
+M365 도입할 때 네트워크 준비 | mail-m365
+팀즈 화면 공유가 안 돼 | mail-m365
+PC가 느려요 | pc-slow
+PC가 안 켜져 | pc-nopower
+모니터가 안 나와 | pc-nopower
+프린터가 오프라인으로 나와 | win-spool
+엑셀 파일이 안 열려 | pc-excel
+공유 폴더 비밀번호 물어봐 | pc-share-pw
+윈도우 11 업그레이드 TPM | pc-win11
+와이파이 드라이버 문제 | ev-wifidrv
+한글 파일이 깨져 | pc-font
+인쇄가 이상한 글자로 나와 | pc-font
+PC 교체할 때 자료 옮기기 | pc-replace
+비트로커 복구 키 | pc-bitlocker
+자산 관리 어떻게 해 | it-asset
+원격 지원 프로그램 뭐 써 | it-remote
+신입사원 계정이랑 장비 세팅 순서 | it-onboard
+퇴사자 처리 체크리스트 | it-onboard
+랜섬웨어 걸렸어 | ransomware
+방화벽 로그에 포트 스캔이 잡혔어 | so-scan
+피싱 메일 링크를 눌렀대 | so-phish
+계정이 해킹된 것 같아 | so-account
+웹 서버에 웹쉘이 있어 | so-webshell
+내부 PC가 악성 서버랑 통신해 | so-c2
+SIEM이 뭐야 | gd-siem
+침해사고 났을 때 증거 보존 | so-evidence
+CVE 점수 높은 취약점 나왔는데 | so-cve
+취약점 점검 결과 조치하는 법 | so-vuln
+패치 정책 어떻게 세워 | so-patch
+비밀번호 정책 요즘 기준 | so-pwpolicy
+MFA 도입 | so-mfa
+권한 관리 최소 권한 | so-least
+특권 계정 관리 PAM | b-pam
+DLP가 뭐야 | wd-dlp
+망 분리에서 자료 전송 | g-netsep
+개인정보 암호화 뭐 해야 해 | so-privacy
+주요정보통신기반시설 점검 항목 | so-ciip
+ISMS 인증 준비 | g-isms
+로그 보관 기간 | s-logkeep
+인증서 만료 관리 | so-certexp
+사설 인증서 배포 | c-ca
+TLS 1.0 끄면 뭐가 문제야 | so-tlsold
+SSL VPN 취약점 많은데 어떻게 해 | so-sslvpn
+모의해킹 대응 | so-pentest
+DDoS 공격 받을 때 | so-ddos
+USB 차단 | b-dlp
+내부자 유출 의심 | b-insider
+보안 장비 배치 순서 | so-order
+접지가 왜 필요해 | wd-접지
+전산실 접지 저항 기준 | fa-ground
+UPS 용량 계산 | gd-power
+UPS 배터리 교체 주기 | fa-battery
+UPS 온라인 라인인터랙티브 차이 | fa-ups
+단상 삼상 차이 | v-1p-3p
+차단기가 떨어져 | fa-power
+서버 랙 전력 얼마까지 | fa-power
+PDU 종류 | gd-power
+정전 대비 발전기 | fa-gen
+전산실 온도 습도 기준 | dc-cool
+항온항습기 고장났어 | dc-cool
+핫아일 콜드아일 | gd-cooling
+전산실 소화 설비 | fa-fire
+누수 감지 | fa-leak
+전산실 바닥 하중 | fa-floor
+광케이블 접속 손실 얼마까지 | fa-fiberloss
+OTDR 보는 법 | fa-otdr
+광케이블 끊겼을 때 찾는 법 | fa-fiberfix
+싱글모드 멀티모드 색깔 | h-fiber
+광 점퍼코드 LC SC 차이 | fa-fibertype
+MPO 케이블 극성 | fa-mpo
+랜선 길이 100미터 넘으면 | fa-long
+UTP STP 차이 | fa-stp
+패치패널 결선 T568B | fa-568
+랜선 테스터 결과 보는 법 | fa-tester
+통합배선 인증 시험 | fa-tester
+케이블 트레이 전원선이랑 같이 깔아도 돼? | fa-tray
+CCTV 저장 용량 계산 | fa-cctv
+출입 통제 시스템 네트워크 | fa-access
+전용선이랑 인터넷 회선 차이 | v-line-vpn
+통신사 회선 개통 절차 | te-open
+회선 장애 접수할 때 | f-isp
+회선 속도가 계약보다 안 나와 | te-slow
+비대칭 대칭 회선 | te-line
+기업용 인터넷 고정 IP | te-line
+공인 IP 더 받기 | te-ip
+AS 번호 받는 법 | te-as
+KT 전용회선 이더넷 방식 | te-line
+다크 파이버가 뭐야 | wd-다크-파이버
+CWDM DWDM | wd-dwdm
+LTE 5G 백업 회선 | te-lte
+스타링크 위성 인터넷 사무실에서 쓸 수 있어? | te-starlink
+IDC 입주할 때 | te-idc
+크로스 커넥트가 뭐야 | wd-크로스-커넥트
+국제 회선 지연 시간 | te-global
+SIP 트렁크 070 번호 | te-siptrunk
+PBX 교체 | te-pbx
+팩스가 안 가 | te-fax
+SD-WAN 도입하면 뭐가 좋아 | gd-sdwan
+네트워크 장비 견적서 볼 때 뭐 봐야 해 | wk-quote
+견적 낼 때 라이선스 뭐 빠지기 쉬워 | wk-quote
+라이선스 구독이랑 영구 차이 | wk-license
+유지보수 요율 | wk-maint
+SmartNet이 뭐야 | wk-rma
+RMA 절차 | wd-rma
+제안서에 들어갈 이중화 문구 | wk-proposal
+제안요청서 RFP 읽는 법 | wk-rfp
+기술 제안서 목차 | wk-proposal
+요구사항 분석 어떻게 해 | wk-rfp
+BMT 테스트 항목 | wk-bmt
+검수할 때 뭐 확인해 | wk-bmt
+하자보수랑 유지보수 차이 | v-warranty-maint
+SLA 문서 뭐 넣어 | wk-sla
+WBS 만들기 | wk-wbs
+구축 산출물 목록 | wk-wbs
+작업 계획서 쓰는 법 | change-plan
+원복 계획 | change-plan
+고객사에 장애 공지 메일 | wk-notice
+작업 공지 메일 | wk-notice
+고객사 방문 첫 미팅 준비 | wk-meeting
+회의록 쓰는 법 | wk-meeting
+고객이 무리한 요구할 때 | wk-hard
+조달청 나라장터 물품 | wk-g2b
+노후 장비 교체 근거 자료 | wk-replace
+TCO 계산 | wk-replace
+장비 이름 규칙 | dc-ipam
+구성도에 뭐 그려야 해 | wk-diagram
+인수인계 받을 때 확인할 것 | wk-handover
+기술지원 케이스 여는 법 | wk-rma
+프로메테우스가 뭐야 | wd-prometheus-프로메테우스
+그라파나 대시보드 뭐 넣어 | mo-grafana
+알람이 너무 많이 와 | mo-fatigue
+엘라스틱 ELK 로그 수집 | mo-syslog
+syslog 서버 뭐 써 | mo-syslog
+넷플로우로 뭘 알 수 있어 | mo-flow
+APM이 뭐야 | wd-apm
+서버 모니터링 항목 | mo-apm
+앤서블로 스위치 설정 백업 | ev-cfgbackup
+앤서블이 뭐야 | gd-automation
+파이썬 처음 배우는데 | py-start
+파이썬으로 여러 장비에 명령 | py-bulk
+정규식으로 IP 뽑기 | py-regex
+REST API로 방화벽 정책 추가 | py-api
+API 토큰이랑 키 관리 | py-api
+curl로 API 부르기 | py-api
+깃이 뭐야 | wd-git
+CI/CD가 뭐야 | wd-ci-cd
+엑셀로 장비 목록 관리 | it-asset
+배치 파일로 핑 여러 대 | py-ping
+텔레그램 슬랙으로 알람 보내기 | py-chat
+YAML 문법 에러 | py-yaml
+JSON이 뭐야 | wd-json-과-yaml
+크론 작업 실패 알림 | py-cronfail
+CPU 코어랑 스레드 차이 | v-core-thread
+64비트 32비트 | b-cpu
+비트랑 바이트 | b-speed
+가상 메모리 | win-pagefile
+BIOS UEFI 차이 | v-bios-uefi
+오픈소스 라이선스 | b-oss
+ITIL이 뭐야 | wd-itil-과-cmdb
+인시던트랑 문제 관리 차이 | v-incident-problem
+DevOps SRE가 뭐야 | v-devops-sre
+CCNA 공부 순서 | b-cert
+네트워크 엔지니어 다음 커리어 | b-career
+정보처리기사 네트워크 부분 | b-cert
+서버 엔지니어랑 네트워크 엔지니어 차이 | b-career
+온콜 당직 규칙 | b-oncall
+장애 회고 postmortem | b-postmortem
+AI 서버 네트워크는 뭐가 달라 | ai-net
+InfiniBand랑 RoCE 차이 | v-ib-roce
+800G 스위치 | ai-800g
+액체 냉각 | ai-cool
+GPU 서버 전력 | srv-gpu
+사내 AI 구축하려면 | ai-local
+LLM 돌리려면 GPU 뭐가 필요해 | ai-local
+PUE가 뭐야 | wd-pue
+Wi-Fi 7 바꿔야 해? | b-wifi7
+양자 내성 암호 | b-pqc
+제로 트러스트 어디서부터 | s-zt
+SASE 도입 | b-sase2
+PVC가 Pending이야 | k8s-pvc
+파드가 Pending 상태야 | k8s-pod
+노드가 NotReady야 | k8s-node
+OpenShift가 뭐야 | wd-openshift
+Terraform state 잠김 | tf-state
+깃 충돌 났을 때 | git-conflict
+깃 브랜치 전략 | git-conflict
+SSO 연동 SAML | id-sso
+OAuth랑 SAML 차이 | v-saml-oauth
+Entra ID가 뭐야 | wd-entra-id
+Entra Connect 동기화 오류 | id-entra
+Intune이 뭐야 | wd-intune
+MDM 도입 | id-mdm
+WSUS가 뭐야 | wd-wsus
+OT 네트워크가 뭐야 | wd-ot-산업-제어-네트워크
+스마트 팩토리 네트워크 구성 | ot-net
+PLC가 네트워크에 안 붙어 | ot-plc
+Modbus가 뭐야 | wd-modbus
+IoT 장비 네트워크 분리 | iot-seg
+호텔 와이파이 구성 | fs-hotel
+학교 네트워크 특징 | fs-hotel
+병원 네트워크 주의할 점 | fs-hotel
+물류 창고 와이파이 | fs-hotel
+공장 와이파이 끊김 | fs-hotel
+화상회의실 장비 구성 | fs-meeting
+회의실 화면 무선 공유가 안 돼 | fs-meeting
+POS 단말기가 안 돼 | fs-pos
+카드 결제가 안 돼 | fs-pos
+주차 관제 시스템 네트워크 | iot-seg
+디지털 사이니지 | iot-seg
+IPTV 멀티캐스트 회사 | c-mcast
+ERP가 뭐야 | wd-erp
+공동인증서가 안 돼 | ap-cert-kr
+iDRAC 접속이 안 돼 | srv-bmc
+iLO 비밀번호 초기화 | srv-bmc
+IPMI가 뭐야 | wd-idrac-ilo-서버-원격-관리
+서버 하드디스크 빨간불 | srv-raid
+서버가 비프음이 나 | pc-nopower
+서버 전원 이중화 하나 꺼짐 | dc-power
+서버실 소음 | ev-noise
+케이블 매니저 | ev-cablemgr
+KVM 스위치가 뭐야 | wd-kvm
+서버 이전 순서 | wk-moveoffice
+전산실 이전 | wk-moveoffice
+사무실 이전 IT 체크리스트 | wk-moveoffice
+신규 사무실 네트워크 구축 순서 | wk-moveoffice
+iSCSI 연결이 끊겨 | stor-iscsi
+NFS 마운트가 안 돼 | lin-nfs
+파일 서버를 옮기는 방법 | stor-migrate
+SMB 멀티채널 | ev-smbmc
+VDI 화면이 느려 | vdi-slow
+시트릭스 접속이 안 돼 | vdi-slow
+원격 앱 | ev-remoteapp
+윈도우 핫패치 | win-update
+크롬 인증서 오류 NET::ERR_CERT_DATE_INVALID | tls-error
+도메인 이름 갱신 안 해서 만료 | cert-renew
+도메인 등록 업체 이전 | dns-setup
+DNS TTL 얼마로 | f-dnschange
+CDN이 뭐야 | gd-proxy
+CDN 캐시 지우기 | ap-cdn
+웹사이트가 해외에서만 안 돼 | te-global
+웹 방화벽 오탐 | s-waf
+HTTP/3가 뭐야 | wd-http-2-http-3-quic
+웹소켓이 끊겨 | ap-ws
+gRPC가 뭐야 | ap-ws
+로드밸런서 뒤에서 클라이언트 IP가 안 보여 | ap-lbip
+GSLB가 뭐야 | gd-loadbalancer
+L4 L7 차이 | v-l4l7
+백신 서버 구성 | so-edr
+EDR이 뭐야 | wd-edr
+NDR XDR 차이 | so-edr
+망연계 솔루션이 뭐야 | g-netsep
+화이트리스트 블랙리스트 차이 | so-supply
+SBOM이 뭐야 | wd-sbom
+허니팟이 뭐야 | wd-허니팟
+시큐어 코딩이 뭐야 | so-supply
+ISO 27001이 뭐야 | so-iso
+개인정보 유출됐을 때 신고 | ey-report
+보안 관제가 뭐야 | gd-siem
+SOAR가 뭐야 | wd-soar
+키 관리 KMS HSM | so-kms
+디스크 암호화 | pc-bitlocker
+데이터 파기 방법 | so-kms
+윤리적 해킹 공부 | ev-ethhack
+전기 요금 서버실 한 달 | ev-energy
+탄소 배출 데이터센터 | ev-energy
+서버 가상화 비율 | vs-cpuready
+용량 계획 세우는 법 | wk-capacity
+증설 시점 판단 | m-capacity
+SPOF가 뭐야 | wd-spof-단일-장애점
+변경 동결 기간 | wk-freeze
+런북이 뭐야 | wd-런북
+기술 부채 | wd-기술-부채
+오라클 라이선스 가상화 | db-license
+윈도우 서버 CAL이 뭐야 | win-license
+MSSQL 라이선스 코어 | db-license
+VMware 코어 라이선스 | vs-license
+하도급이 뭐야 | wk-const
+정보통신공사업 등록 | wk-const
+감리가 뭐야 | wk-const
+지체상금 | wk-const
+기술자 등급 | wk-const
+출장 가서 작업할 때 준비물 | dc-rules
+사다리 작업 안전 | dc-rules
+전기 작업 안전 | dc-rules
+서버 무거운데 혼자 들어도 돼 | dc-rack
+엑셀 VLOOKUP | pc-excel
+비지오 말고 무료 구성도 프로그램 | wk-diagram
+랙 실장도 그리는 법 | wk-diagram
+네트워크 문서 어디에 정리 | wk-doc
+위키가 뭐야 | wd-위키
+영어 케이스 메일 쓰는 법 | wk-english
+제조사 엔지니어랑 영어 회의 | wk-english
+서버실 서버가 갑자기 재부팅됐는데 이유를 어디서 봐 | ev-reboot
+윈도우 서버 이벤트 41이 찍혀 있어 | read-winboot
+AD 계정이 자꾸 잠기는데 어떤 PC 때문인지 찾는 법 | win-lockout
+그룹 정책을 바꿨는데 PC에 적용이 안 돼 | win-gpo
+도메인 가입하려는데 도메인을 찾을 수 없대 | win-join
+서버 시간이 5분 틀어졌는데 로그인이 안 돼 | win-time
+공유 폴더 접근할 때 액세스가 거부되었습니다 | win-share
+원격 데스크톱이 검은 화면만 나와 | win-rdp
+윈도우 서버 디스크 정리하는 법 | win-slow
+서버 하드가 꽉 찼는데 뭘 지워도 돼 | ev-diskfull
+리눅스에서 포트 열었는데 밖에서 접속이 안 돼 | lin-fw
+firewalld에 포트 추가하는 명령 | lin-fw
+selinux가 막는지 확인 | lin-selinux
+리눅스 IP 고정으로 바꾸기 | c-linuxnet
+리눅스에서 네트워크 재시작 명령 | q-lin
+ssh 접속이 느려 | ev-dbrdns
+ssh permission denied publickey | lin-ssh
+리눅스 서버 시간이 안 맞아 | lin-time
+패키지 설치하려는데 저장소 접속이 안 돼 | lin-offline
+마운트가 재부팅하면 풀려 | ez-newdisk
+/var/log가 꽉 찼어 | ev-diskfull
+프로세스 죽이는 법 | ev-kill
+특정 포트를 누가 쓰는지 확인 | ev-portwho
+가상 머신에 네트워크가 안 돼 | hyperv-net
+vmotion이 실패해 | vs-vmotion
+ESXi 관리 IP 접속이 안 돼 | vs-mgmt-lost
+VM 스냅샷 오래 두면 안 되는 이유 | vs-snapshot
+데이터스토어 용량 부족 | vs-datastore
+vCenter 로그인이 안 돼 | vs-cert
+VM이 갑자기 느려졌어 | vs-cpuready
+스토리지 경로가 하나 죽었대 | storage-gen
+LUN을 새로 붙였는데 서버에서 안 보여 | storage-san
+RAID 종류별 차이 | storage-raid
+디스크 하나 고장났는데 그냥 뽑아도 돼? | srv-raid
+백업은 성공인데 복구가 돼? | bk-restore
+백업 서버를 도메인에 넣어도 돼? | bk-immutable
+3-2-1 백업이 뭐야 | gd-backup
+aws vpc 만들 때 cidr 얼마로 잡아 | cl-vpc
+보안 그룹이랑 nacl 차이 | v-sg-nacl
+사설 서브넷에서 인터넷이 안 돼 | aws-nat
+aws vpn 터널이 하나만 up이야 | aws-vpn
+애저 가상 네트워크 피어링 안 됨 | cl-azure
+클라우드 고정 IP 여러 개 필요해 | te-ip
+클라우드로 옮기면 네트워크 엔지니어는 뭐 해 | ev-tosec
+도커 컨테이너끼리 통신이 안 돼 | docker-net
+도커 네트워크 대역이 사내랑 겹쳐 | b-dockernet
+쿠버네티스 서비스 종류 차이 | k8s-svc
+파드끼리 통신이 안 돼 | k8s-cni
+nodeport로 접속이 안 돼 | k8s-svc
+쿠버네티스 DNS가 안 돼 | k8s-cni
+네트워크 정책으로 파드 막기 | k8s-cni
+SQL이 갑자기 느려졌는데 네트워크 문제래 | ev-netorapp
+DB 포트 번호 모아줘 | ev-dbports
+오라클 1521 방화벽 열었는데도 끊겨 | db-ora-net
+오래 안 쓰면 DB 연결이 끊어져 | fw-timeout
+MySQL 접속이 처음에만 10초 걸려 | ev-dbrdns
+DB 서버를 DMZ에 둬도 돼? | ev-dbdmz
+nginx 413 에러 | ev-upload413
+502 bad gateway가 가끔 나 | app-502
+사이트가 어떤 사람만 안 열려 | ts-pingweb
+와일드카드 인증서가 뭐야 | ev-wildcert
+인증서 갱신했는데 옛날 인증서가 보여 | ev-oldcert
+브라우저에서 안전하지 않음이라고 떠 | ev-notsecure
+http를 https로 자동으로 넘기기 | ev-httpsredir
+메일이 스팸으로 빠져 | f-mail
+메일 반송 550 에러 | f-mail
+메일 서버 IP가 블랙리스트에 올라갔어 | ev-rbl
+도메인 네임서버 바꾸면 얼마나 걸려 | dns-setup
+피싱 메일 신고 받으면 뭐부터 해 | so-phish
+임직원 PC가 랜섬웨어 걸렸다는데 | ransomware
+외부에서 관리자 페이지로 로그인 시도가 계속 와 | ey-exposed
+방화벽에서 막힌 IP가 정상인지 확인하는 법 | ex-denylog
+보안 로그 6개월 보관해야 해? | s-logkeep
+취약점 점검에서 snmp public이 나왔대 | ev-snmppub
+퇴사자 VPN 계정 막기 | it-onboard
+USB로 악성코드가 들어왔대 | ev-usbmal
+전산실 온도가 30도 넘었어 | ex-coolstop
+UPS에서 삐 소리가 나 | fa-battery
+정전이 예고됐는데 뭐부터 해 | ex-powerwork
+랙에 전원을 어떻게 나눠 꽂아 | dc-power
+서버랑 스위치를 같은 랙에 넣어도 돼? | h-rack
+광케이블 구부리면 안 돼? | h-fiber
+벽 랜포트가 어느 스위치에 연결됐는지 찾기 | ev-wallport
+랜선 카테고리 뭐로 깔아야 해 | b-cat
+통신사 장애인지 우리 장애인지 | f-isp
+회선 이중화를 같은 통신사로 해도 돼? | d-dualisp
+인터넷 전화 음질이 나빠 | f-voip
+전화기가 등록이 안 돼 | cucm-reg
+공인 IP 하나로 여러 서버 열기 | te-ip
+해외 지사 연결 방법 | ev-oversea
+고객이 장애 원인 보고서를 달래 | ops-report
+견적 비교할 때 스위치 사양 뭘 봐 | wk-quote
+장비 납기가 6개월이래 | dc-lead
+단종된 장비 계속 써도 돼? | m-eol
+유지보수 계약에 뭐가 들어가야 해 | ev-maintcon
+신입인데 첫날 뭘 봐야 해 | m-newbie
+야간 작업 전에 확인할 것 | change-plan
+작업하다가 장애 냈을 때 | ev-ihurt
+선배한테 어떻게 질문해야 해 | ev-askhow
+장애 대응 순서를 모르겠어 | b-oncall
+대시보드에 뭘 띄워야 해 | mo-grafana
+모니터링에서 자꾸 거짓 알람이 와 | ev-falsealarm
+snmp 말고 다른 수집 방법 | mo-flow
+로그 서버 디스크 용량 계산 | ev-logsize
+파이썬으로 스위치 접속 | a-netmiko
+설정 백업 자동으로 받기 | ev-cfgbackup
+엑셀로 IP 대장 만들기 | dc-ipam
+깃으로 설정 관리 | a-git
+개발팀이 방화벽 열어 달라는데 뭘 물어봐야 해 | ev-fwask
+개발자가 말하는 API가 뭐야 | ex-frontback
+스테이징 서버가 뭐야 | ev-staging
+무중단 배포가 뭐야 | ev-zerodown
+로드밸런서에서 서버 하나만 빼고 싶어 | ev-lbdrain
+세션 유지가 왜 필요해 | l-persist
+캐시 서버가 뭐야 | ev-cache
+10G인데 파일 복사가 1G밖에 안 나와 | ev-smbmc
+CCTV 화면이 끊겨 | ts-cctv
+출입문 카드가 안 찍혀 | fa-access
+키오스크 인터넷이 안 돼 | fs-pos
+프린터 IP가 바뀌었어 | ex-printsrv
+복합기 스캔이 폴더로 안 가 | win-smb1
+엑셀 매크로가 막혀 | pc-excel
+팀즈 회의가 끊겨 | ts-meeting
+줌 포트 뭐 열어야 해 | ev-zoomport
+아웃룩 연결 끊김으로 나와 | mail-pw
+회사 와이파이에 개인 폰 붙여도 돼? | ev-byod
+맥북이 사내망에 안 붙어 | ev-mac
+노트북 덮개 닫으면 와이파이 끊겨 | ev-sleep
+PC 이름으로 접속이 안 되고 IP로는 돼 | ev-nameip
+네트워크 드라이브가 부팅할 때마다 끊겨 | ev-drive
+크롬만 인터넷이 안 돼 | ev-onebrowser
+AI 학습용 서버 네트워크 몇 G 필요해 | ai-net
+GPU 서버 랙에 몇 대까지 | srv-gpu
+사내 챗봇 만들 때 서버 사양 | ai-local
+쿠버네티스 배우려면 어디서부터 | ev-cert2nd
+네트워크 엔지니어가 리눅스를 얼마나 알아야 해 | ev-ltow
+보안 엔지니어로 옮기려면 | ev-tosec
+클라우드 자격증 뭐가 좋아 | ev-cert2nd
+데이터센터 티어가 뭐야 | ev-tier
+코로케이션이 뭐야 | wd-idc-와-코로케이션
+MSP가 뭐야 | wd-msp
+SI랑 SM 차이 | b-career
+RFP랑 RFI 차이 | wk-rfp
+PoC가 뭐야 | wd-poc
+마이그레이션 원복 기준 | ev-rollback
+데이터베이스 복제랑 백업 차이 | ev-dbrepl
+액티브 액티브 이중화 장단점 | b-haact
+서버 두 대가 서로 액티브라고 해 | ev-split
+가상 IP가 안 넘어가 | ev-vipmove
+keepalived 설정 | c-haproxy
+haproxy가 뭐야 | gd-loadbalancer
+NTP 서버를 내부에 두는 이유 | ev-ntpwhy
+DNS 서버를 두 대 두는 이유 | ev-dnstwo
+방화벽 정책이 수천 줄인데 정리하는 법 | d-fwrule
+IPv6를 꺼도 돼? | ev-ipv6off
+공공기관 납품하려면 필요한 인증 | ev-govcert
+CC인증이 뭐야 | so-iso
+개인정보 처리 시스템 접속 기록 | g-accesslog
+비밀번호를 엑셀에 적어 둬도 돼? | ev-passbook
+서버 접근 제어 솔루션 | b-pam
+DB 접근 제어가 뭐야 | ev-dbaccess
+NAC 도입하면 뭐가 바뀌어 | gd-nac
+장비 폐기할 때 할 일 | ez-dispose
+중고 장비 사도 돼? | ev-refurb
+리퍼 장비랑 신품 차이 | ev-refurb
+윈도우 서버에 역할 추가하는 방법 | ex-winrole
+서버에 로그인했는데 임시 프로필이래 | ex-tempprof
+AD 서버 하나 죽었는데 로그인은 되나 | ex-dcdown
+도메인 비밀번호 만료 며칠 전 알림 | ex-pwexpire
+윈도우 서버에서 특정 사용자만 원격 접속 막기 | ex-rdpallow
+서버 두 대 폴더 동기화 | ex-robocopy
+예약 작업이 새벽에 안 돌았어 | win-task
+윈도우 이벤트 로그가 너무 많아 | win-events
+리눅스 서버 용량 큰 파일 찾기 | ev-diskfull
+리눅스 재부팅 없이 디스크 인식 | ex-diskscan
+cron이 도는지 확인하는 법 | lin-crontab
+서버에 파일 올리는 법 scp | ex-scp
+리눅스에서 dns 바꾸기 | ex-lindns
+텔넷 없는데 포트 확인 어떻게 해 | ex-notelnet
+root 비밀번호 잊어버렸어 | lin-rootpw
+리눅스에서 랜카드 이름이 바뀌었어 | ex-nicname
+서버 이중화 heartbeat가 뭐야 | ev-split
+VM 복제하면 IP 충돌 나? | ex-vmclone
+가상 머신 시간이 자꾸 틀어져 | vs-time
+ESXi 호스트가 응답 없음으로 나와 | vs-mgmt-lost
+가상화 서버 한 대 죽으면 VM은 어떻게 돼 | ex-hostfail
+물리 서버를 가상으로 옮기기 | ex-p2v
+윈도우 VM 라이선스 어떻게 계산해 | win-license
+스토리지 컨트롤러 배터리 경고 | ex-raidbat
+SAN이랑 NAS 뭐가 나아 | v-san-nas
+백업 테이프 라이브러리 청소 | stor-tape
+백업 용량이 갑자기 두 배가 됐어 | ex-bkgrow
+스토리지 이중화 전환 테스트 | stor-ctrl
+S3에 올린 파일을 외부에 공개하고 싶어 | aws-s3
+클라우드 서버 비밀번호 잊어버림 | ex-cloudpw
+aws 요금 폭탄 맞았어 | cl-cost
+클라우드에서 온프렘 DB로 접속이 느려 | cl-migrate
+RDS가 뭐야 | wd-rds-관리형-db
+람다가 뭐야 | cl-serverless
+클라우드 방화벽이랑 우리 방화벽 둘 다 필요해? | ex-cloudfw
+컨테이너 이미지가 너무 커 | docker-exit
+도커 명령어 기본 | q-docker
+파드가 자꾸 재시작돼 | k8s-crash
+쿠버네티스에서 외부 DB 접속 | k8s-cni
+웹 서버에 동시 접속이 몇 명까지 돼 | ex-webcap
+톰캣 포트가 뭐야 | app-tomcat
+사이트가 점심시간에만 느려 | ex-webcap
+다른 회사 API 호출이 타임아웃 나 | ex-refused
+Connection reset by peer가 뜨는데 | ex-refused
+connection refused랑 timeout 차이 | ex-refused
+접속자 IP가 전부 로드밸런서 IP로 찍혀 | ap-lbip
+DB 서버 이전하면 뭘 바꿔야 해 | ex-dbmove
+DB 백업 파일을 다른 서버로 보내는데 너무 오래 걸려 | ex-bigsend
+오라클 리스너가 뭐야 | db-ora-net
+DB 연결이 되다 안 되다 해 | app-pool
+메일 도메인 새로 만들었는데 메일을 못 받아 | ex-mxnew
+MX 레코드 바꾸는 순서 | ex-mxnew
+메일이 몇 시간 늦게 도착해 | ex-maillate
+단체 메일 보냈더니 차단됐어 | ex-bulkmail
+메일 용량 꽉 찼대 | ex-maillate
+수상한 로그인 알림 메일이 왔어 | ex-loginalert
+비밀번호를 유출된 것 같아 | ex-loginalert
+관리자 계정이 몇 개인지 점검 | ex-admincount
+보안팀에서 포트 닫으라는데 | ex-closeport
+방화벽 로그에 deny가 엄청 많아 | ex-denylog
+DDoS인지 접속자가 많은 건지 구분 | ex-ddosor
+IPS에서 탐지됐는데 진짜 공격인지 | ex-ipsreal
+웹 취약점 점검 받았는데 TLS 약한 암호화 나왔대 | so-tlsold
+외주 직원한테 VPN 주려면 | ex-vendorvpn
+로그 위변조 방지 어떻게 해 | ex-loghash
+개인정보 파일을 메일로 보내도 돼? | ex-privmail
+CCTV 영상 보관 기간 | ex-cctvkeep
+isms 심사 때 네트워크 구성도 어떻게 준비 | g-isms
+전산실 이전하는데 랙을 통째로 옮겨도 돼? | ex-rackmove
+전산실에 물이 샜어 | fa-leak
+에어컨이 멈췄는데 뭐부터 꺼야 해 | ex-coolstop
+멀티탭에 서버 꽂아도 돼? | ey-badcable
+UPS 용량 몇 kVA 사야 해 | fa-ups
+전기 공사 한다는데 뭐 준비해 | ex-powerwork
+접지 안 하면 어떻게 돼 | fa-ground
+랙 문 닫으면 온도 올라가? | ex-rackdoor
+광 패치코드 청소는 어떻게 해 | ex-fiberclean
+OM3에 싱글모드 모듈 꽂으면 | b-optic
+랜선 직접 만들었는데 100메가만 나와 | ts-link100
+건물 사이 연결 광으로 해야 해? | ex-outdoor
+옥외에 랜선 깔아도 돼? | ex-outdoor
+AP 전원이 자꾸 꺼져 | ex-appower
+회선 증설해야 하는지 판단 | m-capacity
+통신사에서 라우터를 두고 갔는데 이게 뭐야 | ex-ispbox
+인터넷 회선 해지할 때 주의 | ex-cancel
+회선 하나 끊기면 자동으로 넘어가게 | d-dualisp
+대표번호 전화가 안 울려 | te-siptrunk
+내선끼리는 되는데 외부 전화가 안 돼 | te-pbx
+통화 녹음이 안 돼 | ex-callrec
+고객사에서 갑자기 구성도 달래 | ex-handoff
+제안 발표 때 뭘 물어볼까 | ex-rfpask
+스위치 견적 받았는데 비싼 건지 | ex-quoteprice
+라이선스 만료되면 장비가 멈춰? | wk-license
+기술지원 계약 없이 펌웨어 받을 수 있어? | ex-freefw
+장비 도입하면 검수 어떻게 해 | ex-acceptance
+프로젝트 일정이 밀리는데 | wk-wbs
+구축 끝나고 인계할 때 뭘 줘야 해 | ex-handoff
+고객이 새벽에 전화했을 때 | b-oncall
+작업 승인 안 받고 급하게 바꿔야 할 때 | ex-emergchg
+장애 등급 나누는 법 | ex-severity
+MTTR이 뭐야 | wd-mttr-과-mtbf
+가용성 99.9%면 1년에 얼마나 멈춰 | m-sla
+트래픽 그래프에서 뭘 봐야 해 | ex-trafgraph
+CPU 알람 기준 몇 퍼센트 | f-monitor
+핑은 정상인데 서비스가 죽은 걸 어떻게 감시해 | ex-svcmon
+로그에서 에러만 뽑기 | ex-loggrep
+장비 100대 비밀번호 한 번에 바꾸기 | ex-bulkpw
+엑셀에 있는 장비 목록으로 자동 접속 | ex-csvssh
+API로 장비 상태 가져오기 | py-api
+json 파일 읽는 법 | ex-json
+스크립트에 비밀번호 안 적는 법 | ex-secret
+윈도우 배치파일로 매일 파일 복사 | ex-robocopy
+개발자가 CORS 에러래 | b-apigw
+개발 서버에서만 외부 접속 허용해 달래 | ev-fwask
+도메인 연결했는데 사이트가 안 떠 | dns-setup
+프론트엔드 백엔드가 뭐야 | ex-frontback
+마이크로서비스가 뭐야 | wd-마이크로서비스
+OSI 7계층 왜 알아야 해 | b-osi
+2진수 계산 쉽게 | b-binhex
+메가비트랑 메가바이트 헷갈려 | b-speed
+핑 1ms면 빠른 거야? | ex-pinggood
+대역폭이랑 속도 차이 | b-perf
+서버 랙 높이 42U | h-rack
+윈도우 업데이트 막고 싶어 | ex-blockupd
+PC 40대 한 번에 세팅 | ex-manypc
+PC에 IP 충돌 창이 떠 | f-ipconflict
+인터넷은 되는데 카톡이 안 돼 | ex-kakao
+공용 PC 로그인 기록 지우기 | ex-sharedpc
+프린터 인쇄가 몇 분 걸려 | ex-printsrv
+프린터를 서버로 공유하기 | ex-printsrv
+화면 두 개 쓰는데 하나가 안 나와 | ex-peripheral
+키보드가 안 먹어 | ex-peripheral
+노트북 와이파이 버튼이 없어졌어 | ex-wifibtn
+한컴오피스 라이선스 오류 | ex-hangul
+백신이 업무 프로그램을 지웠어 | ex-avdel
+태블릿에서 사내 시스템 쓰기 | ex-iotdev
+QR 체크인 단말기 네트워크 | ex-iotdev
+바코드 스캐너가 끊겨 | ex-iotdev
+전광판이 안 나와 | ex-iotdev
+공장 설비 PC 윈도우 7인데 어떡해 | ex-win7eq
+태양광 모니터링 장비 인터넷 연결 | ex-iotdev
+엘리베이터 비상 전화 회선 | te-fax
+드론 관제 네트워크 | ex-iotdev
+서버에 GPU 꽂았는데 인식 안 돼 | ex-gpunot
+AI 모델 학습 중에 네트워크가 끊겨 | ai-net
+챗GPT 회사에서 써도 돼? | ex-genai
+사내 문서를 AI에 올리면 위험해? | ex-genai
+블록체인 노드 운영 | ex-chain
+로드밸런서랑 리버스 프록시 차이 | b-cdnproxy
+온프레미스가 뭐야 | wd-온프레미스
+하이브리드 클라우드가 뭐야 | gd-hybrid
+데브옵스 팀이랑 어떻게 일해 | b-devops
+네트워크 장비도 백신 깔아? | ex-netav
+방화벽 안쪽도 암호화해야 해? | ex-innerenc
+전산 담당자가 나 혼자야 | ex-alone
+전임자가 아무 자료도 안 남기고 갔어 | ex-alone
+전산실 처음 들어가는데 주의할 점 | ex-dcfirst
+윈도우 서버 로그인 기록 보는 법 | ey-loginlog
+서버 관리자 비밀번호를 아무도 몰라 | ey-nopw
+그룹 정책으로 프린터 배포 | ey-gpprint
+AD에서 사용자를 다른 부서로 옮기면 뭐가 바뀌어 | ey-moveou
+파일 서버에서 누가 파일을 지웠는지 찾기 | ey-whodel
+윈도우 서버 방화벽을 꺼도 돼? | ey-winfwoff
+윈도우 서버가 부팅할 때 오래 걸려 | ey-slowboot
+리눅스에서 누가 접속했었는지 확인 | ey-loginlog
+리눅스 폴더 권한을 그룹한테만 주기 | ey-folderperm
+리눅스 서비스 부팅할 때 자동 시작 | ey-enable
+nohup이 뭐야 | ey-enable
+apt랑 yum 차이 | ey-pkgdiff
+서버 CPU 온도가 높아 | ey-srvtemp
+서버에 메모리 추가하려면 뭘 확인해 | ey-addram
+블레이드 서버가 뭐야 | wd-블레이드-서버
+VM에 CPU 추가하면 재부팅해야 해? | ey-addram
+가상 스위치 업링크 하나 빠졌는데 괜찮아? | ey-uplink1
+ESXi 버전 업그레이드 순서 | vs-patch
+VMware Tools 왜 깔아 | vs-tools
+스토리지 볼륨 늘리는 순서 | ey-voladd
+디스크 수명 언제 바꿔 | ey-disklife
+SSD도 조각 모음 해? | ey-disklife
+NAS랑 외장하드 차이 | ey-nasusb
+백업 보관은 며칠이 적당해 | bk-policy
+오프사이트 백업이 뭐야 | backup-321
+복구 훈련은 어떻게 해 | bk-restore
+AWS 계정 만들고 제일 먼저 할 일 | ey-awsfirst
+클라우드에서 서버 시간대가 달라 | ey-tz
+퍼블릭 IP랑 프라이빗 IP 차이 | te-ip
+클라우드 로드밸런서 상태 검사 실패 | ey-lbcheck
+쿠버네티스 파드에 접속해서 확인 | ey-podexec
+컨테이너랑 VM 차이 | v-vm-container
+도커 허브 다운로드 제한 | ey-hubtag
+이미지 태그 latest 쓰면 안 돼? | ey-hubtag
+웹 서버 두 대로 늘리려면 뭐가 필요해 | ey-scaleweb
+로그인 서버를 따로 두는 이유 | ey-authsrv
+쿠키랑 세션 차이 | ey-cookie
+캐시 때문에 배포한 게 안 보여 | ev-cache
+사이트 속도 측정하는 법 | ey-webspeed
+504 게이트웨이 타임아웃 | app-502
+오라클 접속은 되는데 쿼리가 멈춰 | ey-oralock
+DB 계정이 잠겼어 ORA-28000 | ey-oralock
+MySQL 포트 외부에서 접속 허용 | ey-dbopen
+SQL 인젝션이 뭐야 | ey-attacks
+첨부파일 있는 메일만 안 가 | ey-mailpart
+메일 서명에 이미지가 깨져 | ey-mailphone
+전 직원한테 메일이 안 가고 일부만 가 | ey-mailpart
+회사 메일을 휴대폰에서 보기 | ey-mailphone
+보안 사고 신고는 어디에 해 | ey-report
+공인 IP로 관리 화면이 열려 있대 | ey-exposed
+랜섬웨어 예방하려면 뭐부터 | ey-ransomprev
+로그인 실패가 하루에 수천 번이야 | ey-failmany
+키로거가 뭐야 | ey-attacks
+사회공학 공격이 뭐야 | ey-attacks
+방화벽 이중화하면 라이선스 두 개 사야 해? | ey-hafwlic
+SSL 복호화 하면 문제 생겨? | so-ssltool
+웹사이트 접속 차단은 어떻게 해 | ey-siteblock
+내부 직원이 토렌트 써 | ey-siteblock
+망분리된 두 망에 다 연결된 PC가 있대 | ey-dualnet
+비인가 AP 찾는 법 | wlc-rogue
+전산실 습도가 낮으면 왜 안 좋아 | ey-humid
+랙에 서버 어떤 순서로 꽂아 | dc-rack
+UPS가 몇 분 버티는지 확인 | ey-upstime
+무정전 상태에서 UPS 교체 | ey-upstime
+소화기 어떤 걸 둬야 해 | fa-fire
+이중 마루 꼭 해야 해? | fa-floor
+케이블 라벨 규칙 | dc-cable
+광케이블 가닥 수 몇 코어 깔아 | ey-corecount
+랜선 피복 벗겨졌는데 써도 돼? | ey-badcable
+콘센트가 모자라는데 연장선 써도 돼 | ey-badcable
+키폰이 뭐야 | te-pbx
+회사 전화번호를 다른 통신사로 옮기기 | ey-numport
+팩스를 인터넷으로 받기 | te-fax
+지점 인터넷이 하루에 한 번씩 끊겨 | f-intermit
+통신사 점검 공지 받으면 뭐 해야 해 | ey-ispnotice
+전용선 속도 테스트 어떻게 해 | ey-linetest
+위성 인터넷 지연 | te-starlink
+입찰 참가 자격이 뭐야 | ey-bidqual
+스위치 제안할 때 용량 산정 | ey-sizing
+장비 EOL 고객한테 어떻게 설명해 | wd-지원-종료-eol
+고객이 우리 잘못이라고 우겨 | ey-blame
+프로젝트 킥오프 때 뭐 정해 | ey-kickoff
+일일 점검표에 뭐 넣어 | ey-monthrep
+월간 보고서에 뭐 써 | ey-monthrep
+장애 전파 문자 어떻게 써 | ey-notifysms
+교대 근무 인수인계 | ops-handover
+장비 대장에 뭐 적어 | it-asset
+네트워크 구성도 그리는 순서 | m-diagram
+변경 이력 관리 왜 해야 해 | ey-hibye
+자빅스 처음 설치하면 뭐부터 | ey-zbxstart
+그라파나랑 자빅스 차이 | ey-zbxstart
+CPU 100% 알람 왔는데 서버는 멀쩡해 | ey-cpufake
+로그 레벨이 뭐야 | syslog
+웹훅이 뭐야 | wd-웹훅
+파이썬으로 핑 결과 엑셀로 저장 | ey-pyexcel
+curl로 헤더만 보기 | py-api
+정규식이 뭐야 | wd-정규식
+스위치에 API로 접속할 수 있어? | ey-swapi
+서버 이름 짓는 법 | dc-ipam
+포트 포워딩이 위험한 이유 | gd-nat
+공유기를 회사에서 써도 돼? | ey-soho
+인터넷 속도 측정하면 100메가밖에 안 나와 | ey-linetest
+PC 백업은 어떻게 해 | ey-pcbackup
+윈도우 비밀번호 까먹었어 | ey-nopw
+바탕화면 아이콘이 다 사라졌어 | ey-icons
+한글 파일 복구 | ey-pcbackup
+회사 노트북 잃어버렸어 | ey-lostpc
+듀얼 랜카드 PC에서 인터넷이 안 돼 | ey-dualnic
+와이파이 비밀번호 바꾸면 뭘 해야 해 | ey-wifipw
+화상회의실 마이크 소리가 울려 | ey-roomecho
+IP 전화기에 PC 연결하면 느려? | ey-phonepc
+CCTV 추가하는데 스위치 포트가 모자라 | ey-phonepc
+LLM이 뭐야 | wd-llm
+RAG가 뭐야 | wd-rag
+엔비링크가 뭐야 | ey-aiops
+서버를 물로 식힌다는데 안전해? | ai-cool
+AI로 장애 예측 가능해? | ey-aiops
+네트워크 엔지니어 연봉 올리려면 | ey-career2
+프로그래밍 못하면 네트워크 못 해? | ey-career2
+고졸인데 네트워크 엔지니어 가능해? | ey-career2
+첫 출근 전에 뭐 공부해 | ey-career2
+서버에서 USB 못 쓰게 막고 싶은데 | b-dlp
+도메인 이름을 바꿀 수 있어? | ez-domrename
+AD 백업은 어떻게 받아 | ez-adbackup
+윈도우 서버 두 대를 클러스터로 묶을 때 필요한 거 | d-srvha
+DHCP 서버를 새 서버로 옮기기 | ez-dhcpmove
+공유 폴더를 숨길 수 있어? | ez-hideshare
+서버에 인증서 설치하는 순서 | ez-certinst
+윈도우 서버 원격으로 재부팅 | ez-remreboot
+tar 압축 푸는 법 | ez-tar
+리눅스 서버에 디스크 새로 붙여서 쓰기 | ez-newdisk
+ssh 포트 바꿔도 돼? | ez-sshport
+리눅스에서 특정 IP만 접속 허용 | lin-fw
+로그가 하루 만에 10기가 쌓여 | ev-logsize
+VM 삭제했는데 용량이 그대로야 | ez-vmdel
+호스트 유지보수 모드가 뭐야 | ez-maint
+가상 머신 콘솔이 안 열려 | ez-vmcons
+템플릿으로 VM 만드는 이유 | vs-template
+스토리지 스냅샷이랑 백업 같이 써야 해? | v-snap-backup
+FC랑 iSCSI 뭐가 좋아 | v-fc-iscsi
+RAID 카드 교체하면 데이터 날아가? | ez-raidcard
+백업이 실패했다고 메일이 왔는데 | ez-bkfail
+클라우드 DB 백업은 자동이야? | cl-backup
+AWS 보안 그룹 규칙이 너무 많아 | aws-sg
+클라우드 VPN이랑 전용선 뭐가 나아 | cl-connect
+네이버 클라우드에서 서버 접속이 안 돼 | ncloud
+쿠버네티스 노드 하나 점검하려면 | ez-maint
+헬름으로 설치한 거 되돌리기 | k8s-helm
+도커 이미지 빌드가 느려 | ey-hubtag
+웹 서버 로그에 이상한 주소 요청이 많아 | so-webshell
+사이트 점검 페이지 띄우는 법 | ez-maintpage
+WAS 재시작하면 사용자는 어떻게 돼 | ez-wasrestart
+세션 타임아웃 몇 분이 적당해 | ez-sesstime
+DB 서버 CPU가 100%야 | db-slow
+DB 인덱스 걸면 왜 빨라져 | b-index
+오라클 백업 RMAN | ez-rman
+외부 메일은 되는데 내부 메일이 안 돼 | ez-innermail
+메일 보냈는데 상대가 못 받았대 | mail-noin
+사칭 메일이 우리 도메인으로 나가 | mail-auth
+관리자 페이지에 IP 제한 걸기 | ey-exposed
+서버 접속 기록 6개월 치 달래 | cn-jump
+방화벽 정책 만료일 관리 | d-fwrule
+취약점 스캐너 뭐 써 | ez-vulnscan
+해킹 메일 훈련 | ez-phishtrain
+퇴사자가 자료를 가져간 것 같아 | b-insider
+보안 장비 로그 어디로 모아 | ez-whichlog
+웹 방화벽이랑 방화벽 차이 | v-fw-waf
+전산실 문이 안 열려 | fa-access
+서버랙 나사 규격 | ez-rackpart
+발전기 있으면 UPS 없어도 돼? | dc-power
+전산실 청소는 어떻게 해 | ez-dcclean
+광케이블이 쥐한테 뜯겼어 | ez-rodent
+패치패널이 왜 필요해 | ez-rackpart
+회선 개통 날 뭘 준비해 | te-open
+통신사 두 곳 쓰는데 하나로만 나가 | ez-twoisp
+080 번호 만들기 | ez-tollfree
+전화기 벨이 한 번만 울리고 끊겨 | ez-ring1
+IDC 상면이 뭐야 | wd-idc-와-코로케이션
+고객사 방문했는데 담당자가 없어 | ez-visitnone
+제안서에 경쟁사 비교 넣어도 돼? | wk-proposal
+작업 시간 산정 | ez-worktime
+장애 보고를 몇 분 안에 해야 해 | m-incident
+하청 업체 관리 | ez-subcon
+장비 이름이 다 똑같아서 헷갈려 | dc-ipam
+모니터링 서버가 죽으면 누가 알려줘 | ez-watchdog
+로그를 얼마나 자세히 남겨야 해 | ez-whichlog
+스크립트가 내 PC에서는 되는데 서버에서 안 돼 | ez-worksonpc
+앤서블 플레이북이 뭐야 | gd-automation
+깃허브에 회사 코드 올려도 돼? | ez-github
+IP 대역 겹치는 회사랑 합병했어 | ez-overlap
+클래스 A B C가 뭐야 | ez-class
+브로드캐스트가 많으면 왜 느려 | stp-loop
+MAC 주소가 바뀔 수도 있어? | ez-macchg
+네트워크랑 인터넷 차이 | ez-netvsinet
+기가비트 스위치인데 왜 느려 | ey-linetest
+PC에서 핑이 안 가는데 인터넷은 돼 | ez-pingno
+윈도우 업데이트 하고 프린터가 안 돼 | ex-printsrv
+원드라이브 동기화가 멈췄어 | ez-onedrive
+엑셀 여러 명이 같이 쓰기 | ez-onedrive
+노트북 배터리가 부풀었어 | ez-swell
+회의실 TV에 노트북 화면 띄우기 | fs-meeting
+PC 시간이 자꾸 틀려 | win-time
+태그가 붙은 패킷이 뭐야 | ez-tagged
+출입문이랑 CCTV 같은 망에 둬도 돼? | fa-access
+AI 답변을 믿어도 돼? | ez-trustai
+GPU 서버 스위치는 뭘 써 | ai-net
+사내 AI가 답을 이상하게 해 | ez-trustai
+무선 AP 하나에 몇 명까지 | w-design
+호텔에서 사내망 접속이 안 돼 | ez-remoteplace
+출장지에서 VPN이 자꾸 끊겨 | ez-remoteplace
+서버 폐기할 때 디스크 처리 | ez-dispose
+임대 장비 반납할 때 | ez-dispose
+보험 들어야 해 전산 장비 | ez-insure
+신입한테 어떤 일부터 시켜야 해 | ez-firsttask

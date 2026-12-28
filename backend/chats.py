@@ -65,16 +65,16 @@ def _msg(m) -> dict | None:
     if m["role"] == "user":
         return {"role": "user", "content": _s(m.get("content"), 20000)}
     o = {"role": "assistant", "content": _s(m.get("content"), 20000), "err": _s(m.get("err"), 300), "dev": _s(m.get("dev"), 80), "fb": m["fb"] if m.get("fb") in ("good", "bad") else "",
-         "src": [{**{k: _s(s.get(k), 200) for k in ("kind", "title", "label", "view", "node", "t")}, "text": _s(s.get("text"), 3000), "n": _n(s.get("n")), "fid": _n(s.get("fid")), "page": _n(s.get("page")), "pdf": bool(s.get("pdf")), "ref": _ref(s.get("ref"))}
+         "src": [{**{k: _s(s.get(k), 200) for k in ("id", "kind", "title", "label", "view", "node", "t")}, "text": _s(s.get("text"), 3000), "n": _n(s.get("n")), "fid": _n(s.get("fid")), "page": _n(s.get("page")), "pdf": bool(s.get("pdf")), "ref": _ref(s.get("ref"))}
                  for s in _l(m.get("src"))[:20] if isinstance(s, dict)],
          "more": [{**{k: _s(x.get(k), 200) for k in ("title", "words", "find")}, "page": _n(x.get("page")), "url": _u(x.get("url"))} for x in _l(m.get("more"))[:5] if isinstance(x, dict)]}
     d = m.get("done")
     if isinstance(d, dict):
         st = d.get("stat") if isinstance(d.get("stat"), dict) else {}
         o["done"] = {"stat": {k: _n(st.get(k)) for k in ("sec", "first", "tps", "load", "read", "write")}, "used": [x for x in _l(d.get("used"))[:20] if isinstance(x, int)], "ips": [_s(x, 40) for x in _l(d.get("ips"))[:8]],
-                     "cut": bool(d.get("cut")), "guide": bool(d.get("guide")), "long": bool(d.get("long"))}
-        if d.get("rule") in ("paste", "calc", "draft", "diag", "help"):      # 규칙으로 바로 낸 답은 다시 열어도 이어서 고를 수 있게
-            o["done"].update(direct=True, rule=d["rule"], ask=bool(d.get("ask")), diag=v if DIAG.fullmatch(v := _s(d.get("diag"), 80)) else "",
+                     "direct": bool(d.get("direct")), "choose": bool(d.get("choose")), "cut": bool(d.get("cut")), "guide": bool(d.get("guide")), "long": bool(d.get("long"))}
+        if d.get("rule") in ("paste", "calc", "draft", "diag", "help", "ask", "qa", "learn"):      # 규칙으로 바로 낸 답은 다시 열어도 이어서 고를 수 있게
+            o["done"].update(direct=True, rule=d["rule"], ask=bool(d.get("ask")), box=v if re.fullmatch(r"[a-f0-9]{12}", v := _s(d.get("box"), 12)) else "", diag=v if DIAG.fullmatch(v := _s(d.get("diag"), 80)) else "",
                              opts=[{"t": _s(x.get("t"), 80), "q": _s(x.get("q"), 700), **({"c": 1} if x.get("c") else {})} for x in _l(d.get("opts"))[:20] if isinstance(x, dict)])
     fx = [[_s(a, 40), _s(b, 40)] for x in _l(m.get("fix"))[:6] if isinstance(x, list) and len(x) == 2 for a, b in [x]]
     if fx:

@@ -17,8 +17,9 @@ IP = r"(?:\d{1,3}\.){3}\d{1,3}"
 IP6 = r"[0-9a-fA-F]{1,4}:(?:[0-9a-fA-F]{0,4}:){1,6}[0-9a-fA-F]{0,4}"
 IF = r"(?:(?:TwentyFiveGigE|TwentyFiveGigabitEthernet|HundredGigE|HundredGigabitEthernet|FortyGigabitEthernet|FortyGigE|TenGigabitEthernet|TenGigE|TwoGigabitEthernet|FiveGigabitEthernet|XGigabitEthernet|Ten-GigabitEthernet|GigabitEthernet|FastEthernet|" \
      r"Ethernet|[Pp]ort-?[Cc]hannel|Loopback|Tunnel|Vlanif|Vlan-interface|Vlan|Bridge-Aggregation|Management|Serial|Twe|Hu|Fo|Te|Tw|Fi|Gi|Fa|Eth|Et|Po|Lo|Tu|Vl|Se)[ ]?\d[\d/.:]*|(?:ge|xe|et|ae|irb|em|fxp)-?\d[\d/.:]*)"
-PROMPT = re.compile(r"^[ \t]*(?:<|\[)?((?:\S+@)?[A-Za-z0-9][\w.\-/:]*?)(?:\([\w\-./:]+\))?(?:[#>\]]|\$ )[ \t]*((?:do )?(?:sh|sho|show|dis|disp|display|get|diag|diagnose|execute|exec|ping|tracert|trace|traceroute|ipconfig|ip|dir|more)\b[^\n]*)$", re.M)
-BARE = re.compile(r"\A\s*((?:do )?(?:sh|sho|show|dis|disp|display|get|diagnose|execute|ping|tracert|traceroute|ipconfig)\b[^\n가-힣]{0,120})\n", re.I)
+_OSCMD = r"curl(?:\.exe)?|nslookup|dig|openssl|echo|ss|netstat|systemctl|df|free|top|iostat|vmstat|journalctl|dmesg|kubectl|docker|mtr|nc|Test-NetConnection|tnc|Get-WinEvent|tnsping|sqlplus|mysql|psql|sudo"
+PROMPT = re.compile(r"^[ \t]*(?:(?:PS )?[A-Za-z]:\\[^>\n]{0,120}>|\[?[\w.\-]{1,40}@([\w.\-]{1,60})[: ][^\n#$]{0,80}[#$] ?|(?:<|\[)?((?:\S+@)?[A-Za-z0-9][\w.\-/:]*?)(?:\([\w\-./:]+\))?(?:[#>\]]|\$ ))[ \t]*((?:do )?(?:sh|sho|show|dis|disp|display|get|diag|diagnose|execute|exec|ping|tracert|trace|traceroute|ipconfig|ip|dir|more|" + _OSCMD + r")\b[^\n]*)$", re.M)
+BARE = re.compile(r"\A\s*((?:do )?(?:sh|sho|show|dis|disp|display|get|diagnose|execute|ping|tracert|traceroute|ipconfig|curl|nslookup|dig|openssl|systemctl|netstat|df|free|iostat|journalctl|dmesg|kubectl|mtr|Test-NetConnection|tnc)\b[^\n가-힣]{0,160})\n", re.I)
 FAM = {"ios": "iosxe", "nxos": "nxos", "eos": "eos", "junos": "junos", "vrp": "huawei", "comware": "h3c", "aoscx": "aoscx", "asa": "asa", "fortios": "fortios"}
 NAME = {"ios": "Cisco IOS", "nxos": "Nexus", "eos": "Arista", "junos": "Juniper", "vrp": "Huawei", "comware": "H3C", "aoscx": "Aruba AOS-CX", "asa": "Cisco ASA", "fortios": "FortiGate"}
 
@@ -1047,6 +1048,9 @@ KINDS = [
     (r"uptime is|^Uptime:|^\S+ up \d+ (?:year|week|day|hour|min)", r_ver, r"ver"),
     ("|".join(x[0] for x in CLI), r_cli, r"$^"),
 ]
+import serverout as SV  # noqa: E402  위의 도구를 쓰므로 여기서 불러옴
+
+KINDS = SV.KINDS[:-1] + KINDS[:-1] + SV.KINDS[-1:] + KINDS[-1:]
 _K = [(re.compile(a, re.M), b, re.compile(c, re.I)) for a, b, c in KINDS]
 
 
@@ -1079,7 +1083,7 @@ def _split(t: str) -> list[tuple[str, str, str]]:
     if t[:ms[0].start()].strip():
         out.append(("", "", t[:ms[0].start()]))
     for i, m in enumerate(ms):
-        out.append((m[1], m[2].strip(), t[m.end():ms[i + 1].start() if i + 1 < len(ms) else len(t)]))
+        out.append((m[1] or m[2] or "", m[3].strip(), t[m.end():ms[i + 1].start() if i + 1 < len(ms) else len(t)]))
     return out
 
 
@@ -1089,7 +1093,7 @@ def _one(host: str, cmd: str, body: str) -> dict | None:
     order = [k for k in _K if cmd and k[2].search(cmd)] + [k for k in _K]
     for rx, fn, _ in order:
         if rx.search(full) and (r := fn(full, f)):
-            return {"fam": f, **r, "host": host, "cmd": cmd}
+            return {"fam": "srv" if fn.__module__ == "serverout" else f, **r, "host": host, "cmd": cmd}
     return None
 
 
@@ -1114,6 +1118,8 @@ def read(text: str) -> dict | None:
         return None
     if len(P) == 1:
         p = P[0]
+        if p["fam"] == "srv":
+            return {"title": p["name"] + (f" · {p['host']}" if p["host"] else ""), "md": p["md"], "parts": P}
         return {"title": f"{p['name']}: {NAME.get(p['fam'], '')}" + (f" · {p['host']}" if p["host"] else "") if p["name"] not in ("명령 오류", "PC의 IP 설정") and not p["name"].startswith(("ping", "경로 추적")) else p["name"], "md": p["md"], "parts": P}
     P.sort(key=lambda p: not p["bad"])
     md = [f"출력 {len(P)}개를 읽었습니다. " + (f"**{sum(1 for p in P if p['bad'])}개에 볼 것이 있습니다.**" if any(p["bad"] for p in P) else "이상한 곳은 보이지 않습니다.")]
