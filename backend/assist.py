@@ -1046,7 +1046,9 @@ async def api_words(req: Request):
 async def api_word(req: Request, w: str = ""):
     u = A.need(req)
     A.rate(u, "assist-word", 120)
-    r = await run_in_threadpool(LN.term, w[:60])
+    k = K.flat(w[:60]).lower()
+    k = next((x for x in await run_in_threadpool(LN.known) if x == k), "")      # 보내온 글이 아니라 우리 목록에 있는 이름으로 찾음
+    r = await run_in_threadpool(LN.term, k) if k else None
     if not r:
         raise HTTPException(404, "아직 풀이가 없는 말입니다")
     return r

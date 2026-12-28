@@ -21,6 +21,7 @@ import kb as K  # noqa: E402
 import learn as LN  # noqa: E402
 import purge as PG  # noqa: E402
 import quick as Q  # noqa: E402
+import triage as TR  # noqa: E402
 
 fails = 0
 A.rate = lambda *a, **k: None
@@ -151,6 +152,7 @@ async def main():
     check(f"뜻을 볼 수 있는 말 {len(W)}개", len(W) > 500, len(W))
     r = (await v1.get("/api/assist/word", params={"w": "VLAN"})).json()
     check("말 하나의 뜻", "VLAN" in json.dumps(r, ensure_ascii=False) and len(json.dumps(r, ensure_ascii=False)) > 60, r)
+    check("소문자로, 회사 용어도 같은 자리에서 찾음", (await v1.get("/api/assist/word", params={"w": " vlan "})).status_code == 200)
     check("없는 말은 404", (await v1.get("/api/assist/word", params={"w": "zzqq"})).status_code == 404)
     t, dn, ev = await ask(v1, "OSPF 더 쉽게 설명해줘")
     check("더 쉽게", dn.get("rule") == "learn" and len(t) > 80, (dn, t[:120]))
@@ -171,5 +173,12 @@ t0 = time.time()
 for x in ("가" * 600, "서비스" * 200, "a" * 600, "신청 " * 200, "a@" * 300, "10.1.1.1 " * 60):
     AB.ours(x), AB.odd(x), AB.mask(x), AB.owner(x), LN.answer(x), AB.match(x), AB.loose(x, {"text": x})
 check(f"이상한 긴 질문도 빨리 끝남 ({time.time() - t0:.1f}초)", time.time() - t0 < 3)
+# 토씨나 묻는 말을 길게 되풀이한 글. 전에는 한 글자 늘 때마다 두 배로 느려져 40자쯤이면 멈췄음
+t0 = time.time()
+for x in ("다고", "해야", "알려", "에서", "뭐야", "이랑", "ㅋ", "아", "있잖아"):
+    TR._stem(x * 200 + "힣"), LN._cut(x * 200 + "힣"), K.chat(x * 5000 + "가"), TR.match("인터넷이 안 돼 " + x * 60 + "힣"), LN.answer("쉽게 설명 " + x * 30 + "힣")
+check(f"같은 말끝을 길게 되풀이해도 멈추지 않음 ({time.time() - t0:.1f}초)", time.time() - t0 < 3)
+cut = [LN._cut(x).strip() for x in ("OSPF 에 대해 좀", "VLAN 알려주세요?", "방화벽")] + [TR._stem(x) for x in ("장비에서는", "연결된다고", "프린터")]
+check("묻는 말과 토씨를 떼는 결과", cut == ["OSPF", "VLAN", "방화벽", "장비", "연결", "프린터"], cut)
 print("실패", fails)
 sys.exit(1 if fails else 0)

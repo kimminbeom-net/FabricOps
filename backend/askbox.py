@@ -72,7 +72,7 @@ def _stems(w: str) -> list[str]:
 def has(w: str, blob: str) -> bool:
     if w[0].isascii():
         return bool(re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", blob)) or any(x in blob for x in K._alias(w, False).split() if x != w) or (len(w) > 3 and w.rstrip("0123456789-") != w and len(w.rstrip("0123456789-")) > 1 and has(w.rstrip("0123456789-"), blob))
-    return w in blob or any(re.search(r"(?<![가-힣])" + x, blob) for x in _stems(w)[1:]) or any(x in blob for x in K._alias(w, False).split() if x[0].isascii())
+    return w in blob or any(re.search(r"(?<![가-힣])" + re.escape(x), blob) for x in _stems(w)[1:]) or any(x in blob for x in K._alias(w, False).split() if x[0].isascii())
 
 
 # 자료에 없어도 이름이 아니라 풀어 쓴 말인 것
@@ -135,7 +135,8 @@ def loose(q: str, card: dict, near: bool = False) -> bool:
     if near and [x for x in lacks(q, card, True) if x in w and not _PLAIN.search(x)]:      # 둘째 카드와 점수가 비슷한데 제목이나 질문 예시에 없는 낱말까지 있음
         return True
     if b := _blobs()["card"].get(card.get("id")):      # '080 번호', '7031 오류' 처럼 숫자가 핵심인데 카드에 없음
-        if any(not re.search(rf"(?<!\d){x}(?!\d)", b[0] + " " + b[1]) for x in re.findall(r"(?<![\w./:-])\d{3,5}(?![\w./:%-])", q)):
+        nums = set(re.findall(r"\d+", b[0] + " " + b[1]))
+        if any(x not in nums for x in re.findall(r"(?<![\w./:-])\d{3,5}(?![\w./:%-])", q)):
             return True
     return bool(n) and (len(n) >= len(w) / 2 or len(w) > 2 and len(n) > len(w) * 0.3)
 

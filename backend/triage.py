@@ -208,7 +208,15 @@ _PLAIN = re.compile(
     r"갑자기|자꾸|계속|요즘|오늘|어제|아침|점심|오전|오후|부터|지금|방금|너무|엄청|많이|매우|좀|조금|가끔|간헐적?(?:으로)?|자주|수시로|또|아예|전혀|이상|하루\s*종일|항상|"
     r"신고|문의|연락|들어왔?\S*|왔\S*|왔|합니다|하는데|한다고|한대\S*|하네\S*|같아\S*|같은데|왜|이러\S*|이래\S*|그래\S*|어떡\S*|어떻게\s*(?:해|하)\S*|뭐부터\S*|봐야\S*|도와\S*|급해\S*|해결\S*|문제\S*|상황\S*|꽂았\S*|꽂아도|꽂혀\S*|있는데|했는데|하면|"
     r"(?:다른|옆|나머지)\s*(?:층|부서|자리|vlan|사람|pc|곳|데|건물)\S*|되는데|되고|돼|됨|됩니다|잘|받아\S*|받는데|안에서|사이|끼리|간에?|서로|\b\d{1,4}\b|169\.254\S*", re.I)
-_TAIL = re.compile(r"(?:은|는|이|가|을|를|도|만|에서만|에서|에게|에|으로|로|의|와|과|이랑|랑|하고|이에요|예요|이요|요|네|죠|데|고|라고|다고|다|대|래|서|나|니|어|아|인데|인|번|씩|쯤|쪽|때|된다고|이|들)+$")
+_TAIL = tuple("은 는 이 가 을 를 도 만 에서만 에서 에게 에 으로 로 의 와 과 이랑 랑 하고 이에요 예요 이요 요 네 죠 데 고 라고 다고 다 대 래 서 나 니 어 아 인데 인 번 씩 쯤 쪽 때 된다고 들".split())
+
+
+def _stem(w: str) -> str:
+    """끝에 붙은 토씨와 말끝을 모두 뗀 앞부분. 뒤에서부터 한 번만 훑음 ('다고' 를 '다'+'고' 로도 볼 수 있어 정규식으로 하면 길게 되풀이한 글에서 멈춤)"""
+    ok = [False] * len(w) + [True]
+    for i in range(len(w) - 1, -1, -1):
+        ok[i] = any(ok[i + len(t)] for t in _TAIL if w.startswith(t, i))
+    return w[:ok.index(True)]
 
 
 def plain(q: str, first: dict) -> bool:
@@ -217,7 +225,7 @@ def plain(q: str, first: dict) -> bool:
     for o in first["opts"]:
         if f := _fit(o, t, True):
             t = t[:f[1][0]] + " " + re.sub(r"^\S+", "", t[f[1][1]:])      # 낱말 끝까지
-    return not any(_TAIL.sub("", w) for w in re.findall(r"[가-힣A-Za-z]+", _PLAIN.sub(" ", t)))
+    return not any(_stem(w) for w in re.findall(r"[가-힣A-Za-z]+", _PLAIN.sub(" ", t)))
 
 
 def match(q: str) -> str:

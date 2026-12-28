@@ -17,7 +17,26 @@ _MEM: dict = {"t": 0.0, "d": {}, "of": None, "rx": None, "w": {}}
 EASY = re.compile(r"(?:더|좀|아주|제일|완전)?\s*쉽게(?:\s*(?:좀|다시|한\s*번))?\s*(?:설명|알려|말|풀|가르)|쉬운\s*말|비유(?:로|해|를)|초등\s*학생|유치원|아이한테|너무\s*어려|어려워(?:요)?[\s?.!]*$|이해(?:가|를)?\s*(?:잘|하나도|전혀)?\s*(?:안\s*(?:돼|되|가)|못\s*하)", re.I)
 PRE = re.compile(r"먼저\s*(?:알아야|알\s*(?:것|거|면)|배워야|배울|공부|봐야\s*(?:할|하는)\s*(?:것|거|기술|개념))|선행\s*(?:지식|학습)|(?:뭐|무엇|무얼|어떤\s*(?:것|걸))\s*(?:부터|를\s*먼저|을\s*먼저)\s*(?:알아|배워|공부|이해)|(?:공부|배우는|학습)\s*(?:하는\s*)?순서|기초부터", re.I)
 WORDS = re.compile(r"(?:말|용어|단어)\s*(?:풀이|뜻\s*(?:풀이|정리|좀|다))|(?:모르는|어려운)\s*(?:말|용어|단어)", re.I)
-_CUT = re.compile(r"(?:이|가|은|는|을|를|의|에\s*대해서?|이란|란)?\s*(?:알려면|배우려면|공부하려면|이해하려면|설명|알려\S*|말해\S*|풀어\S*|가르쳐\S*|줘|주세요|좀|더|다시|한\s*번|요|것|거|게|이|은|뭐야|뭔지|있어|있나|할까|하나|되나|해야|해|돼|야|걸|를|을)*[\s?.!]*$", re.I)
+_JOSA = ("이", "가", "은", "는", "을", "를", "의", "에 대해", "에 대해서", "에대해", "에대해서", "이란", "란")
+_ASK = tuple("알려면 배우려면 공부하려면 이해하려면 설명 줘 주세요 좀 더 다시 한번 요 것 거 게 이 은 뭐야 뭔지 있어 있나 할까 하나 되나 해야 해 돼 야 걸 를 을".split()) + ("한 번",)
+_ASKX = ("알려", "말해", "풀어", "가르쳐")      # 뒤에 무엇이 붙어도 됨: '알려주세요'
+
+
+def _cut(s: str) -> str:
+    """'OSPF 에 대해 좀 더 알려줘' → 'OSPF'. 묻는 말을 뒤에서부터 한 번만 훑어 뗌. 빈칸은 하나로 줄인 글이어야 함.
+    한 정규식으로 하면 '해야' 를 '해'+'야' 로도 볼 수 있어, 길게 되풀이한 글에서 멈춤"""
+    n, e = len(s), len(s.rstrip(" ?.!"))
+    ok = [False] * e + [True] * (n + 1 - e)      # ok[i]: i 부터 끝까지가 모두 묻는 말
+    for i in range(e - 1, -1, -1):
+        ok[i] = any(ok[i + len(t)] for t in _ASK if s.startswith(t, i))
+        if not ok[i] and (t := next((t for t in _ASKX if s.startswith(t, i)), "")):
+            r = s.find(" ", i)
+            ok[i] = any(ok[i + len(t):(n if r < 0 else r) + 1])
+    for i in range(n + 1):
+        for j in (i, *(i + len(t) for t in _JOSA if s.startswith(t, i))):
+            if ok[j] or s[j:j + 1] == " " and ok[j + 1]:
+                return s[:i]
+    return s
 
 
 _MODE = re.compile("(?:" + "|".join(x.pattern.replace("[\\s?.!]*$", "") for x in (EASY, PRE, WORDS)) + r")\S*|너무", re.I)
@@ -59,7 +78,7 @@ def topic(q: str, last: str = "") -> str:
     """무엇을 묻는지. 질문에 기술 이름이 있으면 그것, 없으면 방금 본 답"""
     by = _by()
     q = " ".join(rx_.sub(" ", x) for x in [q] for rx_ in [_MODE])
-    q = _CUT.sub("", K.flat(q)).strip()
+    q = _cut(K.flat(q)).strip()
     if any(not re.match(r"풀이|나온|나오|용어|단어|내용|카드|뜻|답변|기술|개념|공부|순서|기초|여기", w) for w in AB.words(q)):
         i, _ = K.guide(q + " 뭐야", K.IDX.items)
         return i
@@ -107,6 +126,11 @@ def _terms():
 def names() -> list[str]:
     """화면이 답에서 밑줄 그을 용어 이름들"""
     return sorted(_terms()[1])
+
+
+def known() -> list[str]:
+    """뜻을 보여 줄 수 있는 이름 모두(회사 용어 사전 포함). 소문자"""
+    return names() + [K.flat(a).lower() for a, _ in K.glossary()]
 
 
 def term(w: str) -> dict | None:
