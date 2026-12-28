@@ -108,8 +108,9 @@ It is built for questions in Korean, such as:
 
 - What is down right now, and what should I do first?
 - If GS-CORE-1 dies, what gets cut off?
+- Only the third floor has no internet
 - An OSPF neighbor is stuck in EXSTART
-- Show me an HSRP config example
+- Create VLANs 10 and 20 and make port 24 a trunk
 
 Device status and impact range are computed by the server and handed to the model, so it doesn't make up numbers. Answers carry source numbers, and anything without evidence, or an IP that isn't in the sources, is flagged. Passwords and community strings are masked first.
 
@@ -120,6 +121,8 @@ This screen shows what material the AI would read for a question. It understands
 1,362 knowledge cards are built in, so it works without adding manuals. They cover command sheets by vendor, sample configs, what to check for each symptom, basic concepts, and running a server room or an air-gapped network. When a card clearly matches the question, as with "show me the BGP commands", the card itself is the answer and the model doesn't rewrite it. Asking about a technology as a whole, as in "tell me about OSPF", gives a full write-up: what it is, why it is used, how it works, design tips, a sample config, check commands and common problems. Questions such as "OSPF vs BGP" get a side-by-side table. That is faster, and a small model gets no chance to change the facts. Where no model is allowed, the cards work on their own.
 
 There is also a command dictionary: 6,586 commands for 46 kinds of devices and systems, each with what it does, where to type it and what it affects. "NX-OS commands" opens a list by topic, abbreviations such as `sh ip int br` are understood, and it translates between vendors ("show vlan brief on Juniper"). Commands that can cut traffic are marked. Questions and answers are in Korean.
+
+Trouble reports usually arrive as "only the third floor has no internet". For those it asks one thing at a time (did the PC get an IP, does the gateway answer) and narrows down where to look. Paste the output of a show command and it points out the odd lines and what to run next. It also does subnet math and drafts simple configs. Small models often get these wrong, so fixed rules answer them instead of the model. Typos are understood too.
 
 The cards are summaries rather than copied text, and 364 of them carry a source page or address.
 
@@ -251,6 +254,7 @@ Not checked yet:
 - The health check's parsing was matched against about 250 published device outputs. Some items may be unreadable depending on the OS version.
 - Commands for vendors other than Cisco were written from documentation and not tried on real equipment.
 - For the start-at-boot mode I confirmed that it starts, but not the installer that needs administrator rights or an actual reboot.
+- Config drafts from the in-house AI have not been tried on real devices. Read them and test in a lab first.
 - The in-house AI's accuracy has not been measured with a real model. A 4B model can get facts wrong while rewording them, which is why matching cards are shown as they are.
 - The in-house AI is slow. Two runs on a PC with 4 GB of graphics memory took 97 and 157 seconds. I worked on speed after that but haven't measured again.
 - 998 of the 1,362 knowledge cards have not been compared with vendor documentation page by page.

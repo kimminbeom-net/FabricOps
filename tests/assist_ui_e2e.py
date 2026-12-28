@@ -27,7 +27,7 @@ async def main():
                 r = await fn()
                 ok, info = r is not False, ""
             except Exception as e:
-                ok, info = False, str(e).split("\n")[0][:240]
+                ok, info = False, " ".join(str(e).split())[:240] or f"{type(e).__name__} {e.__traceback__.tb_next.tb_lineno}번째 줄"
             if len(ERR) > n:
                 ok, info = False, info + " JS: " + ERR[-1][:200]
             R.append(ok)
@@ -164,6 +164,79 @@ async def main():
             await shot("asst_cmd_cmp")
             await pg.click("#aiNew")
         await step("명령어 사전 · 주제 단추 · 뜻과 영향 · 다른 장비로 이어 묻기 · 비교표", book)
+
+        async def quick():
+            await pg.click("#aiNew")
+            nth = lambda: pg.locator(".ai-a").count()
+
+            async def put(x, paste=False):
+                n = await nth()
+                if paste:      # 진짜 붙여넣기: 여러 줄이 한 번에 들어감
+                    await pg.evaluate("t=>navigator.clipboard.writeText(t)", x)
+                    await pg.focus("#aiQ")
+                    await pg.keyboard.press("Control+v")
+                else:
+                    await pg.fill("#aiQ", x)
+                await pg.keyboard.press("Enter")
+                return await done(n)
+
+            async def press(x, sel=".ai-op button"):
+                n = await nth()
+                await pg.locator(f".ai-a:last-child {sel}", has_text=x).first.click()
+                return await done(n)
+
+            async def done(n):
+                await pg.wait_for_function("n=>{const f=document.querySelectorAll('.ai-a');return f.length>n&&!f[f.length-1].querySelector('.ai-w')&&!AI.busy}", arg=n, timeout=20000)
+                return await pg.evaluate("[...document.querySelectorAll('.ai-a')].pop().innerText")
+            t = await put("3층만 인터넷이 안 돼")
+            assert "IP를 받고 있나요" in t and await pg.locator(".ai-a:last-child .ai-op.ask button").count() == 4 and await pg.locator(".ai-a:last-child footer").count() == 0, t[:300]
+            await shot("asst_ask")
+            t = await press("모르겠어요")
+            assert "ipconfig" in t, t[:300]
+            await press("IP는 정상")
+            t = await put("핑이 안 나가요")
+            assert "층 스위치와 코어 사이가 끊김" in t and "의심되는 순서" in t and "show interfaces trunk" in t, t[:300]
+            await shot("asst_ask_end")
+            t = await press("Nexus")
+            assert "(Nexus)" in t, t[:300]
+            await pg.wait_for_timeout(600)
+            await pg.reload()      # 새로고침해도 되묻던 자리에서 이어짐
+            await pg.wait_for_selector("#asstB:visible")
+            await pg.click("#asstB")
+            await pg.wait_for_selector(".ai-a:last-child .ai-op button")
+            t = await press("뒤로")
+            assert "게이트웨이로 핑이 되나요" in t, t[:300]
+            await pg.click("#aiNew")
+            out = "SW1#show interfaces status\nPort      Name               Status       Vlan       Duplex  Speed Type\n" + "\n".join(f"Gi1/0/{i:<4} USER-{i:<13} {'err-disabled' if i == 7 else 'connected   '} 20         a-full a-1000 10/100/1000BaseTX <img src=x onerror=window.__p=1>" for i in range(1, 13))
+            t = await put(out, True)
+            assert "Gi1/0/7" in t and "err-disabled" in t and "붙여 넣은 내용 14줄" in await pg.text_content(".ai-pst summary") and not await pg.evaluate("window.__p"), t[:300]
+            await shot("asst_paste")
+            await pg.click(".ai-pst summary")
+            assert await pg.evaluate("document.querySelector('.ai-pst pre').innerText.includes('Gi1/0/12')")
+            await pg.click("#aiNew")
+            t = await put("VLAN 10(사무실),20(서버) 만들고 1~8번 포트는 VLAN 10, 24번 포트를 트렁크로 설정해줘")
+            assert "설정 초안" in t and "interface range GigabitEthernet1/0/1 - 8" in t, t[:300]
+            await shot("asst_draft")
+            await pg.locator(".ai-a [data-aipre]").first.click()
+            await pg.wait_for_timeout(400)
+            c = await pg.evaluate("navigator.clipboard.readText()")
+            assert c.startswith("configure terminal") and "switchport trunk allowed vlan 10,20" in c and "확인" not in c, c
+            t = await press("화웨이")
+            assert "port link-type trunk" in t, t[:300]
+            t = await put("192.168.10.77/27 네트워크 주소랑 쓸 수 있는 IP")
+            assert "192.168.10.64" in t and "192.168.10.94" in t, t[:300]
+            await shot("asst_calc")
+            t = await put("이더체널 명렁어 알려줘")
+            assert "이더체널 → 이더채널" in t and "show etherchannel summary" in t, t[:300]
+            await shot("asst_typo")
+            await pg.locator(".ai-a [data-airaw]").last.click()
+            await pg.wait_for_function("()=>!AI.busy")
+            assert await pg.locator(".ai-a:last-child .ai-fx").count() == 0
+            assert await pg.evaluate("(e=>e.scrollWidth<=e.clientWidth+1)(document.querySelector('#aiB'))")
+            for _ in range(3):      # 여기서 연 탭은 닫음 (뒤의 탭 시험이 세는 수가 달라지지 않게)
+                await pg.locator(".ai-t.on [data-tx]").click()
+            await pg.click("#aiNew")
+        await step("되물으며 좁히기 · 새로고침 뒤 이어서 · 출력 붙여넣기 · 설정 초안 복사 · 계산 · 오타", quick)
 
         async def versus():
             async def q(x):
@@ -446,6 +519,7 @@ async def main():
             href = await pg.get_attribute(".ai-s a[href*='/file']", "href")
             assert href and "lib/" in href
             await pg.evaluate("aiToggle(false)")
+        await pg.wait_for_timeout(25000)      # 한 계정은 1분에 40번까지 물을 수 있음
         await step("공식 문서 넣기 → 한국어로 묻기 → 원문 링크", lib)
 
         async def xss():

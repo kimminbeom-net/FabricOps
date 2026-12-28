@@ -1,0 +1,129 @@
+# 직접 쓴 장비 출력 예시. '=== 이름 | 답에 있어야 할 말 / ... | 있으면 안 되는 말 / ...' 다음 줄부터 출력
+=== bgp | 10.1.1.2 / Active / 10.1.1.10 / PfxCt | 
+HQ-CORE#show ip bgp summary
+BGP router identifier 10.255.0.1, local AS number 65010
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.1.1.2        4        65001       0       0        1    0    0 never    Active
+10.1.1.6        4        65002   12001   12044      331    0    0 2d03h         52
+10.1.1.10       4        65003     501     499        1    0    0 00:12:44 Idle (PfxCt)
+이거 왜 이래
+=== flat | 10.1.1.2 / Active | 
+Neighbor V AS MsgRcvd MsgSent TblVer InQ OutQ Up/Down State/PfxRcd 10.1.1.2 4 65001 0 0 1 0 0 never Active 이거 왜 이래
+=== ospf | 10.255.0.3 / MTU | 
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+10.255.0.2        1   FULL/DR         00:00:35    10.1.1.2        GigabitEthernet1/0/1
+10.255.0.3        1   EXSTART/BDR     00:00:31    10.1.2.2        GigabitEthernet1/0/2
+10.255.0.4        1   2WAY/DROTHER    00:00:31    10.1.3.2        Vlan20
+=== one | err | 
+GigabitEthernet1/0/5 is down, line protocol is down (err-disabled) 이거 뭐야
+=== bpdu | BPDU | 
+%SPANTREE-2-BLOCK_BPDUGUARD: Received BPDU on port Gi1/0/5 with BPDU Guard enabled. Disabling port. 무슨 뜻이야
+=== logs | MAC / Gi1/0/9 / OSPF | 
+Dec 28 10:01:11.123: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/24, changed state to down
+Dec 28 10:01:12.001: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/0/24, changed state to down
+Dec 28 10:01:15.553: %OSPF-5-ADJCHG: Process 1, Nbr 10.255.0.3 on GigabitEthernet1/0/24 from FULL to DOWN, Neighbor Down: Interface down or detached
+Dec 28 10:02:10.553: %SW_MATM-4-MACFLAP_NOTIF: Host 001a.2b3c.4d5e in vlan 20 is flapping between port Gi1/0/3 and port Gi1/0/7
+Dec 28 10:02:11.553: %PM-4-ERR_DISABLE: psecure-violation error detected on Gi1/0/9, putting Gi1/0/9 in err-disable state
+=== ping1 | ARP | 
+SW1#ping 10.10.30.10
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.10.30.10, timeout is 2 seconds:
+.!!!!
+Success rate is 80 percent (4/5), round-trip min/avg/max = 1/2/4 ms
+=== ping0 |  | 
+Sending 5, 100-byte ICMP Echos to 10.10.30.10, timeout is 2 seconds:
+.....
+Success rate is 0 percent (0/5)
+=== win |  | 정상입니다
+Ping 192.168.0.1 32바이트 데이터 사용:
+192.168.0.50의 응답: 대상 호스트에 연결할 수 없습니다.
+요청 시간이 만료되었습니다.
+192.168.0.1에 대한 Ping 통계:
+    패킷: 보냄 = 4, 받음 = 4, 손실 = 0 (0% 손실),
+=== pc | 192.168.11.1 / 169.254 | 
+Windows IP 구성
+
+이더넷 어댑터 이더넷:
+
+   연결별 DNS 접미사. . . . :
+   IPv4 주소 . . . . . . . . . : 192.168.10.50
+   서브넷 마스크 . . . . . . . : 255.255.255.0
+   기본 게이트웨이 . . . . . . : 192.168.11.1
+
+무선 LAN 어댑터 Wi-Fi:
+
+   자동 구성 IPv4 주소 . . . . : 169.254.33.10(기본 설정)
+   서브넷 마스크 . . . . . . . : 255.255.0.0
+   기본 게이트웨이 . . . . . . :
+=== trace | 루프 | 
+tracert 8.8.8.8
+최대 30홉 이상의
+8.8.8.8(으)로 가는 경로 추적:
+
+  1    <1 ms    <1 ms    <1 ms  192.168.0.1
+  2     1 ms     1 ms     1 ms  10.1.1.1
+  3     2 ms     1 ms     2 ms  10.1.1.2
+  4     2 ms     1 ms     2 ms  10.1.1.1
+  5     2 ms     1 ms     2 ms  10.1.1.2
+  6     2 ms     1 ms     2 ms  10.1.1.1
+  7     2 ms     1 ms     2 ms  10.1.1.2
+=== cli | swichport | 
+SW1(config-if)#swichport mode access
+                 ^
+% Invalid input detected at '^' marker.
+=== cpu | 92 / 인터럽트 | 
+CPU utilization for five seconds: 92%/61%; one minute: 90%; five minutes: 88%
+ PID Runtime(ms)     Invoked      uSecs   5Sec   1Min   5Min TTY Process
+ 121    12345678     1234567       1000 21.11% 20.01% 19.99%   0 IP Input
+  91    12345678     1234567       1000  5.11%  4.01%  3.99%   0 ARP Input
+=== cfg | VLAN 30 / 10.10.20.1 / 텔넷 / SNMP | 
+hostname BR-01
+vlan 10,20
+interface GigabitEthernet0/0
+ description WAN
+ ip address 203.0.113.2 255.255.255.252
+ ip access-group OUT-IN in
+interface GigabitEthernet0/1
+ switchport access vlan 30
+interface Vlan10
+ ip address 10.10.10.2 255.255.255.0
+ standby 10 ip 10.10.20.1
+router ospf 1
+ passive-interface default
+ network 10.10.10.0 255.255.255.0 area 0
+router bgp 65010
+ neighbor 203.0.113.1 route-map IN-ISP in
+ip nat inside source list NAT interface GigabitEthernet0/0 overload
+ip route 0.0.0.0 0.0.0.0 203.0.113.9
+snmp-server community public RO
+line vty 0 4
+ transport input telnet
+=== trunk | 30 | 
+Port        Mode             Encapsulation  Status        Native vlan
+Gi1/0/24    on               802.1q         trunking      1
+Port        Vlans allowed on trunk
+Gi1/0/24    10,20,30
+Port        Vlans allowed and active in management domain
+Gi1/0/24    10,20
+Port        Vlans in spanning tree forwarding state and not pruned
+Gi1/0/24    10
+=== ipsec |  | 
+   local  ident (addr/mask/prot/port): (10.1.0.0/255.255.0.0/0/0)
+   remote ident (addr/mask/prot/port): (10.2.0.0/255.255.0.0/0/0)
+   current_peer 198.51.100.2 port 500
+    #pkts encaps: 1523, #pkts encrypt: 1523, #pkts digest: 1523
+    #pkts decaps: 0, #pkts decrypt: 0, #pkts verify: 0
+=== 정상 BGP | 모두 붙어 있습니다 | #### 이상한 곳
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.9.1.6        4        65002   12001   12044      331    0    0 2d03h         52
+10.9.1.7        4        65002   12001   12044      331    0    0 1w2d         118
+=== 묶음 | Gi1/0/48 | 
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP      Gi1/0/47(P) Gi1/0/48(s)
+2      Po2(SU)         LACP      Te1/1/1(P)  Te1/1/2(P)
+=== 포트 상태 | Gi1/0/5 / err-disabled | 
+Port      Name               Status       Vlan       Duplex  Speed Type
+Gi1/0/1   USER-101           connected    20         a-full a-1000 10/100/1000BaseTX
+Gi1/0/2   USER-102           connected    20         a-half  a-100 10/100/1000BaseTX
+Gi1/0/5   USER-105           err-disabled 20           auto   auto 10/100/1000BaseTX

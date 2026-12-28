@@ -22,6 +22,7 @@ import kb as K
 router = APIRouter()
 CDIR = K.ADIR / "chats"
 CID = re.compile(r"[a-z0-9]{8,32}")
+DIAG = re.compile(r"[a-z]{2,12}\|[0-9,]{0,40}\|[a-z0-9]{0,12}\|[a-z0-9]{0,12}")
 MAX_CHATS, MAX_MSGS = 100, 80
 _LK = threading.Lock()
 
@@ -62,7 +63,7 @@ def _msg(m) -> dict | None:
     if not isinstance(m, dict) or m.get("role") not in ("user", "assistant"):
         return None
     if m["role"] == "user":
-        return {"role": "user", "content": _s(m.get("content"), 1500)}
+        return {"role": "user", "content": _s(m.get("content"), 20000)}
     o = {"role": "assistant", "content": _s(m.get("content"), 20000), "err": _s(m.get("err"), 300), "dev": _s(m.get("dev"), 80), "fb": m["fb"] if m.get("fb") in ("good", "bad") else "",
          "src": [{**{k: _s(s.get(k), 200) for k in ("kind", "title", "label", "view", "node", "t")}, "text": _s(s.get("text"), 3000), "n": _n(s.get("n")), "fid": _n(s.get("fid")), "page": _n(s.get("page")), "pdf": bool(s.get("pdf")), "ref": _ref(s.get("ref"))}
                  for s in _l(m.get("src"))[:20] if isinstance(s, dict)],
@@ -72,6 +73,12 @@ def _msg(m) -> dict | None:
         st = d.get("stat") if isinstance(d.get("stat"), dict) else {}
         o["done"] = {"stat": {k: _n(st.get(k)) for k in ("sec", "first", "tps", "load", "read", "write")}, "used": [x for x in _l(d.get("used"))[:20] if isinstance(x, int)], "ips": [_s(x, 40) for x in _l(d.get("ips"))[:8]],
                      "cut": bool(d.get("cut")), "guide": bool(d.get("guide")), "long": bool(d.get("long"))}
+        if d.get("rule") in ("paste", "calc", "draft", "diag", "help"):      # 규칙으로 바로 낸 답은 다시 열어도 이어서 고를 수 있게
+            o["done"].update(direct=True, rule=d["rule"], ask=bool(d.get("ask")), diag=v if DIAG.fullmatch(v := _s(d.get("diag"), 80)) else "",
+                             opts=[{"t": _s(x.get("t"), 80), "q": _s(x.get("q"), 700), **({"c": 1} if x.get("c") else {})} for x in _l(d.get("opts"))[:20] if isinstance(x, dict)])
+    fx = [[_s(a, 40), _s(b, 40)] for x in _l(m.get("fix"))[:6] if isinstance(x, list) and len(x) == 2 for a, b in [x]]
+    if fx:
+        o["fix"] = fx
     h = m.get("how")
     if isinstance(h, dict):      # 안내는 번호만 저장하고, 열 때 지금 버전의 안내로 채움
         o["how"] = {"ids": [_s(x.get("id"), 40) for x in _l(h.get("items"))[:5] if isinstance(x, dict)], "sure": bool(h.get("sure"))}

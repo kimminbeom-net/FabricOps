@@ -45,6 +45,9 @@ jobs:
       - name: Casual questions (explanation first)
         run: python -W ignore tests/test_talk.py
 
+      - name: Rule-based answers (typos, pasted output, subnet math, config drafts, guided troubleshooting)
+        run: python -W ignore tests/test_quick.py
+
       - name: Rack design rules
         run: node tests/rackcore_test.js
 

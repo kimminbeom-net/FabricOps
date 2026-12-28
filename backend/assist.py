@@ -29,6 +29,7 @@ import ext as E
 import howto as H
 import kb as K
 import library as LB
+import quick as QK
 import semantic as SM
 
 router = APIRouter()
@@ -330,6 +331,26 @@ def past(tid: str, ev: dict) -> list[str]:
     except Exception as ex:
         print("assist past", type(ex).__name__)
         return []
+
+
+def _topo(tid: str) -> dict | None:
+    if not tid:
+        return None
+    try:
+        return A.load_topo(tid)
+    except HTTPException:
+        return None
+
+
+def trouble(tid: str, t: dict) -> str:
+    """막연한 장애 신고를 받았을 때 먼저 보여 줄, 지도에 지금 열려 있는 장애. 없으면 빈 글자"""
+    al = [e for e in A.EVENTS if e.get("tid") == tid and e.get("sev") == "crit" and not e.get("cleared")]
+    kids = Counter(e.get("cause") for e in al if e.get("cause"))
+    root = sorted((e for e in al if not e.get("cause")), key=lambda e: (-kids.get(e.get("name"), 0), e["t"]))
+    if not root:
+        return ""
+    L = [f"- **{e.get('name', '')}:** {K.scrub(e['msg'][:90])}, {_hm(e['t'])}부터" + (f". 이 때문에 {kids[e.get('name')]}대가 함께 끊김" if kids.get(e.get("name")) else "") for e in root[:3]]
+    return f"#### 지금 지도에 열려 있는 장애 {len(root)}건\n" + "\n".join(L) + "\n이 장애와 관계가 있는지 먼저 확인하세요.\n"
 
 
 def live(tid: str, q: str, sel: str = "") -> list[dict]:
@@ -668,12 +689,16 @@ async def api_chat(req: Request):
     u = A.need(req)
     A.rate(u, "assist", 40)      # 한 사람이 한 번에 하나만 물을 수 있어 넉넉하게
     b = await A._body(req)
-    q = K.CTRL.sub(" ", str(b.get("q") or "")).strip()
-    if not q or len(q) > MAX_Q:
-        raise HTTPException(400, f"질문은 1자에서 {MAX_Q}자까지 쓸 수 있습니다")
+    raw = K.CTRL.sub(" ", str(b.get("q") or "").replace("\r", "")).strip("\n").rstrip()      # 붙여 넣은 표는 첫 줄의 칸 맞춤이 중요해 앞 빈칸은 남겨 둠
+    q = raw.strip()
+    if not q or len(q) > QK.MAX_PASTE:
+        raise HTTPException(400, f"질문은 {MAX_Q}자, 붙여 넣는 장비 출력은 {QK.MAX_PASTE}자까지 쓸 수 있습니다")
+    if len(q) > MAX_Q and not await run_in_threadpool(QK.is_paste, raw):
+        raise HTTPException(400, f"질문은 {MAX_Q}자까지 쓸 수 있습니다. 장비 출력이나 설정은 명령과 함께 그대로 붙여 넣으면 {QK.MAX_PASTE}자까지 읽습니다")
     tid = str(b.get("tid") or "")
     if tid:
         A.safe_id(tid)
+    diag = str(b.get("diag") or "")[:80]
     hist = [{"role": h["role"], "content": str(h.get("content") or "")[:4000]} for h in (b.get("hist") if isinstance(b.get("hist"), list) else [])[-6:]
             if isinstance(h, dict) and h.get("role") in ("user", "assistant") and h.get("content")]
     sc = b.get("screen") if isinstance(b.get("screen"), dict) else None
@@ -693,17 +718,59 @@ async def api_chat(req: Request):
     tk = GATE.enter(u)      # 근거를 찾기 전에 자리를 잡아 같은 사람이 여러 개를 동시에 보내지 못하게
 
     async def go():
-        ans, cards, src, duo, near, cm = "", [], [], False, False, None
+        nonlocal q
+        ans, cards, src, duo, near, cm, seen = "", [], [], False, False, None, None
+
+        def direct(r: dict, note: str = ""):      # 규칙으로 바로 낸 답 (출력 읽기, 계산, 설정 초안, 장애 좁히기)
+            sh = [{"n": 1, "kind": "base", "label": r["label"], "title": r["title"], "text": r["title"], "md": r["md"], "ref": {}, "view": "", "node": "", "t": ""}]
+            sh += [{k: s.get(k, "") for k in ("kind", "title", "text", "ref")} | {"n": i, "label": K.KIND["base"], "view": "", "node": "", "t": "", "md": K.md(s)} for i, s in enumerate(r["cards"], 2)]
+            yield _line({"type": "src", "src": sh, "terms": [], "more": []})
+            yield _line({"type": "tok", "t": f"## {r['title']}\n{note}{r['md']}"})
+            yield _line({"type": "done", "stat": NOSTAT, "used": [1], "bad": [], "ips": [], "direct": True, "choose": False, "note": "", "long": False, "opts": r["opts"], "rule": r["kind"], "diag": r["diag"], "ask": not r["end"]})
         try:
             prev = next((h["content"] for h in reversed(hist) if h["role"] == "user"), "")
-            how = [] if b.get("noguide") is True else H.find(q)
-            if how:
-                yield _line({"type": "how", "items": [{k: h[k] for k in ("id", "title", "role", "steps", "path", "hi")} for h in how], "sure": how[0]["sure"]})
-                if how[0]["sure"]:      # 앱 사용법은 정해진 안내가 정확하고 빠름. 모델을 부르지 않음
-                    yield _line({"type": "done", "stat": {"sec": 0, "first": 0, "tps": 0, "tokens": 0, "prompt": 0, "cut": False}, "used": [], "bad": [], "ips": [], "guide": True, "long": long})
+            top = _topo(tid)
+            seen = await run_in_threadpool(QK.paste, raw, diag)
+            odd = not seen and await run_in_threadpool(QK.is_paste, raw)
+            if seen and b.get("long") is not True:
+                for x in direct(seen):
+                    yield x
+                return
+            if odd and not c["model"]:
+                for x in direct(QK.unread(raw)):
+                    yield x
+                return
+            first = q
+            if seen or odd:      # 모델이 읽을 때: 사람이 적은 말을 질문으로, 출력은 자료로
+                q = (await run_in_threadpool(QK.said, raw))[:300] or "붙여 넣은 장비 출력에서 이상한 곳과 다음에 할 일을 알려 줘"
+            elif b.get("raw") is not True:
+                q, fx = await run_in_threadpool(QK.fix, q, {n.get("name", "") for n in (top or {}).get("nodes", [])})
+                if fx:
+                    yield _line({"type": "fix", "items": fx[:6]})
+            rule = not (seen or odd) and b.get("long") is not True
+            if rule and (r := await run_in_threadpool(QK.step, diag, first, q)):
+                for x in direct(r):
+                    yield x
+                return
+            how = [] if seen or odd or b.get("noguide") is True else H.find(q)
+            sayh = lambda: _line({"type": "how", "items": [{k: h[k] for k in ("id", "title", "role", "steps", "path", "hi")} for h in how], "sure": how[0]["sure"]})      # noqa: E731
+            if how and how[0]["sure"]:      # 앱 사용법은 정해진 안내가 정확하고 빠름. 모델을 부르지 않음
+                yield sayh()
+                yield _line({"type": "done", "stat": {"sec": 0, "first": 0, "tps": 0, "tokens": 0, "prompt": 0, "cut": False}, "used": [], "bad": [], "ips": [], "guide": True, "long": long})
+                return
+            if rule:
+                named = _named(top, q) if top else []
+                hint = " ".join(f"{n.get('vendor', '')} {n.get('os', '')} {n.get('model', '')}" for n in named)
+                if r := await run_in_threadpool(QK.answer, q, diag, prev, hint, bool(named), b.get("noguide") is True):
+                    for x in direct(r, trouble(tid, top) if r["kind"] == "diag" and top and not diag else ""):
+                        yield x
                     return
+            if how:
+                yield sayh()
             sem = await SM.query(c, q)
             src, terms = await gather(q, tid, prev[:300], sc, sem)
+            if seen or odd:
+                src = [{"id": "paste", "kind": "screen", "title": "붙여 넣은 출력", "text": K.scrub(((seen["title"] + "\n" + seen["md"] + "\n\n") if seen else "") + raw)[:9000], "view": "", "node": "", "t": A.now_iso(), "v": ""}] + src
             alone = bool(K.TELL.search(q)) and bool((await run_in_threadpool(K.guide, q, K.IDX.items))[0])      # '그럼 BGP 는 뭐야' 는 앞 질문이 없어도 뜻이 통하므로 새 질문
             follow = bool(prev) and not alone and not K.sides(q) and bool(FOLLOW.match(q.lstrip()) or (len(q) < 18 and not terms and not re.search(r"[A-Za-z0-9]", q)))
             cards = await run_in_threadpool(lambda: K.IDX.search(prev[:300] + " " + q if follow else q, 9, kinds={"base"}, extra=" ".join(b for _, b in terms), loose=True, near=sem))
@@ -716,7 +783,7 @@ async def api_chat(req: Request):
                 L = [x for x in K.beside(cards[0]) if K.about(x["title"]) != K.about(cards[0]["title"]) or not x["id"].startswith("base:b-")]
                 cards = cards[:1] + L + [x for x in cards[1:] if x["id"] not in {y["id"] for y in L}]
             mo = await more(q, src, terms)
-            cm = None if b.get("noguide") is True and not long else await run_in_threadpool(command, q, prev, tid)
+            cm = None if seen or odd or b.get("noguide") is True and not long else await run_in_threadpool(command, q, prev, tid)
 
             def book():      # 명령어 사전으로 바로 답함. 카드와 우리 회사 기록은 함께 볼 자료로
                 L = [x for x in cards if x["fit"] and x["cover"] >= 0.5][:5]
@@ -796,7 +863,10 @@ async def api_chat(req: Request):
                 else:
                     yield _line({"type": "done", "stat": v, "long": long, **verify(ans, src, q)})
         except ModelError as e:
-            if not ans and near:
+            if not ans and (seen or odd):
+                for x in direct(seen or QK.unread(raw), f"{e.msg}\n"):
+                    yield x
+            elif not ans and near:
                 for x in book():
                     yield x
             elif not ans and cards and cards[0]["cover"] >= 0.15 and not SCREEN.search(q) and not any(x["kind"] == "live" for x in src):      # 모델 서버가 죽어도 지식 카드로는 답함
@@ -844,6 +914,7 @@ async def _warm(c: dict):
 async def api_warm(req: Request):
     """AI 창을 열면 모델을 미리 불러와 첫 답을 앞당김. 이미 올라와 있거나 누가 묻는 중이면 아무것도 안 함"""
     A.need(req)
+    asyncio.get_running_loop().run_in_executor(None, QK.TY.W.load)      # 오타 사전도 첫 질문 전에
     c = cfg()
     if not ready(c) or WARM["on"] or GATE.q or GATE.run or EV["on"] or time.time() - WARM["t"] < 60:
         return {"ok": False}

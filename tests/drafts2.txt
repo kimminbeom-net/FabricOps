@@ -1,0 +1,39 @@
+# 규칙을 다 만든 뒤 새로 쓴 표현. 처음 잰 값만 문서에 적는다. 형식은 drafts.txt 와 같음
+스위치에 vlan 11 12 13 추가해줘 | vlan 11-13
+브이랜 50번 하나 파줘 이름은 IOT | vlan 50 / name IOT
+12번 포트 vlan 60으로 변경 부탁해 | interface GigabitEthernet1/0/12 / switchport access vlan 60
+gi1/0/10 트렁크로 잡고 10, 20, 30만 통과시켜줘 | interface GigabitEthernet1/0/10 / switchport mode trunk / switchport trunk allowed vlan 10,20,30
+업링크로 쓸 te1/0/1 트렁크 구성해줘 vlan은 전부 허용 | interface TenGigabitEthernet1/0/1 / switchport mode trunk / switchport trunk allowed vlan all
+회계팀용으로 VLAN 70 만들고 13~16번 포트 배정해줘 | vlan 70 / interface range GigabitEthernet1/0/13 - 16 / switchport access vlan 70
+VLAN 30 게이트웨이 IP를 172.16.30.254/24로 잡아줘 | interface Vlan30 / ip address 172.16.30.254 255.255.255.0
+vlan 30에 172.16.30.254 마스크 255.255.255.0으로 게이트웨이 만들어줘 | interface Vlan30 / ip address 172.16.30.254 255.255.255.0
+192.168.50.0/24 가려면 10.0.0.2로 보내는 라우팅 추가해줘 | ip route 192.168.50.0 255.255.255.0 10.0.0.2
+인터넷은 211.10.20.1로 나가게 디폴트 게이트웨이 잡아줘 | ip route 0.0.0.0 0.0.0.0 211.10.20.1
+gi0/1에 ip 10.1.1.1/30 설정하고 켜줘 | interface GigabitEthernet0/1 / ip address 10.1.1.1 255.255.255.252 / no shutdown
+17번 18번 포트를 묶어서 상단 스위치랑 연결할 트렁크로 만들어줘 | channel-group 1 mode active / interface Port-channel1 / switchport mode trunk
+192.168.20.0/24 dhcp로 뿌려줘 게이트웨이는 192.168.20.1이고 dns는 168.126.63.1 | network 192.168.20.0 255.255.255.0 / default-router 192.168.20.1 / dns-server 168.126.63.1
+vlan 40, 50에 dhcp 릴레이 걸어줘 서버는 10.1.1.20 | interface Vlan40 / ip helper-address 10.1.1.20 / interface Vlan50 / ip helper-address 10.1.1.20
+10.10.40.0/24 대역에서 10.10.30.0/24로 rdp 차단해줘 | deny tcp 10.10.40.0 0.0.0.255 10.10.30.0 0.0.0.255 eq 3389
+172.16.0.0/16을 ospf 영역 1에 넣어줘 | router ospf 1 / network 172.16.0.0 0.0.255.255 area 1
+안 쓰는 20~24번 포트 꺼줘 | interface range GigabitEthernet1/0/20 - 24 / shutdown
+6번 포트 켜줘 | interface GigabitEthernet1/0/6 / no shutdown
+호스트네임 HQ-DSW-02로 바꿔줘 | hostname HQ-DSW-02
+타임서버 10.10.30.5 등록해줘 | ntp server 10.10.30.5
+vlan 10에 192.168.10.2/24, vrrp 대표 ip 192.168.10.1로 이중화 설정 짜줘 | interface Vlan10 / ip address 192.168.10.2 255.255.255.0 / 192.168.10.1
+1~4번은 vlan 10, 5~8번은 vlan 20, 24번은 트렁크로 설정해줘 | interface range GigabitEthernet1/0/1 - 4 / switchport access vlan 10 / interface range GigabitEthernet1/0/5 - 8 / switchport access vlan 20 / interface GigabitEthernet1/0/24 / switchport mode trunk
+넥서스 e1/10 포트 vlan 200 액세스로 해줘 | interface Ethernet1/10 / switchport access vlan 200
+nexus vlan 10 게이트웨이 10.10.10.1/24 만들어줘 | feature interface-vlan / interface Vlan10 / ip address 10.10.10.1/24 / no shutdown
+화웨이 스위치 vlan 10 20 30 생성하고 23번 포트 트렁크 | vlan batch 10 20 30 / interface GigabitEthernet0/0/23 / port link-type trunk / port trunk allow-pass vlan 10 20 30
+화웨이에서 vlan 10 게이트웨이 10.10.10.1/24로 설정 | interface Vlanif10 / ip address 10.10.10.1 255.255.255.0
+juniper ge-0/0/5 vlan 30 액세스 설정해줘 | set interfaces ge-0/0/5 unit 0 family ethernet-switching interface-mode access / vlan members VLAN30
+주니퍼 10.30.0.0/16 정적 라우트 10.1.1.2 넣어줘 | set routing-options static route 10.30.0.0/16 next-hop 10.1.1.2
+arista et3 포트 vlan 15 넣어줘 | interface Ethernet3 / switchport access vlan 15
+aos-cx vlan 20 게이트웨이 10.10.20.1/24 설정해줘 | vlan 20 / interface vlan 20 / ip address 10.10.20.1/24
+vlan 4095 추가해줘 | STOP
+10.10.10.255/24를 vlan 10 게이트웨이로 설정해줘 | STOP
+gi0/0 ip 10.1.1.1/33 넣어줘 | STOP
+vlan 30 설정된 포트가 어디야 | NONE
+포트 3개를 묶으면 속도가 3배야? | NONE
+vlan 1을 안 쓰는 이유 | NONE
+10번 포트 설정 확인하고 싶어 | NONE
+트렁크에 vlan 30 추가했는데 통신이 안 돼 | NONE

@@ -45,9 +45,10 @@ const aiKo=s=>s.split(/(`[^`]*`)/).map((x,i)=>i%2?x:x.replace(/\(\s*((?:\[\d{1,2
 function aiDed(L){const n=Math.min(...L.filter(x=>x.trim()).map(x=>x.match(/^\s*/)[0].length));return n>0&&n<99?L.map(x=>x.slice(n)):L}
 function aiInline(s,ns){return aiKo(s).replace(/`([^`\n]+)`/g,(m,c)=>`<code class="ai-cmd" tabindex="0" role="button" title="누르면 복사">${c.replace(/¦/g,'|')}</code>`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
  .replace(/ ?\[(\d{1,2})\]/g,(m,n)=>ns.has(+n)?`<button type="button" class="ai-ref" data-ref="${n}" aria-label="자료 ${n} 보기">${n}</button>`:'')}
+const aiPre=c=>`<div class="ai-prw"><button type="button" data-aipre title="이 묶음만 복사">복사</button><pre class="ai-pre">${aiDed(c).join('\n')}</pre></div>`;
 function aiMd(txt,ns=new Set()){const out=[],secs=[];let list='',code=null;const end=()=>{if(list){out.push(list==='table'?'</tbody></table></div>':`</${list}>`);list=''}};
  for(const raw of esc((txt||'').replace(/<\/?(?:자료|doc)>/g,'자료')).split('\n')){
-  if(/^\s*```/.test(raw)){if(code){out.push(`<pre class="ai-pre">${aiDed(code).join('\n')}</pre>`);code=null}else{end();code=[]}continue}
+  if(/^\s*```/.test(raw)){if(code){out.push(aiPre(code));code=null}else{end();code=[]}continue}
   if(code){code.push(raw);continue}
   let m;if(m=raw.match(/^`(.+)` :: (.*)$/)){end();const g=m[2].match(/^(\[!\])?(?:\[([^\]]{1,30})\])? ?(.*)$/);      // [!] 조심할 명령, [인터페이스 설정] 치는 곳
    out.push(`<div class="ai-cr"><code class="ai-cmd" tabindex="0" role="button" title="누르면 복사">${m[1]}</code>${m[2]?`<span>${g[1]?'<b class="ai-dg">주의</b>':''}${g[2]?`<i class="ai-at">${g[2]}</i>`:''}${aiKo(g[3])}</span>`:''}</div>`);continue}
@@ -61,7 +62,7 @@ function aiMd(txt,ns=new Set()){const out=[],secs=[];let list='',code=null;const
   if(list==='ol'&&/^\s{2,}/.test(l)){out.push(`<div class="ai-sub">${l.trim()}</div>`);continue}
   end();if(m=l.match(/^#### (.*)$/)){secs.push(m[1]);out.push(`<h4 class="ai-sec" tabindex="-1">${m[1]}</h4>`);continue}      // 설명서의 항목
   out.push(/^#{1,4} /.test(l)?`<h4>${l.replace(/^#+ /,'')}</h4>`:`<p>${l}</p>`)}
- end();if(code)out.push(`<pre class="ai-pre">${aiDed(code).join('\n')}</pre>`);
+ end();if(code)out.push(aiPre(code));
  if(secs.length>3)out.splice(out.findIndex(x=>x.startsWith('<h4 class="ai-sec"')),0,`<nav class="ai-toc" aria-label="항목 바로 가기">${secs.map((s,i)=>`<button type="button" data-sec="${i}">${s}</button>`).join('')}</nav>`);return out.join('')}
 
 /* ---------- 지금 화면 읽기 ---------- */
@@ -120,7 +121,7 @@ function aiInit(){if($('#aiP'))return;
  p.innerHTML=`<header class="ai-h"><div><b id="aiN">FabricOps AI</b><small id="aiS"></small></div><button class="ib" type="button" id="aiHi" title="지난 대화" aria-label="지난 대화"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M12 8v4.5l3 2"/></svg></button><button class="ib" type="button" id="aiX" title="닫기 (Esc)" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
  <nav class="ai-ts" id="aiTs" aria-label="대화 탭"><div class="ai-tl"></div><button class="ib" type="button" id="aiNew" title="새 대화" aria-label="새 대화"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav>
  <div class="ai-b" id="aiB" aria-live="polite"></div>
- <form class="ai-f" id="aiF"><textarea class="f" id="aiQ" rows="1" maxlength="1500" placeholder="장비, 장애, 설정에 대해 물어보세요" aria-label="질문"></textarea><button class="btn pri" id="aiGo">보내기</button></form>`;
+ <form class="ai-f" id="aiF"><textarea class="f" id="aiQ" rows="1" maxlength="20000" placeholder="물어보거나 장비 출력을 붙여 넣으세요" aria-label="질문"></textarea><button class="btn pri" id="aiGo">보내기</button></form>`;
  document.body.append(p);aiRzInit(p);
  $('#aiX').onclick=()=>aiToggle(false);$('#aiNew').onclick=()=>{AI.last='';aiNew()};$('#aiHi').onclick=aiHist;
  $('#aiTs').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.tp)aiPick(b.dataset.tp);else if(b?.dataset.tx)aiClose(b.dataset.tx)});
@@ -141,7 +142,7 @@ async function aiToggle(on){aiInit();AI.open=on==null?!AI.open:on;const p=$('#ai
 function aiIdeas(){const L=[],al=(S.alarms||[]).filter(a=>!a.cleared&&a.sev==='crit'&&!a.cause)[0];
  if(al)L.push(`${al.name||al.node} 장애 원인으로 뭘 먼저 확인해야 해?`);
  L.push('지금 어떤 장애가 있고 뭐부터 해야 해?');const n=(MT()?.nodes||[]).find(x=>isM(x)&&/core|코어/i.test(x.name));if(n)L.push(`${n.name}이 죽으면 어디까지 끊겨?`);
- L.push('이 화면에 나온 내용 설명해 줘','장비 설정 백업은 어디서 해?','OSPF 이웃이 EXSTART에서 멈췄어');return L.slice(0,5)}
+ L.push('3층만 인터넷이 안 돼','VLAN 10,20 만들고 24번 포트를 트렁크로 설정해 줘','이 화면에 나온 내용 설명해 줘','장비 설정 백업은 어디서 해?');return L.slice(0,6)}
 async function aiOpenAsk(q){if(!AI.open)await aiToggle(true);if(aiOff())return;if(AI.busy)await aiNew();aiAsk(q)}
 function aiOff(){if(S.mode!=='live')return'사내 AI 는 서버에 로그인했을 때 쓸 수 있습니다. 데모 모드에서는 모델을 연결하지 않습니다.';
  if(!AI.st)return'서버에 연결할 수 없습니다. 잠시 뒤 다시 열어 주세요.';
@@ -152,38 +153,44 @@ function aiDraw(){const b=$('#aiB');if(!b)return;const off=aiOff(),st=AI.st||{};
  $('#aiQ').disabled=!!off;$('#aiGo').disabled=!!off;$('#aiGo').textContent=AI.busy?'멈추기':'보내기';$('#aiGo').classList.toggle('pri',!AI.busy);
  if(off){b.innerHTML=`<div class="ai-0"><p>${esc(off)}</p>${S.mode==='live'&&can('settings')?'<button class="btn pri" type="button" data-aiset>사내 AI 설정 열기</button>':''}</div>`;return}
  if(AI.vh){b.innerHTML=aiHistH();b.scrollTop=0;return}
- if(!AI.msgs.length){b.innerHTML=`<div class="ai-0"><p>지금 화면과 장비 상태, 장애 기록, 문서를 읽고 답합니다. 기능을 물으면 눌러야 할 버튼을 화면에 표시해 줍니다. 설정을 바꾸지는 않습니다.</p><div class="ai-i">${aiIdeas().map(x=>`<button type="button" data-idea="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;return}
- b.innerHTML=AI.msgs.map((m,i)=>m.role==='user'?`<div class="ai-u">${esc(m.content)}</div>`:`<article class="ai-a" data-m="${i}">${aiMsg(m)}</article>`).join('');b.scrollTop=b.scrollHeight}
+ if(!AI.msgs.length){b.innerHTML=`<div class="ai-0"><p>지금 화면과 장비 상태, 장애 기록, 문서를 읽고 답합니다. 기능을 물으면 눌러야 할 버튼을 화면에 표시해 줍니다. <b>show 명령의 출력을 그대로 붙여 넣으면</b> 이상한 곳을 찾아 드립니다. 설정을 바꾸지는 않습니다.</p><div class="ai-i">${aiIdeas().map(x=>`<button type="button" data-idea="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;return}
+ b.innerHTML=AI.msgs.map((m,i)=>m.role==='user'?aiUser(m.content):`<article class="ai-a" data-m="${i}">${aiMsg(m)}</article>`).join('');b.scrollTop=b.scrollHeight}
 const aiUrl=(u,q)=>/^https:\/\//.test(u||'')?u:q?'https://www.google.com/search?q='+encodeURIComponent(q):'';
 function aiRef(r){if(!r?.t)return'';const u=aiUrl(r.u,r.q);return`<p class="ai-src">근거 문서: ${esc(r.t)}${u?` <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${/^https/.test(r.u||'')?'공식 페이지':'제목으로 찾기'}</a>`:''}</p>`}
 function aiMore(L){return L?.length?`<details class="ai-more"><summary>공식 문서에서 볼 곳 ${L.length}</summary><ul>${L.map(x=>{const u=aiUrl(x.url,x.find);return`<li><b>${esc(x.title)}</b> ${+x.page}쪽<br><small>${esc(x.words)}</small>${u?` <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${x.url?'공식 페이지':'제목으로 찾기'}</a>`:''}</li>`}).join('')}</ul><p>쪽 번호는 2026년 12월에 받은 PDF 기준이라 새 판에서는 조금 다를 수 있습니다.</p></details>`:''}
+function aiUser(s){const n=s.split('\n').length;if(n<8&&s.length<700)return`<div class="ai-u">${esc(s)}</div>`;      // 붙여 넣은 긴 출력은 접어서
+ return`<details class="ai-u ai-pst"><summary>붙여 넣은 내용 ${n}줄 <small>${esc((s.split('\n').find(x=>x.trim())||'').trim().slice(0,60))}</small></summary><pre>${esc(s)}</pre></details>`}
+function aiOpts(d){const b=o=>`<button type="button" data-idea="${esc(o.q)}">${esc(o.t)}</button>`,L=d?.opts||[];if(!L.length)return'';
+ if(d.rule!=='diag'&&!d.ask)return`<div class="ai-op"><h5>${d.rule==='draft'?'다른 장비로':d.rule==='help'?'눌러서 해 보기':L.length>1?'이어서 볼 것':'같은 주제 모두 보기'}</h5>${L.map(b).join('')}</div>`;
+ const a=L.filter(o=>!o.c),c=L.filter(o=>o.c);return`${a.length?`<div class="ai-op${d.ask?' ask':''}">${d.ask?'':'<h5>다른 장비의 명령으로 보기</h5>'}${a.map(b).join('')}</div>`:''}${c.length?`<div class="ai-op sub">${c.map(b).join('')}</div>`:''}`}
 function aiMsg(m){const ns=new Set((m.src||[]).map(s=>s.n)),used=new Set(m.done?.used||[]),d=m.done;
  const dc=d?.direct,srcs=dc?(m.src||[]).filter(s=>d.choose||s.n!==1):(m.src||[]).filter(s=>!d||!used.size||used.has(s.n)||s.kind==='live'||s.kind==='screen'),rest=(m.src||[]).filter(s=>!srcs.includes(s));
  const pre=!d&&!m.err&&!m.content&&(m.src||[]).find(s=>s.kind==='lib');
  const one=s=>`<details class="ai-s" data-n="${s.n}"${s===pre?' open':''}><summary><i>${s.n}</i><span>${esc(s.title)}</span><small>${s.fid?`${+s.page}쪽`:esc(s.label)}</small></summary>${s.md?`<div class="ai-md">${aiMd(s.md)}</div>`:`<pre>${esc(s.text)}</pre>`}${aiRef(s.ref)}${s.fid?`<a class="btn sm" target="_blank" rel="noopener" href="api/assist/lib/${+s.fid}/file${s.pdf?'#page='+(+s.page||1):''}">원문 열기</a>`:s.node&&s.kind==='live'?`<button class="btn sm" type="button" data-aidev="${esc(s.node)}">장비 열기</button>`:s.view?`<button class="btn sm" type="button" data-aigo="${esc(s.view)}">화면 열기</button>`:''}</details>`;
- return`${m.how?.sure?aiHow(m):''}${m.content?aiMd(m.content,ns):''}${m.state?`<p class="ai-w"><span class="ai-dot"></span>${esc(m.state)}</p>`:''}${m.err?`<p class="ai-e">${esc(m.err)}</p>`:''}
+ return`${m.fix?.length?`<p class="ai-fx">오타로 보고 이렇게 읽었습니다: ${m.fix.map(x=>`${esc(x[0])} → <b>${esc(x[1])}</b>`).join(', ')} <button type="button" data-airaw title="고치지 않고 쓴 그대로 다시 찾습니다">쓴 그대로 찾기</button></p>`:''}${m.how?.sure?aiHow(m):''}${m.content?aiMd(m.content,ns):''}${m.state?`<p class="ai-w"><span class="ai-dot"></span>${esc(m.state)}</p>`:''}${m.err?`<p class="ai-e">${esc(m.err)}</p>`:''}
  ${dc&&!d.choose?aiRef(m.src?.[0]?.ref):''}${dc&&d.choose?'<p>딱 맞는 카드를 고르지 못했습니다. 아래에서 가까운 것을 눌러 보세요. 장비 이름이나 증상을 더 적으면 정확해집니다.</p>':''}${d?.note&&!['pick','nomodel'].includes(d.note)?`<p class="ai-n">${esc(d.note)}. 저장된 지식 카드로 대신 답했습니다.</p>`:''}
  ${d?.cut?`<p class="ai-n">답이 길어 중간에 잘렸습니다. ${d.long?'질문을 나눠서 물어보세요.':'더 자세히를 누르면 길게 답합니다.'}</p>`:''}
  ${d&&!d.guide&&!dc&&!used.size?`<p class="ai-n">${(m.src||[]).length?'답에 자료 번호가 없습니다. 모델의 일반 지식일 수 있으니 아래 자료와 비교하세요.':'맞는 자료가 없어 모델의 일반 지식으로 답했습니다. 확인하고 쓰세요.'}</p>`:''}
  ${d?.ips?.length?`<p class="ai-n">자료에 없는 IP 가 있습니다: <b class="mono">${d.ips.map(esc).join(', ')}</b>. 실제 값인지 확인하세요.</p>`:''}
- ${d?.opts?.length?`<div class="ai-op"><h5>${d.opts.length>1?'이어서 볼 것':'같은 주제 모두 보기'}</h5>${d.opts.map(o=>`<button type="button" data-idea="${esc(o.q)}">${esc(o.t)}</button>`).join('')}</div>`:''}
+ ${d?aiOpts(d):''}
  ${srcs.length?`<div class="ai-ss"><h5>${dc?d.choose?'가까운 카드':'함께 볼 카드':d&&used.size?'답에 쓴 자료':pre?'답을 쓰는 동안 먼저 보세요':'찾은 자료'}</h5>${srcs.map(one).join('')}</div>`:''}${rest.length&&!dc?`<details class="ai-more"><summary>쓰지 않은 자료 ${rest.length}개</summary>${rest.map(one).join('')}</details>`:''}${(d&&!d.guide)||m.err?aiMore(m.more):''}
- ${m.how&&!m.how.sure&&(d||m.err)?aiHow(m):''}${d?.guide?'<footer><button class="btn sm" type="button" data-ainog>AI 에게 다시 묻기</button><span class="mute">찾던 기능이 아니면 누르세요</span></footer>':dc?`<footer>${d.choose?'':'<button class="btn sm" type="button" data-aic>복사</button>'}${AI.st?.model?'<button class="btn sm" type="button" data-ail title="이 카드들을 읽고 모델이 질문에 맞춰 설명합니다. 사실은 카드가 더 정확합니다">AI 에게 풀어 달라고 하기</button>':''}${m.fb?`<span class="mute">${m.fb==='good'?'도움됨으로 남겼습니다':'틀림으로 남겼습니다'}</span>`:'<button class="btn sm" type="button" data-fb="good">도움됨</button><button class="btn sm" type="button" data-fb="bad">틀림</button>'}</footer>`:d?`<footer><button class="btn sm" type="button" data-aic>복사</button>${d.long?'':'<button class="btn sm" type="button" data-ail title="명령과 확인 방법까지 길게 답합니다. 시간이 더 걸립니다">더 자세히</button>'}${m.fb?`<span class="mute">${m.fb==='good'?'도움됨으로 남겼습니다':'틀림으로 남겼습니다'}</span>`:'<button class="btn sm" type="button" data-fb="good">도움됨</button><button class="btn sm" type="button" data-fb="bad">틀림</button>'}<span class="sp"></span><small class="mute" title="첫 글자까지 ${d.stat.first}초, 초당 ${d.stat.tps}토큰">${can('settings')&&d.stat.write?`준비 ${Math.round(d.stat.load||0)} · 읽기 ${Math.round(d.stat.read||0)} · 쓰기 ${Math.round(d.stat.write)}초`:Math.round(d.stat.sec)+'초'}</small></footer>`:''}`}
+ ${m.how&&!m.how.sure&&(d||m.err)?aiHow(m):''}${d?.guide?'<footer><button class="btn sm" type="button" data-ainog>AI 에게 다시 묻기</button><span class="mute">찾던 기능이 아니면 누르세요</span></footer>':d?.ask||d?.rule==='help'?'':dc?`<footer>${d.choose?'':'<button class="btn sm" type="button" data-aic>복사</button>'}${AI.st?.model&&!['calc','draft','diag','help'].includes(d.rule)?'<button class="btn sm" type="button" data-ail title="이 카드들을 읽고 모델이 질문에 맞춰 설명합니다. 사실은 카드가 더 정확합니다">AI 에게 풀어 달라고 하기</button>':''}${m.fb?`<span class="mute">${m.fb==='good'?'도움됨으로 남겼습니다':'틀림으로 남겼습니다'}</span>`:'<button class="btn sm" type="button" data-fb="good">도움됨</button><button class="btn sm" type="button" data-fb="bad">틀림</button>'}</footer>`:d?`<footer><button class="btn sm" type="button" data-aic>복사</button>${d.long?'':'<button class="btn sm" type="button" data-ail title="명령과 확인 방법까지 길게 답합니다. 시간이 더 걸립니다">더 자세히</button>'}${m.fb?`<span class="mute">${m.fb==='good'?'도움됨으로 남겼습니다':'틀림으로 남겼습니다'}</span>`:'<button class="btn sm" type="button" data-fb="good">도움됨</button><button class="btn sm" type="button" data-fb="bad">틀림</button>'}<span class="sp"></span><small class="mute" title="첫 글자까지 ${d.stat.first}초, 초당 ${d.stat.tps}토큰">${can('settings')&&d.stat.write?`준비 ${Math.round(d.stat.load||0)} · 읽기 ${Math.round(d.stat.read||0)} · 쓰기 ${Math.round(d.stat.write)}초`:Math.round(d.stat.sec)+'초'}</small></footer>`:''}`}
 let aiRaf=0;function aiLive(m){if(aiRaf)return;aiRaf=requestAnimationFrame(()=>{aiRaf=0;const i=AI.msgs.indexOf(m),el=document.querySelector(`#aiB [data-m="${i}"]`),b=$('#aiB');if(!el)return;
  const stick=b.scrollHeight-b.scrollTop-b.clientHeight<90,open=[...el.querySelectorAll('.ai-s[open]')].map(x=>x.dataset.n);el.innerHTML=aiMsg(m);open.forEach(n=>{const x=el.querySelector(`.ai-s[data-n="${n}"]`);if(x)x.open=true});if(stick)b.scrollTop=b.scrollHeight})}
-async function aiAsk(q,noguide,long){const T=aiTab();q=(q||'').trim();if(!q||T.busy||aiOff())return;AI.vh=false;
- const hist=T.msgs.filter(m=>m.content&&!m.err).slice(-6).map(m=>({role:m.role,content:m.content}));
+async function aiAsk(q,noguide,long,diag,raw){const T=aiTab();q=(q||'').replace(/^\s*\n|\s+$/g,'');if(q.length<200)q=q.trim();if(!q||T.busy||aiOff())return;AI.vh=false;
+ const hist=T.msgs.filter(m=>m.content&&!m.err).slice(-6).map(m=>({role:m.role,content:m.content.slice(0,4000)}));diag=diag??(T.msgs[T.msgs.length-1]?.done?.diag||'');      // 되묻는 중이면 어디까지 물었는지 함께 보냄
+
  const screen=aiScreen(),m={role:'assistant',content:'',src:[],state:'자료 찾는 중',dev:aiSel()};T.msgs.push({role:'user',content:long?q+' (더 자세히)':q},m);if(!T.title)T.title=q.replace(/\s+/g,' ').slice(0,40);T.busy=true;const ctl=T.ctl=new AbortController();const t=$('#aiQ');t.value='';t.style.height='auto';aiDraw();aiSave(T);
  const prev=AI.chain;let rel;AI.chain=new Promise(r=>rel=r);      // 한 사람이 한 번에 하나씩만 물을 수 있어, 다른 탭의 답이 끝나면 이어서 시작
  try{if(AI.tabs.some(x=>x!==T&&x.busy)){m.state='다른 탭의 답이 끝나면 시작합니다';aiLive(m)}
   await Promise.race([prev,new Promise((_,j)=>ctl.signal.addEventListener('abort',()=>j(new DOMException('','AbortError'))))]);m.state='자료 찾는 중';aiLive(m);
-  const r=await fetch('api/assist/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,tid:S.ctx==='sim'?'':S.cur||'',hist,screen,noguide:!!noguide,long:!!long}),signal:ctl.signal});
+  const r=await fetch('api/assist/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,tid:S.ctx==='sim'?'':S.cur||'',hist,screen,diag,raw:!!raw,noguide:!!noguide,long:!!long}),signal:ctl.signal});
   if(r.status===401){showLogin();throw new Error('로그인이 필요합니다')}
   if(!r.ok){let d=r.status;try{d=(await r.json()).detail}catch(e){}throw new Error(d)}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
   for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
    while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i);buf=buf.slice(i+1);if(!ln.trim())continue;const e=JSON.parse(ln);
-    if(e.type==='how'){m.how=e;m.state=''}else if(e.type==='src'){m.src=e.src;m.more=e.more||[];m.state='자료 읽는 중'}else if(e.type==='wait')m.state=e.ahead?`차례 기다리는 중 · 앞에 ${e.ahead}명`:'곧 시작합니다';else if(e.type==='pick')m.state='알맞은 카드를 고르는 중';else if(e.type==='start')m.state='답을 쓰는 중';
+    if(e.type==='how'){m.how=e;m.state=''}else if(e.type==='fix')m.fix=e.items;else if(e.type==='src'){m.src=e.src;m.more=e.more||[];m.state='자료 읽는 중'}else if(e.type==='wait')m.state=e.ahead?`차례 기다리는 중 · 앞에 ${e.ahead}명`:'곧 시작합니다';else if(e.type==='pick')m.state='알맞은 카드를 고르는 중';else if(e.type==='start')m.state='답을 쓰는 중';
     else if(e.type==='tok'){m.content+=e.t;m.state=''}else if(e.type==='done')m.done=e;else if(e.type==='err')m.err=e.msg;aiLive(m)}}
   if(!m.done&&!m.err)m.err='답이 끝나기 전에 연결이 끊겼습니다'}
  catch(e){m.err=e.name==='AbortError'?'멈췄습니다':e.message}
@@ -193,11 +200,12 @@ async function aiCopy(t){try{await navigator.clipboard.writeText(t);toast('ok','
 async function aiClick(e){const c=e.target.closest('.ai-cmd');if(c)return aiCopy(c.textContent);const t=e.target.closest('button');if(!t)return;
  if('aiset'in t.dataset){aiToggle(false);AG.tab='asst';lsSet('fabricops.agTab','asst');if(location.hash==='#agent')renderAgent();else go('agent');return}
  if(t.dataset.ho)return aiHOpen(t.dataset.ho);if(t.dataset.hx)return aiHDel(t.dataset.hx);
- if(t.dataset.idea)return aiAsk(t.dataset.idea);if(t.dataset.aigo){if(innerWidth<1100)aiToggle(false);return go(t.dataset.aigo)}
+ if(t.dataset.idea){const o=AI.msgs[+t.closest('[data-m]')?.dataset.m];return aiAsk(t.dataset.idea,false,false,o?.done?.diag)}if('aipre'in t.dataset)return aiCopy(t.parentElement.querySelector('pre').textContent);if(t.dataset.aigo){if(innerWidth<1100)aiToggle(false);return go(t.dataset.aigo)}
  if(t.dataset.aidev){if(innerWidth<1100)aiToggle(false);if(mnode(t.dataset.aidev))openDrawer(t.dataset.aidev);return}
  const a=t.closest('[data-m]'),m=a&&AI.msgs[+a.dataset.m];if(!m)return;
  if(t.dataset.how!=null)return aiGuide(m.how.items[+t.dataset.how],m.dev);
  if('ainog'in t.dataset){const q=AI.msgs[AI.msgs.indexOf(m)-1]?.content;AI.msgs=AI.msgs.slice(0,-2);return aiAsk(q,true)}
+ if('airaw'in t.dataset){const q=AI.msgs[AI.msgs.indexOf(m)-1]?.content;if(AI.busy)return;AI.msgs=AI.msgs.slice(0,-2);return aiAsk(q,false,false,'',true)}
  if('ail'in t.dataset){const q=AI.msgs[AI.msgs.indexOf(m)-1]?.content;return AI.busy?toast('warn','사내 AI','앞 질문에 답하는 중입니다'):aiAsk(q,true,true)}
  if(t.dataset.sec){const h=[...t.closest('.ai-toc').parentElement.children].filter(x=>x.classList.contains('ai-sec'))[+t.dataset.sec];if(h){h.scrollIntoView({block:'start',behavior:'smooth'});h.focus({preventScroll:true})}return}
  if(t.dataset.ref){const s=a.querySelector(`.ai-s[data-n="${+t.dataset.ref}"]`);if(s){const o=s.closest('.ai-more');if(o)o.open=true;s.open=true;s.scrollIntoView({block:'nearest'})}return}

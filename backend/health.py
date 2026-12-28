@@ -603,6 +603,8 @@ def ifs_of(f: str, t: str) -> dict[str, dict]:
         b = t[m.end():ms[i + 1].start() if i + 1 < len(ms) else len(t)]
         s, w = m["s"].lower(), m["w"] or ""
         d = re.search(r"^\s*Description\s*:\s*(\S.*)$", b, re.M)
+        if f in ("vrp", "comware") and re.search(r"^\s*Line protocol (?:current )?state\s*:\s*DOWN", b[:400], re.M):
+            w += " line protocol is down"
         adm = "administratively" in (s + w).lower() or w == "Disabled" or bool(re.search(r"^\s*admin state is down", b, re.M | re.I))
         x = {"up": s == "up" and "protocol is down" not in w.lower(), "adm": adm, "dis": bool(re.search(r"err-?disabled|error ?disabled", w, re.I)), "desc": d[1].strip()[:80] if d else "",
              "half": bool(re.search(r"half-?duplex|Duplex:\s*HALF", b, re.I)) and s == "up"}
