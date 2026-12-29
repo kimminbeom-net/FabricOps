@@ -1,0 +1,11 @@
+# 이어 묻는 대화 3번째 묶음. 처음 한 번 잰 점수는 17 / 27. 쓰는 법은 talk_recipe.txt
+넥서스 bgp 설정 알려줘 => recipe:bgp/set@nxos >> 확인은 뭘로 해? => recipe:bgp/chk@nxos >> idle 에서 안 넘어가면? => scene:s-bgpdown@nxos >> 포티게이트 설정도 보여줘 => recipe:bgp/set@fortios
+포트 미러링 하고 싶어 => recipe:span >> 주니퍼 스위치야 => recipe:span@junos >> 끝나고 지우는 명령어 => recipe:span/undo@junos
+vxlan 이 뭐야 => - >> 그래서 설정은 어떻게 하는데 => recipe:vxlan/set >> 안되면 뭐부터 봐 => scene:s-vxlan
+아니 포티게이트 nat 설정 말고 정책 설정 => recipe:fwpolicy/set@fortios >> 팔로알토도 => recipe:fwpolicy/set@panos
+dhcp 서버 설정 => recipe:dhcp/set >> 아루바 cx 로 해줘 => recipe:dhcp/set@aoscx >> 릴레이는? => recipe:dhcprelay@aoscx
+hsrp 가 둘 다 active 야 => scene:s-hsrp >> 넥서스에서 보는 명령은? => scene:s-hsrp@nxos recipe:hsrp@nxos >> 설정도 다시 줘 => recipe:hsrp/set@nxos
+와이파이가 안 잡혀요 => scene:s-wifi any >> ssid 만드는 설정 => recipe:wlan
+stp 설정 => recipe:stp >> 아니 그거 말고 루프 났을 때 어떻게 해 => scene:s-loop
+ssh 설정 명령어 => recipe:ssh >> 내가 물어본 건 접속 제한이야 => recipe:vtyacl
+스위치 백업 명령어 => recipe:backup >> 화웨이 => recipe:backup@huawei >> 복구는? => recipe:backup@huawei

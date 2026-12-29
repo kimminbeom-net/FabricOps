@@ -241,7 +241,7 @@ try:
     _, ev, ans = G(ux, PST, diag="net|1,1||")
     check("좁히던 중에 출력을 붙여 넣으면 읽고 이어서 물음", one(ev, "done")["diag"] == "net|1,1||" and "이어서 여쭤보겠습니다" in ans, ans[-200:])
     _, ev, ans = G(ux, "OSPF 이웃이 EXSTART 에서 멈춰", diag="net|1||")
-    check("좁히던 중에도 다른 질문은 그대로 답함", not one(ev, "done").get("rule") and "MTU" in ans, ans[:150])
+    check("좁히던 중에도 다른 질문은 그대로 답함", one(ev, "done").get("rule") in (None, "scene") and "MTU" in ans, ans[:150])
     check("엉뚱한 표식을 보내도 정상 동작", all(G(ux, "3층만 인터넷이 안 돼", diag=x)[0] == 200 for x in ("../../etc|1||", "net|99||", "x" * 5000, {"a": 1}, ["net|1||"], None, 7)))
     _, ev, ans = G(ux, "이더체널 명렁어 알려줘")
     check("오타를 알려 주고 고친 말로 찾음", [x[1] for x in one(ev, "fix").get("items", [])] == ["이더채널", "명령어"] and "show etherchannel summary" in ans, (ev[:1], ans[:120]))

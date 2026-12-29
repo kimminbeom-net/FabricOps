@@ -1,0 +1,2404 @@
+= static | 정적 경로와 기본 경로 | 정적 경로, 스태틱 라우팅, static route, static routing, 스태틱 라우트, 기본 경로, 디폴트 라우트, default route, 디폴트 게이트웨이, 기본 게이트웨이, 게이트웨이, ip route | 갈 길을 손으로 적어 줌. 0.0.0.0/0 은 '모르는 곳은 전부 이쪽으로' | svi | s-noroute
+@ iosxe
+configure terminal
+ip routing
+! 기본 경로
+ip route 0.0.0.0 0.0.0.0 203.0.113.1 name ISP1
+! 특정 대역
+ip route 10.2.0.0 255.255.0.0 10.0.0.2 name BRANCH
+! 주 경로가 사라질 때만 쓰는 예비 경로(거리 값 200)
+ip route 0.0.0.0 0.0.0.0 198.51.100.1 200 name ISP2
+ end
+write memory
+? show ip route static :: S* 0.0.0.0/0 이 보임
+? show ip route 10.2.1.1 :: 실제로 어느 경로를 타는지
+~ no ip route 10.2.0.0 255.255.0.0 10.0.0.2
+* 다음 장비 IP 까지 가는 길이 없으면 적어 두어도 라우팅 표에 안 올라옵니다.
+* 돌아오는 길도 있어야 합니다. 상대 장비에도 우리 대역으로 가는 경로를 넣으세요.
+* 이더넷에서 나가는 포트만 적으면 ARP 가 끝없이 늘어납니다. 다음 장비 IP 를 적으세요.
+@ nxos
+configure terminal
+ip route 0.0.0.0/0 203.0.113.1 name ISP1
+ip route 10.2.0.0/16 10.0.0.2
+! VRF 안에서는 그 VRF 로 들어가서 침
+vrf context management
+  ip route 0.0.0.0/0 10.1.99.1
+end
+copy running-config startup-config
+? show ip route static :: 경로와 next-hop
+? show ip route vrf management :: 관리 포트의 기본 경로
+~ no ip route 10.2.0.0/16 10.0.0.2
+@ iosxr
+configure
+router static
+ address-family ipv4 unicast
+  0.0.0.0/0 203.0.113.1
+  10.2.0.0/16 10.0.0.2
+commit
+? show route static :: S 로 보임
+~ router static
+~  address-family ipv4 unicast
+~   no 10.2.0.0/16 10.0.0.2
+~ commit
+@ junos
+configure
+set routing-options static route 0.0.0.0/0 next-hop 203.0.113.1
+set routing-options static route 10.2.0.0/16 next-hop 10.0.0.2
+set routing-options static route 0.0.0.0/0 qualified-next-hop 198.51.100.1 preference 200
+commit
+? show route protocol static :: 앞에 * 가 붙은 경로가 지금 쓰는 것
+~ delete routing-options static route 10.2.0.0/16
+~ commit
+@ eos
+configure
+ip routing
+ip route 0.0.0.0/0 203.0.113.1
+ip route 10.2.0.0/16 10.0.0.2
+end
+write memory
+? show ip route static :: S 로 보임
+~ no ip route 10.2.0.0/16 10.0.0.2
+@ aoscx
+configure terminal
+ip route 0.0.0.0/0 203.0.113.1
+ip route 10.2.0.0/16 10.0.0.2
+end
+write memory
+? show ip route static :: 경로가 보임
+~ no ip route 10.2.0.0/16 10.0.0.2
+@ aoss
+configure terminal
+ip routing
+ip route 0.0.0.0 0.0.0.0 10.1.99.1
+ip route 10.2.0.0 255.255.0.0 10.0.0.2
+write memory
+? show ip route static :: 경로가 보임
+~ no ip route 10.2.0.0 255.255.0.0 10.0.0.2
+* ip routing 을 켜면 ip default-gateway 는 쓰이지 않습니다.
+@ huawei
+system-view
+ip route-static 0.0.0.0 0.0.0.0 203.0.113.1 description ISP1
+ip route-static 10.2.0.0 255.255.0.0 10.0.0.2
+ip route-static 0.0.0.0 0.0.0.0 198.51.100.1 preference 200
+return
+save
+? display ip routing-table protocol static :: Active 인 경로
+~ undo ip route-static 10.2.0.0 255.255.0.0 10.0.0.2
+@ h3c
+system-view
+ip route-static 0.0.0.0 0 203.0.113.1
+ip route-static 10.2.0.0 16 10.0.0.2
+save
+? display ip routing-table protocol static :: Active 인 경로
+~ undo ip route-static 10.2.0.0 16 10.0.0.2
+@ exos
+configure iproute add default 203.0.113.1
+configure iproute add 10.2.0.0 255.255.0.0 10.0.0.2
+save configuration
+? show iproute origin static :: 경로가 보임
+~ configure iproute delete 10.2.0.0 255.255.0.0 10.0.0.2
+@ fortios
+config router static
+    edit 1
+        set gateway 203.0.113.1
+        set device "wan1"
+        set distance 10
+    next
+    edit 2
+        set dst 10.2.0.0 255.255.0.0
+        set gateway 10.0.0.2
+        set device "internal"
+    next
+end
+? get router info routing-table all :: S* 0.0.0.0/0 과 다른 경로
+? get router info routing-table database :: 표에 못 올라간 경로까지 보임
+~ config router static
+~     delete 2
+~ end
+* 거리(distance)가 같으면 priority 가 낮은 쪽을 씁니다. 회선 두 개를 모두 표에 두려면 distance 를 같게 하고 priority 로 순서를 줍니다.
+@ panos
+configure
+set network virtual-router default routing-table ip static-route DEFAULT destination 0.0.0.0/0 interface ethernet1/1 nexthop ip-address 203.0.113.1
+set network virtual-router default routing-table ip static-route BRANCH destination 10.2.0.0/16 interface ethernet1/2 nexthop ip-address 10.0.0.2
+commit
+? show routing route type static :: 플래그 A S 면 쓰는 중
+? test routing fib-lookup virtual-router default ip 10.2.1.1 :: 실제로 나가는 포트
+~ delete network virtual-router default routing-table ip static-route BRANCH
+~ commit
+@ asa
+configure terminal
+route outside 0.0.0.0 0.0.0.0 203.0.113.1 1
+route inside 10.2.0.0 255.255.0.0 10.0.0.2 1
+end
+write memory
+? show route :: S* 0.0.0.0 과 S 10.2.0.0
+~ no route inside 10.2.0.0 255.255.0.0 10.0.0.2 1
+@ srx
+configure
+set routing-options static route 0.0.0.0/0 next-hop 203.0.113.1
+set routing-options static route 10.2.0.0/16 next-hop 10.0.0.2
+commit
+? show route protocol static :: 앞에 * 가 붙음
+~ delete routing-options static route 10.2.0.0/16
+~ commit
+@ mikrotik
+/ip route add dst-address=0.0.0.0/0 gateway=203.0.113.1 distance=1 comment=ISP1
+/ip route add dst-address=10.2.0.0/16 gateway=10.0.0.2
+? /ip route print :: A(active) 표시
+~ /ip route remove [find dst-address=10.2.0.0/16]
+@ linux
+ip route add 10.2.0.0/16 via 10.1.30.1 dev ens192
+! 재부팅해도 남게(NetworkManager)
+nmcli con mod ens192 +ipv4.routes "10.2.0.0/16 10.1.30.1"
+nmcli con up ens192
+? ip route get 10.2.1.1 :: 실제로 나가는 포트와 게이트웨이
+~ nmcli con mod ens192 -ipv4.routes "10.2.0.0/16 10.1.30.1"
+~ nmcli con up ens192
+@ windows
+route -p add 10.2.0.0 mask 255.255.0.0 10.1.30.1
+? route print -4 :: 영구 경로(Persistent Routes)에 보임
+? tracert -d 10.2.1.1 :: 첫 줄이 10.1.30.1
+~ route delete 10.2.0.0
+* -p 를 빼면 재부팅할 때 사라집니다. 관리자 권한 창에서 치세요.
+
+= ipsla | 회선 감시와 자동 절체(IP SLA, 추적) | ip sla, ipsla, 아이피 에스엘에이, 회선 감시, 트랙, track, 회선 이중화, 인터넷 회선 백업, 회선 절체, 회선 자동 전환, floating static, 플로팅 스태틱, 예비 경로, link-monitor, rpm probe | 바깥 주소로 계속 ping 을 보내 안 되면 예비 회선으로 넘김 | static | s-wandown
+@ iosxe
+configure terminal
+ip sla 1
+ icmp-echo 8.8.8.8 source-interface GigabitEthernet0/0/0
+ threshold 1000
+ timeout 2000
+ frequency 5
+ip sla schedule 1 life forever start-time now
+track 1 ip sla 1 reachability
+ delay down 10 up 30
+ exit
+! 감시 패킷은 늘 1번 회선으로 나가게
+ip route 8.8.8.8 255.255.255.255 203.0.113.1
+ip route 0.0.0.0 0.0.0.0 203.0.113.1 track 1
+ip route 0.0.0.0 0.0.0.0 198.51.100.1 200
+ end
+write memory
+? show ip sla statistics 1 :: Latest operation return code: OK
+? show track 1 :: Reachability is Up
+? show ip route 0.0.0.0 :: 지금 쓰는 게이트웨이
+~ no ip route 0.0.0.0 0.0.0.0 203.0.113.1 track 1
+~ no track 1
+~ no ip sla 1
+* 8.8.8.8 고정 경로를 빼먹으면 절체된 뒤 감시가 예비 회선으로 성공해 회선이 오락가락합니다.
+* NAT 를 쓰면 회선마다 NAT 규칙(route-map 으로 나가는 포트 구분)도 있어야 합니다. 절체 뒤 clear ip nat translation * 가 필요할 수 있습니다.
+@ nxos
+configure terminal
+feature sla sender
+ip sla 1
+  icmp-echo 8.8.8.8 source-interface Ethernet1/1
+    timeout 2000
+    frequency 5
+ip sla schedule 1 life forever start-time now
+track 1 ip sla 1 reachability
+  delay down 10 up 30
+ip route 0.0.0.0/0 203.0.113.1 track 1
+ip route 0.0.0.0/0 198.51.100.1 200
+end
+? show track 1 :: Reachability is UP
+~ no ip route 0.0.0.0/0 203.0.113.1 track 1
+~ no track 1
+~ no ip sla 1
+@ junos
+configure
+set services rpm probe ISP1 test PING probe-type icmp-ping
+set services rpm probe ISP1 test PING target address 8.8.8.8
+set services rpm probe ISP1 test PING probe-count 3
+set services rpm probe ISP1 test PING probe-interval 2
+set services rpm probe ISP1 test PING test-interval 5
+set services rpm probe ISP1 test PING thresholds successive-loss 3
+set services rpm probe ISP1 test PING destination-interface ge-0/0/0.0
+set services ip-monitoring policy FAILOVER match rpm-probe ISP1
+set services ip-monitoring policy FAILOVER then preferred-route route 0.0.0.0/0 next-hop 198.51.100.1
+commit
+? show services rpm probe-results :: 응답 시간과 손실
+? show services ip-monitoring status :: 상태 PASS, FAIL 과 넣은 경로
+~ delete services ip-monitoring policy FAILOVER
+~ delete services rpm probe ISP1
+~ commit
+* ip-monitoring 은 SRX 와 일부 모델에서만 됩니다.
+@ srx
+configure
+set services rpm probe ISP1 test PING probe-type icmp-ping
+set services rpm probe ISP1 test PING target address 8.8.8.8
+set services rpm probe ISP1 test PING probe-count 3
+set services rpm probe ISP1 test PING probe-interval 2
+set services rpm probe ISP1 test PING test-interval 5
+set services rpm probe ISP1 test PING thresholds successive-loss 3
+set services rpm probe ISP1 test PING destination-interface ge-0/0/0.0
+set services ip-monitoring policy FAILOVER match rpm-probe ISP1
+set services ip-monitoring policy FAILOVER then preferred-route route 0.0.0.0/0 next-hop 198.51.100.1
+commit
+? show services ip-monitoring status :: PASS 면 주 회선, FAIL 이면 예비 회선
+~ delete services ip-monitoring policy FAILOVER
+~ commit
+@ asa
+configure terminal
+sla monitor 1
+ type echo protocol ipIcmpEcho 8.8.8.8 interface outside
+ num-packets 3
+ timeout 2000
+ frequency 10
+sla monitor schedule 1 life forever start-time now
+track 1 rtr 1 reachability
+route outside 0.0.0.0 0.0.0.0 203.0.113.1 1 track 1
+route backup 0.0.0.0 0.0.0.0 198.51.100.1 254
+end
+write memory
+? show track 1 :: Reachability is Up
+? show route | include 0.0.0.0 :: 지금 쓰는 회선
+~ no route outside 0.0.0.0 0.0.0.0 203.0.113.1 1 track 1
+~ no track 1
+~ no sla monitor 1
+* backup 인터페이스에도 NAT(PAT)와 ACL 이 있어야 절체 뒤 통신이 됩니다.
+@ fortios
+config system link-monitor
+    edit "ISP1"
+        set srcintf "wan1"
+        set server "8.8.8.8" "1.1.1.1"
+        set gateway-ip 203.0.113.1
+        set interval 500
+        set failtime 5
+        set recoverytime 5
+        set update-static-route enable
+    next
+end
+config router static
+    edit 1
+        set gateway 203.0.113.1
+        set device "wan1"
+        set distance 10
+    next
+    edit 2
+        set gateway 198.51.100.1
+        set device "wan2"
+        set distance 20
+    next
+end
+? diagnose sys link-monitor status :: Status: alive
+? get router info routing-table all :: 지금 쓰는 기본 경로
+~ config system link-monitor
+~     delete "ISP1"
+~ end
+* 정책도 wan2 쪽으로 하나 더 있어야 합니다. SD-WAN 을 쓰면 link-monitor 대신 SD-WAN 의 health-check 를 쓰세요.
+@ panos
+configure
+set network virtual-router default routing-table ip static-route ISP1 destination 0.0.0.0/0 interface ethernet1/1 nexthop ip-address 203.0.113.1 metric 10
+set network virtual-router default routing-table ip static-route ISP1 path-monitor enable yes
+set network virtual-router default routing-table ip static-route ISP1 path-monitor failure-condition any
+set network virtual-router default routing-table ip static-route ISP1 path-monitor monitor-destinations DNS enable yes source 203.0.113.2/24 destination 8.8.8.8 interval 3 count 5
+set network virtual-router default routing-table ip static-route ISP2 destination 0.0.0.0/0 interface ethernet1/2 nexthop ip-address 198.51.100.1 metric 100
+commit
+? show routing path-monitor :: Status Up
+~ delete network virtual-router default routing-table ip static-route ISP1 path-monitor
+~ commit
+@ huawei
+system-view
+nqa test-instance admin isp1
+ test-type icmp
+ destination-address ipv4 8.8.8.8
+ source-interface GigabitEthernet0/0/0
+ frequency 10
+ probe-count 2
+ start now
+ quit
+ip route-static 0.0.0.0 0.0.0.0 203.0.113.1 track nqa admin isp1
+ip route-static 0.0.0.0 0.0.0.0 198.51.100.1 preference 200
+? display nqa results test-instance admin isp1 :: Completion: success
+? display ip routing-table 0.0.0.0 :: 지금 쓰는 길
+~ undo ip route-static 0.0.0.0 0.0.0.0 203.0.113.1
+@ mikrotik
+/ip route add dst-address=8.8.8.8/32 gateway=203.0.113.1 scope=10
+/ip route add dst-address=0.0.0.0/0 gateway=8.8.8.8 target-scope=11 check-gateway=ping distance=1
+/ip route add dst-address=0.0.0.0/0 gateway=198.51.100.1 distance=2
+? /ip route print :: distance=1 이 A 면 주 회선
+~ /ip route remove [find gateway=8.8.8.8]
+
+= ospf | OSPF | ospf, 오스피에프, 오에스피에프, ospf 이웃, ospf neighbor, ospfv2, ospf area 0 | 라우터끼리 연결 상태를 나눠 가장 싼 길을 스스로 계산 | svi | s-ospfdown
+@ iosxe
+configure terminal
+interface Loopback0
+ ip address 10.255.0.1 255.255.255.255
+router ospf 1
+ router-id 10.255.0.1
+ auto-cost reference-bandwidth 100000
+ passive-interface default
+ no passive-interface GigabitEthernet0/0/1
+ exit
+! 포트마다 직접 켜는 방식(권장)
+interface GigabitEthernet0/0/1
+ ip address 10.0.0.1 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+interface Vlan10
+ ip ospf 1 area 0
+interface Loopback0
+ ip ospf 1 area 0
+ end
+write memory
+? show ip ospf neighbor :: State 가 FULL
+? show ip ospf interface brief :: 포트마다 area, cost, 이웃 수
+? show ip route ospf :: O 로 배운 경로
+~ interface GigabitEthernet0/0/1
+~  no ip ospf 1 area 0
+~  exit
+~ no router ospf 1
+* 양쪽이 같아야 하는 것: 대역과 마스크, area, hello/dead 시간, network 종류, MTU, 인증, area 종류.
+* reference-bandwidth 는 모든 장비가 같은 값이어야 합니다.
+* network 문으로도 됩니다: router ospf 1 아래 network 10.0.0.0 0.0.0.3 area 0 (와일드카드 마스크).
+@ nxos
+configure terminal
+feature ospf
+interface loopback0
+  ip address 10.255.0.1/32
+  ip router ospf 1 area 0.0.0.0
+router ospf 1
+  router-id 10.255.0.1
+  auto-cost reference-bandwidth 100 Gbps
+  passive-interface default
+interface Ethernet1/1
+  no switchport
+  ip address 10.0.0.1/30
+  ip ospf network point-to-point
+  no ip ospf passive-interface
+  ip router ospf 1 area 0.0.0.0
+  no shutdown
+end
+copy running-config startup-config
+? show ip ospf neighbors :: State 가 FULL
+? show ip ospf interface brief :: 포트와 cost
+~ no router ospf 1
+* Nexus 의 기준 대역폭은 처음부터 40G 라 IOS 와 cost 가 다르게 나옵니다. 값을 맞추세요.
+@ iosxr
+configure
+router ospf 1
+ router-id 10.255.0.1
+ auto-cost reference-bandwidth 100000
+ area 0
+  interface Loopback0
+   passive enable
+  interface TenGigE0/0/0/0
+   network point-to-point
+commit
+? show ospf neighbor :: FULL
+? show route ospf :: O 경로
+~ no router ospf 1
+~ commit
+@ junos
+configure
+set routing-options router-id 10.255.0.1
+set interfaces lo0 unit 0 family inet address 10.255.0.1/32
+set interfaces ge-0/0/1 unit 0 family inet address 10.0.0.1/30
+set protocols ospf reference-bandwidth 100g
+set protocols ospf area 0.0.0.0 interface lo0.0 passive
+set protocols ospf area 0.0.0.0 interface ge-0/0/1.0 interface-type p2p
+set protocols ospf area 0.0.0.0 interface irb.10 passive
+commit
+? show ospf neighbor :: State 가 Full
+? show ospf interface :: 포트와 이웃 수
+? show route protocol ospf :: 배운 경로
+~ delete protocols ospf
+~ commit
+* SRX 는 존에서 host-inbound-traffic protocols ospf 를 열어야 이웃이 맺어집니다.
+@ eos
+configure
+ip routing
+interface Loopback0
+   ip address 10.255.0.1/32
+router ospf 1
+   router-id 10.255.0.1
+   auto-cost reference-bandwidth 100000
+   passive-interface default
+   no passive-interface Ethernet1
+interface Ethernet1
+   no switchport
+   ip address 10.0.0.1/30
+   ip ospf network point-to-point
+   ip ospf area 0.0.0.0
+interface Loopback0
+   ip ospf area 0.0.0.0
+end
+write memory
+? show ip ospf neighbor :: FULL
+~ no router ospf 1
+@ aoscx
+configure terminal
+router ospf 1
+    router-id 10.255.0.1
+    passive-interface default
+    area 0.0.0.0
+interface loopback 0
+    ip address 10.255.0.1/32
+    ip ospf 1 area 0.0.0.0
+interface 1/1/1
+    no shutdown
+    routing
+    ip address 10.0.0.1/30
+    ip ospf 1 area 0.0.0.0
+    no ip ospf passive
+    ip ospf network point-to-point
+end
+write memory
+? show ip ospf neighbors :: FULL
+~ no router ospf 1
+@ aoss
+configure terminal
+ip routing
+ip router-id 10.255.0.1
+router ospf
+   area backbone
+   enable
+   exit
+vlan 10
+   ip ospf area backbone
+   exit
+write memory
+? show ip ospf neighbor :: FULL
+~ no router ospf
+@ huawei
+system-view
+interface LoopBack0
+ ip address 10.255.0.1 255.255.255.255
+ quit
+ospf 1 router-id 10.255.0.1
+ bandwidth-reference 100000
+ silent-interface all
+ undo silent-interface GigabitEthernet0/0/1
+ area 0.0.0.0
+  network 10.0.0.0 0.0.0.3
+  network 10.1.10.0 0.0.0.255
+  network 10.255.0.1 0.0.0.0
+  quit
+ quit
+interface GigabitEthernet0/0/1
+ ip address 10.0.0.1 255.255.255.252
+ ospf network-type p2p
+ quit
+return
+save
+? display ospf peer brief :: State 가 Full
+? display ip routing-table protocol ospf :: 배운 경로
+~ undo ospf 1
+@ h3c
+system-view
+ospf 1 router-id 10.255.0.1
+ bandwidth-reference 100000
+ area 0.0.0.0
+  network 10.0.0.0 0.0.0.3
+  network 10.255.0.1 0.0.0.0
+  quit
+ quit
+save
+? display ospf peer :: State 가 Full
+~ undo ospf 1
+@ exos
+configure ospf routerid 10.255.0.1
+configure ospf add vlan UPLINK area 0.0.0.0 link-type point-to-point
+configure ospf add vlan SALES area 0.0.0.0 passive
+enable ospf
+save configuration
+? show ospf neighbor :: FULL
+~ disable ospf
+@ fortios
+config router ospf
+    set router-id 10.255.0.1
+    config area
+        edit 0.0.0.0
+        next
+    end
+    config network
+        edit 1
+            set prefix 10.0.0.0 255.255.255.252
+            set area 0.0.0.0
+        next
+    end
+    config ospf-interface
+        edit "TO-CORE"
+            set interface "port1"
+            set network-type point-to-point
+        next
+    end
+    set passive-interface "internal"
+end
+? get router info ospf neighbor :: Full
+? get router info routing-table ospf :: O 경로
+~ config router ospf
+~     config network
+~         delete 1
+~     end
+~ end
+@ panos
+configure
+set network virtual-router default protocol ospf enable yes
+set network virtual-router default protocol ospf router-id 10.255.0.1
+set network virtual-router default protocol ospf area 0.0.0.0 type normal
+set network virtual-router default protocol ospf area 0.0.0.0 interface ethernet1/1 enable yes
+set network virtual-router default protocol ospf area 0.0.0.0 interface ethernet1/1 link-type p2p
+set network virtual-router default protocol ospf area 0.0.0.0 interface ethernet1/2 enable yes passive yes
+commit
+? show routing protocol ospf neighbor :: Status Full
+~ set network virtual-router default protocol ospf enable no
+~ commit
+@ asa
+configure terminal
+router ospf 1
+ router-id 10.255.0.1
+ network 10.0.0.0 255.255.255.252 area 0
+ network 10.1.10.0 255.255.255.0 area 0
+end
+write memory
+? show ospf neighbor :: FULL
+~ no router ospf 1
+* ASA 의 network 문은 와일드카드가 아니라 서브넷 마스크를 씁니다.
+* VPN 터널 너머와 맺을 때만 인터페이스에 ospf network point-to-point non-broadcast 를, router ospf 에 neighbor 10.0.0.2 interface outside 를 넣습니다.
+@ srx
+configure
+set routing-options router-id 10.255.0.1
+set protocols ospf area 0.0.0.0 interface ge-0/0/1.0 interface-type p2p
+set protocols ospf area 0.0.0.0 interface lo0.0 passive
+set security zones security-zone TRUST interfaces ge-0/0/1.0 host-inbound-traffic protocols ospf
+commit
+? show ospf neighbor :: Full
+~ delete protocols ospf
+~ commit
+@ mikrotik
+/routing ospf instance add name=v2 version=2 router-id=10.255.0.1
+/routing ospf area add name=backbone area-id=0.0.0.0 instance=v2
+/routing ospf interface-template add area=backbone interfaces=ether1 type=ptp
+? /routing ospf neighbor print :: state="Full"
+~ /routing ospf interface-template remove [find interfaces=ether1]
+* RouterOS 7 기준입니다. 6 은 /routing ospf network add 로 합니다.
+@ linux
+vtysh
+configure terminal
+router ospf
+ ospf router-id 10.255.0.1
+ passive-interface default
+ no passive-interface eth1
+interface eth1
+ ip ospf network point-to-point
+ ip ospf area 0
+end
+write memory
+? show ip ospf neighbor :: Full
+~ no router ospf
+* FRR 기준입니다. /etc/frr/daemons 에서 ospfd=yes 로 바꾸고 systemctl restart frr 를 먼저 하세요. net.ipv4.ip_forward=1 도 필요합니다.
+
+= ospfarea | OSPF 영역(Stub, NSSA)과 요약 | ospf area, ospf 영역, stub area, 스텁, stub, totally stub, nssa, ospf 요약, ospf summary, area range, abr, 가상 링크, virtual link, virtual-link | 지점 영역에 들어가는 경로를 줄이고 묶어서 알림 | ospf | s-ospfdown
+@ iosxe
+configure terminal
+router ospf 1
+ ! 영역 10 의 모든 라우터에
+ area 10 stub
+ ! 경계 라우터(ABR)에만: 요약 경로까지 막고 기본 경로만 줌
+ area 10 stub no-summary
+ ! 영역 10 대역을 하나로 묶어 알림(ABR)
+ area 10 range 10.10.0.0 255.255.0.0
+ ! 지점에서 재분배가 필요하면 stub 대신 nssa
+ area 20 nssa default-information-originate
+ ! 밖에서 가져온 경로 묶기(ASBR)
+ summary-address 172.16.0.0 255.255.0.0
+ end
+write memory
+? show ip ospf :: Area 10 이 stub, no summary 로 보임
+? show ip route ospf :: 지점 라우터에는 O*IA 0.0.0.0/0 하나만 보임
+~ router ospf 1
+~  no area 10 stub no-summary
+~  no area 10 stub
+~  no area 10 range 10.10.0.0 255.255.0.0
+* stub 이나 nssa 는 그 영역의 모든 라우터가 같아야 합니다. 하나라도 다르면 이웃이 끊깁니다.
+* 영역 0 에 직접 못 붙는 영역은 area 10 virtual-link 10.255.0.2 로 임시로 잇습니다.
+@ nxos
+configure terminal
+router ospf 1
+  area 0.0.0.10 stub no-summary
+  area 0.0.0.10 range 10.10.0.0/16
+  area 0.0.0.20 nssa
+  summary-address 172.16.0.0/16
+end
+? show ip ospf :: Area (0.0.0.10) stub
+~ router ospf 1
+~   no area 0.0.0.10 stub
+@ junos
+configure
+set protocols ospf area 0.0.0.10 stub default-metric 10 no-summaries
+set protocols ospf area 0.0.0.10 area-range 10.10.0.0/16
+set protocols ospf area 0.0.0.20 nssa default-lsa default-metric 10
+commit
+? show ospf overview :: 영역 종류
+~ delete protocols ospf area 0.0.0.10 stub
+~ commit
+@ eos
+configure
+router ospf 1
+   area 0.0.0.10 stub no-summary
+   area 0.0.0.10 range 10.10.0.0/16
+   area 0.0.0.20 nssa default-information-originate
+end
+? show ip ospf :: 영역 종류
+~ router ospf 1
+~    no area 0.0.0.10 stub
+@ aoscx
+configure terminal
+router ospf 1
+    area 0.0.0.10 stub no-summary
+    area 0.0.0.10 range 10.10.0.0/16 type inter-area
+    area 0.0.0.20 nssa
+end
+? show ip ospf :: 영역 종류
+~ router ospf 1
+~     no area 0.0.0.10 stub
+@ huawei
+system-view
+ospf 1
+ area 10
+  stub no-summary
+  abr-summary 10.10.0.0 255.255.0.0
+  quit
+ area 20
+  nssa default-route-advertise
+  quit
+ asbr-summary 172.16.0.0 255.255.0.0
+? display ospf brief :: 영역 종류
+~ ospf 1
+~  area 10
+~   undo stub
+@ iosxr
+configure
+router ospf 1
+ area 10
+  stub no-summary
+  range 10.10.0.0/16
+ area 20
+  nssa
+ summary-prefix 172.16.0.0/16
+commit
+? show ospf :: 영역 종류
+~ router ospf 1
+~  area 10
+~   no stub
+~ commit
+
+= ospfauth | OSPF 인증 | ospf 인증, ospf authentication, ospf md5, ospf 비밀번호, ospf sha | 허락한 라우터만 이웃이 되게 함 | ospf | s-ospfdown
+@ iosxe
+configure terminal
+! SHA(권장)
+key chain OSPF-KEY
+ key 1
+  key-string <비밀번호>
+  cryptographic-algorithm hmac-sha-256
+interface GigabitEthernet0/0/1
+ ip ospf authentication key-chain OSPF-KEY
+ end
+write memory
+? show ip ospf interface gi0/0/1 | include uthentication :: Cryptographic authentication enabled
+? show ip ospf neighbor :: 양쪽 다 넣은 뒤 FULL
+~ interface GigabitEthernet0/0/1
+~  no ip ospf authentication key-chain OSPF-KEY
+* 옛 방식 MD5: ip ospf message-digest-key 1 md5 <비밀번호> 와 ip ospf authentication message-digest
+* 한쪽만 넣으면 dead 시간(40초) 뒤 이웃이 끊깁니다. 양쪽을 40초 안에 넣거나 작업 시간에 하세요.
+@ nxos
+configure terminal
+key chain OSPF-KEY
+  key 1
+    key-string <비밀번호>
+    cryptographic-algorithm HMAC-SHA-256
+interface Ethernet1/1
+  ip ospf authentication key-chain OSPF-KEY
+end
+? show ip ospf interface ethernet1/1 :: authentication 이 보임
+~ interface Ethernet1/1
+~   no ip ospf authentication key-chain OSPF-KEY
+@ junos
+configure
+set protocols ospf area 0.0.0.0 interface ge-0/0/1.0 authentication md5 1 key <비밀번호>
+commit
+? show ospf interface ge-0/0/1.0 detail :: Auth type: MD5
+~ delete protocols ospf area 0.0.0.0 interface ge-0/0/1.0 authentication
+~ commit
+@ eos
+configure
+interface Ethernet1
+   ip ospf authentication message-digest
+   ip ospf message-digest-key 1 sha256 <비밀번호>
+end
+? show ip ospf interface Ethernet1 :: Message-digest authentication
+~ interface Ethernet1
+~    no ip ospf authentication
+@ aoscx
+configure terminal
+interface 1/1/1
+    ip ospf message-digest-key 1 md5 plaintext <비밀번호>
+    ip ospf authentication message-digest
+end
+? show ip ospf interface 1/1/1 :: Authentication: Message-digest
+~ interface 1/1/1
+~     no ip ospf authentication
+@ huawei
+system-view
+interface GigabitEthernet0/0/1
+ ospf authentication-mode hmac-sha256 1 cipher <비밀번호>
+ quit
+? display ospf error :: Bad authentication 이 늘지 않아야 함
+~ interface GigabitEthernet0/0/1
+~  undo ospf authentication-mode
+@ fortios
+config router ospf
+    config ospf-interface
+        edit "TO-CORE"
+            set interface "port1"
+            set authentication md5
+            config md5-keys
+                edit 1
+                    set key-string <비밀번호>
+                next
+            end
+        next
+    end
+end
+? get router info ospf interface port1 :: Authentication: MD5
+~ config router ospf
+~     config ospf-interface
+~         edit "TO-CORE"
+~             set authentication none
+~         next
+~     end
+~ end
+
+= eigrp | EIGRP | eigrp, 이아이지알피, eigrp named mode, eigrp 네임드 | 시스코가 만든 라우팅. 예비 길을 미리 계산해 둬서 빨리 바뀜 | svi | s-eigrpdown
+@ iosxe
+configure terminal
+! 이름 방식(권장)
+router eigrp CORP
+ address-family ipv4 unicast autonomous-system 100
+  eigrp router-id 10.255.0.1
+  network 10.0.0.0 0.0.0.3
+  network 10.1.10.0 0.0.0.255
+  af-interface default
+   passive-interface
+  exit-af-interface
+  af-interface GigabitEthernet0/0/1
+   no passive-interface
+   summary-address 10.10.0.0 255.255.0.0
+  exit-af-interface
+ exit-address-family
+ end
+write memory
+? show ip eigrp neighbors :: 이웃 IP, Q Cnt 가 0
+? show ip eigrp topology :: P 면 안정, A 면 길을 묻는 중
+? show ip route eigrp :: D 경로
+~ no router eigrp CORP
+* 옛 방식: router eigrp 100, network 10.0.0.0 0.0.0.3, no auto-summary
+* AS 번호와 K 값이 같아야 이웃이 됩니다.
+* 지점 라우터에는 eigrp stub connected summary 를 넣으면 본사가 지점에 길을 묻지 않아 안정됩니다.
+@ nxos
+configure terminal
+feature eigrp
+router eigrp CORP
+  autonomous-system 100
+  router-id 10.255.0.1
+interface Ethernet1/1
+  no switchport
+  ip address 10.0.0.1/30
+  ip router eigrp CORP
+interface Vlan10
+  ip router eigrp CORP
+  ip passive-interface eigrp CORP
+end
+? show ip eigrp neighbors :: 이웃이 보임
+~ no router eigrp CORP
+
+= rip | RIP | rip, 립, ripv2, rip v2 | 거쳐 가는 장비 수로 길을 정하는 오래된 라우팅 | svi | s-noroute
+@ iosxe
+configure terminal
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ passive-interface default
+ no passive-interface GigabitEthernet0/0/1
+ end
+? show ip protocols :: RIP, 보내고 받는 버전 2
+? show ip route rip :: R 경로
+~ no router rip
+* 15홉을 넘으면 못 갑니다. 새로 만들 때는 OSPF 를 권합니다.
+@ nxos
+configure terminal
+feature rip
+router rip CORP
+interface Ethernet1/1
+  no switchport
+  ip router rip CORP
+end
+? show ip rip neighbor :: 이웃
+~ no router rip CORP
+@ junos
+configure
+set policy-options policy-statement RIP-OUT term 1 from protocol [ direct rip ]
+set policy-options policy-statement RIP-OUT term 1 then accept
+set protocols rip group CORP export RIP-OUT
+set protocols rip group CORP neighbor ge-0/0/1.0
+commit
+? show rip neighbor :: 상태 Up
+~ delete protocols rip
+~ commit
+* export 정책이 없으면 아무 경로도 알리지 않습니다.
+@ huawei
+system-view
+rip 1
+ version 2
+ undo summary
+ network 10.0.0.0
+ quit
+? display rip 1 route :: 배운 경로
+~ undo rip 1
+@ fortios
+config router rip
+    set version 2
+    config network
+        edit 1
+            set prefix 10.0.0.0 255.255.255.252
+        next
+    end
+end
+? get router info rip database :: 경로
+~ config router rip
+~     config network
+~         delete 1
+~     end
+~ end
+
+= isis | IS-IS | is-is, isis, 아이에스아이에스, clns | 통신사와 데이터센터에서 많이 쓰는 링크 상태 라우팅 | svi | s-ospfdown
+@ iosxe
+configure terminal
+router isis CORE
+ net 49.0001.0102.5500.0001.00
+ is-type level-2-only
+ metric-style wide
+ passive-interface Loopback0
+interface GigabitEthernet0/0/1
+ ip address 10.0.0.1 255.255.255.252
+ ip router isis CORE
+ isis network point-to-point
+ isis metric 10
+ end
+write memory
+? show isis neighbors :: State UP
+? show ip route isis :: i L2 경로
+~ no router isis CORE
+* NET 의 가운데 system-id 는 장비마다 달라야 합니다.
+* metric-style 은 모두 wide 로 맞추세요. 다르면 이웃은 되는데 경로가 없습니다.
+@ nxos
+configure terminal
+feature isis
+router isis CORE
+  net 49.0001.0102.5500.0001.00
+  is-type level-2
+interface Ethernet1/1
+  no switchport
+  ip address 10.0.0.1/30
+  isis network point-to-point
+  ip router isis CORE
+interface loopback0
+  ip router isis CORE
+end
+? show isis adjacency :: State UP
+~ no router isis CORE
+@ iosxr
+configure
+router isis CORE
+ is-type level-2-only
+ net 49.0001.0102.5500.0001.00
+ address-family ipv4 unicast
+  metric-style wide
+ interface Loopback0
+  passive
+  address-family ipv4 unicast
+ interface TenGigE0/0/0/0
+  point-to-point
+  address-family ipv4 unicast
+   metric 10
+commit
+? show isis neighbors :: State Up
+~ no router isis CORE
+~ commit
+@ junos
+configure
+set interfaces lo0 unit 0 family iso address 49.0001.0102.5500.0001.00
+set interfaces ge-0/0/1 unit 0 family iso
+set protocols isis level 1 disable
+set protocols isis level 2 wide-metrics-only
+set protocols isis interface ge-0/0/1.0 point-to-point
+set protocols isis interface lo0.0 passive
+commit
+? show isis adjacency :: State Up
+~ delete protocols isis
+~ commit
+* 포트에 family iso 를 빼먹으면 이웃이 안 생깁니다.
+@ eos
+configure
+router isis CORE
+   net 49.0001.0102.5500.0001.00
+   is-type level-2
+   address-family ipv4 unicast
+interface Ethernet1
+   no switchport
+   ip address 10.0.0.1/30
+   isis enable CORE
+   isis network point-to-point
+interface Loopback0
+   isis enable CORE
+   isis passive
+end
+? show isis neighbors :: UP
+~ no router isis CORE
+@ huawei
+system-view
+isis 1
+ is-level level-2
+ cost-style wide
+ network-entity 49.0001.0102.5500.0001.00
+ quit
+interface GigabitEthernet0/0/1
+ isis enable 1
+ isis circuit-type p2p
+ quit
+interface LoopBack0
+ isis enable 1
+ quit
+? display isis peer :: State Up
+~ undo isis 1
+
+= bgp | BGP(eBGP) | bgp, 비지피, ebgp, bgp 이웃, bgp neighbor, bgp peer, bgp 피어, 통신사 bgp, 외부 bgp | 다른 회사(AS)와 경로를 주고받음 | static | s-bgpdown
+@ iosxe
+configure terminal
+! 1. 우리가 알릴 대역만 나가고, 받는 것은 기본 경로만
+ip prefix-list OUR-NET seq 5 permit 203.0.113.0/24
+ip prefix-list ONLY-DEFAULT seq 5 permit 0.0.0.0/0
+! 2. network 문의 대역이 라우팅 표에 똑같이 있어야 알려짐
+ip route 203.0.113.0 255.255.255.0 Null0 250
+router bgp 65001
+ bgp router-id 10.255.0.1
+ bgp log-neighbor-changes
+ neighbor 198.51.100.1 remote-as 65010
+ neighbor 198.51.100.1 description ISP1
+ neighbor 198.51.100.1 password <비밀번호>
+ address-family ipv4 unicast
+  network 203.0.113.0 mask 255.255.255.0
+  neighbor 198.51.100.1 activate
+  neighbor 198.51.100.1 prefix-list OUR-NET out
+  neighbor 198.51.100.1 prefix-list ONLY-DEFAULT in
+  neighbor 198.51.100.1 maximum-prefix 100 90
+ end
+write memory
+? show ip bgp summary :: State/PfxRcd 칸이 숫자면 맺어진 것. Idle, Active 면 안 맺어짐
+? show ip bgp neighbors 198.51.100.1 advertised-routes :: 우리가 보내는 경로
+? show ip bgp :: *> 가 쓰는 경로
+~ router bgp 65001
+~  no neighbor 198.51.100.1
+* 필터 없이 열면 다른 통신사의 경로를 우리가 다시 알려 사고가 납니다. out 필터는 꼭 넣으세요.
+* 필터를 바꾼 뒤에는 clear ip bgp 198.51.100.1 soft 로 끊지 않고 적용합니다. soft 를 빼면 이웃이 끊깁니다.
+@ nxos
+configure terminal
+feature bgp
+ip prefix-list OUR-NET seq 5 permit 203.0.113.0/24
+ip route 203.0.113.0/24 Null0
+router bgp 65001
+  router-id 10.255.0.1
+  log-neighbor-changes
+  address-family ipv4 unicast
+    network 203.0.113.0/24
+  neighbor 198.51.100.1
+    remote-as 65010
+    description ISP1
+    address-family ipv4 unicast
+      prefix-list OUR-NET out
+      maximum-prefix 100
+end
+copy running-config startup-config
+? show ip bgp summary :: State/PfxRcd 가 숫자
+? show ip bgp neighbors 198.51.100.1 advertised-routes :: 보내는 경로
+~ router bgp 65001
+~   no neighbor 198.51.100.1
+* 이웃 아래 address-family ipv4 unicast 를 안 넣으면 이웃만 맺고 경로를 주고받지 않습니다.
+@ iosxr
+configure
+prefix-set OUR-NET
+  203.0.113.0/24
+end-set
+route-policy ISP-OUT
+  if destination in OUR-NET then
+    pass
+  else
+    drop
+  endif
+end-policy
+route-policy ISP-IN
+  pass
+end-policy
+router static address-family ipv4 unicast 203.0.113.0/24 Null0
+router bgp 65001
+ bgp router-id 10.255.0.1
+ address-family ipv4 unicast
+  network 203.0.113.0/24
+ neighbor 198.51.100.1
+  remote-as 65010
+  address-family ipv4 unicast
+   route-policy ISP-IN in
+   route-policy ISP-OUT out
+commit
+? show bgp summary :: St/PfxRcd 가 숫자
+? show bgp neighbor 198.51.100.1 advertised-routes :: 보내는 경로
+~ router bgp 65001
+~  no neighbor 198.51.100.1
+~ commit
+* IOS-XR 은 eBGP 이웃에 route-policy 가 없으면 경로를 하나도 주고받지 않습니다(느낌표 ! 로 표시됨).
+@ junos
+configure
+set routing-options router-id 10.255.0.1
+set routing-options autonomous-system 65001
+set routing-options static route 203.0.113.0/24 discard
+set policy-options prefix-list OUR-NET 203.0.113.0/24
+set policy-options policy-statement ISP-OUT term 1 from prefix-list OUR-NET
+set policy-options policy-statement ISP-OUT term 1 then accept
+set policy-options policy-statement ISP-OUT term 9 then reject
+set protocols bgp group ISP type external
+set protocols bgp group ISP peer-as 65010
+set protocols bgp group ISP neighbor 198.51.100.1 description ISP1
+set protocols bgp group ISP neighbor 198.51.100.1 authentication-key <비밀번호>
+set protocols bgp group ISP export ISP-OUT
+set protocols bgp group ISP family inet unicast prefix-limit maximum 100
+commit
+? show bgp summary :: State 칸에 Establ 또는 숫자(활성/받음/수락)
+? show route advertising-protocol bgp 198.51.100.1 :: 보내는 경로
+? show route receive-protocol bgp 198.51.100.1 :: 받은 경로
+~ deactivate protocols bgp group ISP
+~ commit
+* Junos 는 export 정책으로 허락한 것만 알립니다.
+@ eos
+configure
+ip prefix-list OUR-NET seq 5 permit 203.0.113.0/24
+ip route 203.0.113.0/24 Null0
+router bgp 65001
+   router-id 10.255.0.1
+   neighbor 198.51.100.1 remote-as 65010
+   neighbor 198.51.100.1 description ISP1
+   neighbor 198.51.100.1 maximum-routes 100
+   address-family ipv4
+      neighbor 198.51.100.1 activate
+      neighbor 198.51.100.1 prefix-list OUR-NET out
+      network 203.0.113.0/24
+end
+write memory
+? show ip bgp summary :: State 가 Estab
+~ router bgp 65001
+~    no neighbor 198.51.100.1
+@ aoscx
+configure terminal
+ip prefix-list OUR-NET seq 5 permit 203.0.113.0/24
+router bgp 65001
+    bgp router-id 10.255.0.1
+    neighbor 198.51.100.1 remote-as 65010
+    address-family ipv4 unicast
+        neighbor 198.51.100.1 activate
+        neighbor 198.51.100.1 prefix-list OUR-NET out
+        network 203.0.113.0/24
+end
+write memory
+? show bgp ipv4 unicast summary :: State 가 Established
+~ router bgp 65001
+~     no neighbor 198.51.100.1
+@ huawei
+system-view
+ip ip-prefix OUR-NET index 10 permit 203.0.113.0 24
+ip route-static 203.0.113.0 255.255.255.0 NULL0
+bgp 65001
+ router-id 10.255.0.1
+ peer 198.51.100.1 as-number 65010
+ peer 198.51.100.1 description ISP1
+ ipv4-family unicast
+  network 203.0.113.0 255.255.255.0
+  peer 198.51.100.1 enable
+  peer 198.51.100.1 ip-prefix OUR-NET export
+  quit
+ quit
+return
+save
+? display bgp peer :: State 가 Established
+? display bgp routing-table peer 198.51.100.1 advertised-routes :: 보내는 경로
+~ bgp 65001
+~  undo peer 198.51.100.1
+@ h3c
+system-view
+bgp 65001
+ router-id 10.255.0.1
+ peer 198.51.100.1 as-number 65010
+ address-family ipv4 unicast
+  network 203.0.113.0 255.255.255.0
+  peer 198.51.100.1 enable
+  quit
+ quit
+save
+? display bgp peer ipv4 :: Established
+~ bgp 65001
+~  undo peer 198.51.100.1
+@ fortios
+config router prefix-list
+    edit "OUR-NET"
+        config rule
+            edit 1
+                set prefix 203.0.113.0 255.255.255.0
+                unset ge
+                unset le
+            next
+        end
+    next
+end
+config router bgp
+    set as 65001
+    set router-id 10.255.0.1
+    config neighbor
+        edit "198.51.100.1"
+            set remote-as 65010
+            set description "ISP1"
+            set prefix-list-out "OUR-NET"
+            set soft-reconfiguration enable
+        next
+    end
+    config network
+        edit 1
+            set prefix 203.0.113.0 255.255.255.0
+        next
+    end
+end
+? get router info bgp summary :: State/PfxRcd 가 숫자
+? get router info bgp neighbors 198.51.100.1 advertised-routes :: 보내는 경로
+~ config router bgp
+~     config neighbor
+~         delete "198.51.100.1"
+~     end
+~ end
+@ panos
+configure
+set network virtual-router default protocol bgp enable yes
+set network virtual-router default protocol bgp router-id 10.255.0.1
+set network virtual-router default protocol bgp local-as 65001
+set network virtual-router default protocol bgp install-route yes
+set network virtual-router default protocol bgp peer-group ISP type ebgp
+set network virtual-router default protocol bgp peer-group ISP peer ISP1 enable yes
+set network virtual-router default protocol bgp peer-group ISP peer ISP1 peer-as 65010
+set network virtual-router default protocol bgp peer-group ISP peer ISP1 local-address interface ethernet1/1
+set network virtual-router default protocol bgp peer-group ISP peer ISP1 local-address ip 198.51.100.2/30
+set network virtual-router default protocol bgp peer-group ISP peer ISP1 peer-address ip 198.51.100.1
+commit
+? show routing protocol bgp summary :: Established
+? show routing protocol bgp peer peer-name ISP1 :: 상태와 받은 수
+~ set network virtual-router default protocol bgp enable no
+~ commit
+* install-route 를 켜야 받은 경로가 라우팅 표에 들어갑니다. 우리 대역을 알리려면 Redistribution Profile 과 redist-rules 도 필요합니다.
+@ asa
+configure terminal
+router bgp 65001
+ bgp router-id 10.255.0.1
+ address-family ipv4 unicast
+  neighbor 198.51.100.1 remote-as 65010
+  neighbor 198.51.100.1 activate
+  network 203.0.113.0 mask 255.255.255.0
+end
+write memory
+? show bgp summary :: State/PfxRcd 가 숫자
+~ no router bgp 65001
+@ mikrotik
+/routing bgp connection add name=ISP1 remote.address=198.51.100.1 remote.as=65010 as=65001 router-id=10.255.0.1 local.role=ebgp output.network=OUR-NET
+/ip firewall address-list add list=OUR-NET address=203.0.113.0/24
+? /routing bgp session print :: E - established
+~ /routing bgp connection disable [find name=ISP1]
+* RouterOS 7 기준입니다. address-list 의 대역이 라우팅 표에도 있어야 알려집니다.
+@ linux
+vtysh
+configure terminal
+ip prefix-list OUR-NET seq 5 permit 203.0.113.0/24
+router bgp 65001
+ bgp router-id 10.255.0.1
+ no bgp ebgp-requires-policy
+ neighbor 198.51.100.1 remote-as 65010
+ address-family ipv4 unicast
+  network 203.0.113.0/24
+  neighbor 198.51.100.1 prefix-list OUR-NET out
+end
+write memory
+? show ip bgp summary :: State/PfxRcd 가 숫자
+~ no router bgp 65001
+* FRR 기준입니다. ebgp-requires-policy 를 켜 둔 채면 정책 없는 eBGP 이웃과 경로를 주고받지 않습니다.
+
+= ibgp | iBGP 와 Route Reflector | ibgp, 아이비지피, 내부 bgp, route reflector, 라우트 리플렉터, rr, bgp rr, next-hop-self, update-source | 같은 회사 라우터끼리의 BGP. 중간 전달자(RR)를 두면 모두 서로 맺지 않아도 됨 | bgp, ospf | s-bgpdown
+@ iosxe
+configure terminal
+! RR 쪽
+router bgp 65001
+ neighbor IBGP peer-group
+ neighbor IBGP remote-as 65001
+ neighbor IBGP update-source Loopback0
+ neighbor 10.255.0.2 peer-group IBGP
+ neighbor 10.255.0.3 peer-group IBGP
+ address-family ipv4 unicast
+  neighbor IBGP route-reflector-client
+  neighbor 10.255.0.2 activate
+  neighbor 10.255.0.3 activate
+ exit-address-family
+! 통신사와 붙은 라우터 쪽: 다음 장비를 나로 바꿔 알림
+!  neighbor 10.255.0.1 remote-as 65001
+!  neighbor 10.255.0.1 update-source Loopback0
+!  neighbor 10.255.0.1 next-hop-self
+ end
+write memory
+? show ip bgp summary :: 이웃 10.255.0.2, 3 이 숫자
+? show ip bgp 0.0.0.0 :: next-hop 이 닿는 주소인지(inaccessible 이면 문제)
+~ router bgp 65001
+~  no neighbor 10.255.0.2
+* 루프백끼리 닿으려면 OSPF 같은 내부 라우팅이 먼저 있어야 합니다.
+* 이웃은 되는데 경로가 안 쓰이면 거의 next-hop-self 가 빠진 것입니다.
+@ nxos
+configure terminal
+feature bgp
+router bgp 65001
+  template peer IBGP
+    remote-as 65001
+    update-source loopback0
+    address-family ipv4 unicast
+      route-reflector-client
+      next-hop-self
+  neighbor 10.255.0.2
+    inherit peer IBGP
+  neighbor 10.255.0.3
+    inherit peer IBGP
+end
+? show ip bgp summary :: 숫자면 맺어짐
+~ router bgp 65001
+~   no neighbor 10.255.0.2
+@ iosxr
+configure
+router bgp 65001
+ neighbor-group IBGP
+  remote-as 65001
+  update-source Loopback0
+  address-family ipv4 unicast
+   route-reflector-client
+   next-hop-self
+ neighbor 10.255.0.2
+  use neighbor-group IBGP
+commit
+? show bgp summary :: 숫자면 맺어짐
+~ router bgp 65001
+~  no neighbor 10.255.0.2
+~ commit
+@ junos
+configure
+set policy-options policy-statement NHS term 1 from protocol bgp
+set policy-options policy-statement NHS term 1 from route-type external
+set policy-options policy-statement NHS term 1 then next-hop self
+set protocols bgp group IBGP type internal
+set protocols bgp group IBGP local-address 10.255.0.1
+set protocols bgp group IBGP cluster 10.255.0.1
+set protocols bgp group IBGP export NHS
+set protocols bgp group IBGP neighbor 10.255.0.2
+set protocols bgp group IBGP neighbor 10.255.0.3
+commit
+? show bgp summary :: Establ
+~ delete protocols bgp group IBGP
+~ commit
+* cluster 를 넣은 그룹의 이웃이 곧 RR 클라이언트입니다.
+@ eos
+configure
+router bgp 65001
+   neighbor IBGP peer group
+   neighbor IBGP remote-as 65001
+   neighbor IBGP update-source Loopback0
+   neighbor IBGP next-hop-self
+   neighbor IBGP route-reflector-client
+   neighbor 10.255.0.2 peer group IBGP
+   neighbor 10.255.0.3 peer group IBGP
+end
+? show ip bgp summary :: Estab
+~ router bgp 65001
+~    no neighbor 10.255.0.2
+@ huawei
+system-view
+bgp 65001
+ group IBGP internal
+ peer IBGP connect-interface LoopBack0
+ peer 10.255.0.2 group IBGP
+ peer 10.255.0.3 group IBGP
+ ipv4-family unicast
+  peer IBGP enable
+  peer IBGP reflect-client
+  peer IBGP next-hop-local
+? display bgp peer :: Established
+~ bgp 65001
+~  undo peer 10.255.0.2
+@ aoscx
+configure terminal
+router bgp 65001
+    neighbor 10.255.0.2 remote-as 65001
+    neighbor 10.255.0.2 update-source loopback 0
+    address-family ipv4 unicast
+        neighbor 10.255.0.2 activate
+        neighbor 10.255.0.2 next-hop-self
+        neighbor 10.255.0.2 route-reflector-client
+end
+? show bgp ipv4 unicast summary :: Established
+~ router bgp 65001
+~     no neighbor 10.255.0.2
+
+= bgppath | BGP 경로 조절(회선 고르기) | bgp 경로 조절, bgp 경로 조정, local preference, local-preference, 로컬 프리퍼런스, as path prepend, as-path prepend, prepend, 프리펜드, med, bgp 회선 우선순위, bgp 주 회선, bgp 백업 회선, bgp weight | 나가는 길은 local-preference, 들어오는 길은 AS-path 를 늘려 정함 | bgp | s-bgppath
+@ iosxe
+configure terminal
+! 나갈 때: 1번 회선 우선(값이 클수록 우선)
+route-map ISP1-IN permit 10
+ set local-preference 200
+route-map ISP2-IN permit 10
+ set local-preference 100
+! 들어올 때: 2번 회선으로는 우리 AS 를 여러 번 적어 멀어 보이게
+route-map ISP2-OUT permit 10
+ match ip address prefix-list OUR-NET
+ set as-path prepend 65001 65001 65001
+router bgp 65001
+ address-family ipv4 unicast
+  neighbor 198.51.100.1 route-map ISP1-IN in
+  neighbor 192.0.2.1 route-map ISP2-IN in
+  neighbor 192.0.2.1 route-map ISP2-OUT out
+ end
+clear ip bgp * soft
+write memory
+? show ip bgp 0.0.0.0 :: best 가 1번 회선, localpref 200
+? show ip bgp neighbors 192.0.2.1 advertised-routes :: 보내는 경로(바깥의 looking glass 로 AS 가 늘어난 것 확인)
+~ router bgp 65001
+~  address-family ipv4 unicast
+~   no neighbor 192.0.2.1 route-map ISP2-OUT out
+* 고르는 순서: weight, local-preference, 우리가 만든 것, AS-path 짧은 것, origin, MED, eBGP 먼저, 다음 장비까지 가까운 것.
+* prepend 로도 안 바뀌면 통신사 커뮤니티를 쓰거나 더 잘게 나눈 대역을 주 회선으로만 알립니다.
+@ nxos
+configure terminal
+route-map ISP1-IN permit 10
+  set local-preference 200
+route-map ISP2-OUT permit 10
+  match ip address prefix-list OUR-NET
+  set as-path prepend 65001 65001 65001
+router bgp 65001
+  neighbor 198.51.100.1
+    address-family ipv4 unicast
+      route-map ISP1-IN in
+  neighbor 192.0.2.1
+    address-family ipv4 unicast
+      route-map ISP2-OUT out
+end
+clear ip bgp * soft
+? show ip bgp 0.0.0.0/0 :: best 와 localpref
+~ router bgp 65001
+~   neighbor 192.0.2.1
+~     address-family ipv4 unicast
+~       no route-map ISP2-OUT out
+@ iosxr
+configure
+route-policy ISP1-IN
+  set local-preference 200
+  pass
+end-policy
+route-policy ISP2-OUT
+  if destination in OUR-NET then
+    prepend as-path 65001 3
+    pass
+  endif
+end-policy
+router bgp 65001
+ neighbor 198.51.100.1
+  address-family ipv4 unicast
+   route-policy ISP1-IN in
+ neighbor 192.0.2.1
+  address-family ipv4 unicast
+   route-policy ISP2-OUT out
+commit
+? show bgp 0.0.0.0/0 :: localpref 200, best
+~ rollback configuration last 1
+@ junos
+configure
+set policy-options policy-statement ISP1-IN then local-preference 200
+set policy-options policy-statement ISP1-IN then accept
+set policy-options policy-statement ISP2-OUT term 1 from prefix-list OUR-NET
+set policy-options policy-statement ISP2-OUT term 1 then as-path-prepend "65001 65001 65001"
+set policy-options policy-statement ISP2-OUT term 1 then accept
+set policy-options policy-statement ISP2-OUT term 9 then reject
+set protocols bgp group ISP neighbor 198.51.100.1 import ISP1-IN
+set protocols bgp group ISP2 neighbor 192.0.2.1 export ISP2-OUT
+commit
+? show route 0.0.0.0/0 exact detail :: Localpref: 200 이 활성
+~ delete protocols bgp group ISP neighbor 198.51.100.1 import
+~ commit
+@ eos
+configure
+route-map ISP1-IN permit 10
+   set local-preference 200
+route-map ISP2-OUT permit 10
+   match ip address prefix-list OUR-NET
+   set as-path prepend 65001 65001 65001
+router bgp 65001
+   neighbor 198.51.100.1 route-map ISP1-IN in
+   neighbor 192.0.2.1 route-map ISP2-OUT out
+end
+? show ip bgp 0.0.0.0/0 :: localpref 200, best
+~ router bgp 65001
+~    no neighbor 192.0.2.1 route-map ISP2-OUT out
+@ huawei
+system-view
+route-policy ISP1-IN permit node 10
+ apply local-preference 200
+ quit
+route-policy ISP2-OUT permit node 10
+ if-match ip-prefix OUR-NET
+ apply as-path 65001 65001 65001 additive
+ quit
+bgp 65001
+ ipv4-family unicast
+  peer 198.51.100.1 route-policy ISP1-IN import
+  peer 192.0.2.1 route-policy ISP2-OUT export
+? display bgp routing-table 0.0.0.0 :: localpref 200, best
+~ bgp 65001
+~  ipv4-family unicast
+~   undo peer 192.0.2.1 route-policy ISP2-OUT export
+@ fortios
+config router route-map
+    edit "ISP1-IN"
+        config rule
+            edit 1
+                set set-local-preference 200
+            next
+        end
+    next
+    edit "ISP2-OUT"
+        config rule
+            edit 1
+                set match-ip-address "OUR-NET"
+                set set-aspath "65001 65001 65001"
+            next
+        end
+    next
+end
+config router bgp
+    config neighbor
+        edit "198.51.100.1"
+            set route-map-in "ISP1-IN"
+        next
+        edit "192.0.2.1"
+            set route-map-out "ISP2-OUT"
+        next
+    end
+end
+execute router clear bgp all soft
+? get router info bgp network 0.0.0.0/0 :: best, localpref 200
+~ config router bgp
+~     config neighbor
+~         edit "192.0.2.1"
+~             unset route-map-out
+~         next
+~     end
+~ end
+* FortiOS 의 match-ip-address 는 access-list 나 prefix-list 이름을 넣습니다.
+
+= redist | 경로 재분배 | 재분배, 경로 재분배, 리디스트리뷰트, redistribute, redistribution, 라우트 재분배, ospf bgp 재분배 | 한 라우팅이 배운 경로를 다른 라우팅에 넘김 | ospf, bgp | s-routeloop
+@ iosxe
+configure terminal
+! 넘길 대역만 골라서
+ip prefix-list STATIC-OK seq 5 permit 10.2.0.0/16
+route-map ST2OSPF permit 10
+ match ip address prefix-list STATIC-OK
+ set tag 100
+! 되돌아오는 것 막기(양방향일 때)
+route-map OSPF2BGP deny 10
+ match tag 100
+route-map OSPF2BGP permit 20
+router ospf 1
+ redistribute static subnets route-map ST2OSPF
+ redistribute connected subnets
+ default-information originate
+router bgp 65001
+ address-family ipv4 unicast
+  redistribute ospf 1 route-map OSPF2BGP match internal external 1 external 2
+ end
+write memory
+? show ip ospf database external :: 넘긴 경로가 E2 로 보임
+? show ip route | include E2|E1 :: 상대 장비에서 확인
+~ router ospf 1
+~  no redistribute static
+* subnets 를 빼면 옛 버전에서는 클래스 단위 대역만 넘어갑니다.
+* 두 곳에서 서로 넘기면 루프가 납니다. tag 로 표시하고 되돌아오는 것을 막으세요.
+@ nxos
+configure terminal
+ip prefix-list STATIC-OK seq 5 permit 10.2.0.0/16
+route-map ST2OSPF permit 10
+  match ip address prefix-list STATIC-OK
+router ospf 1
+  redistribute static route-map ST2OSPF
+  redistribute direct route-map ST2OSPF
+  default-information originate
+end
+? show ip ospf database external :: 넘긴 경로
+~ router ospf 1
+~   no redistribute static route-map ST2OSPF
+* NX-OS 는 route-map 이 꼭 있어야 하고, connected 대신 direct 라고 씁니다.
+@ iosxr
+configure
+route-policy ST2OSPF
+  if destination in (10.2.0.0/16) then
+    pass
+  endif
+end-policy
+router ospf 1
+ redistribute static route-policy ST2OSPF
+commit
+? show ospf database external :: 넘긴 경로
+~ router ospf 1
+~  no redistribute static
+~ commit
+@ junos
+configure
+set policy-options policy-statement ST2OSPF term 1 from protocol static
+set policy-options policy-statement ST2OSPF term 1 from route-filter 10.2.0.0/16 exact
+set policy-options policy-statement ST2OSPF term 1 then accept
+set protocols ospf export ST2OSPF
+commit
+? show ospf database external :: 넘긴 경로
+~ delete protocols ospf export ST2OSPF
+~ commit
+@ eos
+configure
+ip prefix-list STATIC-OK seq 5 permit 10.2.0.0/16
+route-map ST2OSPF permit 10
+   match ip address prefix-list STATIC-OK
+router ospf 1
+   redistribute static route-map ST2OSPF
+   redistribute connected
+   default-information originate
+end
+? show ip ospf database external :: 넘긴 경로
+~ router ospf 1
+~    no redistribute static
+@ aoscx
+configure terminal
+router ospf 1
+    redistribute static route-map ST2OSPF
+    redistribute connected
+    default-information originate
+end
+? show ip ospf lsdb external :: 넘긴 경로
+~ router ospf 1
+~     no redistribute static
+@ huawei
+system-view
+ip ip-prefix STATIC-OK permit 10.2.0.0 16
+route-policy ST2OSPF permit node 10
+ if-match ip-prefix STATIC-OK
+ quit
+ospf 1
+ import-route static route-policy ST2OSPF
+ import-route direct
+ default-route-advertise
+? display ospf lsdb ase :: 넘긴 경로
+~ ospf 1
+~  undo import-route static
+@ fortios
+config router ospf
+    config redistribute "static"
+        set status enable
+        set routemap "ST2OSPF"
+    end
+    config redistribute "connected"
+        set status enable
+    end
+    set default-information-originate enable
+end
+? get router info ospf database external lsa :: 넘긴 경로
+~ config router ospf
+~     config redistribute "static"
+~         set status disable
+~     end
+~ end
+
+= routefilter | 경로 필터(prefix-list, route-map) | prefix-list, 프리픽스 리스트, prefix list, route-map, 라우트맵, 루트맵, route map, 경로 필터, 라우트 필터, distribute-list, 라우트 폴리시 | 어떤 대역의 경로를 받고 보낼지 고름 | bgp |
+@ iosxe
+configure terminal
+! /24 만 정확히
+ip prefix-list NET seq 5 permit 10.1.10.0/24
+! 10.0.0.0/8 안에서 /24 까지의 길이 모두
+ip prefix-list NET seq 10 permit 10.0.0.0/8 le 24
+! 나머지는 저절로 거부. 전부 허용은: permit 0.0.0.0/0 le 32
+route-map FILTER permit 10
+ match ip address prefix-list NET
+ set metric 50
+router bgp 65001
+ address-family ipv4 unicast
+  neighbor 198.51.100.1 route-map FILTER in
+! OSPF 는 라우팅 표에 넣을 것만 거름
+router ospf 1
+ distribute-list prefix NET in
+ end
+? show ip prefix-list detail NET :: hit count 가 늘어나는지
+? show route-map FILTER :: 맞은 수
+~ router bgp 65001
+~  address-family ipv4 unicast
+~   no neighbor 198.51.100.1 route-map FILTER in
+* 없는 route-map 이름을 이웃에 걸면 모든 경로가 막힐 수 있습니다. 먼저 만들고 거세요.
+@ nxos
+configure terminal
+ip prefix-list NET seq 5 permit 10.1.10.0/24
+ip prefix-list NET seq 10 permit 10.0.0.0/8 le 24
+route-map FILTER permit 10
+  match ip address prefix-list NET
+router bgp 65001
+  neighbor 198.51.100.1
+    address-family ipv4 unicast
+      route-map FILTER in
+end
+? show ip prefix-list NET :: 목록
+~ router bgp 65001
+~   neighbor 198.51.100.1
+~     address-family ipv4 unicast
+~       no route-map FILTER in
+@ iosxr
+configure
+prefix-set NET
+  10.1.10.0/24,
+  10.0.0.0/8 le 24
+end-set
+route-policy FILTER
+  if destination in NET then
+    pass
+  else
+    drop
+  endif
+end-policy
+router bgp 65001
+ neighbor 198.51.100.1
+  address-family ipv4 unicast
+   route-policy FILTER in
+commit
+? show rpl route-policy FILTER detail :: 내용
+~ rollback configuration last 1
+@ junos
+configure
+set policy-options policy-statement FILTER term 1 from route-filter 10.1.10.0/24 exact
+set policy-options policy-statement FILTER term 1 from route-filter 10.0.0.0/8 upto /24
+set policy-options policy-statement FILTER term 1 then accept
+set policy-options policy-statement FILTER term 9 then reject
+set protocols bgp group ISP import FILTER
+commit
+? test policy FILTER 10.0.0.0/8 :: 통과하는 경로
+? show route receive-protocol bgp 198.51.100.1 hidden :: 막힌 경로
+~ delete protocols bgp group ISP import FILTER
+~ commit
+@ eos
+configure
+ip prefix-list NET seq 5 permit 10.1.10.0/24
+ip prefix-list NET seq 10 permit 10.0.0.0/8 le 24
+route-map FILTER permit 10
+   match ip address prefix-list NET
+router bgp 65001
+   neighbor 198.51.100.1 route-map FILTER in
+end
+? show ip prefix-list NET :: 목록
+~ router bgp 65001
+~    no neighbor 198.51.100.1 route-map FILTER in
+@ huawei
+system-view
+ip ip-prefix NET index 10 permit 10.1.10.0 24
+ip ip-prefix NET index 20 permit 10.0.0.0 8 greater-equal 8 less-equal 24
+route-policy FILTER permit node 10
+ if-match ip-prefix NET
+ quit
+bgp 65001
+ ipv4-family unicast
+  peer 198.51.100.1 route-policy FILTER import
+? display ip ip-prefix NET :: 맞은 수
+~ bgp 65001
+~  ipv4-family unicast
+~   undo peer 198.51.100.1 route-policy FILTER import
+
+= pbr | 정책 기반 라우팅(PBR) | pbr, 정책 기반 라우팅, 정책 라우팅, policy based routing, policy-based routing, policy routing, 폴리시 라우팅, policy route, 출발지 라우팅, 특정 대역만 다른 회선 | 목적지가 아니라 출발지나 앱으로 길을 정함 | static | s-asym
+@ iosxe
+configure terminal
+ip access-list extended VIDEO-NET
+ deny ip 10.1.30.0 0.0.0.255 10.0.0.0 0.255.255.255
+ permit ip 10.1.30.0 0.0.0.255 any
+route-map TO-ISP2 permit 10
+ match ip address VIDEO-NET
+ set ip next-hop 198.51.100.1
+! 들어오는 쪽 인터페이스에 걸기
+interface Vlan30
+ ip policy route-map TO-ISP2
+ end
+write memory
+? show ip policy :: Vlan30 에 TO-ISP2
+? show route-map TO-ISP2 :: Policy routing matches 가 늘어남
+~ interface Vlan30
+~  no ip policy route-map TO-ISP2
+* 내부끼리 가는 통신은 ACL 에서 먼저 deny 로 빼야 합니다. 안 그러면 내부 통신도 회선으로 나갑니다.
+* 회선이 끊기면 원래 길로 돌아가게 하려면 set ip next-hop verify-availability 198.51.100.1 10 track 2 를 씁니다(track 2 와 IP SLA 를 먼저 만듦).
+* Catalyst 는 라이선스(Network Advantage)와 SDM 템플릿이 필요할 수 있습니다.
+@ nxos
+configure terminal
+feature pbr
+ip access-list VIDEO-NET
+  10 permit ip 10.1.30.0/24 any
+route-map TO-ISP2 permit 10
+  match ip address VIDEO-NET
+  set ip next-hop 198.51.100.1
+interface Vlan30
+  ip policy route-map TO-ISP2
+end
+? show ip policy :: 걸린 인터페이스
+~ interface Vlan30
+~   no ip policy route-map TO-ISP2
+@ junos
+configure
+set routing-instances ISP2 instance-type forwarding
+set routing-instances ISP2 routing-options static route 0.0.0.0/0 next-hop 198.51.100.1
+set routing-options interface-routes rib-group inet SHARE
+set routing-options rib-groups SHARE import-rib [ inet.0 ISP2.inet.0 ]
+set firewall family inet filter PBR term LOCAL from destination-address 10.0.0.0/8
+set firewall family inet filter PBR term LOCAL then accept
+set firewall family inet filter PBR term VIDEO from source-address 10.1.30.0/24
+set firewall family inet filter PBR term VIDEO then routing-instance ISP2
+set firewall family inet filter PBR term REST then accept
+set interfaces irb unit 30 family inet filter input PBR
+commit
+? show route table ISP2.inet.0 :: 기본 경로가 보임
+~ delete interfaces irb unit 30 family inet filter input
+~ commit
+* Junos 에서는 FBF(filter-based forwarding)라고 부릅니다.
+@ eos
+configure
+ip access-list VIDEO-NET
+   10 permit ip 10.1.30.0/24 any
+class-map type pbr match-any VIDEO
+   match ip access-group VIDEO-NET
+policy-map type pbr TO-ISP2
+   class VIDEO
+      set nexthop 198.51.100.1
+interface Vlan30
+   service-policy type pbr input TO-ISP2
+end
+? show policy-map type pbr :: 걸린 정책
+~ interface Vlan30
+~    no service-policy type pbr input TO-ISP2
+@ aoscx
+configure terminal
+class ip VIDEO
+    10 match any 10.1.30.0/24 any
+pbr-action-list ISP2
+    10 nexthop 198.51.100.1
+policy TO-ISP2
+    10 class ip VIDEO action pbr ISP2
+interface vlan 30
+    apply policy TO-ISP2 routed-in
+end
+? show pbr summary :: 동작 상태
+~ interface vlan 30
+~     no apply policy TO-ISP2 routed-in
+@ huawei
+system-view
+acl 3030
+ rule 5 permit ip source 10.1.30.0 0.0.0.255
+ quit
+traffic classifier VIDEO
+ if-match acl 3030
+ quit
+traffic behavior TO-ISP2
+ redirect ip-nexthop 198.51.100.1
+ quit
+traffic policy PBR
+ classifier VIDEO behavior TO-ISP2
+ quit
+vlan 30
+ traffic-policy PBR inbound
+ quit
+? display traffic-policy applied-record :: success
+~ vlan 30
+~  undo traffic-policy inbound
+@ fortios
+config router policy
+    edit 1
+        set input-device "internal"
+        set src "10.1.30.0/255.255.255.0"
+        set dst "0.0.0.0/0.0.0.0"
+        set gateway 198.51.100.1
+        set output-device "wan2"
+    next
+end
+? diagnose firewall proute list :: 정책 경로 목록과 맞은 수
+~ config router policy
+~     delete 1
+~ end
+* 정책 경로는 라우팅 표보다 먼저 봅니다. 내부 대역으로 가는 것은 위에 action deny(정책 경로 안 쓰기) 줄을 두세요.
+@ panos
+configure
+set rulebase pbf rules VIDEO-ISP2 from zone TRUST
+set rulebase pbf rules VIDEO-ISP2 source 10.1.30.0/24
+set rulebase pbf rules VIDEO-ISP2 destination any
+set rulebase pbf rules VIDEO-ISP2 application any
+set rulebase pbf rules VIDEO-ISP2 service any
+set rulebase pbf rules VIDEO-ISP2 action forward egress-interface ethernet1/2
+set rulebase pbf rules VIDEO-ISP2 action forward nexthop ip-address 198.51.100.1
+set rulebase pbf rules VIDEO-ISP2 action forward monitor profile default ip-address 198.51.100.1 disable-if-unreachable yes
+commit
+? show pbf rule all :: Active 와 상태
+~ delete rulebase pbf rules VIDEO-ISP2
+~ commit
+@ asa
+configure terminal
+access-list VIDEO-NET extended permit ip 10.1.30.0 255.255.255.0 any4
+route-map TO-ISP2 permit 10
+ match ip address VIDEO-NET
+ set ip next-hop 198.51.100.1
+interface GigabitEthernet0/1
+ policy-route route-map TO-ISP2
+end
+? show policy-route :: 걸린 인터페이스
+~ interface GigabitEthernet0/1
+~  no policy-route route-map TO-ISP2
+@ mikrotik
+/routing table add name=ISP2 fib
+/ip route add dst-address=0.0.0.0/0 gateway=198.51.100.1 routing-table=ISP2
+/ip firewall mangle add chain=prerouting src-address=10.1.30.0/24 dst-address=!10.0.0.0/8 action=mark-routing new-routing-mark=ISP2 passthrough=no
+? /ip firewall mangle print stats :: 맞은 양
+~ /ip firewall mangle remove [find new-routing-mark=ISP2]
+
+= vrf | VRF | vrf, 브이알에프, vrf lite, vrf-lite, 가상 라우팅, 라우팅 분리, routing-instance, vpn-instance | 장비 한 대 안에 라우팅 표를 여러 개 둬서 망을 완전히 나눔 | svi | s-vrf
+@ iosxe
+configure terminal
+vrf definition GUEST
+ rd 65001:20
+ address-family ipv4
+ exit-address-family
+interface Vlan20
+ vrf forwarding GUEST
+ ip address 10.1.20.1 255.255.255.0
+ip route vrf GUEST 0.0.0.0 0.0.0.0 10.0.20.2
+router ospf 20 vrf GUEST
+ router-id 10.255.20.1
+ network 10.1.20.0 0.0.0.255 area 0
+ end
+write memory
+? show vrf :: 이름과 인터페이스
+? show ip route vrf GUEST :: 따로 있는 라우팅 표
+? ping vrf GUEST 10.0.20.2 :: 반드시 vrf 를 붙여 시험
+~ interface Vlan20
+~  no vrf forwarding GUEST
+~  exit
+~ no vrf definition GUEST
+* vrf forwarding 을 치는 순간 그 인터페이스의 IP 가 지워집니다. IP 를 다시 넣어야 합니다. 운영 중이면 끊깁니다.
+* 망끼리 일부만 통하게 하려면 route-target 을 서로 import 하고 BGP 로 새게 합니다(라우트 리킹).
+@ nxos
+configure terminal
+vrf context GUEST
+  ip route 0.0.0.0/0 10.0.20.2
+interface Vlan20
+  vrf member GUEST
+  ip address 10.1.20.1/24
+  no shutdown
+router ospf 1
+  vrf GUEST
+    router-id 10.255.20.1
+end
+copy running-config startup-config
+? show vrf GUEST interface :: 인터페이스 목록
+? show ip route vrf GUEST :: 라우팅 표
+? ping 10.0.20.2 vrf GUEST :: 시험
+~ no vrf context GUEST
+* vrf member 를 치면 L3 설정이 모두 지워집니다. 관리 포트는 처음부터 management VRF 입니다.
+@ iosxr
+configure
+vrf GUEST
+ address-family ipv4 unicast
+interface GigabitEthernet0/0/0/1.20
+ vrf GUEST
+ ipv4 address 10.1.20.1 255.255.255.0
+ encapsulation dot1q 20
+router static
+ vrf GUEST
+  address-family ipv4 unicast
+   0.0.0.0/0 10.0.20.2
+commit
+? show route vrf GUEST :: 라우팅 표
+~ no vrf GUEST
+~ commit
+@ junos
+configure
+set routing-instances GUEST instance-type virtual-router
+set routing-instances GUEST interface irb.20
+set routing-instances GUEST routing-options static route 0.0.0.0/0 next-hop 10.0.20.2
+commit
+? show route table GUEST.inet.0 :: 라우팅 표
+? ping 10.0.20.2 routing-instance GUEST :: 시험
+~ delete routing-instances GUEST
+~ commit
+* MPLS VPN 이면 instance-type vrf 에 route-distinguisher 와 vrf-target 을 넣습니다.
+@ eos
+configure
+vrf instance GUEST
+ip routing vrf GUEST
+interface Vlan20
+   vrf GUEST
+   ip address 10.1.20.1/24
+ip route vrf GUEST 0.0.0.0/0 10.0.20.2
+end
+write memory
+? show ip route vrf GUEST :: 라우팅 표
+~ no vrf instance GUEST
+* ip routing vrf GUEST 를 빼먹으면 그 VRF 안에서 라우팅이 안 됩니다.
+@ aoscx
+configure terminal
+vrf GUEST
+interface vlan 20
+    vrf attach GUEST
+    ip address 10.1.20.1/24
+ip route 0.0.0.0/0 10.0.20.2 vrf GUEST
+end
+? show vrf GUEST :: 인터페이스
+? show ip route vrf GUEST :: 라우팅 표
+~ no vrf GUEST
+@ huawei
+system-view
+ip vpn-instance GUEST
+ ipv4-family
+  route-distinguisher 65001:20
+  quit
+ quit
+interface Vlanif20
+ ip binding vpn-instance GUEST
+ ip address 10.1.20.1 255.255.255.0
+ quit
+ip route-static vpn-instance GUEST 0.0.0.0 0.0.0.0 10.0.20.2
+? display ip routing-table vpn-instance GUEST :: 라우팅 표
+? ping -vpn-instance GUEST 10.0.20.2 :: 시험
+~ undo ip vpn-instance GUEST
+@ h3c
+system-view
+ip vpn-instance GUEST
+ route-distinguisher 65001:20
+ quit
+interface Vlan-interface20
+ ip binding vpn-instance GUEST
+ ip address 10.1.20.1 24
+ quit
+ip route-static vpn-instance GUEST 0.0.0.0 0 10.0.20.2
+? display ip routing-table vpn-instance GUEST :: 라우팅 표
+~ undo ip vpn-instance GUEST
+@ fortios
+config system interface
+    edit "VLAN20"
+        set vrf 20
+    next
+end
+config router static
+    edit 20
+        set gateway 10.0.20.2
+        set device "VLAN20"
+    next
+end
+? get router info routing-table all :: VRF=20 아래 경로
+~ config system interface
+~     edit "VLAN20"
+~         set vrf 0
+~     next
+~ end
+* 완전히 나누려면 VDOM 을 쓰는 방법도 있습니다.
+
+= bfd | BFD | bfd, 비에프디, 빠른 장애 감지, bidirectional forwarding detection | 이웃이 죽은 것을 1초 안에 알아채 라우팅을 바로 바꿈 | ospf, bgp | s-bfd
+@ iosxe
+configure terminal
+interface GigabitEthernet0/0/1
+ bfd interval 300 min_rx 300 multiplier 3
+router ospf 1
+ bfd all-interfaces
+router bgp 65001
+ neighbor 198.51.100.1 fall-over bfd
+ end
+write memory
+? show bfd neighbors details :: State Up, 클라이언트에 OSPF, BGP
+~ router ospf 1
+~  no bfd all-interfaces
+* 양쪽 모두 켜야 합니다. 통신사 구간은 통신사와 값을 맞추세요.
+* 너무 짧게(50ms) 잡으면 CPU 가 바쁠 때 멀쩡한 회선이 끊깁니다.
+@ nxos
+configure terminal
+feature bfd
+interface Ethernet1/1
+  bfd interval 300 min_rx 300 multiplier 3
+  no ip redirects
+router ospf 1
+  bfd
+router bgp 65001
+  neighbor 198.51.100.1
+    bfd
+end
+? show bfd neighbors :: RH/RS Up
+~ router ospf 1
+~   no bfd
+* no ip redirects 가 필요합니다.
+@ iosxr
+configure
+router ospf 1
+ area 0
+  interface TenGigE0/0/0/0
+   bfd minimum-interval 300
+   bfd multiplier 3
+   bfd fast-detect
+router bgp 65001
+ neighbor 198.51.100.1
+  bfd fast-detect
+  bfd minimum-interval 300
+  bfd multiplier 3
+commit
+? show bfd session :: State UP
+~ rollback configuration last 1
+@ junos
+configure
+set protocols ospf area 0.0.0.0 interface ge-0/0/1.0 bfd-liveness-detection minimum-interval 300
+set protocols ospf area 0.0.0.0 interface ge-0/0/1.0 bfd-liveness-detection multiplier 3
+set protocols bgp group ISP bfd-liveness-detection minimum-interval 300
+commit
+? show bfd session :: State Up, 클라이언트
+~ delete protocols bgp group ISP bfd-liveness-detection
+~ commit
+@ eos
+configure
+interface Ethernet1
+   bfd interval 300 min-rx 300 multiplier 3
+router ospf 1
+   bfd default
+router bgp 65001
+   neighbor 198.51.100.1 bfd
+end
+? show bfd peers :: State Up
+~ router ospf 1
+~    no bfd default
+@ aoscx
+configure terminal
+bfd
+interface 1/1/1
+    ip ospf bfd
+router bgp 65001
+    neighbor 198.51.100.1 fall-over bfd
+end
+? show bfd :: State Up
+~ no bfd
+@ huawei
+system-view
+bfd
+ quit
+ospf 1
+ bfd all-interfaces enable
+ bfd all-interfaces min-tx-interval 300 min-rx-interval 300 detect-multiplier 3
+ quit
+bgp 65001
+ peer 198.51.100.1 bfd enable
+? display bfd session all :: State Up
+~ ospf 1
+~  undo bfd all-interfaces enable
+@ fortios
+config system settings
+    set bfd enable
+end
+config router ospf
+    set bfd enable
+end
+config router bgp
+    config neighbor
+        edit "198.51.100.1"
+            set bfd enable
+        next
+    end
+end
+? get router info bfd neighbor :: UP
+~ config router ospf
+~     set bfd disable
+~ end
+
+= ecmp | 경로 여러 개로 나눠 보내기(ECMP) | ecmp, 이씨엠피, equal cost, maximum-paths, bgp multipath, 회선 부하분산, 경로 부하 분산 | 값이 같은 길 여러 개를 동시에 씀 | ospf, bgp | s-asym
+@ iosxe
+configure terminal
+router ospf 1
+ maximum-paths 4
+router bgp 65001
+ bgp bestpath as-path multipath-relax
+ address-family ipv4 unicast
+  maximum-paths 4
+  maximum-paths ibgp 4
+ end
+? show ip route 10.2.0.0 :: next-hop 이 여러 줄
+? show ip cef exact-route 10.1.10.5 10.2.1.1 :: 이 통신이 실제로 타는 길
+~ router bgp 65001
+~  address-family ipv4 unicast
+~   no maximum-paths 4
+* 한 통신(출발지, 목적지, 포트가 같음)은 한 길로만 갑니다. 통신 하나의 속도가 두 배가 되지는 않습니다.
+@ nxos
+configure terminal
+router ospf 1
+  maximum-paths 8
+router bgp 65001
+  bestpath as-path multipath-relax
+  address-family ipv4 unicast
+    maximum-paths 8
+    maximum-paths ibgp 8
+end
+? show ip route 10.2.0.0/16 :: ubest/mbest 와 next-hop 여러 개
+? show routing hash 10.1.10.5 10.2.1.1 :: 실제로 타는 길
+~ router bgp 65001
+~   address-family ipv4 unicast
+~     no maximum-paths 8
+@ junos
+configure
+set policy-options policy-statement LB then load-balance per-packet
+set routing-options forwarding-table export LB
+set protocols bgp group ISP multipath multiple-as
+commit
+? show route forwarding-table destination 10.2.0.0/16 :: ulst 와 next-hop 여러 개
+~ delete routing-options forwarding-table export LB
+~ commit
+* 이름은 per-packet 이지만 실제로는 통신(flow)마다 나눕니다. 최신 버전은 per-flow 라고도 씁니다.
+@ eos
+configure
+router ospf 1
+   maximum-paths 8
+router bgp 65001
+   maximum-paths 8 ecmp 8
+end
+? show ip route 10.2.0.0/16 :: next-hop 여러 개
+~ router bgp 65001
+~    no maximum-paths
+@ huawei
+system-view
+ospf 1
+ maximum load-balancing 4
+ quit
+bgp 65001
+ ipv4-family unicast
+  maximum load-balancing 4
+? display ip routing-table 10.2.0.0 16 verbose :: 여러 줄
+~ ospf 1
+~  undo maximum load-balancing
+@ fortios
+config system settings
+    set v4-ecmp-mode source-dest-ip-based
+end
+config router bgp
+    set ebgp-multipath enable
+    set ibgp-multipath enable
+end
+? get router info routing-table all :: next-hop 여러 줄
+~ config router bgp
+~     set ebgp-multipath disable
+~ end
+@ iosxr
+configure
+router ospf 1
+ maximum paths 8
+router bgp 65001
+ bgp bestpath as-path multipath-relax
+ address-family ipv4 unicast
+  maximum-paths ebgp 8
+  maximum-paths ibgp 8
+commit
+? show route 10.2.0.0/16 :: next-hop 여러 개
+? show cef exact-route 10.1.10.5 10.2.1.1 :: 실제로 타는 길
+~ rollback configuration last 1
+
+= ipv6 | IPv6 주소와 경로 | ipv6, 아이피브이식스, ipv6 주소, ipv6 설정, ipv6 정적 경로, ipv6 라우팅, slaac, dhcpv6, ipv6 게이트웨이 | IPv6 주소를 넣고 단말이 스스로 주소를 받게 함 | svi | s-ipv6
+@ iosxe
+configure terminal
+ipv6 unicast-routing
+interface Vlan10
+ ipv6 enable
+ ipv6 address FE80::1 link-local
+ ipv6 address 2001:DB8:10::1/64
+ ! DNS 등은 DHCPv6 에서 받게(주소는 스스로)
+ ipv6 nd other-config-flag
+ ipv6 dhcp relay destination 2001:DB8:100::10
+ipv6 route ::/0 GigabitEthernet0/0/0 FE80::FFFF
+ipv6 route 2001:DB8:20::/48 2001:DB8:0:1::2
+ end
+write memory
+? show ipv6 interface brief :: 주소와 up
+? show ipv6 route :: 경로
+? show ipv6 neighbors :: IPv4 의 ARP 에 해당
+~ interface Vlan10
+~  no ipv6 address 2001:DB8:10::1/64
+* ipv6 unicast-routing 을 빼먹으면 단말이 게이트웨이를 못 배웁니다.
+* 다음 장비를 링크 로컬(FE80)로 적을 때는 나가는 포트도 함께 적습니다.
+* ICMPv6 를 모두 막으면 IPv6 가 동작하지 않습니다.
+@ nxos
+configure terminal
+interface Vlan10
+  ipv6 address 2001:db8:10::1/64
+  ipv6 link-local fe80::1
+  no shutdown
+ipv6 route ::/0 2001:db8:0:1::1
+end
+? show ipv6 interface brief :: 주소
+? show ipv6 neighbor :: 이웃 표
+~ interface Vlan10
+~   no ipv6 address 2001:db8:10::1/64
+@ junos
+configure
+set interfaces irb unit 10 family inet6 address 2001:db8:10::1/64
+set protocols router-advertisement interface irb.10 prefix 2001:db8:10::/64
+set routing-options rib inet6.0 static route ::/0 next-hop 2001:db8:0:1::1
+commit
+? show interfaces terse irb :: inet6 주소
+? show route table inet6.0 :: 경로
+~ delete interfaces irb unit 10 family inet6
+~ commit
+* router-advertisement 를 안 넣으면 단말이 주소를 못 만듭니다.
+@ eos
+configure
+ipv6 unicast-routing
+interface Vlan10
+   ipv6 address 2001:db8:10::1/64
+ipv6 route ::/0 2001:db8:0:1::1
+end
+? show ipv6 interface brief :: 주소
+? show ipv6 route :: 경로
+~ interface Vlan10
+~    no ipv6 address 2001:db8:10::1/64
+@ aoscx
+configure terminal
+interface vlan 10
+    ipv6 address 2001:db8:10::1/64
+    no ipv6 nd suppress-ra
+ipv6 route ::/0 2001:db8:0:1::1
+end
+? show ipv6 interface brief :: 주소
+? show ipv6 route :: 경로
+~ interface vlan 10
+~     no ipv6 address 2001:db8:10::1/64
+* AOS-CX 는 RA 를 처음에 보내지 않습니다. no ipv6 nd suppress-ra 가 필요합니다.
+@ huawei
+system-view
+ipv6
+interface Vlanif10
+ ipv6 enable
+ ipv6 address 2001:db8:10::1/64
+ undo ipv6 nd ra halt
+ quit
+ipv6 route-static :: 0 2001:db8:0:1::1
+? display ipv6 interface brief :: 주소
+? display ipv6 routing-table :: 경로
+~ interface Vlanif10
+~  undo ipv6 address 2001:db8:10::1/64
+@ fortios
+config system interface
+    edit "internal"
+        config ipv6
+            set ip6-address 2001:db8:10::1/64
+            set ip6-allowaccess ping
+            set ip6-send-adv enable
+            config ip6-prefix-list
+                edit 2001:db8:10::/64
+                    set autonomous-flag enable
+                    set onlink-flag enable
+                next
+            end
+        end
+    next
+end
+config router static6
+    edit 1
+        set gateway 2001:db8:0:1::1
+        set device "wan1"
+    next
+end
+? get router info6 routing-table :: 경로
+? diagnose ipv6 address list :: 주소
+~ config router static6
+~     delete 1
+~ end
+
+= ospfv3 | OSPFv3 | ospfv3, ospf v3, ipv6 ospf, ospf6 | IPv6 용 OSPF | ipv6 | s-ospfdown
+@ iosxe
+configure terminal
+ipv6 unicast-routing
+router ospfv3 1
+ router-id 10.255.0.1
+ address-family ipv6 unicast
+  passive-interface default
+  no passive-interface GigabitEthernet0/0/1
+ exit-address-family
+interface GigabitEthernet0/0/1
+ ipv6 enable
+ ospfv3 1 ipv6 area 0
+ ospfv3 network point-to-point
+ end
+? show ospfv3 neighbor :: FULL
+? show ipv6 route ospf :: O 경로
+~ no router ospfv3 1
+* router-id 는 IPv6 만 쓰는 장비에서도 IPv4 모양으로 꼭 넣어야 합니다.
+@ nxos
+configure terminal
+feature ospfv3
+router ospfv3 1
+  router-id 10.255.0.1
+interface Ethernet1/1
+  no switchport
+  ipv6 address 2001:db8:0:1::1/64
+  ospfv3 network point-to-point
+  ipv6 router ospfv3 1 area 0.0.0.0
+end
+? show ospfv3 neighbors :: FULL
+~ no router ospfv3 1
+@ junos
+configure
+set routing-options router-id 10.255.0.1
+set protocols ospf3 area 0.0.0.0 interface ge-0/0/1.0 interface-type p2p
+set protocols ospf3 area 0.0.0.0 interface lo0.0 passive
+commit
+? show ospf3 neighbor :: Full
+~ delete protocols ospf3
+~ commit
+@ eos
+configure
+ipv6 unicast-routing
+router ospfv3 1
+   router-id 10.255.0.1
+   address-family ipv6
+interface Ethernet1
+   ospfv3 network point-to-point
+   ospfv3 ipv6 area 0.0.0.0
+end
+? show ospfv3 neighbor :: Full
+~ no router ospfv3 1
+@ aoscx
+configure terminal
+router ospfv3 1
+    router-id 10.255.0.1
+    area 0.0.0.0
+interface 1/1/1
+    ipv6 ospfv3 1 area 0.0.0.0
+    ipv6 ospfv3 network point-to-point
+end
+? show ipv6 ospfv3 neighbors :: FULL
+~ no router ospfv3 1
+@ huawei
+system-view
+ospfv3 1
+ router-id 10.255.0.1
+ quit
+interface GigabitEthernet0/0/1
+ ipv6 enable
+ ospfv3 1 area 0
+ quit
+? display ospfv3 peer :: Full
+~ undo ospfv3 1

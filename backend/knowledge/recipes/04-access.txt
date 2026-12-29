@@ -1,0 +1,1353 @@
+= acl | ACL(접근 제어 목록) | acl, 에이씨엘, access-list, access list, 액세스 리스트, 접근 제어, 접근제어 목록, ip access-group, extended acl, 확장 acl, 표준 acl, packet-filter | 어떤 통신을 지나가게 하고 막을지 순서대로 적음 | svi | s-acl
+@ iosxe
+configure terminal
+ip access-list extended VLAN20-IN
+ remark 손님 망은 내부로 못 가고 인터넷만
+ 10 permit udp any eq bootpc any eq bootps
+ 20 permit udp any host 10.1.100.10 eq domain
+ 30 deny ip any 10.0.0.0 0.255.255.255 log
+ 40 permit ip any any
+interface Vlan20
+ ip access-group VLAN20-IN in
+ end
+write memory
+? show ip access-lists VLAN20-IN :: 줄마다 matches 가 늘어나는지
+? show ip interface vlan 20 | include access list :: Inbound access list is VLAN20-IN
+~ interface Vlan20
+~  no ip access-group VLAN20-IN in
+~  exit
+~ no ip access-list extended VLAN20-IN
+* 위에서부터 보다가 처음 맞은 줄로 끝납니다. 맨 끝에는 보이지 않는 '모두 거부'가 있습니다.
+* 0.0.0.255 는 서브넷 마스크가 아니라 뒤집은 값(와일드카드)입니다.
+* 중간에 넣기: ip access-list extended VLAN20-IN 에서 25 permit ... 처럼 번호를 적습니다. 번호 다시 매기기: ip access-list resequence VLAN20-IN 10 10
+* 원격에서 작업하면 먼저 reload in 10 을 걸어 두고, 잘 되면 reload cancel 을 치세요.
+@ nxos
+configure terminal
+ip access-list VLAN20-IN
+  10 permit udp any any eq bootps
+  20 permit udp any 10.1.100.10/32 eq domain
+  30 deny ip any 10.0.0.0/8 log
+  40 permit ip any any
+  statistics per-entry
+interface Vlan20
+  ip access-group VLAN20-IN in
+end
+copy running-config startup-config
+? show ip access-lists VLAN20-IN :: 줄마다 match 수(statistics per-entry 가 있어야 나옴)
+~ interface Vlan20
+~   no ip access-group VLAN20-IN in
+@ iosxr
+configure
+ipv4 access-list VLAN20-IN
+ 20 permit udp any host 10.1.100.10 eq domain
+ 30 deny ipv4 any 10.0.0.0 0.255.255.255
+ 40 permit ipv4 any any
+interface GigabitEthernet0/0/0/1.20
+ ipv4 access-group VLAN20-IN ingress
+commit
+? show access-lists ipv4 VLAN20-IN hardware ingress location 0/0/CPU0 :: 맞은 수
+~ interface GigabitEthernet0/0/0/1.20
+~  no ipv4 access-group VLAN20-IN ingress
+~ commit
+@ junos
+configure
+set firewall family inet filter VLAN20-IN term DHCP from protocol udp
+set firewall family inet filter VLAN20-IN term DHCP from destination-port 67
+set firewall family inet filter VLAN20-IN term DHCP then accept
+set firewall family inet filter VLAN20-IN term DNS from destination-address 10.1.100.10/32
+set firewall family inet filter VLAN20-IN term DNS from protocol udp
+set firewall family inet filter VLAN20-IN term DNS from destination-port 53
+set firewall family inet filter VLAN20-IN term DNS then accept
+set firewall family inet filter VLAN20-IN term LOCAL from destination-address 10.0.0.0/8
+set firewall family inet filter VLAN20-IN term LOCAL then count BLOCKED
+set firewall family inet filter VLAN20-IN term LOCAL then discard
+set firewall family inet filter VLAN20-IN term REST then accept
+set interfaces irb unit 20 family inet filter input VLAN20-IN
+commit confirmed 5
+commit
+? show firewall filter VLAN20-IN :: BLOCKED 수
+~ delete interfaces irb unit 20 family inet filter input
+~ commit
+* 줄 순서 바꾸기: insert firewall family inet filter VLAN20-IN term A before term B
+@ eos
+configure
+ip access-list VLAN20-IN
+   10 permit udp any any eq bootps
+   20 permit udp any host 10.1.100.10 eq domain
+   30 deny ip any 10.0.0.0/8 log
+   40 permit ip any any
+interface Vlan20
+   ip access-group VLAN20-IN in
+end
+? show ip access-lists VLAN20-IN :: 맞은 수(counters per-entry 를 넣으면 나옴)
+~ interface Vlan20
+~    no ip access-group VLAN20-IN in
+@ aoscx
+configure terminal
+access-list ip VLAN20-IN
+    10 permit udp any any eq dhcp-server
+    20 permit udp any 10.1.100.10 eq dns
+    30 deny any any 10.0.0.0/8 count
+    40 permit any any any
+interface vlan 20
+    apply access-list ip VLAN20-IN routed-in
+end
+? show access-list hitcounts ip VLAN20-IN interface vlan 20 routed-in :: 맞은 수
+~ interface vlan 20
+~     no apply access-list ip VLAN20-IN routed-in
+@ aoss
+configure terminal
+ip access-list extended "VLAN20-IN"
+   10 permit udp 0.0.0.0 255.255.255.255 10.1.100.10 0.0.0.0 eq 53
+   30 deny ip 0.0.0.0 255.255.255.255 10.0.0.0 0.255.255.255
+   40 permit ip 0.0.0.0 255.255.255.255 0.0.0.0 255.255.255.255
+   exit
+vlan 20 ip access-group "VLAN20-IN" in
+write memory
+? show access-list VLAN20-IN :: 내용
+? show statistics aclv4 VLAN20-IN vlan 20 in :: 맞은 수
+~ no vlan 20 ip access-group "VLAN20-IN" in
+@ huawei
+system-view
+acl name VLAN20-IN 3020
+ rule 10 permit udp destination 10.1.100.10 0 destination-port eq dns
+ rule 30 deny ip destination 10.0.0.0 0.255.255.255
+ rule 40 permit ip
+ quit
+traffic-filter vlan 20 inbound acl 3020
+return
+save
+? display acl 3020 :: 내용
+? display traffic-filter applied-record :: 걸린 곳
+~ undo traffic-filter vlan 20 inbound acl 3020
+* 번호 2000~2999 는 출발지만, 3000~3999 는 목적지와 포트까지 봅니다.
+* traffic-filter 는 모델에 따라 맞은 수를 따로 켜야 보입니다(traffic-statistic).
+@ h3c
+system-view
+acl advanced 3020
+ rule 10 permit udp destination 10.1.100.10 0 destination-port eq dns
+ rule 30 deny ip destination 10.0.0.0 0.255.255.255 counting
+ rule 40 permit ip
+ quit
+interface Vlan-interface20
+ packet-filter 3020 inbound
+ quit
+save
+? display packet-filter statistics interface Vlan-interface20 inbound :: 맞은 수
+~ interface Vlan-interface20
+~  undo packet-filter 3020 inbound
+* H3C 의 packet-filter 는 맞는 줄이 없으면 처음 값이 허용입니다. 시스코와 반대입니다.
+@ asa
+configure terminal
+object-group network WEB-SRV
+ network-object host 10.1.50.10
+access-list OUTSIDE-IN extended permit tcp any object-group WEB-SRV eq https
+access-list OUTSIDE-IN extended deny ip any any log
+access-group OUTSIDE-IN in interface outside
+end
+write memory
+? show access-list OUTSIDE-IN :: hitcnt 가 늘어나는지
+? packet-tracer input outside tcp 8.8.8.8 50000 203.0.113.10 443 :: 마지막 줄 Action: allow
+~ no access-group OUTSIDE-IN in interface outside
+* ASA 의 ACL 은 서브넷 마스크를 쓰고, 서버 주소는 NAT 뒤의 진짜(사설) 주소로 적습니다.
+
+= vtyacl | 관리 접속 제한 | vty acl, 접속 제한, access-class, 관리 접속 제한, 관리자 ip 제한, 텔넷 차단, ssh 접속 제한, 관리자만 접속 | 정해진 관리 PC 에서만 장비에 접속되게 함 | ssh | s-noaccess
+@ iosxe
+configure terminal
+ip access-list standard MGMT-ONLY
+ permit 10.1.99.0 0.0.0.255
+ deny any log
+line vty 0 15
+ access-class MGMT-ONLY in vrf-also
+ transport input ssh
+ exec-timeout 10 0
+ end
+write memory
+? show line vty 0 | include access :: 걸린 ACL
+? show ip access-lists MGMT-ONLY :: matches
+~ line vty 0 15
+~  no access-class MGMT-ONLY in vrf-also
+* 지금 접속한 PC 가 목록에 있는지 먼저 보고, 창을 하나 더 열어 새로 접속되는지 확인한 뒤 저장하세요.
+@ nxos
+configure terminal
+ip access-list MGMT-ONLY
+  10 permit tcp 10.1.99.0/24 any eq 22
+  20 deny ip any any
+line vty
+  access-class MGMT-ONLY in
+  exec-timeout 10
+end
+? show running-config line vty :: 걸린 것
+~ line vty
+~   no access-class MGMT-ONLY in
+@ junos
+configure
+set policy-options prefix-list MGMT-NET 10.1.99.0/24
+set firewall family inet filter PROTECT-RE term SSH-OK from source-prefix-list MGMT-NET
+set firewall family inet filter PROTECT-RE term SSH-OK from protocol tcp
+set firewall family inet filter PROTECT-RE term SSH-OK from destination-port ssh
+set firewall family inet filter PROTECT-RE term SSH-OK then accept
+set firewall family inet filter PROTECT-RE term SSH-NO from protocol tcp
+set firewall family inet filter PROTECT-RE term SSH-NO from destination-port [ ssh telnet ]
+set firewall family inet filter PROTECT-RE term SSH-NO then discard
+set firewall family inet filter PROTECT-RE term REST then accept
+set interfaces lo0 unit 0 family inet filter input PROTECT-RE
+commit confirmed 5
+commit
+? show firewall filter PROTECT-RE :: 막힌 수
+~ delete interfaces lo0 unit 0 family inet filter input
+~ commit
+@ eos
+configure
+ip access-list standard MGMT-ONLY
+   10 permit 10.1.99.0/24
+management ssh
+   ip access-group MGMT-ONLY in
+   idle-timeout 10
+end
+? show management ssh :: 걸린 ACL
+~ management ssh
+~    no ip access-group MGMT-ONLY in
+@ aoscx
+configure terminal
+access-list ip MGMT-ONLY
+    10 permit tcp 10.1.99.0/24 any eq ssh
+    20 deny tcp any any eq ssh
+    30 permit any any any
+apply access-list ip MGMT-ONLY control-plane vrf default
+end
+? show access-list hitcounts ip MGMT-ONLY control-plane vrf default :: 맞은 수
+~ no apply access-list ip MGMT-ONLY control-plane vrf default
+@ aoss
+configure terminal
+ip authorized-managers 10.1.99.0 255.255.255.0 access manager
+no telnet-server
+write memory
+? show ip authorized-managers :: 목록
+~ no ip authorized-managers 10.1.99.0 255.255.255.0
+@ huawei
+system-view
+acl 2099
+ rule 5 permit source 10.1.99.0 0.0.0.255
+ quit
+user-interface vty 0 4
+ acl 2099 inbound
+ protocol inbound ssh
+ idle-timeout 10
+ quit
+? display user-interface vty 0 4 :: 걸린 ACL
+~ user-interface vty 0 4
+~  undo acl inbound
+@ fortios
+config system admin
+    edit "admin"
+        set trusthost1 10.1.99.0 255.255.255.0
+    next
+end
+config system interface
+    edit "wan1"
+        set allowaccess ping
+    next
+end
+? show system admin admin :: trusthost 가 보임
+~ config system admin
+~     edit "admin"
+~         unset trusthost1
+~     next
+~ end
+* 모든 관리자에게 trusthost 를 넣어야 바깥에서 로그인 창이 안 보입니다. 하나라도 비어 있으면 그대로 보입니다.
+@ panos
+configure
+set deviceconfig system permitted-ip 10.1.99.0/24
+set network profiles interface-management-profile PING-ONLY ping yes
+set network interface ethernet ethernet1/1 layer3 interface-management-profile PING-ONLY
+commit
+? show config running xpath devices/entry/deviceconfig/system/permitted-ip :: 목록
+~ delete deviceconfig system permitted-ip 10.1.99.0/24
+~ commit
+@ asa
+configure terminal
+ssh 10.1.99.0 255.255.255.0 inside
+http 10.1.99.0 255.255.255.0 inside
+ssh timeout 10
+no telnet 0.0.0.0 0.0.0.0 inside
+end
+? show running-config ssh :: 허용한 대역
+~ no ssh 10.1.99.0 255.255.255.0 inside
+
+= ssh | SSH 접속 | ssh, 에스에스에이치, ssh 켜기, ssh 접속, ssh 활성화, 원격 접속, crypto key, ssh 키 생성 | 암호화된 원격 접속을 켬 | | s-noaccess
+@ iosxe
+configure terminal
+hostname SW1
+ip domain name corp.local
+crypto key generate rsa modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+username admin privilege 15 algorithm-type scrypt secret <비밀번호>
+line vty 0 15
+ login local
+ transport input ssh
+ exec-timeout 10 0
+ end
+write memory
+? show ip ssh :: SSH Enabled - version 2.0
+? show ssh :: 지금 접속한 사람
+~ line vty 0 15
+~  transport input none
+* hostname 과 도메인 이름이 있어야 키가 만들어집니다.
+* 옛 PC 프로그램에서 no matching key exchange 가 나오면 장비 쪽 ip ssh server algorithm 을 보거나 프로그램을 올리세요.
+@ nxos
+configure terminal
+feature ssh
+username admin password <비밀번호> role network-admin
+ssh key rsa 2048 force
+no feature telnet
+end
+? show ssh server :: ssh version 2 is enabled
+~ no feature ssh
+* 키를 새로 만들려면 feature ssh 를 잠깐 꺼야 합니다. 콘솔에서 하세요.
+@ iosxr
+crypto key generate rsa
+configure
+ssh server v2
+ssh server vrf default
+line default transport input ssh
+username admin
+ group root-lr
+ secret <비밀번호>
+commit
+? show ssh :: 접속한 사람
+~ no ssh server v2
+~ commit
+@ junos
+configure
+set system host-name SW1
+set system services ssh protocol-version v2
+set system services ssh root-login deny
+set system services ssh connection-limit 10
+set system login user admin class super-user
+set system login user admin authentication plain-text-password
+commit
+? show system connections | match .22 :: LISTEN
+~ delete system services ssh
+~ commit
+@ eos
+configure
+username admin privilege 15 role network-admin secret <비밀번호>
+management ssh
+   idle-timeout 10
+   no shutdown
+end
+? show management ssh :: SSHD status: enabled
+~ management ssh
+~    shutdown
+@ aoscx
+configure terminal
+ssh server vrf mgmt
+ssh server vrf default
+user admin2 group administrators password plaintext <비밀번호>
+end
+? show ssh server all-vrfs :: 켜진 VRF
+~ no ssh server vrf default
+@ aoss
+configure terminal
+crypto key generate ssh rsa bits 2048
+ip ssh
+no telnet-server
+password manager user-name admin plaintext <비밀번호>
+write memory
+? show ip ssh :: SSH Enabled : Yes
+~ no ip ssh
+@ huawei
+system-view
+rsa local-key-pair create
+stelnet server enable
+ssh user admin authentication-type password
+ssh user admin service-type stelnet
+aaa
+ local-user admin password irreversible-cipher <비밀번호>
+ local-user admin privilege level 15
+ local-user admin service-type ssh
+ quit
+user-interface vty 0 4
+ authentication-mode aaa
+ protocol inbound ssh
+ quit
+return
+save
+? display ssh server status :: STELNET server Enable
+~ undo stelnet server enable
+* 새 버전은 ssh server-source -i 인터페이스 를 정해야 접속됩니다.
+@ h3c
+system-view
+public-key local create rsa
+ssh server enable
+local-user admin class manage
+ password simple <비밀번호>
+ service-type ssh
+ authorization-attribute user-role network-admin
+ quit
+line vty 0 63
+ authentication-mode scheme
+ protocol inbound ssh
+ quit
+save
+? display ssh server status :: Stelnet server Enable
+~ undo ssh server enable
+@ asa
+configure terminal
+crypto key generate rsa modulus 2048
+username admin password <비밀번호> privilege 15
+aaa authentication ssh console LOCAL
+ssh 10.1.99.0 255.255.255.0 inside
+ssh version 2
+ssh timeout 10
+end
+write memory
+? show ssh sessions :: 접속한 사람
+~ no ssh 10.1.99.0 255.255.255.0 inside
+@ linux
+dnf install -y openssh-server
+systemctl enable --now sshd
+firewall-cmd --permanent --add-service=ssh
+firewall-cmd --reload
+sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+sshd -t
+systemctl reload sshd
+? ss -lntp | grep :22 :: LISTEN
+? journalctl -u sshd -n 20 :: 접속 기록
+~ systemctl disable --now sshd
+* 우분투는 apt install openssh-server, 서비스 이름은 ssh 입니다.
+@ exos
+enable ssh2
+create account admin netadmin <비밀번호>
+save configuration
+? show management :: SSH access Enabled
+~ disable ssh2
+
+= user | 계정과 비밀번호 | 계정 추가, 사용자 추가, 계정 만들기, 관리자 계정, 로컬 계정, username, enable secret, enable 비밀번호, 비밀번호 설정, 콘솔 비밀번호, 장비 비밀번호 변경, 비밀번호 변경 | 장비에 로그인할 사람과 권한을 정함 | | s-noaccess
+@ iosxe
+configure terminal
+service password-encryption
+enable algorithm-type scrypt secret <비밀번호>
+username admin privilege 15 algorithm-type scrypt secret <비밀번호>
+username viewer privilege 1 algorithm-type scrypt secret <비밀번호>
+line console 0
+ login local
+ exec-timeout 10 0
+line vty 0 15
+ login local
+ end
+write memory
+? show running-config | include ^username|^enable :: secret 9 로 저장됨
+? show users :: 지금 접속한 사람
+~ no username viewer
+* password 대신 secret 을 쓰세요. password(type 7)는 바로 풀립니다.
+* 바꾼 뒤에는 창을 닫지 말고 새 창으로 로그인되는지 먼저 확인하세요.
+@ nxos
+configure terminal
+username admin password <비밀번호> role network-admin
+username viewer password <비밀번호> role network-operator
+end
+? show user-account :: 계정과 역할
+~ no username viewer
+* 처음부터 강한 비밀번호 검사(password strength-check)가 켜져 있습니다.
+@ junos
+configure
+set system root-authentication plain-text-password
+set system login user admin class super-user
+set system login user admin authentication plain-text-password
+set system login user viewer class read-only
+set system login user viewer authentication plain-text-password
+commit
+? show configuration system login :: 계정 목록
+~ delete system login user viewer
+~ commit
+@ eos
+configure
+username admin privilege 15 role network-admin secret <비밀번호>
+username viewer privilege 1 role network-operator secret <비밀번호>
+enable password <비밀번호>
+end
+? show user-account :: 계정과 역할
+~ no username viewer
+@ aoscx
+configure terminal
+user admin password plaintext <비밀번호>
+user viewer group operators password plaintext <비밀번호>
+end
+? show user-list :: 계정과 그룹
+~ no user viewer
+@ aoss
+configure terminal
+password manager user-name admin plaintext <비밀번호>
+password operator user-name viewer plaintext <비밀번호>
+write memory
+? show running-config | include password :: 비밀번호가 정해져 있음
+~ no password operator
+@ huawei
+system-view
+aaa
+ local-user admin password irreversible-cipher <비밀번호>
+ local-user admin privilege level 15
+ local-user admin service-type terminal ssh
+ local-user viewer password irreversible-cipher <비밀번호>
+ local-user viewer privilege level 1
+ local-user viewer service-type ssh
+ quit
+user-interface console 0
+ authentication-mode aaa
+ quit
+? display local-user :: 계정과 권한
+~ aaa
+~  undo local-user viewer
+@ fortios
+config system admin
+    edit "viewer"
+        set accprofile "super_admin_readonly"
+        set password <비밀번호>
+        set vdom "root"
+        set trusthost1 10.1.99.0 255.255.255.0
+    next
+end
+? get system admin list :: 접속한 관리자
+~ config system admin
+~     delete "viewer"
+~ end
+@ panos
+configure
+set mgt-config users viewer permissions role-based superreader yes
+set mgt-config users viewer password
+commit
+? show admins :: 접속한 관리자
+~ delete mgt-config users viewer
+~ commit
+@ asa
+configure terminal
+enable password <비밀번호>
+username admin password <비밀번호> privilege 15
+username viewer password <비밀번호> privilege 5
+aaa authentication ssh console LOCAL
+aaa authentication enable console LOCAL
+end
+? show running-config username :: 계정
+~ no username viewer
+
+= tacacs | TACACS+ 로그인 인증 | tacacs, 타카스, 타각스, tacacs+, aaa, aaa 설정, 장비 로그인 인증 서버, tacacs 서버 | 장비 로그인을 인증 서버(ISE, ClearPass)로 모으고 친 명령까지 기록 | user | s-tacacs
+@ iosxe
+configure terminal
+! 서버가 죽었을 때 쓸 로컬 계정부터
+username localadmin privilege 15 algorithm-type scrypt secret <비밀번호>
+aaa new-model
+tacacs server ISE1
+ address ipv4 10.1.100.20
+ key <비밀번호>
+ timeout 5
+aaa group server tacacs+ TAC-GRP
+ server name ISE1
+ ip tacacs source-interface Vlan99
+aaa authentication login default group TAC-GRP local
+aaa authentication enable default group TAC-GRP enable
+aaa authorization console
+aaa authorization exec default group TAC-GRP local
+aaa authorization commands 15 default group TAC-GRP local
+aaa accounting exec default start-stop group TAC-GRP
+aaa accounting commands 15 default start-stop group TAC-GRP
+ end
+! 지금 창은 그대로 두고 새 창에서 로그인해 본 뒤 저장
+write memory
+? test aaa group TAC-GRP 사용자 비밀번호 new-code :: User successfully authenticated
+? show tacacs :: 서버와 성공, 실패 횟수
+~ no aaa authentication login default group TAC-GRP local
+~ no aaa new-model
+* 맨 끝의 local 을 빼면 서버가 죽었을 때 아무도 못 들어갑니다.
+* 서버 쪽에 이 장비의 IP(source-interface)와 같은 키를 등록해야 합니다.
+* 작업 전에 reload in 15 를 걸어 두면 잘못돼도 되돌아옵니다.
+@ nxos
+configure terminal
+feature tacacs+
+tacacs-server host 10.1.100.20 key <비밀번호> timeout 5
+aaa group server tacacs+ TAC-GRP
+  server 10.1.100.20
+  use-vrf management
+  source-interface mgmt0
+aaa authentication login default group TAC-GRP local
+aaa authorization commands default group TAC-GRP local
+aaa accounting default group TAC-GRP
+end
+? test aaa group TAC-GRP 사용자 비밀번호 :: user has been authenticated
+? show tacacs-server statistics 10.1.100.20 :: 성공과 실패
+~ no aaa authentication login default group TAC-GRP local
+* 관리 포트로 나가면 use-vrf management 가 꼭 필요합니다.
+@ iosxr
+configure
+tacacs-server host 10.1.100.20 port 49
+ key <비밀번호>
+aaa group server tacacs+ TAC-GRP
+ server 10.1.100.20
+aaa authentication login default group TAC-GRP local
+aaa authorization exec default group TAC-GRP local
+aaa accounting commands default start-stop group TAC-GRP
+commit
+? show tacacs :: 서버 상태
+~ rollback configuration last 1
+@ junos
+configure
+set system authentication-order [ tacplus password ]
+set system tacplus-server 10.1.100.20 secret <비밀번호>
+set system tacplus-server 10.1.100.20 source-address 10.1.99.11
+set system accounting events [ login change-log interactive-commands ]
+set system accounting destination tacplus
+set system login user remote class super-user
+commit confirmed 5
+commit
+? show log messages | match tac :: 실패 기록
+~ set system authentication-order password
+~ commit
+* user remote 는 서버에만 있는 계정이 쓸 권한 틀입니다. 없으면 로그인이 거부됩니다.
+@ eos
+configure
+tacacs-server host 10.1.100.20 vrf MGMT key <비밀번호>
+aaa group server tacacs+ TAC-GRP
+   server 10.1.100.20 vrf MGMT
+aaa authentication login default group TAC-GRP local
+aaa authorization exec default group TAC-GRP local
+aaa authorization commands all default group TAC-GRP local
+aaa accounting commands all default start-stop group TAC-GRP
+end
+? show tacacs :: 서버와 횟수
+~ no aaa authentication login default
+@ aoscx
+configure terminal
+tacacs-server host 10.1.100.20 key plaintext <비밀번호> vrf mgmt
+aaa group server tacacs TAC-GRP
+    server 10.1.100.20 vrf mgmt
+aaa authentication login ssh group TAC-GRP local
+aaa authorization commands ssh group TAC-GRP local
+aaa accounting all-mgmt ssh start-stop group TAC-GRP
+end
+? show tacacs-server detail :: 서버 상태
+~ no aaa authentication login ssh
+@ aoss
+configure terminal
+tacacs-server host 10.1.100.20 key <비밀번호>
+aaa authentication ssh login tacacs local
+aaa authentication ssh enable tacacs local
+aaa accounting commands stop-only tacacs
+write memory
+? show tacacs :: 서버와 횟수
+~ aaa authentication ssh login local
+@ huawei
+system-view
+hwtacacs-server template TAC
+ hwtacacs-server authentication 10.1.100.20
+ hwtacacs-server authorization 10.1.100.20
+ hwtacacs-server accounting 10.1.100.20
+ hwtacacs-server shared-key cipher <비밀번호>
+ undo hwtacacs-server user-name domain-included
+ quit
+aaa
+ authentication-scheme TAC
+  authentication-mode hwtacacs local
+  quit
+ authorization-scheme TAC
+  authorization-mode hwtacacs local
+  quit
+ domain default_admin
+  authentication-scheme TAC
+  authorization-scheme TAC
+  hwtacacs-server TAC
+  quit
+? display hwtacacs-server template TAC :: 서버 상태
+~ aaa
+~  domain default_admin
+~   authentication-scheme default
+@ fortios
+config user tacacs+
+    edit "ISE1"
+        set server "10.1.100.20"
+        set key <비밀번호>
+        set authorization enable
+    next
+end
+config user group
+    edit "NET-ADMIN"
+        set member "ISE1"
+    next
+end
+config system admin
+    edit "tac-admin"
+        set remote-auth enable
+        set accprofile "super_admin"
+        set wildcard enable
+        set remote-group "NET-ADMIN"
+        set vdom "root"
+    next
+end
+? diagnose test authserver tacacs+ ISE1 사용자 비밀번호 :: succeeded
+~ config system admin
+~     delete "tac-admin"
+~ end
+@ asa
+configure terminal
+username localadmin password <비밀번호> privilege 15
+aaa-server TAC protocol tacacs+
+aaa-server TAC (inside) host 10.1.100.20
+ key <비밀번호>
+aaa authentication ssh console TAC LOCAL
+aaa authentication enable console TAC LOCAL
+aaa authorization exec authentication-server auto-enable
+aaa accounting command TAC
+end
+? test aaa-server authentication TAC host 10.1.100.20 username 사용자 password 비밀번호 :: Authentication Successful
+~ no aaa authentication ssh console TAC LOCAL
+~ aaa authentication ssh console LOCAL
+
+= radius | RADIUS 서버 등록 | radius, 라디우스, 레이디어스, radius 서버, radius server, aaa radius | 사용자 인증(802.1X, 무선, VPN)을 맡길 서버를 등록 | | s-dot1x
+@ iosxe
+configure terminal
+aaa new-model
+radius server ISE1
+ address ipv4 10.1.100.20 auth-port 1812 acct-port 1813
+ key <비밀번호>
+ automate-tester username probe-user probe-on
+aaa group server radius RAD-GRP
+ server name ISE1
+ ip radius source-interface Vlan99
+ deadtime 15
+radius-server dead-criteria time 5 tries 3
+aaa server radius dynamic-author
+ client 10.1.100.20 server-key <비밀번호>
+ end
+? test aaa group RAD-GRP 사용자 비밀번호 new-code :: successfully authenticated
+? show aaa servers :: 서버 상태 UP, 요청과 거부 수
+~ no aaa group server radius RAD-GRP
+~ no radius server ISE1
+* dynamic-author 는 서버가 접속을 바꾸거나 끊게 하는 CoA 입니다.
+@ nxos
+configure terminal
+radius-server host 10.1.100.20 key <비밀번호> authentication accounting
+aaa group server radius RAD-GRP
+  server 10.1.100.20
+  use-vrf management
+  source-interface mgmt0
+end
+? test aaa server radius 10.1.100.20 vrf management 사용자 비밀번호 :: user has been authenticated
+~ no aaa group server radius RAD-GRP
+@ junos
+configure
+set access radius-server 10.1.100.20 secret <비밀번호>
+set access radius-server 10.1.100.20 source-address 10.1.99.11
+set access profile RAD-PRO authentication-order radius
+set access profile RAD-PRO radius authentication-server 10.1.100.20
+set access profile RAD-PRO radius accounting-server 10.1.100.20
+commit
+? show network-access aaa statistics authentication :: 보낸 수, 받은 수
+~ delete access profile RAD-PRO
+~ commit
+@ eos
+configure
+radius-server host 10.1.100.20 vrf MGMT key <비밀번호>
+aaa group server radius RAD-GRP
+   server 10.1.100.20 vrf MGMT
+end
+? show radius :: 서버와 횟수
+~ no aaa group server radius RAD-GRP
+@ aoscx
+configure terminal
+radius-server host 10.1.100.20 key plaintext <비밀번호> vrf mgmt
+aaa group server radius RAD-GRP
+    server 10.1.100.20 vrf mgmt
+radius dyn-authorization enable
+radius dyn-authorization client 10.1.100.20 secret-key plaintext <비밀번호> vrf mgmt
+end
+? show radius-server detail :: 상태
+~ no radius-server host 10.1.100.20 vrf mgmt
+@ aoss
+configure terminal
+radius-server host 10.1.100.20 key <비밀번호>
+radius-server host 10.1.100.20 dyn-authorization
+write memory
+? show radius authentication :: 서버와 거부 수
+~ no radius-server host 10.1.100.20
+@ huawei
+system-view
+radius-server template RAD
+ radius-server shared-key cipher <비밀번호>
+ radius-server authentication 10.1.100.20 1812
+ radius-server accounting 10.1.100.20 1813
+ quit
+radius-server authorization 10.1.100.20 shared-key cipher <비밀번호>
+? test-aaa 사용자 비밀번호 radius-template RAD :: succeeded
+~ undo radius-server template RAD
+@ fortios
+config user radius
+    edit "ISE1"
+        set server "10.1.100.20"
+        set secret <비밀번호>
+        set auth-type ms_chap_v2
+        set source-ip 10.1.99.11
+    next
+end
+? diagnose test authserver radius ISE1 mschap2 사용자 비밀번호 :: succeeded
+~ config user radius
+~     delete "ISE1"
+~ end
+@ panos
+configure
+set shared server-profile radius RAD protocol PAP
+set shared server-profile radius RAD server ISE1 ip-address 10.1.100.20 port 1812 secret <비밀번호>
+set shared authentication-profile AUTH-RAD method radius server-profile RAD
+set shared authentication-profile AUTH-RAD allow-list all
+commit
+? test authentication authentication-profile AUTH-RAD username 사용자 password :: Authentication succeeded
+~ delete shared authentication-profile AUTH-RAD
+~ commit
+
+= dot1x | 802.1X 와 MAB | dot1x, 802.1x, 닷원엑스, 유선 인증, 포트 인증, mab, mac 인증, mac authentication bypass, 유선 802.1x | PC 가 로그인해야 포트가 열림. 프린터처럼 못 하는 기기는 MAC 으로 인증(MAB) | radius, vlan | s-dot1x
+@ iosxe
+configure terminal
+aaa authentication dot1x default group RAD-GRP
+aaa authorization network default group RAD-GRP
+aaa accounting dot1x default start-stop group RAD-GRP
+dot1x system-auth-control
+device-tracking policy TRACK
+ tracking enable
+interface range GigabitEthernet1/0/1 - 24
+ switchport mode access
+ switchport access vlan 10
+ switchport voice vlan 20
+ device-tracking attach-policy TRACK
+ authentication event fail action next-method
+ authentication event server dead action authorize vlan 10
+ authentication event server alive action reinitialize
+ authentication host-mode multi-auth
+ authentication open
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ authentication periodic
+ authentication timer reauthenticate server
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 7
+ spanning-tree portfast
+ end
+write memory
+? show authentication sessions :: Status Auth, Method 가 dot1x 나 mab
+? show authentication sessions interface gi1/0/1 details :: 사용자, 받은 VLAN 과 dACL
+~ interface range GigabitEthernet1/0/1 - 24
+~  no authentication port-control auto
+* authentication open 은 '일단 통하게 두고 기록만' 하는 시험 단계입니다. 결과를 보고 난 뒤 빼세요.
+* 전화기와 PC 를 함께 쓰면 host-mode multi-domain, 그 뒤에 여러 대면 multi-auth 입니다.
+@ junos
+configure
+set protocols dot1x authenticator authentication-profile-name RAD-PRO
+set protocols dot1x authenticator interface ge-0/0/1.0 supplicant multiple
+set protocols dot1x authenticator interface ge-0/0/1.0 mac-radius
+set protocols dot1x authenticator interface ge-0/0/1.0 server-fail vlan-name SALES
+set protocols dot1x authenticator interface ge-0/0/1.0 reauthentication 3600
+commit
+? show dot1x interface ge-0/0/1.0 detail :: Authenticated 와 방법
+~ delete protocols dot1x authenticator interface ge-0/0/1.0
+~ commit
+@ eos
+configure
+aaa authentication dot1x default group RAD-GRP
+dot1x system-auth-control
+interface Ethernet1
+   dot1x pae authenticator
+   dot1x port-control auto
+   dot1x host-mode multi-host authenticated
+   dot1x mac based authentication
+end
+? show dot1x hosts :: 상태 SUCCESS
+~ interface Ethernet1
+~    no dot1x port-control
+@ aoscx
+configure terminal
+aaa authentication port-access dot1x authenticator
+    radius server-group RAD-GRP
+    enable
+aaa authentication port-access mac-auth
+    radius server-group RAD-GRP
+    enable
+interface 1/1/1
+    aaa authentication port-access auth-precedence dot1x mac-auth
+    aaa authentication port-access client-limit 5
+    aaa authentication port-access dot1x authenticator
+        eapol-timeout 10
+        max-eapol-requests 1
+        enable
+    aaa authentication port-access mac-auth
+        enable
+end
+? show port-access clients :: Status Success, 방법과 역할
+? show aaa authentication port-access interface 1/1/1 client-status :: 자세한 상태
+~ interface 1/1/1
+~     no aaa authentication port-access dot1x authenticator
+@ aoss
+configure terminal
+aaa authentication port-access eap-radius
+aaa port-access authenticator 1-24
+aaa port-access authenticator 1-24 client-limit 5
+aaa port-access mac-based 1-24
+aaa port-access authenticator active
+write memory
+? show port-access clients :: 인증된 기기
+~ no aaa port-access authenticator 1-24
+@ huawei
+system-view
+authentication unified-mode
+aaa
+ authentication-scheme RAD
+  authentication-mode radius
+  quit
+ domain corp
+  authentication-scheme RAD
+  radius-server RAD
+  quit
+ quit
+domain corp
+dot1x-access-profile name D1
+ quit
+mac-access-profile name M1
+ quit
+authentication-profile name AUTH
+ dot1x-access-profile D1
+ mac-access-profile M1
+ authentication mode multi-authen max-user 5
+ authentication dot1x-mac-bypass
+ quit
+interface GigabitEthernet0/0/1
+ authentication-profile AUTH
+ quit
+? display access-user :: 인증된 사용자
+~ interface GigabitEthernet0/0/1
+~  undo authentication-profile
+@ windows
+! PC 쪽 유선 802.1X 켜기(관리자 권한)
+sc config dot3svc start= auto
+net start dot3svc
+? netsh lan show interfaces :: State 와 인증 결과
+~ net stop dot3svc
+* 랜카드 속성 → 인증 탭에서 'IEEE 802.1X 인증 사용'과 EAP 종류를 고릅니다. 여러 대면 그룹 정책으로 배포하세요.
+
+= portsec | 포트 보안(Port Security) | 포트 보안, 포트 시큐리티, port security, port-security, mac 제한, mac 주소 고정, sticky mac, sticky | 한 포트에 정해진 MAC, 정해진 대수만 허용 | vlan | s-errdisable
+@ iosxe
+configure terminal
+interface range GigabitEthernet1/0/1 - 24
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security aging time 60
+ switchport port-security aging type inactivity
+ end
+write memory
+? show port-security interface gi1/0/1 :: Port Status Secure-up, Violation Count 0
+? show port-security address :: 등록된 MAC
+~ interface range GigabitEthernet1/0/1 - 24
+~  no switchport port-security
+* violation: shutdown(처음 값, 포트를 닫음), restrict(막고 기록), protect(막기만)
+* PC 를 바꾼 뒤 안 되면 clear port-security sticky interface gi1/0/1
+@ nxos
+configure terminal
+feature port-security
+interface Ethernet1/1
+  switchport
+  switchport port-security
+  switchport port-security maximum 2
+  switchport port-security violation restrict
+end
+? show port-security interface ethernet1/1 :: 상태
+~ interface Ethernet1/1
+~   no switchport port-security
+@ junos
+configure
+set switch-options interface ge-0/0/1.0 interface-mac-limit 2
+set switch-options interface ge-0/0/1.0 interface-mac-limit packet-action drop-and-log
+set switch-options interface ge-0/0/1.0 persistent-learning
+commit
+? show ethernet-switching table persistent-learning :: 고정된 MAC
+~ delete switch-options interface ge-0/0/1.0
+~ commit
+@ eos
+configure
+interface Ethernet1
+   switchport port-security
+   switchport port-security mac-address maximum 2
+end
+? show port-security :: 상태와 위반 수
+~ interface Ethernet1
+~    no switchport port-security
+@ aoscx
+configure terminal
+port-access port-security enable
+interface 1/1/1
+    port-access port-security
+        client-limit 2
+        sticky-learn enable
+        enable
+    port-access security violation action notify
+end
+? show port-access port-security interface 1/1/1 client-status :: 등록된 MAC
+~ interface 1/1/1
+~     no port-access port-security
+@ aoss
+configure terminal
+port-security 1-24 learn-mode limited-continuous address-limit 2 action send-alarm
+write memory
+? show port-security 1 :: 방식과 위반
+~ no port-security 1-24
+@ huawei
+system-view
+interface GigabitEthernet0/0/1
+ port-security enable
+ port-security max-mac-num 2
+ port-security protect-action restrict
+ port-security mac-address sticky
+ quit
+? display mac-address sticky :: 고정된 MAC
+~ interface GigabitEthernet0/0/1
+~  undo port-security enable
+
+= dhcpsnoop | DHCP 스누핑, DAI, IP Source Guard | dhcp snooping, dhcp 스누핑, 스누핑, dai, dynamic arp inspection, arp inspection, arp 스푸핑 방지, ip source guard, 아이피 소스 가드, 가짜 dhcp 막기 | 가짜 DHCP 서버와 ARP 속이기를 막음 | vlan | s-dhcp
+@ iosxe
+configure terminal
+ip dhcp snooping vlan 10,20
+no ip dhcp snooping information option
+ip dhcp snooping database flash:dhcpsnoop.db
+ip dhcp snooping
+! DHCP 서버나 위 스위치 쪽 포트만 믿기
+interface TenGigabitEthernet1/1/1
+ ip dhcp snooping trust
+ ip arp inspection trust
+interface range GigabitEthernet1/0/1 - 24
+ ip dhcp snooping limit rate 20
+! 목록이 다 찬 뒤(임대 기간 한 바퀴) 켜기
+ip arp inspection vlan 10,20
+interface range GigabitEthernet1/0/1 - 24
+ ip verify source
+ end
+write memory
+? show ip dhcp snooping binding :: 단말의 IP, MAC, 포트
+? show ip dhcp snooping :: 켜진 VLAN 과 trust 포트
+? show ip arp inspection statistics :: Dropped 가 정상 단말에서 늘지 않는지
+~ no ip arp inspection vlan 10,20
+~ no ip dhcp snooping
+* 위로 가는 포트에 trust 를 빼먹고 켜면 모든 단말이 IP 를 못 받습니다. trust 부터 넣으세요.
+* 고정 IP 단말은 목록에 없어 DAI 가 막습니다. ip source binding 이나 arp access-list 로 따로 등록하세요.
+@ nxos
+configure terminal
+feature dhcp
+ip dhcp snooping
+ip dhcp snooping vlan 10,20
+interface port-channel1
+  ip dhcp snooping trust
+  ip arp inspection trust
+ip arp inspection vlan 10,20
+end
+? show ip dhcp snooping binding :: 목록
+~ no ip arp inspection vlan 10,20
+~ no ip dhcp snooping
+@ junos
+configure
+set vlans SALES forwarding-options dhcp-security
+set vlans SALES forwarding-options dhcp-security arp-inspection
+set vlans SALES forwarding-options dhcp-security ip-source-guard
+set vlans SALES forwarding-options dhcp-security group UPLINK overrides trusted
+set vlans SALES forwarding-options dhcp-security group UPLINK interface ge-0/0/47.0
+commit
+? show dhcp-security binding :: 목록
+~ delete vlans SALES forwarding-options dhcp-security
+~ commit
+* 트렁크 포트는 처음부터 믿는 포트입니다. 액세스 포트는 안 믿습니다.
+@ eos
+configure
+ip dhcp snooping
+ip dhcp snooping vlan 10,20
+ip arp inspection vlan 10,20
+interface Ethernet49
+   ip arp inspection trust
+end
+? show ip dhcp snooping :: 상태
+~ no ip dhcp snooping
+@ aoscx
+configure terminal
+dhcpv4-snooping
+vlan 10
+    dhcpv4-snooping
+    arp inspection
+interface 1/1/49
+    dhcpv4-snooping trust
+    arp inspection trust
+interface 1/1/1
+    ipv4 source-lockdown
+end
+? show dhcpv4-snooping binding :: 목록
+? show dhcpv4-snooping statistics :: 버린 수
+~ vlan 10
+~     no arp inspection
+~ no dhcpv4-snooping
+@ aoss
+configure terminal
+dhcp-snooping vlan 10 20
+dhcp-snooping trust 49
+dhcp-snooping
+arp-protect vlan 10 20
+arp-protect trust 49
+arp-protect
+write memory
+? show dhcp-snooping binding :: 목록
+~ no arp-protect
+~ no dhcp-snooping
+@ huawei
+system-view
+dhcp enable
+dhcp snooping enable
+vlan 10
+ dhcp snooping enable
+ quit
+interface XGigabitEthernet0/0/1
+ dhcp snooping trusted
+ quit
+interface GigabitEthernet0/0/1
+ arp anti-attack check user-bind enable
+ ip source check user-bind enable
+ quit
+? display dhcp snooping user-bind all :: 목록
+~ vlan 10
+~  undo dhcp snooping enable
+@ h3c
+system-view
+dhcp snooping enable
+interface Ten-GigabitEthernet1/0/49
+ dhcp snooping trust
+ quit
+interface GigabitEthernet1/0/1
+ dhcp snooping binding record
+ ip verify source ip-address mac-address
+ quit
+vlan 10
+ arp detection enable
+ quit
+? display dhcp snooping binding :: 목록
+~ undo dhcp snooping enable
+
+= raguard | IPv6 RA Guard 와 DHCPv6 Guard | ra guard, raguard, ipv6 ra guard, dhcpv6 guard, ipv6 보안, 가짜 라우터 막기, first hop security | PC 가 가짜 IPv6 게이트웨이를 알리는 것을 막음 | ipv6 | s-ipv6
+@ iosxe
+configure terminal
+ipv6 nd raguard policy HOST-PORT
+ device-role host
+ipv6 dhcp guard policy CLIENT-PORT
+ device-role client
+interface range GigabitEthernet1/0/1 - 24
+ ipv6 nd raguard attach-policy HOST-PORT
+ ipv6 dhcp guard attach-policy CLIENT-PORT
+ end
+? show ipv6 nd raguard policy HOST-PORT :: 걸린 포트
+~ interface range GigabitEthernet1/0/1 - 24
+~  no ipv6 nd raguard attach-policy HOST-PORT
+@ aoscx
+configure terminal
+vlan 10
+    nd-snooping
+    nd-snooping ra-guard
+interface 1/1/49
+    nd-snooping trust
+nd-snooping enable
+end
+? show nd-snooping :: 상태
+~ vlan 10
+~     no nd-snooping ra-guard
+@ huawei
+system-view
+interface GigabitEthernet0/0/1
+ nd raguard role host
+ quit
+interface XGigabitEthernet0/0/1
+ nd raguard role router
+ quit
+? display nd raguard interface GigabitEthernet0/0/1 :: 역할
+~ interface GigabitEthernet0/0/1
+~  undo nd raguard role
+
+= copp | 장비 CPU 보호(CoPP) | copp, 콥, control plane policing, cpu 보호, 컨트롤 플레인 보호, control-plane | 장비 CPU 로 오는 패킷 양을 제한해 공격이나 루프에도 장비가 살아 있게 함 | | s-cpu
+@ iosxe
+configure terminal
+! 라우터(ISR, ASR). Catalyst 9000 은 system-cpp-policy 가 처음부터 있음
+ip access-list extended COPP-SSH
+ permit tcp 10.1.99.0 0.0.0.255 any eq 22
+ip access-list extended COPP-ICMP
+ permit icmp any any
+class-map match-all CM-SSH
+ match access-group name COPP-SSH
+class-map match-all CM-ICMP
+ match access-group name COPP-ICMP
+policy-map COPP
+ class CM-SSH
+  police 1000000 conform-action transmit exceed-action transmit
+ class CM-ICMP
+  police 500000 conform-action transmit exceed-action drop
+ class class-default
+  police 2000000 conform-action transmit exceed-action transmit
+control-plane
+ service-policy input COPP
+ end
+? show policy-map control-plane :: 등급별 양과 버린 수
+~ control-plane
+~  no service-policy input COPP
+* 처음에는 drop 대신 transmit 로 두고 며칠 본 뒤 줄이세요. 라우팅 패킷을 버리면 이웃이 끊깁니다.
+* Catalyst 9000: show platform hardware fed switch active qos queue stats internal cpu policer 로 봅니다.
+@ nxos
+configure terminal
+copp profile strict
+end
+? show copp status :: 지금 쓰는 프로파일
+? show policy-map interface control-plane | include dropped|class-map :: 등급별 버린 양
+~ copp profile moderate
+* 값을 바꾸려면 copp copy profile strict prefix CUSTOM 으로 복사해서 고칩니다.
+@ junos
+configure
+set firewall policer PING-1M if-exceeding bandwidth-limit 1m burst-size-limit 15k
+set firewall policer PING-1M then discard
+set firewall family inet filter PROTECT-RE term PING from protocol icmp
+set firewall family inet filter PROTECT-RE term PING then policer PING-1M
+set firewall family inet filter PROTECT-RE term PING then accept
+set interfaces lo0 unit 0 family inet filter input PROTECT-RE
+commit confirmed 5
+commit
+? show policer :: 넘은 수
+~ delete interfaces lo0 unit 0 family inet filter input
+~ commit
+* 필터 맨 끝에 accept 하는 줄이 없으면 라우팅까지 막힙니다.
+@ aoscx
+configure terminal
+copp-policy CUSTOM
+    class icmp-unicast-ipv4 priority 1 rate 500 burst 64
+apply copp-policy CUSTOM
+end
+? show copp-policy statistics :: 등급별 버린 수
+~ apply copp-policy default
+
+= macsec | MACsec | macsec, 맥섹, 802.1ae, mka, 링크 암호화, 구간 암호화 | 스위치 사이 선을 통째로 암호화 | |
+@ iosxe
+configure terminal
+key chain MKA-KEY macsec
+ key 01
+  cryptographic-algorithm aes-256-cmac
+  key-string <16진수 64자리>
+mka policy MKA-256
+ macsec-cipher-suite gcm-aes-256
+interface TenGigabitEthernet1/1/1
+ macsec network-link
+ mka policy MKA-256
+ mka pre-shared-key key-chain MKA-KEY
+ end
+? show mka sessions :: Status Secured
+? show macsec interface te1/1/1 :: 암호화된 패킷 수
+~ interface TenGigabitEthernet1/1/1
+~  no mka pre-shared-key key-chain MKA-KEY
+~  no macsec network-link
+* 키의 길이와 번호, 암호 방식이 양쪽 같아야 합니다. 한쪽만 켜면 바로 끊깁니다.
+* 32바이트쯤 커지므로 MTU 를 봅니다.
+@ nxos
+configure terminal
+feature macsec
+key chain MKA-KEY macsec
+  key 01
+    key-octet-string <16진수 64자리> cryptographic-algorithm AES_256_CMAC
+macsec policy MKA-256
+  cipher-suite GCM-AES-256
+interface Ethernet1/49
+  macsec keychain MKA-KEY policy MKA-256
+end
+? show macsec mka session :: Status Secured
+~ interface Ethernet1/49
+~   no macsec keychain MKA-KEY policy MKA-256
+@ junos
+configure
+set security macsec connectivity-association CA1 cipher-suite gcm-aes-256
+set security macsec connectivity-association CA1 security-mode static-cak
+set security macsec connectivity-association CA1 pre-shared-key ckn <16진수>
+set security macsec connectivity-association CA1 pre-shared-key cak <16진수 64자리>
+set security macsec interfaces xe-0/1/0 connectivity-association CA1
+commit
+? show security macsec connections :: 상태 inuse
+~ delete security macsec interfaces xe-0/1/0
+~ commit
+
+= harden | 장비 보안 기본 설정 | 보안 설정, 하드닝, hardening, 보안 기본 설정, 장비 보안, 보안 강화, 취약점 조치, 불필요한 서비스 끄기 | 안 쓰는 서비스를 끄고 접속을 좁힘 | ssh, vtyacl |
+@ iosxe
+configure terminal
+no ip http server
+no ip http secure-server
+no ip source-route
+no service pad
+no service finger
+service tcp-keepalives-in
+service tcp-keepalives-out
+service password-encryption
+service timestamps log datetime msec localtime show-timezone
+login block-for 120 attempts 3 within 60
+login on-failure log
+login on-success log
+ip ssh version 2
+no ip domain lookup
+interface Vlan10
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+no vstack
+banner login ^
+허가받은 사람만 접속할 수 있습니다. 모든 접속은 기록됩니다.
+^
+ end
+write memory
+? show ip http server status :: Disabled
+? show login :: 접속 막기 상태
+? show control-plane host open-ports :: 열린 포트
+~ no login block-for
+* 웹 화면(9800 무선 컨트롤러 등)을 쓰는 장비면 ip http secure-server 는 남기고 ACL 로 막으세요.
+* no vstack 은 Smart Install(4786 포트)을 끄는 것입니다. 없는 모델이면 명령이 거부되는데 괜찮습니다.
+@ nxos
+configure terminal
+no feature telnet
+no feature nxapi
+no ip source-route
+password strength-check
+ssh login-attempts 3
+line vty
+  exec-timeout 10
+banner motd ^
+Authorized access only
+^
+end
+? show feature | include enabled :: 켜진 기능만
+~ feature nxapi
+@ junos
+configure
+delete system services telnet
+delete system services web-management http
+set system services ssh root-login deny
+set system login retry-options tries-before-disconnect 3
+set system login retry-options lockout-period 5
+set system login message "Authorized access only"
+set system login idle-timeout 10
+set system no-redirects
+commit
+? show system connections | match LISTEN :: 열린 포트
+~ rollback 1
+~ commit
+@ huawei
+system-view
+undo telnet server enable
+undo http server enable
+undo http secure-server enable
+undo ip icmp redirect send
+header login information "Authorized access only"
+? display telnet server status :: Disable
+~ telnet server enable

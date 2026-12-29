@@ -1,0 +1,19 @@
+# 이어 묻는 대화. 한 줄이 대화 하나: 질문 => 답이어야 할 것 >> 다음 질문 => 답 …
+# 답: 설정서나 대응서의 id, 뒤에 /set /chk /undo /fail 와 @장비. '-' 는 설정서가 아니어야 함
+아니아니 애니캐스트 게이트웨이 설정 명령어 => recipe:anycastgw/set@nxos >> 아니 그게 아니라 설정 명령어를 알려달라니까? 애니캐스트 게이트웨이의? => recipe:anycastgw/set@nxos
+애니캐스트 게이트웨이가 뭐야 => - >> 설정 명령어는? => recipe:anycastgw/set >> 아리스타는? => recipe:anycastgw/set@eos >> 확인은 어떻게 해 => recipe:anycastgw/chk@eos >> 안 되면? => scene:s-anycastgw
+시스코 ospf 설정 => recipe:ospf/set@iosxe >> 주니퍼로 => recipe:ospf/set@junos >> 이웃이 안 맺어져 => scene:s-ospfdown@junos
+bgp 뭐야 => - >> 아니 설정 명령어 달라고 => recipe:bgp/set >> 넥서스 => recipe:bgp/set@nxos >> 그럼 hsrp는? => recipe:hsrp/set@nxos
+포티게이트 ipsec vpn 설정해줘 => recipe:s2svpn/set@fortios >> 확인 명령어 => recipe:s2svpn/chk@fortios >> 안 붙으면 어떻게 봐? => scene@fortios >> 팔로알토는 => scene@panos
+vpc 설정 명령어 => recipe:mlag/set@nxos >> 되돌리는 법은? => recipe:mlag/undo@nxos >> 아루바 cx 로 하면? => recipe:mlag@aoscx
+vlan 20 만드는 명령어 화웨이 => any >> 그럼 트렁크는? => recipe:trunk@huawei >> 확인은? => recipe:trunk/chk@huawei
+ospf 이웃이 안 맺어져 => scene:s-ospfdown >> 주니퍼는? => scene:s-ospfdown@junos >> 설정은 어떻게 해? => recipe:ospf/set@junos
+넥서스 업그레이드 명령어 => any >> 롤백은? => recipe:upgrade@nxos recipe:backup@nxos
+고마워 => - >> 애니캐스트 게이트웨이 설정 => recipe:anycastgw/set >> 고마워 => -
+stp 가 뭐야 => - >> 그거 말고 설정하는 거 => recipe:stp/set >> 아리스타 버전으로 => recipe:stp/set@eos
+hsrp 랑 vrrp 차이 => - >> vrrp 설정 명령어 => recipe:vrrp/set >> 주니퍼 => recipe:vrrp/set@junos
+dhcp 스누핑 설정 => recipe:dhcpsnoop/set >> 아니 그거 말고 dhcp 릴레이 => recipe:dhcprelay/set >> 넥서스에서 => recipe:dhcprelay/set@nxos
+lacp 설정 주니퍼 => recipe:lag/set@junos >> 프린터가 안 돼 => - >> 확인 명령어 => -
+snmp 설정 => recipe:snmp/set >> 아루바 cx는? => recipe:snmp/set@aoscx >> 지우는 건? => recipe:snmp/undo@aoscx >> 다시 시스코로 => recipe:snmp@iosxe
+OSPF 네이버가 안 맺어져 => any >> 지금 문제 있는 장비 있어? => -
+ospf 설정 명령어 => recipe:ospf/set >> 지금 어떤 장애가 있고 뭐부터 해야 해? => -

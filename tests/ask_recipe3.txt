@@ -1,0 +1,101 @@
+# 3번째 묶음. 규칙을 보지 않고 새로 쓴 질문으로, 처음 한 번 잰 점수는 45 / 99. 그 뒤로는 놓친 것을 보고 고치는 데 썼으므로 지금 점수는 '처음 보는 말' 의 점수가 아님
+# 질문 | 맞는 답(여럿이면 빈칸으로, '-' 는 설정서나 대응서가 아니어야 함) | 장비
+스위치에 관리용 아이피 주는 방법좀요 | recipe:init recipe:svi |
+주니퍼 ex 에서 포트 두개 lacp 로 묶고싶은데 | recipe:lag | junos
+카탈리스트 9200 스택 케이블 꽂고 우선순위 설정하는거 | recipe:stack | iosxe
+넥서스 9k 로그 서버 보내는 설정 vrf management 로 | recipe:syslog | nxos
+화웨이 스위치에서 vlan 10 20 만들고 게이트웨이까지 잡는 설정 | recipe:svi recipe:vlan | huawei
+아리스타에서 bgp 이웃 맺는 컨피그 | recipe:bgp | eos
+포티게이트 60f 처음 설치할때 wan lan 포트 설정 | recipe:fwif | fortios
+팔로알토에서 유튜브만 막고 싶어요 | recipe:utm recipe:fwpolicy | panos
+내부 pc 두대만 다른 인터넷 회선으로 빼고싶어 | recipe:pbr recipe:sdwan |
+서버팜 vlan 에 외주직원 pc 못들어가게 막는법 | recipe:acl recipe:fwpolicy |
+전산실 스위치 100대 시간 맞춰야 하는데 설정 | recipe:ntp |
+회의실 랜포트에 허락 없이 노트북 못쓰게 하는 설정 | recipe:portsec recipe:dot1x |
+srx 두대 이중화 구성하는 순서 | recipe:fwha | srx
+asa 에서 외부에서 rdp 들어오게 여는 설정 | recipe:dnat | asa
+라우터 두대 게이트웨이 이중화 vrrp 로 하려면 | recipe:vrrp |
+ospf 에서 디폴트 경로 뿌리는 설정 | recipe:ospf recipe:redist recipe:ospfarea |
+isp 두군데랑 bgp 맺고 한쪽만 주로 쓰게 하고 싶어 | recipe:bgppath |
+지사 라우터가 유동 ip 인데 본사랑 vpn 묶는 설정 | recipe:s2svpn recipe:dmvpn recipe:ikev1 |
+스위치 전원 off on 을 예약하고 싶어요 재부팅 예약 | recipe:eem |
+ap 전원만 스위치에서 껐다 켜는 방법 | recipe:poe |
+빔프로젝터랑 노트북이 같은 vlan 인데 서로 못보게 | recipe:pvlan recipe:vacl |
+아루바 스위치 cx 6300 vsf 스택 설정 | recipe:stack | aoscx
+넥서스에 fex 등록하는 설정 | recipe:fex | nxos
+vxlan 에서 bgp evpn 스파인 설정 | recipe:vxlan recipe:ibgp |
+리프 스위치마다 같은 게이트웨이 주소 쓰는 설정 아리스타 | recipe:anycastgw | eos
+mpls ldp 켜는 방법 | recipe:mpls |
+xr 에서 ospf 인터페이스 넣는 설정 | recipe:ospf | iosxr
+멀티캐스트 rp 스태틱으로 지정하는 설정 | recipe:mcast recipe:msdp |
+인터넷 전화 트래픽 dscp 46 우선 처리 설정 | recipe:qos |
+게스트 와이파이 대역폭 20메가 제한 | recipe:ratelimit recipe:guestwifi |
+wlc 9800 ap 등록 안되게 막는거 말고 등록하는 법 | recipe:apjoin | wlc
+f5 에 웹서버 세대 풀 만들고 헬스체크 | recipe:lb | f5
+mds 스위치에 새 서버 hba 존 추가 | recipe:fczone | mds
+중고 2960 비밀번호 몰라 어떻게 초기화해 | recipe:pwrecovery recipe:factory |
+nxos 업그레이드 순서 | recipe:upgrade | nxos
+fortios 7.4 로 펌웨어 올리는 절차 | recipe:upgrade | fortios
+설정 바꾸기전에 백업하고 문제생기면 롤백하는법 주니퍼 | recipe:backup | junos
+cisco 스위치 보안 취약점 점검 조치 설정 모음 | recipe:harden |
+netconf 켜서 파이썬으로 붙으려고 | recipe:netconf |
+ipv6 주소 인터페이스에 넣고 기본경로까지 | recipe:ipv6 |
+eigrp 메트릭 말고 그냥 켜는 설정 | recipe:eigrp |
+gre over ipsec 설정 예제 | recipe:gre recipe:s2svpn |
+vrf 두개인데 공용 dns 서버는 같이 쓰게 하려면 | recipe:vrfleak |
+포티게이트에서 ad 그룹별로 정책 다르게 | recipe:userauth | fortios
+https 복호화 정책 팔로알토 | recipe:ssldecrypt | panos
+우분투 서버 ip 고정으로 바꾸기 | recipe:linuxbr | linux
+윈도우 서버 방화벽 8080 포트 열기 | recipe:firewalld | windows
+esxi 새 vlan 포트그룹 추가 | recipe:vswitch | esxi
+안쓰는 정책 찾아서 정리하려고 팔로 | recipe:policybk | panos
+stp 블럭 포트 바꾸려고 루트 우선순위 조정 | recipe:stp |
+스위치 포트 설명이랑 속도 1000 풀로 고정 | recipe:portcfg |
+사설 공유기 꽂으면 못쓰게 하는 설정 | recipe:dhcpsnoop recipe:portfast recipe:portsec |
+hsrp 랑 vrrp 차이가 뭐야 | - |
+ospf 는 왜 쓰는거야 | - |
+vlan 최대 몇개까지 돼 | - |
+bgp 에서 as path 가 뭔데 | - |
+stp 가 왜 필요해 | - |
+오늘 아침 출근하니까 인터넷 싹 다 안되는데 뭐부터 봐요 | scene:s-first |
+새로 깐 스위치 업링크 불이 안들어와 | scene:s-portdown scene:s-fiber |
+어떤 포트만 자꾸 끊겼다 연결됐다 반복 | scene:s-flap |
+sfp 바꿔 꽂았더니 인식을 못해요 | scene:s-fiber scene:s-errdisable |
+특정 자리 pc 만 엄청 느리고 에러 카운트가 올라감 | scene:s-crc |
+vlan 50 만 다른 층에서 안돼요 | scene:s-trunkvlan scene:s-newvlan |
+갑자기 스위치 led 전부 같이 깜빡이고 네트워크 마비 | scene:s-loop |
+포트채널 묶었는데 한 포트가 (I) 로 나와 | scene:s-lacp |
+파일 공유는 되는데 큰 파일 복사하면 멈춰요 | scene:s-mtu scene:s-slow |
+무선 ap 랜선 꽂아도 전원이 안들어옴 | scene:s-poe |
+신입 자리 pc 가 아이피를 못받아요 | scene:s-dhcp |
+pc 아이피가 192.168.0.x 로 이상하게 잡혀 | scene:s-roguedhcp |
+윈도우에서 ip 주소 충돌 메시지 | scene:s-ipdup |
+프린터만 802.1x 통과를 못해요 | scene:s-dot1x |
+본사 스위치 telnet ssh 둘다 안먹어요 | scene:s-noaccess |
+코어 스위치가 새벽에 저절로 리로드 됐어요 원인 찾는법 | scene:s-reboot |
+라우터 cpu 99% 인데 뭐가 먹는지 모르겠어 | scene:s-cpu |
+스위치 팬 빨간불 | scene:s-env |
+자빅스에서 스위치가 갑자기 회색으로 바뀌고 데이터가 안들어와 | scene:s-snmp |
+홈페이지 주소로는 안되고 ip 치면 들어가져요 | scene:s-dns |
+노트북은 와이파이 붙는데 폰은 안붙어요 | scene:s-wifi |
+통신사 회선 끊겼는데 백업회선으로 안넘어감 | scene:s-wandown scene:s-dual scene:s-bgppath |
+지사 대역 172.16.5.0 으로만 핑이 안가요 | scene:s-noroute scene:s-vpn2 |
+ospf exstart 상태에서 멈춰 있음 | scene:s-ospfdown |
+bgp 는 established 인데 경로가 하나도 안와 | scene:s-bgppath |
+hsrp 가 자꾸 active standby 왔다갔다해 | scene:s-hsrp |
+vpc peer-link 내려가서 서버들이 끊겼어 | scene:s-vpc |
+방화벽 룰 추가했는데도 계속 차단로그 나와요 | scene:s-fwdeny |
+웹서버 외부공개 했는데 밖에서 안열려 | scene:s-nat |
+방화벽 세션이 꽉차서 접속이 안돼요 | scene:s-session |
+포티 ipsec 터널이 down 이에요 | scene:s-vpn1 | fortios
+본사 지사 vpn 은 붙는데 파일서버가 안열려요 | scene:s-vpn2 scene:s-mtu |
+재택하는 직원이 vpn 로그인 안된대요 | scene:s-ravpn |
+오늘따라 외부에서 이상한 접속시도가 엄청 많아요 | scene:s-ddos |
+사내 웹사이트 인증서 기간 지났다고 떠 | scene:s-cert |
+로드밸런서 멤버 한대가 계속 다운으로 표시돼 | scene:s-lb |
+db 서버에서 갑자기 lun 이 사라졌어 | scene:s-san |
+네이버는 되는데 우리 은행 사이트만 안돼 | scene:s-onesite |
+건물 정전됐다가 들어왔는데 스위치 일부가 안살아 | scene:s-power scene:s-noboot |
+창고에서 pda 들고 돌아다니면 끊겨요 | scene:s-roam |
+코어 스위치 한대 꺼지니까 회사 전체가 멈췄어요 이중화인데 | scene:s-dual scene:s-first |
+같은 층 pc 끼리도 핑이 안돼 arp 는 incomplete | scene:s-arp |

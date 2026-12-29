@@ -1,0 +1,527 @@
+= s-fwdeny | 방화벽에서 막힘 | 방화벽 막힘, 정책 넣었는데 안됨, 방화벽 차단, 정책 안 먹어, 룰 넣었는데 안됨, 포트 열었는데 안됨, 방화벽 정책 안됨, 방화벽에서 막히는지, 허용했는데 안됨, 정책 넣었는데 막힘, 정책 추가했는데 안됨, 룰 추가했는데 막힘 | fwpolicy, fwif
+. 짐작하지 말고 방화벽에게 물어보세요. 장비마다 '이 통신이 어디서 버려지는지' 알려 주는 명령이 있습니다.
+# 1. 어디서 버리는지
+$ fortios diagnose debug reset
+$ fortios diagnose debug flow filter addr 10.1.10.5
+$ fortios diagnose debug flow filter port 443
+$ fortios diagnose debug flow trace start 20
+$ fortios diagnose debug enable
+$ panos test security-policy-match from TRUST to DMZ source 10.1.10.5 destination 10.1.50.10 destination-port 443 protocol 6
+$ panos show log traffic direction equal backward action equal deny
+$ asa packet-tracer input inside tcp 10.1.10.5 50000 10.1.50.10 443
+$ srx show security match-policies from-zone TRUST to-zone DMZ source-ip 10.1.10.5 destination-ip 10.1.50.10 source-port 50000 destination-port 443 protocol tcp
+$ checkpoint fw ctl zdebug + drop | grep 10.1.10.5
+< id=20085 trace_id=12 func=fw_forward_handler line=811 msg="Denied by forward policy check (policy 0)"
+> 아무것도 안 나옴 => 방화벽까지 안 옴 => 앞쪽 라우팅, 스위치
+> Denied by forward policy check (policy 0) => 맞는 정책이 없음 => 존, 주소, 포트, 순서
+> Denied ... (policy 12) => 12번이 막음 => 순서를 위로
+> reverse path check fail => 돌아가는 길이 다른 포트 => 경로 추가
+> no matching IPsec selector => VPN 대역에 없음 => VPN 2단계 대역
+> Allowed 인데 안 됨 => 서버, 돌아오는 길 => 양쪽 포트에서 캡처
+# 2. 정책에서 자주 틀리는 곳
+> 새 정책이 맨 아래 => 위의 거부에 먼저 맞음 => 위로 옮기기
+> 서비스에 출발지 포트를 적음 => 맞을 수 없음 => 목적지 포트만
+> 서버 공개인데 목적지가 틀림 => 장비마다 적는 주소가 다름 => 포티는 VIP, 팔로알토는 공인 주소, ASA 와 SRX 는 사설 주소
+> 팔로알토에서 적용 안 함 => commit => commit
+> 옛 세션이 남아 예전대로 => 이미 맺은 통신 => 세션 지우기
+# 3. 고치기
+% fortios
+diagnose debug reset
+diagnose debug disable
+config firewall policy
+    move 12 before 3
+end
+diagnose sys session filter src 10.1.10.5
+diagnose sys session clear
+% panos
+configure
+move rulebase security rules WEB-IN before DENY-ALL
+commit
+exit
+clear session all filter source 10.1.10.5
+% asa
+clear conn address 10.1.10.5
+% srx
+configure
+insert security policies from-zone TRUST to-zone DMZ policy WEB before policy DENY
+commit
+clear security flow session source-prefix 10.1.10.5
++ 신청한 사람이 직접 접속해 보고, 막아야 할 것은 여전히 막히는지 봅니다.
+* 정책마다 신청 번호와 만료일을 설명에 적고, 거부 로그를 켜 둡니다.
+& 출발지와 목적지 IP, 포트, 시각, 추적 명령의 출력
+
+= s-nat | NAT 가 안 됨, 서버 공개가 안 됨 | nat 안됨, 포트포워딩 안됨, 서버 공개 안됨, 외부에서 접속 안됨, vip 안됨, 공인 ip 로 접속 안됨, 인터넷 nat 안됨, snat 안됨, dnat 안됨, 밖에서 서버 안 열려, 내부에서 공인 ip 접속 안됨, 헤어핀 | snat, dnat, fwpolicy
+. 밖에서 안 되면 '방화벽까지 오는가 → NAT 가 맞는가 → 정책이 맞는가 → 서버가 답하는가' 네 칸입니다.
+# 1. 방화벽까지 오는지(바깥 포트에서 캡처)
+$ fortios diagnose sniffer packet wan1 'host 203.0.113.10 and port 443' 4 20
+$ asa capture CAPO interface outside match tcp any host 203.0.113.10 eq 443
+$ iosxe show ip arp 203.0.113.10
+$ linux nc -vz 203.0.113.10 443
+> 아무것도 안 옴 => 통신사, 공인 IP 대역, DNS => 그 IP 가 우리 회선으로 오는지, proxy ARP
+> 오는데 서버로 안 나감 => NAT 나 정책 => 2번
+> 서버로 나가는데 답이 없음 => 서버의 게이트웨이, 서버 방화벽 => 3번
+# 2. NAT 와 정책
+$ iosxe show ip nat translations
+$ iosxe show ip nat statistics
+$ asa packet-tracer input outside tcp 8.8.8.8 50000 203.0.113.10 443
+$ asa show nat detail
+$ panos test nat-policy-match from UNTRUST to UNTRUST source 8.8.8.8 destination 203.0.113.10 protocol 6 destination-port 443
+$ srx show security nat destination rule all
+> 변환 기록이 없음 => 규칙이 안 맞음 => inside, outside 방향, 존, 순서
+> 앞의 다른 NAT 가 먼저 맞음 => 순서 => 구체적인 규칙을 위로
+> 인터넷 나가기만 안 됨 => ACL 에 그 대역이 없음 => NAT 대상 대역에 추가
+> 안쪽에서 공인 주소로만 안 됨 => 헤어핀 => 안쪽 존에도 NAT 와 정책, 또는 내부 DNS 로 사설 주소
+# 3. 서버에서
+$ linux ss -lntp | grep 443
+$ linux tcpdump -nni any port 443 -c 20
+$ windows netstat -ano | findstr :443
+> LISTEN 이 없음 => 서비스가 꺼짐 => 서비스 시작
+> 요청은 오는데 답이 안 나감 => 서버의 기본 게이트웨이가 방화벽이 아님 => 게이트웨이 고치기
+# 4. 고치기
+% iosxe
+configure terminal
+ip access-list standard NAT-IN
+ permit 10.1.20.0 0.0.0.255
+interface Vlan20
+ ip nat inside
+ end
+clear ip nat translation *
+% asa
+configure terminal
+access-list OUTSIDE-IN line 1 extended permit tcp any object WEB-SRV eq https
+end
+clear xlate
+% srx
+configure
+set security nat proxy-arp interface ge-0/0/0.0 address 203.0.113.10/32
+commit
++ 휴대폰 데이터(회사 와이파이 끄고)로 접속해 봅니다.
+* 공인 IP 사용표를 두고, 서버 공개는 필요한 포트만 엽니다.
+& 공인과 사설 주소 짝, 바깥 출발지 IP 와 시각, 캡처 두 개(바깥, 안쪽)
+
+= s-session | 방화벽 세션 표가 가득 참 | 세션 가득, 세션 풀, session table full, 세션 많음, 세션 초과, 방화벽 세션 폭주, conn limit, nat pool 고갈, 포트 고갈, nat 포트 부족 | fwpolicy, snat
+. 새 접속만 안 되고 기존 것은 되면 세션이나 NAT 포트가 바닥난 것입니다. 한 PC 가 다 쓰는 경우가 많습니다.
+# 1. 몇 개인지
+$ fortios get system performance status
+$ fortios diagnose sys session stat
+$ fortios diagnose firewall ippool-all stats
+$ panos show session info
+$ asa show conn count
+$ asa show xlate count
+$ srx show security flow session summary
+$ checkpoint fw tab -t connections -s
+$ iosxe show ip nat statistics
+< misc info:       session_count=1998213 setup_rate=18213 exp_count=0 clash=22310
+> 최댓값에 가까움 => 가득 참 => 2번
+> clash 가 늘음(포티), xlate 실패 => NAT 포트 부족 => 공인 IP 를 더 넣기
+# 2. 누가 쓰는지
+$ asa show local-host | include host|count/limit
+$ panos show session all filter count yes source 10.1.10.77
+$ fortios diagnose sys session filter src 10.1.10.77
+$ fortios diagnose sys session list
+> 한 IP 가 수만 개 => 감염, 토렌트, 스캔 => 그 PC 를 끊음
+> 바깥에서 서버로 몰림 => 공격 => 공격 대응으로
+# 3. 고치기
+% fortios
+diagnose sys session filter src 10.1.10.77
+diagnose sys session clear
+config firewall ippool
+    edit "OUT-IP"
+        set startip 203.0.113.10
+        set endip 203.0.113.13
+    next
+end
+% asa
+clear conn address 10.1.10.77
+configure terminal
+policy-map global_policy
+ class class-default
+  set connection per-client-max 500
+end
++ 세션 수가 평소로 돌아오고 새 접속이 바로 되면 됩니다.
+* 세션 수를 감시하고, 사용자마다 상한을 둡니다. 공인 IP 하나에 사용자 1,500명을 넘기지 않게 합니다.
+& 세션 수, 상위 IP, 시작 시각
+
+= s-vpn1 | IPsec VPN 이 안 붙음 | vpn 안됨, ipsec 안됨, vpn 터널 안됨, vpn 안 붙어, 지점 vpn 안됨, vpn 끊김, ike 실패, phase 1 실패, 1단계 실패, vpn 터널 다운, vpn down, mm_wait_msg2, no proposal chosen, vpn 자꾸 끊김 | s2svpn
+. 1단계(IKE)가 안 되는지, 2단계(IPsec)가 안 되는지부터 나눕니다. 이유는 '요청을 받는 쪽' 로그에 자세히 나옵니다.
+# 1. 몇 단계까지 됐는지
+$ iosxe show crypto ikev2 sa
+$ iosxe show crypto ipsec sa peer 198.51.100.2 | include encaps|decaps
+$ asa show crypto ikev2 sa
+$ asa show crypto ikev1 sa
+$ fortios diagnose vpn ike gateway list name BRANCH
+$ fortios get vpn ipsec tunnel summary
+$ panos show vpn ike-sa gateway BRANCH
+$ panos show vpn ipsec-sa tunnel BRANCH
+$ srx show security ike security-associations
+$ srx show security ipsec security-associations
+$ huawei display ike sa
+> 1단계가 없음 => 2번
+> 1단계는 있고 2단계가 없음 => 대역이나 2단계 암호 => 2단계 대응으로
+> 둘 다 있는데 통신 안 됨 => 경로, 정책, NAT => 2단계 대응으로
+# 2. 1단계 실패 이유. 받는 쪽에서
+$ fortios diagnose vpn ike log filter rem-addr4 198.51.100.2
+$ fortios diagnose debug application ike -1
+$ fortios diagnose debug enable
+$ iosxe debug crypto ikev2
+$ asa debug crypto ikev2 protocol 127
+$ srx show log kmd | last 50
+$ panos tail lines 50 mp-log ikemgr.log
+< ike 0:BRANCH:123: no SA proposal chosen
+< ike 0:BRANCH:124: PSK auth failed: probable pre-shared key mismatch
+> 아무것도 안 옴 => 길이 막힘 => 상대 공인 IP 로 ping, UDP 500, 4500
+> no proposal chosen => 암호, 해시, DH 그룹이 다름 => 양쪽 표로 비교
+> pre-shared key mismatch, AUTHENTICATION_FAILED => 비밀키 => 양쪽 다시 입력(앞뒤 빈칸 조심)
+> peer ID 가 안 맞음 => 상대가 NAT 뒤, ID 가 사설 주소 => 양쪽 ID 를 정해 줌
+> MM_WAIT_MSG2 (ASA) => 상대 답이 없음 => 길, 상대 설정 없음
+> MM_WAIT_MSG6 => 비밀키가 다름 => 키
+> 버전이 다름(v1 과 v2) => IKE 버전 => 같게
+# 3. 다시 맺기
+% iosxe
+undebug all
+clear crypto ikev2 sa remote 198.51.100.2
+% asa
+undebug all
+clear crypto ikev2 sa 198.51.100.2
+% fortios
+diagnose debug reset
+diagnose debug disable
+diagnose vpn ike gateway clear name BRANCH
+% panos
+clear vpn ike-sa gateway BRANCH
+test vpn ike-sa gateway BRANCH
+% srx
+clear security ike security-associations 198.51.100.2
++ 양쪽에서 SA 가 보이고 지점 PC 까지 ping 이 되면 됩니다. 1시간 뒤(다시 맺을 때)도 확인합니다.
+* 양쪽 값을 한 장의 표로 만들어 나눠 갖습니다. DPD 와 수명을 같게 하면 가끔 끊기는 일이 줄어듭니다.
+& 양쪽 공인 IP, 암호 설정표, 받는 쪽 로그
+
+= s-vpn2 | VPN 은 붙었는데 통신이 안 됨 | vpn 붙었는데 통신 안됨, vpn 연결됐는데 핑 안됨, phase 2 실패, 2단계 실패, 터널 올라왔는데 안됨, encaps 만 늘어, decaps 0, vpn 한쪽만 됨, vpn 통신 안됨, proxy id mismatch, 터널은 up 인데 통신 안됨 | s2svpn, mtu
+. 암호화 수(encaps, enc)와 복호화 수(decaps, dec)를 양쪽에서 보면 어느 쪽 문제인지 바로 나옵니다.
+# 1. 숫자를 두 번 재기(사이에 ping 100개)
+$ iosxe show crypto ipsec sa peer 198.51.100.2 | include encaps|decaps
+$ asa show crypto ipsec sa peer 198.51.100.2 | include encaps|decaps
+$ fortios diagnose vpn tunnel list name BRANCH
+$ panos show vpn flow name BRANCH
+$ srx show security ipsec statistics
+<     #pkts encaps: 1523, #pkts encrypt: 1523, #pkts digest: 1523
+<     #pkts decaps: 0, #pkts decrypt: 0, #pkts verify: 0
+> encaps 가 안 늘음 => 우리 쪽에서 터널로 안 보냄 => 경로, NAT 예외, 대역(ACL)
+> encaps 만 늘고 decaps 0 => 보냈는데 답이 없음 => 상대의 경로, 정책, 서버
+> decaps 만 늘음 => 받았는데 안에서 답이 안 옴 => 우리 쪽 안쪽 경로
+> 둘 다 늘고 일부만 안 됨 => MTU, 대역 하나가 빠짐 => MSS, 2단계 대역
+# 2. 2단계가 안 맺어질 때
+> TS_UNACCEPTABLE, no matching phase2 selector, proxy-id mismatch => 대역이 다름 => 양쪽 대역을 글자까지 같게(거울처럼)
+> no proposal chosen (2단계) => 암호, PFS 그룹 => PFS 켜짐과 그룹 번호
+# 3. 우리 쪽에서 막히는 곳
+$ asa packet-tracer input inside icmp 10.1.10.5 8 0 10.2.10.5 detailed
+$ asa show nat detail | include 10.2.0.0
+$ iosxe show ip route 10.2.10.5
+$ fortios diagnose debug flow filter addr 10.2.10.5
+> NAT 로 바뀜 => 예외가 없음 => NAT 예외를 맨 위로
+> 정책 없음 => 터널 방향 정책 => 양방향 정책
+> 기본 경로로 나감 => 터널로 가는 경로 없음 => 경로 추가
+# 4. 고치기
+% asa
+configure terminal
+nat (inside,outside) 1 source static NET-HQ NET-HQ destination static NET-BR NET-BR no-proxy-arp route-lookup
+sysopt connection tcpmss 1350
+end
+% iosxe
+configure terminal
+ip route 10.2.0.0 255.255.0.0 Tunnel1
+interface Tunnel1
+ ip tcp adjust-mss 1360
+ end
+% fortios
+config router static
+    edit 0
+        set dst 10.2.0.0 255.255.0.0
+        set device "BRANCH"
+    next
+end
++ 지점 PC 에서 본사 서버로, 본사에서 지점으로 양쪽 다 접속하고 큰 파일을 복사합니다.
+* 대역을 새로 만들면 VPN 대역, NAT 예외, 경로, 정책 네 곳을 함께 바꿉니다.
+& 양쪽 encaps 와 decaps, 대역 설정, packet-tracer
+
+= s-ravpn | 재택 VPN 이 안 됨 | 재택 vpn 안됨, 원격 vpn 안됨, ssl vpn 안됨, anyconnect 안됨, 애니커넥트 안됨, globalprotect 안됨, 포티클라이언트 안됨, vpn 접속 안됨, vpn 로그인 안됨, vpn 인증 실패, vpn 붙었는데 내부 안됨, anyconnect 인터넷 안됨, vpn 연결하면 인터넷 안됨, vpn 붙으면 인터넷 안됨, 사용자 vpn 안됨 | ravpn, radius
+. 모두 안 되면 서버나 인증서, 한 명만 안 되면 계정이나 그 집 인터넷입니다. 몇 %에서 멈추는지, 오류 글이 무엇인지 물어보세요.
+# 1. 범위
+> 전원이 안 됨 => 방화벽, 인증서 만료, 인증 서버 => 2번
+> 한 명만 => 계정 잠김, 집 공유기, 프로그램 => 휴대폰 테더링으로 시험
+> 붙기는 하는데 내부가 안 됨 => 경로, 정책 => 3번
+# 2. 방화벽에서
+$ fortios get vpn ssl monitor
+$ fortios diagnose debug application sslvpn -1
+$ fortios diagnose debug application ike -1
+$ asa show vpn-sessiondb anyconnect
+$ asa show logging | include AAA|WebVPN
+$ panos show global-protect-gateway current-user
+$ panos show log globalprotect direction equal backward
+$ linux openssl s_client -connect vpn.corp.kr:443 -servername vpn.corp.kr
+< FortiClient: 10% 에서 멈춤 / 40% / 80% / 98%
+> 10% => 주소나 포트로 못 감 => 집 인터넷, 포트 막힘, DNS
+> 40% => 인증서, TLS 버전 => 인증서 만료, TLS 1.2 이상
+> 80% => 아이디, 비밀번호, OTP => 인증 서버, 그룹
+> 98% => 가상 랜카드, IP 풀 => 프로그램 재설치, 풀에 남은 IP
+> 인증서 날짜가 지남 => 만료 => 새 인증서 넣기
+> 허용 인원 초과 => 라이선스 => 접속자 정리
+# 3. 붙었는데 내부가 안 됨
+$ windows route print -4
+$ windows nslookup 내부서버이름
+> 회사 대역 경로가 없음 => 스플릿 터널 목록 => 대역 추가
+> VPN 을 켜면 인터넷이 안 됨 => 모든 통신이 VPN 으로 감(풀 터널) => 스플릿 터널로 회사 대역만 보내거나, 방화벽에 VPN 대역의 인터넷 NAT 와 정책
+> IP 로는 되고 이름으로 안 됨 => VPN 의 DNS => DNS 서버 값
+> 집 대역이 회사와 같음(192.168.0.x) => 겹침 => 집 공유기 대역 바꾸기
+> 서버에서 답이 안 옴 => 10.1.200.0/24 로 돌아오는 길 => 코어에 경로
+% iosxe
+configure terminal
+ip route 10.1.200.0 255.255.255.0 10.1.0.254
+ end
++ 바깥 망(휴대폰 테더링)에서 직접 접속해 내부 서버까지 열어 봅니다.
+* 인증서 만료 60일 전 알림, 동시 접속 수 감시, OTP 를 의무로 둡니다.
+& 사용자 이름, 시각, 멈춘 %, 오류 글, 집 인터넷 종류
+
+= s-fwha | 방화벽 이중화 이상 | 방화벽 이중화 안됨, ha 안됨, ha 동기화 안됨, failover 안됨, 페일오버 안됨, ha out of sync, 방화벽 둘 다 active, split brain, 스플릿 브레인, ha 끊김 | fwha
+. 둘 다 Active 면 바로 한쪽의 서비스 선을 빼세요. 같은 IP, 같은 MAC 이 둘이라 전체가 끊깁니다.
+# 1. 상태
+$ fortios get system ha status
+$ fortios diagnose sys ha checksum cluster
+$ panos show high-availability state
+$ panos show high-availability all
+$ asa show failover state
+$ asa show failover history
+$ srx show chassis cluster status
+$ srx show chassis cluster interfaces
+$ checkpoint cphaprob state
+$ checkpoint cphaprob -a if
+< HA Health Status: OK
+< Configuration Status:
+<     FG100F0000000001(updated 3 seconds ago): in-sync
+<     FG100F0000000002(updated 1 seconds ago): out-of-sync
+> 상대가 안 보임, 둘 다 주 => 하트비트 선 => 선, 포트, 두 줄 이상인지
+> out-of-sync => 설정이 다름 => 2번
+> 상대 버전이 다름 => 업그레이드 중단됨 => 같은 버전
+> 자꾸 넘어감 => 감시하는 포트가 오르내림 => 그 포트의 링크
+# 2. 설정 맞추기
+% fortios
+execute ha synchronize start
+diagnose sys ha checksum recalculate
+% panos
+request high-availability sync-to-remote running-config
+% asa
+write standby
+% srx
+request chassis cluster configuration-synchronize
+# 3. 손으로 넘기기(작업 시간에)
+% fortios
+execute ha failover set 1
+execute ha failover unset 1
+% panos
+request high-availability state suspend
+request high-availability state functional
+% asa
+no failover active
+% checkpoint
+clusterXL_admin down
+clusterXL_admin up
++ 두 대가 in-sync 이고, 넘기는 동안 ping 이 몇 개 빠지는지 재서 적어 둡니다.
+* 하트비트는 두 줄, 서로 다른 길로. 분기마다 실제로 넘겨 봅니다.
+& 두 대의 상태 출력, 전환 기록, 하트비트 선 연결
+
+= s-ddos | 공격이나 감염이 의심됨 | ddos, 디도스, 공격 받는 중, 해킹 의심, 감염 의심, 악성코드 의심, 스캔 감지, 랜섬웨어, 이상 트래픽, 해킹 당함, 침해 사고, 웜 | acl, fwpolicy, netflow
+. 증거를 지우지 않으면서 번지는 것을 먼저 막습니다. PC 를 끄지 말고 랜선만 빼세요(메모리에 증거가 있습니다).
+# 1. 안에서 밖인지, 밖에서 안인지
+$ fortios diagnose sys session stat
+$ fortios execute log display
+$ iosxe show flow monitor MON cache sort highest counter packets long top 10
+$ iosxe show interfaces | include line protocol|packets/sec
+$ asa show threat-detection rate
+$ asa show threat-detection scanning-threat attacker
+> 바깥 여러 곳에서 우리 한 서버로 => DDoS => 2번
+> 안의 한 PC 가 여러 곳의 445, 3389, 22 로 => 감염된 PC => 3번
+> 파일 이름이 한꺼번에 바뀜 => 랜섬웨어 => 파일 서버 랜선부터, 3번
+# 2. DDoS
+> 회선보다 양이 적음 => 방화벽에서 막음 => 출발지 나라, 속도 제한
+> 회선이 꽉 참 => 우리가 막아도 소용없음 => 통신사에 바로 전화해 널 라우팅, 방어 서비스
+% fortios
+config firewall DoS-policy
+    edit 1
+        set interface "wan1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set service "ALL"
+        config anomaly
+            edit "tcp_syn_flood"
+                set status enable
+                set action block
+                set threshold 2000
+            next
+        end
+    next
+end
+% iosxe
+configure terminal
+! 공격받는 주소 하나를 버려 나머지를 살림
+ip route 203.0.113.10 255.255.255.255 Null0
+ end
+# 3. 감염된 PC 격리
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/17
+ shutdown
+ end
+% aoscx
+configure terminal
+interface 1/1/17
+    shutdown
+end
+% fortios
+diagnose user quarantine add src4 10.1.10.77 86400 admin
++ 이상한 통신이 멈췄는지 한 시간 이상 지켜봅니다. 같은 증상의 PC 가 더 있는지 찾습니다.
+* 백업은 망에서 떨어진 곳에 하나 더. 관리 접속은 관리망에서만. 사고 때 연락할 사람과 순서를 적어 둡니다.
+& 시작 시각, 관련 IP, 방화벽과 PC 로그 원본, 화면 사진. 개인정보가 새어 나갔으면 법에 따라 신고해야 하니 보안 담당에게 바로 알립니다(보호나라 118)
+
+= s-cert | 인증서 오류, 만료 | 인증서 만료, 인증서 오류, ssl 오류, 인증서 경고, 보안 연결 안됨, certificate expired, net::err_cert, tls 오류, 인증서 갱신, 신뢰할 수 없는 인증서 | ravpn, ntp
+. 만료, 이름 불일치, 중간 인증서 빠짐, 시간 틀림 넷 중 하나입니다.
+# 1. 확인
+$ linux openssl s_client -connect www.corp.kr:443 -servername www.corp.kr </dev/null | openssl x509 -noout -dates -subject -issuer
+$ linux openssl s_client -connect www.corp.kr:443 -servername www.corp.kr -showcerts </dev/null
+$ iosxe show crypto pki certificates verbose
+$ fortios get vpn certificate local details
+$ panos show system setting ssl-decrypt certificate
+$ windows certutil -verify -urlfetch cert.cer
+< notBefore=Jan  1 00:00:00 2026 GMT
+< notAfter=Dec 29 23:59:59 2026 GMT
+> notAfter 가 지남 => 만료 => 2번
+> 이름이 다름 => 접속 주소가 인증서에 없음 => 맞는 이름으로 새로 발급
+> verify error: unable to get local issuer => 중간 인증서가 빠짐 => 체인까지 묶어 넣기
+> PC 시간이 틀림 => 시간 => NTP
+> 회사 PC 만 정상 => 사설 인증서 => 루트 인증서 배포
+# 2. 새로 넣기
+% linux
+openssl req -new -newkey rsa:2048 -nodes -keyout www.key -out www.csr -subj "/C=KR/O=CORP/CN=www.corp.kr" -addext "subjectAltName=DNS:www.corp.kr"
+cat www.crt chain.crt > www-full.crt
+nginx -t
+systemctl reload nginx
+% iosxe
+configure terminal
+crypto pki trustpoint TP
+ enrollment terminal
+ subject-name CN=vpn.corp.kr
+ rsakeypair TP-KEY 2048
+ exit
+crypto pki authenticate TP
+crypto pki enroll TP
+crypto pki import TP certificate
+ end
++ 휴대폰과 PC 에서 경고 없이 열리고, 새 만료일이 보이면 됩니다.
+* 만료일 목록을 만들고 60일, 30일, 7일 전에 알리게 합니다.
+& 주소, 인증서의 날짜와 이름, 오류 글
+
+= s-lb | 부하분산 뒤 서비스가 안 됨 | l4 안됨, 로드밸런서 안됨, 가상 서버 안됨, vip 다운, pool down, 풀 다운, 멤버 다운, 502 bad gateway, 503 에러, 서버 한대만 됨, 부하분산 안됨, health check 실패 | lb
+. 가상 주소가 살아 있는지, 뒤의 서버가 살아 있는지, 서버로 바로 접속하면 되는지 순서로 봅니다.
+# 1. 상태
+$ f5 show ltm virtual VS-WEB
+$ f5 show ltm pool POOL-WEB members
+$ fortios diagnose firewall vip realserver list
+$ linux echo "show stat" | socat stdio /var/lib/haproxy/stats
+$ linux curl -vk https://10.1.50.11/health
+< Ltm::Pool Member: 10.1.50.11:443
+<   Availability : offline
+<   Reason       : Pool member has been marked down by a monitor
+> 멤버가 모두 offline => 검사(monitor) 실패 => 2번
+> 멤버는 정상인데 안 됨 => 돌아오는 길, SNAT => 서버의 게이트웨이가 L4 인지, automap
+> 한 서버로 갈 때만 오류 => 그 서버 => 빼 놓고 점검
+> 502, 503 => 뒤 서버가 답이 없음 => 서버 로그
+# 2. 검사가 왜 실패하는지
+> curl 로는 200 인데 검사는 실패 => 검사 문자열, Host 이름, TLS 버전 => 검사 설정
+> curl 도 실패 => 서버 문제 => 서비스 시작, 방화벽
+# 3. 고치기
+% f5
+modify ltm pool POOL-WEB members modify { 10.1.50.11:443 { session user-disabled state user-down } }
+modify ltm virtual VS-WEB source-address-translation { type automap }
+save sys config
++ 서버를 한 대씩 빼 가며 서비스가 이어지는지 봅니다.
+* 검사는 포트만 보지 말고 실제 화면(/health)을 보게 합니다.
+& 가상 서버와 풀 상태, curl 결과, 서버 로그
+
+= s-san | 서버에서 저장소가 안 보임(SAN) | 스토리지 안 보여, 저장소 안 보임, lun 안 보여, san 안됨, 조닝 안됨, fc 안됨, flogi 안됨, 패스 다운, path down, fc 스위치 장애 | fczone
+. 로그인(FLOGI) → 존 → 저장소의 매핑 → 서버 다시 찾기 순서입니다. 길이 두 개(A, B)면 한쪽만 죽었는지 봅니다.
+# 1. 스위치에 로그인했는지
+$ mds show flogi database
+$ mds show interface fc1/1
+$ mds show interface fc1/1 transceiver details
+$ fos switchshow
+$ fos porterrshow
+> 서버의 pWWN 이 없음 => 링크, 속도, VSAN => 포트 상태, 빛 세기
+> 오류 수(crc, enc out)가 늘음 => 선, 모듈 => 교체
+# 2. 존
+$ mds show zoneset active vsan 10
+$ mds show zone status vsan 10
+$ fos cfgactvshow
+$ fos zone --validate
+< * fcid 0x010000 [pwwn 21:00:00:24:ff:11:22:33] [ESX01_HBA0]
+<   pwwn 50:06:01:60:47:20:11:22 [STG01_CT0]
+> 별표(*)가 없는 멤버 => 로그인 안 함 => 그 장치의 링크
+> 존 자체가 없음 => 활성화 안 함 => zoneset activate
+# 3. 저장소와 서버
+$ esxi esxcli storage core adapter rescan --all
+$ esxi esxcli storage core path list
+$ linux multipath -ll
+> 존은 정상인데 LUN 이 없음 => 저장소에서 그 서버에 안 줌 => 호스트 그룹, LUN 매핑
+> 길이 절반만 active => 한쪽 패브릭 => 그쪽 스위치
+# 4. 고치기
+% mds
+configure terminal
+zone name ESX01_STG01 vsan 10
+  member device-alias ESX01_HBA0
+zoneset activate name FABA_ZS vsan 10
+end
+copy running-config startup-config
+% fos
+zoneadd "ESX01_STG01", "ESX01_HBA0"
+cfgsave
+cfgenable "FABA_CFG"
++ 서버에서 길이 모두 active 이고, 한쪽을 내려도 서비스가 이어지면 됩니다.
+* 존을 바꾸기 전에 지금 존을 저장합니다. A 를 끝내고 확인한 뒤 B 를 합니다.
+& 서버와 저장소 pWWN, 존 출력, 포트 오류
+
+= s-onesite | 특정 사이트만 안 됨 | 특정 사이트 안됨, 한 사이트만 안됨, 사이트 하나만 안 열려, 홈페이지 안 열려, 웹사이트 접속 안됨, 특정 사이트 접속 불가, 어떤 사이트만 안됨 | utm, mtu
+. 휴대폰 데이터로 열리는지부터 봅니다. 휴대폰으로도 안 되면 그 사이트 문제입니다.
+# 1. 나누기
+$ windows nslookup www.site.co.kr
+$ windows Test-NetConnection www.site.co.kr -Port 443
+$ windows curl.exe -vk https://www.site.co.kr
+$ windows tracert -d www.site.co.kr
+> 휴대폰으로도 안 됨 => 상대 사이트 => 기다림
+> 이름이 안 풀림 => DNS => DNS 대응으로
+> 443 이 안 됨 => 방화벽, 상대가 우리 IP 를 막음 => 방화벽 로그, 상대에 문의
+> 접속은 되는데 화면이 멈춤 => MTU, SSL 검사 => MSS 줄이기, 검사 예외
+> 차단 안내 화면이 나옴 => 웹 필터 => 분류 확인, 예외
+# 2. 방화벽 기록
+$ fortios execute log filter category 3
+$ fortios execute log display
+$ panos show log url direction equal backward
+$ panos test url www.site.co.kr
+# 3. 예외 넣기
+% fortios
+config webfilter urlfilter
+    edit 1
+        config entries
+            edit 1
+                set url "www.site.co.kr"
+                set type simple
+                set action exempt
+            next
+        end
+    next
+end
+% panos
+configure
+set profiles custom-url-category ALLOW-URL type "URL List" list [ www.site.co.kr/ ]
+set profiles url-filtering WF allow ALLOW-URL
+commit
++ 신청한 사람 PC 에서 새 창(시크릿)으로 열어 봅니다.
+* 예외는 신청자, 이유, 날짜를 적고 분기마다 정리합니다.
+& 주소, 시각, 방화벽 기록, 다른 망에서의 결과

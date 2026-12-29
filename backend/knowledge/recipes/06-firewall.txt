@@ -1,0 +1,1338 @@
+= fwif | 방화벽 인터페이스와 존 | 방화벽 인터페이스, 존 설정, security zone, zone, 방화벽 초기 설정, 방화벽 기본 설정, nameif, security-level, 존 만들기 | 방화벽 포트에 IP 를 주고 안쪽, 바깥쪽을 정함 | | s-fwdeny
+@ fortios
+config system interface
+    edit "wan1"
+        set mode static
+        set ip 203.0.113.2 255.255.255.0
+        set role wan
+        set allowaccess ping
+    next
+    edit "internal"
+        set ip 10.1.10.1 255.255.255.0
+        set role lan
+        set allowaccess ping https ssh
+    next
+end
+config system zone
+    edit "TRUST"
+        set interface "internal"
+        set intrazone deny
+    next
+end
+? get system interface physical :: IP 와 up
+~ config system zone
+~     delete "TRUST"
+~ end
+* 이미 정책에 쓰이는 인터페이스는 존에 못 넣습니다. 존은 정책을 만들기 전에 정하세요.
+@ panos
+configure
+set network interface ethernet ethernet1/1 layer3 ip 203.0.113.2/24
+set network interface ethernet ethernet1/2 layer3 ip 10.1.10.1/24
+set network virtual-router default interface [ ethernet1/1 ethernet1/2 ]
+set zone UNTRUST network layer3 ethernet1/1
+set zone TRUST network layer3 ethernet1/2
+set network virtual-router default routing-table ip static-route DEFAULT destination 0.0.0.0/0 interface ethernet1/1 nexthop ip-address 203.0.113.1
+commit
+? show interface all :: 존, 가상 라우터, IP
+~ delete zone TRUST network layer3 ethernet1/2
+~ commit
+* 존과 가상 라우터 둘 다 넣어야 통신이 됩니다.
+@ asa
+configure terminal
+interface GigabitEthernet0/0
+ nameif outside
+ security-level 0
+ ip address 203.0.113.2 255.255.255.0
+ no shutdown
+interface GigabitEthernet0/1
+ nameif inside
+ security-level 100
+ ip address 10.1.10.1 255.255.255.0
+ no shutdown
+route outside 0.0.0.0 0.0.0.0 203.0.113.1
+policy-map global_policy
+ class inspection_default
+  inspect icmp
+end
+write memory
+? show nameif :: 이름과 등급
+? show interface ip brief :: up up
+~ interface GigabitEthernet0/1
+~  no nameif
+* 높은 등급(100)에서 낮은 등급(0)으로는 저절로 허용, 반대는 ACL 이 있어야 합니다.
+* inspect icmp 를 넣어야 안에서 바깥으로 보낸 ping 의 답이 돌아옵니다.
+@ srx
+configure
+set interfaces ge-0/0/0 unit 0 family inet address 203.0.113.2/24
+set interfaces ge-0/0/1 unit 0 family inet address 10.1.10.1/24
+set security zones security-zone UNTRUST interfaces ge-0/0/0.0 host-inbound-traffic system-services ping
+set security zones security-zone TRUST interfaces ge-0/0/1.0 host-inbound-traffic system-services all
+set routing-options static route 0.0.0.0/0 next-hop 203.0.113.1
+commit
+? show security zones :: 존과 인터페이스
+~ delete security zones security-zone TRUST interfaces ge-0/0/1.0
+~ commit
+* host-inbound-traffic 은 방화벽 자신에게 오는 접속(SSH, ping, IKE, OSPF)을 여는 것입니다.
+@ checkpoint
+set interface eth0 ipv4-address 203.0.113.2 mask-length 24
+set interface eth0 state on
+set interface eth1 ipv4-address 10.1.10.1 mask-length 24
+set interface eth1 state on
+set static-route default nexthop gateway address 203.0.113.1 on
+save config
+? show interfaces all :: IP 와 상태
+? show route :: 기본 경로
+~ delete interface eth1 ipv4-address
+* 바꾼 뒤 SmartConsole 에서 게이트웨이의 Get Interfaces 를 누르고 정책을 설치해야 합니다.
+@ huawei
+! USG 방화벽
+system-view
+interface GigabitEthernet1/0/0
+ ip address 203.0.113.2 255.255.255.0
+ quit
+interface GigabitEthernet1/0/1
+ ip address 10.1.10.1 255.255.255.0
+ quit
+firewall zone untrust
+ add interface GigabitEthernet1/0/0
+ quit
+firewall zone trust
+ add interface GigabitEthernet1/0/1
+ quit
+? display zone :: 존과 인터페이스
+~ firewall zone trust
+~  undo add interface GigabitEthernet1/0/1
+
+= fwpolicy | 방화벽 정책 | 방화벽 정책, 정책 추가, 정책 설정, 방화벽 룰, 룰 추가, firewall policy, security policy, 시큐리티 폴리시, 방화벽 허용, 방화벽 차단, 포트 허용, 정책 만들기, 룰 만들기 | 어디서 어디로, 무엇을 허용할지 | fwif | s-fwdeny
+@ fortios
+config firewall address
+    edit "NET-SALES"
+        set subnet 10.1.10.0 255.255.255.0
+    next
+end
+config firewall policy
+    edit 0
+        set name "SALES-INTERNET"
+        set srcintf "internal"
+        set dstintf "wan1"
+        set srcaddr "NET-SALES"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "HTTP" "HTTPS" "DNS"
+        set nat enable
+        set logtraffic all
+    next
+end
+? show firewall policy :: 번호와 내용
+? diagnose firewall iprope lookup 10.1.10.5 50000 8.8.8.8 443 tcp internal :: 이 통신이 맞는 정책 번호
+? diagnose debug flow filter addr 10.1.10.5 :: 이어서 diagnose debug flow trace start 20, diagnose debug enable 을 치면 'Allowed by Policy-번호' 또는 막힌 이유가 나옴
+~ config firewall policy
+~     delete <번호>
+~ end
+* edit 0 은 비어 있는 다음 번호로 만듭니다. 새 정책은 맨 아래에 생기니 막는 정책보다 위로 옮기세요: move 12 before 3
+* 디버그가 끝나면 diagnose debug reset, diagnose debug disable
+@ panos
+configure
+set address NET-SALES ip-netmask 10.1.10.0/24
+set rulebase security rules SALES-INTERNET from TRUST
+set rulebase security rules SALES-INTERNET to UNTRUST
+set rulebase security rules SALES-INTERNET source NET-SALES
+set rulebase security rules SALES-INTERNET destination any
+set rulebase security rules SALES-INTERNET application [ web-browsing ssl dns ]
+set rulebase security rules SALES-INTERNET service application-default
+set rulebase security rules SALES-INTERNET action allow
+set rulebase security rules SALES-INTERNET log-end yes
+move rulebase security rules SALES-INTERNET before DENY-ALL
+commit
+? test security-policy-match from TRUST to UNTRUST source 10.1.10.5 destination 8.8.8.8 destination-port 443 protocol 6 :: 맞는 정책 이름
+? show rule-hit-count vsys vsys-name vsys1 rule-base security rules all :: 맞은 횟수
+~ delete rulebase security rules SALES-INTERNET
+~ commit
+* 안의 서버를 바깥에 열 때: 존은 NAT 뒤(서버가 있는 존), 주소는 NAT 앞(공인 IP)으로 적습니다.
+* application-default 는 그 앱의 원래 포트에서만 허용합니다.
+@ asa
+configure terminal
+object network NET-SALES
+ subnet 10.1.10.0 255.255.255.0
+object-group service WEB tcp
+ port-object eq www
+ port-object eq https
+access-list INSIDE-IN extended permit tcp object NET-SALES any object-group WEB
+access-list INSIDE-IN extended permit udp object NET-SALES any eq domain
+access-list INSIDE-IN extended deny ip any any log
+access-group INSIDE-IN in interface inside
+end
+write memory
+? show access-list INSIDE-IN :: hitcnt 가 늘어남
+? packet-tracer input inside tcp 10.1.10.5 50000 8.8.8.8 443 detailed :: Action: allow, 막히면 Drop-reason
+~ no access-group INSIDE-IN in interface inside
+* ACL 을 거는 순간 등급으로 저절로 허용되던 것이 사라집니다. 필요한 것을 먼저 모두 적으세요.
+@ srx
+configure
+set security address-book global address NET-SALES 10.1.10.0/24
+set security policies from-zone TRUST to-zone UNTRUST policy SALES-INTERNET match source-address NET-SALES
+set security policies from-zone TRUST to-zone UNTRUST policy SALES-INTERNET match destination-address any
+set security policies from-zone TRUST to-zone UNTRUST policy SALES-INTERNET match application [ junos-http junos-https junos-dns-udp ]
+set security policies from-zone TRUST to-zone UNTRUST policy SALES-INTERNET then permit
+set security policies from-zone TRUST to-zone UNTRUST policy SALES-INTERNET then log session-close
+set security policies from-zone TRUST to-zone UNTRUST policy SALES-INTERNET then count
+commit
+? show security match-policies from-zone TRUST to-zone UNTRUST source-ip 10.1.10.5 destination-ip 8.8.8.8 source-port 50000 destination-port 443 protocol tcp :: 맞는 정책
+? show security policies hit-count :: 맞은 횟수
+~ delete security policies from-zone TRUST to-zone UNTRUST policy SALES-INTERNET
+~ commit
+* 순서 바꾸기: insert security policies from-zone TRUST to-zone UNTRUST policy A before policy B
+@ checkpoint
+mgmt_cli login user admin > id.txt
+mgmt_cli add network name NET-SALES subnet 10.1.10.0 mask-length 24 -s id.txt
+mgmt_cli add access-rule layer "Network" position top name "SALES-INTERNET" source NET-SALES destination Any service.1 http service.2 https service.3 dns action Accept track Log -s id.txt
+mgmt_cli publish -s id.txt
+mgmt_cli install-policy policy-package "Standard" access true targets.1 "GW1" -s id.txt
+mgmt_cli logout -s id.txt
+? fw stat :: 설치된 정책 이름과 시각
+? fw ctl zdebug + drop | grep 10.1.10.5 :: 막힌 이유(끝나면 Ctrl+C)
+~ mgmt_cli delete access-rule name "SALES-INTERNET" layer "Network"
+* 보통은 SmartConsole 에서 규칙을 넣고 Publish, Install Policy 를 누릅니다. 설치해야 적용됩니다.
+@ huawei
+! USG 방화벽
+system-view
+security-policy
+ rule name SALES-INTERNET
+  source-zone trust
+  destination-zone untrust
+  source-address 10.1.10.0 24
+  service http https dns
+  action permit
+  quit
+ quit
+? display security-policy rule all :: 맞은 횟수
+? display firewall session table :: 지금 통신
+~ security-policy
+~  undo rule name SALES-INTERNET
+@ iosxe
+! 라우터의 존 방화벽(ZBF)
+configure terminal
+zone security IN
+zone security OUT
+class-map type inspect match-any CM-WEB
+ match protocol http
+ match protocol https
+ match protocol dns
+policy-map type inspect PM-IN-OUT
+ class type inspect CM-WEB
+  inspect
+ class class-default
+  drop log
+zone-pair security ZP-IN-OUT source IN destination OUT
+ service-policy type inspect PM-IN-OUT
+interface GigabitEthernet0/0/1
+ zone-member security IN
+interface GigabitEthernet0/0/0
+ zone-member security OUT
+ end
+? show policy-map type inspect zone-pair ZP-IN-OUT sessions :: 지금 통신
+~ interface GigabitEthernet0/0/1
+~  no zone-member security IN
+* 존에 넣은 인터페이스와 안 넣은 인터페이스는 서로 통신이 안 됩니다. 둘 다 넣으세요.
+@ linux
+firewall-cmd --permanent --add-service=https
+firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=10.1.99.0/24 port port=22 protocol=tcp accept'
+firewall-cmd --permanent --remove-service=ssh
+firewall-cmd --reload
+? firewall-cmd --list-all :: 열린 것
+~ firewall-cmd --permanent --remove-service=https
+~ firewall-cmd --reload
+* 우분투 ufw: ufw allow from 10.1.99.0/24 to any port 22 proto tcp, ufw enable
+* 원격이면 SSH 를 여는 줄부터 넣고 확인한 뒤 나머지를 하세요.
+@ windows
+New-NetFirewallRule -DisplayName "WEB-IN" -Direction Inbound -Protocol TCP -LocalPort 443 -RemoteAddress 10.1.0.0/16 -Action Allow
+? Get-NetFirewallRule -DisplayName "WEB-IN" | Get-NetFirewallPortFilter :: 포트
+~ Remove-NetFirewallRule -DisplayName "WEB-IN"
+@ mikrotik
+/ip firewall filter add chain=forward connection-state=established,related action=accept
+/ip firewall filter add chain=forward connection-state=invalid action=drop
+/ip firewall filter add chain=forward src-address=10.1.10.0/24 out-interface=ether1 protocol=tcp dst-port=80,443 action=accept
+/ip firewall filter add chain=forward action=drop log=yes
+? /ip firewall filter print stats :: 줄마다 맞은 양
+~ /ip firewall filter remove [find dst-port="80,443"]
+
+= snat | 인터넷 나가는 NAT(SNAT, PAT) | nat, 엔에이티, snat, pat, 소스 nat, source nat, 인터넷 nat, nat overload, 공인 ip 로 나가기, masquerade, 마스커레이드, nat 설정, 인터넷 공유 | 사설 주소를 공인 주소 하나로 바꿔 인터넷으로 내보냄 | static | s-nat
+@ iosxe
+configure terminal
+ip access-list standard NAT-IN
+ permit 10.1.0.0 0.0.255.255
+interface GigabitEthernet0/0/0
+ ip nat outside
+interface Vlan10
+ ip nat inside
+ip nat inside source list NAT-IN interface GigabitEthernet0/0/0 overload
+ end
+write memory
+? show ip nat translations :: 사설 → 공인 짝
+? show ip nat statistics :: Hits 가 늘어남
+~ no ip nat inside source list NAT-IN interface GigabitEthernet0/0/0 overload
+* VPN 으로 갈 통신은 NAT 에서 빼야 합니다(확장 ACL 에서 deny 먼저).
+* 바꿀 때 '사용 중'이라고 거부되면 clear ip nat translation * 뒤에 다시 치세요(지금 통신이 끊김).
+* Catalyst 스위치는 대부분 NAT 를 지원하지 않습니다.
+@ junos
+configure
+set security nat source rule-set OUT from zone TRUST
+set security nat source rule-set OUT to zone UNTRUST
+set security nat source rule-set OUT rule R1 match source-address 10.1.0.0/16
+set security nat source rule-set OUT rule R1 then source-nat interface
+commit
+? show security nat source rule all :: Translation hits
+~ delete security nat source rule-set OUT
+~ commit
+* SRX 기준입니다. MX 는 서비스 카드가 필요합니다.
+@ srx
+configure
+set security nat source rule-set OUT from zone TRUST
+set security nat source rule-set OUT to zone UNTRUST
+set security nat source rule-set OUT rule R1 match source-address 10.1.0.0/16
+set security nat source rule-set OUT rule R1 then source-nat interface
+commit
+? show security nat source rule all :: Translation hits
+? show security flow session source-prefix 10.1.10.5 :: Out 줄에 공인 IP
+~ delete security nat source rule-set OUT
+~ commit
+* 주소 묶음을 쓰면 set security nat source pool P1 address 203.0.113.10/32 와 then source-nat pool P1, 그리고 set security nat proxy-arp interface ge-0/0/0.0 address 203.0.113.10/32
+@ fortios
+config firewall policy
+    edit 1
+        set nat enable
+    next
+end
+! 나가는 IP 를 따로 정할 때
+config firewall ippool
+    edit "OUT-IP"
+        set startip 203.0.113.10
+        set endip 203.0.113.10
+    next
+end
+config firewall policy
+    edit 1
+        set ippool enable
+        set poolname "OUT-IP"
+    next
+end
+? get system session list | grep 10.1.10.5 :: 바뀐 주소
+~ config firewall policy
+~     edit 1
+~         set ippool disable
+~     next
+~ end
+* Central SNAT 를 켠 장비는 정책이 아니라 config firewall central-snat-map 에서 정합니다.
+@ panos
+configure
+set rulebase nat rules OUT from TRUST
+set rulebase nat rules OUT to UNTRUST
+set rulebase nat rules OUT source 10.1.0.0/16
+set rulebase nat rules OUT destination any
+set rulebase nat rules OUT service any
+set rulebase nat rules OUT source-translation dynamic-ip-and-port interface-address interface ethernet1/1
+commit
+? show session all filter source 10.1.10.5 :: NS 플래그와 바뀐 주소
+? test nat-policy-match from TRUST to UNTRUST source 10.1.10.5 destination 8.8.8.8 protocol 6 destination-port 443 :: 맞는 규칙
+~ delete rulebase nat rules OUT
+~ commit
+@ asa
+configure terminal
+object network NET-IN
+ subnet 10.1.0.0 255.255.0.0
+ nat (inside,outside) dynamic interface
+end
+write memory
+? show xlate :: 바뀐 짝
+? show nat detail :: translate_hits
+~ object network NET-IN
+~  no nat (inside,outside) dynamic interface
+@ huawei
+system-view
+acl 2000
+ rule 5 permit source 10.1.0.0 0.0.255.255
+ quit
+interface GigabitEthernet0/0/0
+ nat outbound 2000
+ quit
+? display nat session all :: 바뀐 짝(버전에 따라 display nat outbound)
+~ interface GigabitEthernet0/0/0
+~  undo nat outbound 2000
+* 라우터(AR) 기준입니다. USG 방화벽은 nat-policy 에서 source-nat easy-ip 를 씁니다.
+@ checkpoint
+mgmt_cli set network name NET-SALES nat-settings.auto-rule true nat-settings.method hide nat-settings.hide-behind gateway -r true
+mgmt_cli install-policy policy-package "Standard" access true targets.1 "GW1" -r true
+? fw ctl zdebug + xlate xltrc nat | grep 10.1.10.5 :: 바뀌는 과정(끝나면 Ctrl+C)
+~ mgmt_cli set network name NET-SALES nat-settings.auto-rule false -r true
+* SmartConsole 에서는 네트워크 객체의 NAT 탭에서 Hide 를 고르면 같습니다. 정책을 설치해야 적용됩니다.
+@ linux
+sysctl -w net.ipv4.ip_forward=1
+echo 'net.ipv4.ip_forward=1' > /etc/sysctl.d/90-forward.conf
+firewall-cmd --permanent --zone=external --change-interface=eth0
+firewall-cmd --permanent --zone=internal --change-interface=eth1
+firewall-cmd --permanent --zone=external --add-masquerade
+firewall-cmd --reload
+? conntrack -L -s 10.1.10.5 :: 바뀐 짝
+~ firewall-cmd --permanent --zone=external --remove-masquerade
+~ firewall-cmd --reload
+* iptables 로는 iptables -t nat -A POSTROUTING -s 10.1.0.0/16 -o eth0 -j MASQUERADE
+@ mikrotik
+/ip firewall nat add chain=srcnat out-interface=ether1 src-address=10.1.0.0/16 action=masquerade
+? /ip firewall connection print where src-address~"10.1.10.5" :: 바뀐 주소
+~ /ip firewall nat remove [find action=masquerade]
+
+= dnat | 서버를 바깥에 여는 NAT(DNAT, 포트포워딩) | dnat, 포트포워딩, 포트 포워딩, port forwarding, port-forward, vip 설정, 방화벽 vip, vip 객체, 포트포워딩 vip, 버추얼 ip 객체, 서버 공개, 서버 외부 오픈, static nat, 스태틱 nat, 1:1 nat, destination nat, 공인 ip 매핑, 외부에서 서버 접속 | 공인 주소로 온 접속을 안쪽 서버로 보냄 | snat, fwpolicy | s-nat
+@ iosxe
+configure terminal
+! 포트 하나만
+ip nat inside source static tcp 10.1.50.10 443 203.0.113.10 443 extendable
+! 주소 통째로(1:1)
+ip nat inside source static 10.1.50.11 203.0.113.11
+interface GigabitEthernet0/0/0
+ ip nat outside
+interface Vlan50
+ ip nat inside
+ end
+write memory
+? show ip nat translations | include 10.1.50.10 :: 짝이 보임
+~ no ip nat inside source static tcp 10.1.50.10 443 203.0.113.10 443 extendable
+* 바깥 인터페이스에 ACL 이 있으면 공인 주소(203.0.113.10)로 가는 443 을 허용해야 합니다.
+@ srx
+configure
+set security nat destination pool WEB address 10.1.50.10/32 port 443
+set security nat destination rule-set IN from zone UNTRUST
+set security nat destination rule-set IN rule W1 match destination-address 203.0.113.10/32
+set security nat destination rule-set IN rule W1 match destination-port 443
+set security nat destination rule-set IN rule W1 then destination-nat pool WEB
+set security nat proxy-arp interface ge-0/0/0.0 address 203.0.113.10/32
+set security address-book global address WEB-SRV 10.1.50.10/32
+set security policies from-zone UNTRUST to-zone DMZ policy WEB-IN match source-address any
+set security policies from-zone UNTRUST to-zone DMZ policy WEB-IN match destination-address WEB-SRV
+set security policies from-zone UNTRUST to-zone DMZ policy WEB-IN match application junos-https
+set security policies from-zone UNTRUST to-zone DMZ policy WEB-IN then permit
+commit
+? show security nat destination rule all :: Translation hits
+~ delete security nat destination rule-set IN rule W1
+~ commit
+* 정책의 목적지는 NAT 가 끝난 뒤의 사설 주소입니다.
+@ fortios
+config firewall vip
+    edit "VIP-WEB"
+        set extip 203.0.113.10
+        set extintf "wan1"
+        set mappedip "10.1.50.10"
+        set portforward enable
+        set protocol tcp
+        set extport 443
+        set mappedport 443
+    next
+end
+config firewall policy
+    edit 0
+        set name "WEB-IN"
+        set srcintf "wan1"
+        set dstintf "dmz"
+        set srcaddr "all"
+        set dstaddr "VIP-WEB"
+        set action accept
+        set schedule "always"
+        set service "HTTPS"
+        set logtraffic all
+    next
+end
+? diagnose firewall vip realserver list :: VIP 상태(서버 부하분산일 때)
+? diagnose sniffer packet any 'port 443 and host 10.1.50.10' 4 10 :: 서버로 넘어가는지
+~ config firewall vip
+~     delete "VIP-WEB"
+~ end
+* portforward 를 빼면 주소 통째로(1:1) 바뀝니다.
+* 안쪽 직원이 공인 주소로 접속해야 하면 internal → dmz 정책에도 VIP 를 넣습니다(헤어핀).
+* 정책이 VIP 를 쓰는 동안에는 지울 수 없습니다. 정책부터 지우세요.
+@ panos
+configure
+set address WEB-PUB ip-netmask 203.0.113.10/32
+set address WEB-SRV ip-netmask 10.1.50.10/32
+set rulebase nat rules WEB-IN from UNTRUST
+set rulebase nat rules WEB-IN to UNTRUST
+set rulebase nat rules WEB-IN source any
+set rulebase nat rules WEB-IN destination WEB-PUB
+set rulebase nat rules WEB-IN service service-https
+set rulebase nat rules WEB-IN destination-translation translated-address WEB-SRV
+set rulebase security rules WEB-IN from UNTRUST
+set rulebase security rules WEB-IN to DMZ
+set rulebase security rules WEB-IN source any
+set rulebase security rules WEB-IN destination WEB-PUB
+set rulebase security rules WEB-IN application [ ssl web-browsing ]
+set rulebase security rules WEB-IN service service-https
+set rulebase security rules WEB-IN action allow
+commit
+? test nat-policy-match from UNTRUST to UNTRUST source 8.8.8.8 destination 203.0.113.10 protocol 6 destination-port 443 :: 맞는 규칙
+~ delete rulebase nat rules WEB-IN
+~ commit
+* NAT 규칙의 존은 바깥 → 바깥(공인 주소가 있는 존)이고, 보안 정책의 도착 존은 서버가 있는 존입니다. 가장 많이 틀리는 곳입니다.
+@ asa
+configure terminal
+object network WEB-SRV
+ host 10.1.50.10
+ nat (dmz,outside) static 203.0.113.10 service tcp https https
+access-list OUTSIDE-IN extended permit tcp any object WEB-SRV eq https
+access-group OUTSIDE-IN in interface outside
+end
+write memory
+? packet-tracer input outside tcp 8.8.8.8 50000 203.0.113.10 443 :: UN-NAT 뒤 allow
+? show nat detail :: untranslate_hits
+~ object network WEB-SRV
+~  no nat (dmz,outside) static 203.0.113.10 service tcp https https
+* ACL 에는 공인 주소가 아니라 서버의 진짜(사설) 주소를 적습니다.
+@ huawei
+system-view
+interface GigabitEthernet0/0/0
+ nat server protocol tcp global 203.0.113.10 443 inside 10.1.50.10 443
+ quit
+? display nat server :: 짝
+~ interface GigabitEthernet0/0/0
+~  undo nat server protocol tcp global 203.0.113.10 443 inside 10.1.50.10 443
+* 라우터(AR) 기준입니다. USG 는 시스템 화면에서 nat server WEB protocol tcp global 203.0.113.10 443 inside 10.1.50.10 443 이고 정책도 필요합니다.
+@ linux
+firewall-cmd --permanent --zone=external --add-forward-port=port=443:proto=tcp:toaddr=10.1.50.10:toport=443
+firewall-cmd --reload
+? firewall-cmd --zone=external --list-forward-ports :: 목록
+~ firewall-cmd --permanent --zone=external --remove-forward-port=port=443:proto=tcp:toaddr=10.1.50.10:toport=443
+~ firewall-cmd --reload
+@ mikrotik
+/ip firewall nat add chain=dstnat dst-address=203.0.113.10 protocol=tcp dst-port=443 action=dst-nat to-addresses=10.1.50.10 to-ports=443
+/ip firewall filter add chain=forward connection-nat-state=dstnat action=accept place-before=0
+? /ip firewall nat print stats :: 맞은 양
+~ /ip firewall nat remove [find to-addresses=10.1.50.10]
+
+= s2svpn | 본사와 지점 VPN(IPsec) | ipsec, 아이피섹, ipsec vpn, 사이트투사이트, site-to-site, site to site vpn, s2s vpn, 본사 지점 vpn, 지점 vpn, vpn 터널, ikev2, 아이케이이, vti, vpn, crypto map | 인터넷 위에 암호화된 통로를 만들어 두 회사망을 이음 | static | s-vpn1
+@ iosxe
+! 본사 쪽(지점은 주소를 서로 바꿔서). 터널 인터페이스(VTI) 방식
+configure terminal
+crypto ikev2 proposal PROP
+ encryption aes-cbc-256
+ integrity sha256
+ group 14
+crypto ikev2 policy POL
+ proposal PROP
+crypto ikev2 keyring KR
+ peer BRANCH
+  address 198.51.100.2
+  pre-shared-key <비밀번호>
+crypto ikev2 profile IKEP
+ match identity remote address 198.51.100.2 255.255.255.255
+ identity local address 203.0.113.2
+ authentication remote pre-share
+ authentication local pre-share
+ keyring local KR
+ dpd 10 3 periodic
+crypto ipsec transform-set TS esp-aes 256 esp-sha256-hmac
+ mode tunnel
+crypto ipsec profile IPSECP
+ set transform-set TS
+ set pfs group14
+ set ikev2-profile IKEP
+interface Tunnel1
+ ip address 172.16.1.1 255.255.255.252
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ tunnel source GigabitEthernet0/0/0
+ tunnel destination 198.51.100.2
+ tunnel mode ipsec ipv4
+ tunnel protection ipsec profile IPSECP
+ip route 10.2.0.0 255.255.0.0 Tunnel1
+ end
+write memory
+? show crypto ikev2 sa :: Status READY
+? show crypto ipsec sa peer 198.51.100.2 :: encaps, decaps 가 둘 다 늘어남
+? show interfaces tunnel 1 :: up up
+? ping 10.2.0.1 source vlan 10 :: 지점까지
+~ interface Tunnel1
+~  shutdown
+* 양쪽이 같아야 하는 것: 암호 방식, DH 그룹, PFS, 비밀키, 수명은 달라도 작은 쪽을 씀.
+* encaps 만 늘고 decaps 가 0 이면 상대가 못 받거나 상대에서 돌아오는 경로, 정책이 없는 것입니다.
+@ junos
+configure
+set security ike proposal P1 authentication-method pre-shared-keys
+set security ike proposal P1 dh-group group14
+set security ike proposal P1 authentication-algorithm sha-256
+set security ike proposal P1 encryption-algorithm aes-256-cbc
+set security ike policy POL proposals P1
+set security ike policy POL pre-shared-key ascii-text <비밀번호>
+set security ike gateway BRANCH ike-policy POL
+set security ike gateway BRANCH address 198.51.100.2
+set security ike gateway BRANCH external-interface ge-0/0/0.0
+set security ike gateway BRANCH version v2-only
+set security ipsec proposal P2 protocol esp
+set security ipsec proposal P2 authentication-algorithm hmac-sha-256-128
+set security ipsec proposal P2 encryption-algorithm aes-256-cbc
+set security ipsec policy POL2 perfect-forward-secrecy keys group14
+set security ipsec policy POL2 proposals P2
+set security ipsec vpn BRANCH bind-interface st0.1
+set security ipsec vpn BRANCH ike gateway BRANCH
+set security ipsec vpn BRANCH ike ipsec-policy POL2
+set security ipsec vpn BRANCH establish-tunnels immediately
+set interfaces st0 unit 1 family inet address 172.16.1.1/30
+set routing-options static route 10.2.0.0/16 next-hop st0.1
+commit
+? show security ike security-associations :: State UP
+? show security ipsec security-associations :: 짝이 두 줄(< 와 >)
+~ deactivate security ipsec vpn BRANCH
+~ commit
+* SRX 기준이고, 존과 정책은 SRX 쪽 설정을 보세요.
+@ srx
+configure
+set security ike proposal P1 authentication-method pre-shared-keys
+set security ike proposal P1 dh-group group14
+set security ike proposal P1 authentication-algorithm sha-256
+set security ike proposal P1 encryption-algorithm aes-256-cbc
+set security ike policy POL proposals P1
+set security ike policy POL pre-shared-key ascii-text <비밀번호>
+set security ike gateway BRANCH ike-policy POL
+set security ike gateway BRANCH address 198.51.100.2
+set security ike gateway BRANCH external-interface ge-0/0/0.0
+set security ike gateway BRANCH dead-peer-detection interval 10 threshold 3
+set security ike gateway BRANCH version v2-only
+set security ipsec proposal P2 protocol esp
+set security ipsec proposal P2 authentication-algorithm hmac-sha-256-128
+set security ipsec proposal P2 encryption-algorithm aes-256-cbc
+set security ipsec policy POL2 perfect-forward-secrecy keys group14
+set security ipsec policy POL2 proposals P2
+set security ipsec vpn BRANCH bind-interface st0.1
+set security ipsec vpn BRANCH ike gateway BRANCH
+set security ipsec vpn BRANCH ike ipsec-policy POL2
+set security ipsec vpn BRANCH establish-tunnels immediately
+set interfaces st0 unit 1 family inet address 172.16.1.1/30
+set routing-options static route 10.2.0.0/16 next-hop st0.1
+set security zones security-zone UNTRUST interfaces ge-0/0/0.0 host-inbound-traffic system-services ike
+set security zones security-zone VPN interfaces st0.1
+set security policies from-zone TRUST to-zone VPN policy OUT match source-address any destination-address any application any
+set security policies from-zone TRUST to-zone VPN policy OUT then permit
+set security policies from-zone VPN to-zone TRUST policy IN match source-address any destination-address any application any
+set security policies from-zone VPN to-zone TRUST policy IN then permit
+set security flow tcp-mss ipsec-vpn mss 1350
+commit
+? show security ike security-associations :: State UP
+? show security ipsec statistics :: Encrypted, Decrypted 가 늘어남
+~ deactivate security ipsec vpn BRANCH
+~ commit
+* 바깥 존에서 ike 를 안 열면 1단계가 시작도 안 됩니다.
+@ fortios
+config vpn ipsec phase1-interface
+    edit "BRANCH"
+        set interface "wan1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set remote-gw 198.51.100.2
+        set psksecret <비밀번호>
+        set dpd on-idle
+    next
+end
+config vpn ipsec phase2-interface
+    edit "BRANCH-P2"
+        set phase1name "BRANCH"
+        set proposal aes256-sha256
+        set pfs enable
+        set dhgrp 14
+        set auto-negotiate enable
+        set src-subnet 10.1.0.0 255.255.0.0
+        set dst-subnet 10.2.0.0 255.255.0.0
+    next
+end
+config router static
+    edit 0
+        set dst 10.2.0.0 255.255.0.0
+        set device "BRANCH"
+    next
+    edit 0
+        set dst 10.2.0.0 255.255.0.0
+        set blackhole enable
+        set distance 254
+    next
+end
+config firewall policy
+    edit 0
+        set name "TO-BRANCH"
+        set srcintf "internal"
+        set dstintf "BRANCH"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+    next
+    edit 0
+        set name "FROM-BRANCH"
+        set srcintf "BRANCH"
+        set dstintf "internal"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+    next
+end
+? diagnose vpn ike gateway list name BRANCH :: status: established
+? get vpn ipsec tunnel summary :: selectors(total,up): 1/1, rx 와 tx
+? diagnose vpn tunnel list name BRANCH :: enc, dec 수
+~ diagnose vpn ike gateway clear name BRANCH
+~ config vpn ipsec phase2-interface
+~     delete "BRANCH-P2"
+~ end
+* 터널 정책에는 NAT 를 켜지 마세요.
+* blackhole 경로는 VPN 이 끊겼을 때 사설 주소가 인터넷으로 새는 것을 막습니다.
+* 상대가 다른 회사 장비면 src-subnet, dst-subnet 이 상대 설정과 글자까지 같아야 합니다.
+@ panos
+configure
+set network ike crypto-profiles ike-crypto-profiles P1 encryption aes-256-cbc hash sha256 dh-group group14
+set network ike crypto-profiles ike-crypto-profiles P1 lifetime hours 8
+set network ike crypto-profiles ipsec-crypto-profiles P2 esp encryption aes-256-cbc authentication sha256
+set network ike crypto-profiles ipsec-crypto-profiles P2 dh-group group14
+set network ike gateway BRANCH protocol version ikev2
+set network ike gateway BRANCH protocol ikev2 ike-crypto-profile P1
+set network ike gateway BRANCH authentication pre-shared-key key <비밀번호>
+set network ike gateway BRANCH local-address interface ethernet1/1
+set network ike gateway BRANCH peer-address ip 198.51.100.2
+set network interface tunnel units tunnel.1 ip 172.16.1.1/30
+set network virtual-router default interface tunnel.1
+set zone VPN network layer3 tunnel.1
+set network tunnel ipsec BRANCH auto-key ike-gateway BRANCH
+set network tunnel ipsec BRANCH auto-key ipsec-crypto-profile P2
+set network tunnel ipsec BRANCH tunnel-interface tunnel.1
+set network virtual-router default routing-table ip static-route BRANCH destination 10.2.0.0/16 interface tunnel.1
+set rulebase security rules VPN-OUT from TRUST to VPN source any destination any application any service any action allow
+set rulebase security rules VPN-IN from VPN to TRUST source any destination any application any service any action allow
+commit
+? show vpn ike-sa gateway BRANCH :: 상태 Established
+? show vpn flow name BRANCH :: encap, decap 수
+? test vpn ipsec-sa tunnel BRANCH :: 바로 맺어 보기
+~ set network tunnel ipsec BRANCH disabled yes
+~ commit
+* 상대가 정책 방식(ASA 의 crypto map 등)이면 auto-key proxy-id 를 상대의 ACL 과 똑같이 넣어야 2단계가 됩니다.
+@ asa
+! 정책 방식(crypto map)
+configure terminal
+crypto ikev2 policy 10
+ encryption aes-256
+ integrity sha256
+ group 14
+ prf sha256
+ lifetime seconds 28800
+crypto ikev2 enable outside
+crypto ipsec ikev2 ipsec-proposal P2
+ protocol esp encryption aes-256
+ protocol esp integrity sha-256
+object network NET-HQ
+ subnet 10.1.0.0 255.255.0.0
+object network NET-BR
+ subnet 10.2.0.0 255.255.0.0
+access-list VPN-BR extended permit ip object NET-HQ object NET-BR
+! VPN 통신은 NAT 에서 뺌
+nat (inside,outside) source static NET-HQ NET-HQ destination static NET-BR NET-BR no-proxy-arp route-lookup
+tunnel-group 198.51.100.2 type ipsec-l2l
+tunnel-group 198.51.100.2 ipsec-attributes
+ ikev2 remote-authentication pre-shared-key <비밀번호>
+ ikev2 local-authentication pre-shared-key <비밀번호>
+crypto map CMAP 10 match address VPN-BR
+crypto map CMAP 10 set peer 198.51.100.2
+crypto map CMAP 10 set ikev2 ipsec-proposal P2
+crypto map CMAP 10 set pfs group14
+crypto map CMAP interface outside
+end
+write memory
+? show crypto ikev2 sa :: READY
+? show crypto ipsec sa peer 198.51.100.2 :: encaps, decaps
+? packet-tracer input inside icmp 10.1.10.5 8 0 10.2.10.5 :: VPN 단계가 보임. 첫 번째는 drop 이 나와도 다시 하면 allow
+~ no crypto map CMAP 10 match address VPN-BR
+* ACL 은 양쪽이 서로 거울처럼 뒤집혀 있어야 합니다.
+@ huawei
+system-view
+ike proposal 10
+ encryption-algorithm aes-256
+ dh group14
+ authentication-algorithm sha2-256
+ quit
+ike peer BRANCH
+ version 2
+ pre-shared-key cipher <비밀번호>
+ ike-proposal 10
+ remote-address 198.51.100.2
+ quit
+ipsec proposal P2
+ esp authentication-algorithm sha2-256
+ esp encryption-algorithm aes-256
+ quit
+acl 3100
+ rule 5 permit ip source 10.1.0.0 0.0.255.255 destination 10.2.0.0 0.0.255.255
+ quit
+ipsec policy VPN 10 isakmp
+ security acl 3100
+ ike-peer BRANCH
+ proposal P2
+ quit
+interface GigabitEthernet0/0/0
+ ipsec policy VPN
+ quit
+ip route-static 10.2.0.0 255.255.0.0 203.0.113.1
+? display ike sa :: 상태 RD
+? display ipsec statistics :: 암호화, 복호화 수
+~ interface GigabitEthernet0/0/0
+~  undo ipsec policy
+* 버전에 따라 ike peer BRANCH v2 처럼 적습니다. NAT 를 쓰면 이 통신을 NAT ACL 에서 deny 로 먼저 빼세요.
+@ mikrotik
+/ip ipsec profile add name=P1 enc-algorithm=aes-256 hash-algorithm=sha256 dh-group=modp2048
+/ip ipsec proposal add name=P2 enc-algorithms=aes-256-cbc auth-algorithms=sha256 pfs-group=modp2048
+/ip ipsec peer add name=BRANCH address=198.51.100.2/32 profile=P1 exchange-mode=ike2
+/ip ipsec identity add peer=BRANCH auth-method=pre-shared-key secret=<비밀번호>
+/ip ipsec policy add peer=BRANCH src-address=10.1.0.0/16 dst-address=10.2.0.0/16 tunnel=yes proposal=P2
+/ip firewall nat add chain=srcnat src-address=10.1.0.0/16 dst-address=10.2.0.0/16 action=accept place-before=0
+? /ip ipsec active-peers print :: state=established
+? /ip ipsec installed-sa print :: 오간 양
+~ /ip ipsec policy disable [find peer=BRANCH]
+@ linux
+! strongSwan(swanctl). /etc/swanctl/conf.d/branch.conf
+cat > /etc/swanctl/conf.d/branch.conf <<'EOF'
+connections {
+  branch {
+    version = 2
+    local_addrs = 203.0.113.2
+    remote_addrs = 198.51.100.2
+    proposals = aes256-sha256-modp2048
+    local { auth = psk
+      id = 203.0.113.2 }
+    remote { auth = psk
+      id = 198.51.100.2 }
+    children {
+      net {
+        local_ts = 10.1.0.0/16
+        remote_ts = 10.2.0.0/16
+        esp_proposals = aes256-sha256-modp2048
+        start_action = start
+      }
+    }
+  }
+}
+secrets {
+  ike-branch {
+    id = 198.51.100.2
+    secret = "<비밀번호>"
+  }
+}
+EOF
+systemctl enable --now strongswan
+swanctl --load-all
+? swanctl --list-sas :: ESTABLISHED, INSTALLED
+~ swanctl --terminate --ike branch
+* net.ipv4.ip_forward=1 과 방화벽에서 UDP 500, 4500 을 열어야 합니다.
+
+= ravpn | 재택근무 VPN(원격 접속) | 재택 vpn, 원격 접속 vpn, ssl vpn, ssl-vpn, sslvpn, anyconnect, 애니커넥트, globalprotect, 글로벌프로텍트, forticlient, 포티클라이언트, remote access vpn, ra vpn, secure client, 직원 vpn, 사용자 vpn, 재택용 vpn, 직원용 vpn | 직원이 집에서 회사 망에 들어오게 함 | fwpolicy | s-ravpn
+@ fortios
+! FortiOS 7.6.3 부터 모든 모델에서 SSL VPN 터널이 없어짐. 아래는 IPsec IKEv2 원격 접속
+config user local
+    edit "kim"
+        set type password
+        set passwd <비밀번호>
+        set two-factor fortitoken
+        set fortitoken "FTKMOB1234567890"
+    next
+end
+config user group
+    edit "VPN-USERS"
+        set member "kim"
+    next
+end
+config vpn ipsec phase1-interface
+    edit "RA-VPN"
+        set type dynamic
+        set interface "wan1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set mode-cfg enable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set eap enable
+        set eap-identity send-request
+        set authusrgrp "VPN-USERS"
+        set ipv4-start-ip 10.1.200.10
+        set ipv4-end-ip 10.1.200.200
+        set ipv4-netmask 255.255.255.0
+        set dns-mode manual
+        set ipv4-dns-server1 10.1.100.10
+        set ipv4-split-include "NET-HQ"
+        set psksecret <비밀번호>
+    next
+end
+config vpn ipsec phase2-interface
+    edit "RA-VPN"
+        set phase1name "RA-VPN"
+        set proposal aes256-sha256
+    next
+end
+config firewall policy
+    edit 0
+        set name "RA-VPN-IN"
+        set srcintf "RA-VPN"
+        set dstintf "internal"
+        set srcaddr "all"
+        set dstaddr "NET-HQ"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+end
+? diagnose vpn ike gateway list name RA-VPN :: 접속한 사용자
+? diagnose debug application ike -1 :: 실패 이유(끝나면 diagnose debug reset)
+~ config vpn ipsec phase2-interface
+~     delete "RA-VPN"
+~ end
+* 7.6.3 으로 올리면 SSL VPN 터널 설정이 옮겨지지 않습니다. 올리기 전에 IPsec 으로 바꾸세요. 메모리 2GB 이하 모델은 7.6.0 부터 없습니다.
+* 옛 버전의 SSL VPN: config vpn ssl settings 에서 set source-interface "wan1", set port 10443, set tunnel-ip-pools, authentication-rule 을 넣고 ssl.root → internal 정책을 만듭니다. 상태는 get vpn ssl monitor.
+* 안쪽 장비에서 10.1.200.0/24 로 돌아오는 경로가 방화벽을 향해야 합니다.
+@ panos
+! GlobalProtect. 인증서(CERT)와 인증 프로파일(AUTH)은 먼저 만들어 둠
+configure
+set network interface tunnel units tunnel.10
+set zone VPN-USER network layer3 tunnel.10
+set zone VPN-USER enable-user-identification yes
+set network virtual-router default interface tunnel.10
+set shared ssl-tls-service-profile GP-TLS certificate CERT protocol-settings min-version tls1-2
+set rulebase security rules GP-IN from VPN-USER to TRUST source any destination NET-HQ application any service application-default action allow
+commit
+? show global-protect-gateway current-user :: 접속한 사용자
+? show global-protect-gateway statistics :: 접속 수
+~ delete rulebase security rules GP-IN
+~ commit
+* 포털과 게이트웨이는 웹 화면(Network → GlobalProtect → Portals, Gateways)에서 만드는 것이 안전합니다. 게이트웨이의 Agent → Client Settings 에서 IP Pool(10.1.200.10-10.1.200.200)과 Split Tunnel 을 정합니다.
+* 인증서는 접속 주소(vpn.회사.kr)와 이름이 같아야 경고가 안 뜹니다.
+@ asa
+configure terminal
+ip local pool VPN-POOL 10.1.200.10-10.1.200.200 mask 255.255.255.0
+access-list SPLIT standard permit 10.1.0.0 255.255.0.0
+webvpn
+ enable outside
+ anyconnect image disk0:/cisco-secure-client-win-5.1.4.74-webdeploy-k9.pkg 1
+ anyconnect enable
+ tunnel-group-list enable
+group-policy GP-VPN internal
+group-policy GP-VPN attributes
+ vpn-tunnel-protocol ssl-client
+ split-tunnel-policy tunnelspecified
+ split-tunnel-network-list value SPLIT
+ dns-server value 10.1.100.10
+ default-domain value corp.local
+ vpn-idle-timeout 30
+tunnel-group TG-VPN type remote-access
+tunnel-group TG-VPN general-attributes
+ address-pool VPN-POOL
+ authentication-server-group RAD
+ default-group-policy GP-VPN
+tunnel-group TG-VPN webvpn-attributes
+ group-alias CORP enable
+object network NET-VPN
+ subnet 10.1.200.0 255.255.255.0
+object network NET-HQ
+ subnet 10.1.0.0 255.255.0.0
+nat (inside,outside) source static NET-HQ NET-HQ destination static NET-VPN NET-VPN no-proxy-arp route-lookup
+end
+write memory
+? show vpn-sessiondb anyconnect :: 접속한 사용자와 받은 IP
+~ webvpn
+~  no enable outside
+* authentication-server-group RAD 는 먼저 만든 RADIUS 서버 이름입니다. 로컬 계정이면 LOCAL 입니다.
+@ srx
+configure
+! Juniper Secure Connect 는 J-Web 의 VPN → IPsec VPN → Create → Remote Access 마법사를 권함
+set system services web-management https system-generated-certificate
+set system services web-management https interface ge-0/0/0.0
+set security zones security-zone UNTRUST interfaces ge-0/0/0.0 host-inbound-traffic system-services [ ike https tcp-encap ]
+commit
+? show security ike active-peer :: 접속한 사용자
+~ rollback 1
+~ commit
+* 주소 풀은 access address-assignment pool, 사용자는 access profile 에 만듭니다.
+@ iosxe
+! 라우터의 FlexVPN 원격 접속은 인증서가 필요해 규모가 큼. 간단히는 방화벽(ASA, FTD, FortiGate)을 권함
+show crypto ikev2 sa
+? show crypto session detail :: 접속한 사용자
+~ clear crypto session remote <상대 IP>
+* 구성: aaa authorization network, ip local pool, crypto ikev2 authorization policy, crypto ikev2 profile(authentication remote eap, aaa authentication eap), virtual-template type tunnel 순서로 만듭니다.
+@ windows
+! 윈도우 PC 에 VPN 연결 만들기(IKEv2)
+Add-VpnConnection -Name "CORP" -ServerAddress vpn.corp.kr -TunnelType Ikev2 -AuthenticationMethod Eap -SplitTunneling -RememberCredential
+Add-VpnConnectionRoute -ConnectionName "CORP" -DestinationPrefix 10.1.0.0/16
+rasdial CORP
+? Get-VpnConnection -Name "CORP" :: ConnectionStatus Connected
+~ rasdial CORP /disconnect
+@ linux
+! WireGuard 서버
+dnf install -y wireguard-tools
+wg genkey | tee /etc/wireguard/server.key | wg pubkey > /etc/wireguard/server.pub
+cat > /etc/wireguard/wg0.conf <<'EOF'
+[Interface]
+Address = 10.1.200.1/24
+ListenPort = 51820
+PrivateKey = <서버 개인키>
+[Peer]
+PublicKey = <사용자 공개키>
+AllowedIPs = 10.1.200.10/32
+EOF
+firewall-cmd --permanent --add-port=51820/udp
+firewall-cmd --reload
+systemctl enable --now wg-quick@wg0
+? wg show :: latest handshake 가 최근
+~ systemctl disable --now wg-quick@wg0
+* 안쪽 망으로 넘기려면 net.ipv4.ip_forward=1 과 돌아오는 경로가 필요합니다.
+
+= fwha | 방화벽 이중화(HA) | 방화벽 이중화, ha, 에이치에이, fgcp, failover, 페일오버, active standby, active passive, 액티브 스탠바이, chassis cluster, 섀시 클러스터, 클러스터, 방화벽 클러스터, clusterxl, ha 구성, 이중화 구성 | 방화벽 두 대를 묶어 하나가 죽어도 이어짐 | fwif | s-fwha
+@ fortios
+! 두 대의 모델, 버전, 라이선스가 같아야 함. 주 장비
+config system ha
+    set group-id 10
+    set group-name "HQ-HA"
+    set mode a-p
+    set password <비밀번호>
+    set hbdev "port3" 50 "port4" 100
+    set session-pickup enable
+    set override disable
+    set priority 200
+    set monitor "wan1" "internal"
+    set ha-mgmt-status enable
+    config ha-mgmt-interfaces
+        edit 1
+            set interface "mgmt"
+            set gateway 10.1.99.1
+        next
+    end
+end
+! 예비 장비는 같은 내용에 priority 100 만 다르게
+? get system ha status :: HA Health Status: OK, 주와 예비
+? diagnose sys ha checksum cluster :: 두 대의 값이 모두 같아야 맞춰진 것
+~ config system ha
+~     set mode standalone
+~ end
+* 예비 장비는 설정이 주 장비 것으로 덮입니다. 어느 쪽이 주인지 꼭 확인하고 선을 꽂으세요.
+* 시험: 예비에서 execute ha failover set 1, 되돌리기 execute ha failover unset 1
+* 예비로 들어가기: execute ha manage 1 admin
+@ panos
+configure
+set deviceconfig high-availability enabled yes
+set deviceconfig high-availability group group-id 10
+set deviceconfig high-availability group mode active-passive passive-link-state auto
+set deviceconfig high-availability group peer-ip 10.255.255.2
+set deviceconfig high-availability group election-option device-priority 100
+set deviceconfig high-availability group election-option preemptive no
+set deviceconfig high-availability group state-synchronization enabled yes
+set deviceconfig high-availability interface ha1 port ha1-a
+set deviceconfig high-availability interface ha1 ip-address 10.255.255.1
+set deviceconfig high-availability interface ha1 netmask 255.255.255.252
+set deviceconfig high-availability interface ha2 port ha2-a
+set deviceconfig high-availability group monitoring link-monitoring enabled yes
+set deviceconfig high-availability group monitoring link-monitoring link-group LG enabled yes failure-condition any interface [ ethernet1/1 ethernet1/2 ]
+commit
+? show high-availability state :: 한쪽 active, 한쪽 passive, 연결 up
+? show high-availability all | match "Running Configuration" :: synchronized
+~ request high-availability state suspend
+~ request high-availability state functional
+* 숫자가 작은 쪽(device-priority)이 우선입니다. 포티게이트와 반대입니다.
+* 맨 아래 두 줄은 되돌리기가 아니라 수동으로 넘기기(suspend)와 돌려놓기(functional)입니다.
+@ asa
+! 주 장비
+configure terminal
+failover lan unit primary
+failover lan interface FOLINK GigabitEthernet0/3
+failover link FOLINK GigabitEthernet0/3
+failover interface ip FOLINK 10.255.255.1 255.255.255.252 standby 10.255.255.2
+failover key <비밀번호>
+interface GigabitEthernet0/3
+ no shutdown
+interface GigabitEthernet0/0
+ ip address 203.0.113.2 255.255.255.0 standby 203.0.113.3
+interface GigabitEthernet0/1
+ ip address 10.1.10.1 255.255.255.0 standby 10.1.10.2
+monitor-interface inside
+monitor-interface outside
+failover
+end
+write memory
+! 예비 장비는 앞의 failover 줄만 넣고 primary 대신 secondary
+? show failover state :: Primary Active, Secondary Standby Ready
+? show failover :: 인터페이스마다 Normal (Monitored)
+~ no failover
+* 넘기기: 예비에서 failover active. 설정은 늘 Active 쪽에서만 바꿉니다.
+@ srx
+! 실행 모드. 1번과 2번에서 각각 치고 재부팅
+set chassis cluster cluster-id 1 node 0 reboot
+! 2번: set chassis cluster cluster-id 1 node 1 reboot
+configure
+set groups node0 system host-name SRX-A
+set groups node0 interfaces fxp0 unit 0 family inet address 10.1.99.141/24
+set groups node1 system host-name SRX-B
+set groups node1 interfaces fxp0 unit 0 family inet address 10.1.99.142/24
+set apply-groups "${node}"
+set chassis cluster reth-count 2
+set chassis cluster redundancy-group 0 node 0 priority 200
+set chassis cluster redundancy-group 0 node 1 priority 100
+set chassis cluster redundancy-group 1 node 0 priority 200
+set chassis cluster redundancy-group 1 node 1 priority 100
+set chassis cluster redundancy-group 1 interface-monitor ge-0/0/4 weight 255
+set chassis cluster redundancy-group 1 interface-monitor ge-5/0/4 weight 255
+set interfaces fab0 fabric-options member-interfaces ge-0/0/2
+set interfaces fab1 fabric-options member-interfaces ge-5/0/2
+set interfaces ge-0/0/4 gigether-options redundant-parent reth0
+set interfaces ge-5/0/4 gigether-options redundant-parent reth0
+set interfaces reth0 redundant-ether-options redundancy-group 1
+set interfaces reth0 unit 0 family inet address 203.0.113.2/24
+commit
+? show chassis cluster status :: primary, secondary, Monitor-failures None
+? show chassis cluster interfaces :: control, fabric 이 Up
+~ request chassis cluster failover redundancy-group 1 node 1
+~ request chassis cluster failover reset redundancy-group 1
+* 2번 장비의 포트 번호(ge-5/0/x)와 control 포트는 모델마다 다릅니다.
+* 맨 아래 두 줄은 수동으로 넘기기와 표시 지우기입니다. 묶음을 풀려면 set chassis cluster disable reboot 입니다.
+@ checkpoint
+! 두 대 모두 Gaia 에서
+cphaconf cluster_id get
+? cphaprob state :: 한쪽 ACTIVE, 한쪽 STANDBY
+? cphaprob -a if :: 인터페이스마다 UP, 가상 IP
+? cphaprob syncstat :: Sync status: OK
+~ clusterXL_admin up
+* 클러스터 객체는 SmartConsole 에서 만들고 정책을 설치합니다. 수동으로 넘기기는 clusterXL_admin down, 되돌리기는 up 입니다.
+@ huawei
+! USG 두 대. 주 장비
+system-view
+hrp interface GigabitEthernet1/0/7 remote 10.255.255.2
+interface GigabitEthernet1/0/1
+ vrrp vrid 10 virtual-ip 10.1.10.1 active
+ quit
+interface GigabitEthernet1/0/0
+ vrrp vrid 20 virtual-ip 203.0.113.2 active
+ quit
+hrp enable
+! 예비 장비는 active 대신 standby
+? display hrp state :: Role: active, peer: standby
+~ undo hrp enable
+
+= sdwan | SD-WAN 회선 선택 | sd-wan, sdwan, 에스디웬, sd wan, 회선 자동 선택, fortigate sdwan, 포티게이트 sd-wan, 회선 품질, sla 회선 선택 | 회선 품질을 재서 앱마다 좋은 회선으로 보냄 | static, fwpolicy | s-wandown
+@ fortios
+config system sdwan
+    set status enable
+    config zone
+        edit "WAN"
+        next
+    end
+    config members
+        edit 1
+            set interface "wan1"
+            set zone "WAN"
+            set gateway 203.0.113.1
+        next
+        edit 2
+            set interface "wan2"
+            set zone "WAN"
+            set gateway 198.51.100.1
+        next
+    end
+    config health-check
+        edit "INTERNET"
+            set server "8.8.8.8" "1.1.1.1"
+            set protocol ping
+            set interval 500
+            set failtime 5
+            set recoverytime 5
+            set members 1 2
+            config sla
+                edit 1
+                    set latency-threshold 150
+                    set jitter-threshold 30
+                    set packetloss-threshold 2
+                next
+            end
+        next
+    end
+    config service
+        edit 1
+            set name "VOICE-MEETING"
+            set mode sla
+            set dst "all"
+            set src "all"
+            set internet-service enable
+            set internet-service-name "Zoom.us-Zoom.Meeting" "Microsoft-Skype_Teams"
+            config sla
+                edit "INTERNET"
+                    set id 1
+                next
+            end
+            set priority-members 1 2
+        next
+    end
+end
+config router static
+    edit 1
+        set distance 1
+        set sdwan-zone "WAN"
+    next
+end
+? diagnose sys sdwan health-check :: 회선마다 alive, latency, packet-loss
+? diagnose sys sdwan service :: 규칙마다 지금 고른 회선
+? get router info routing-table all :: 기본 경로가 두 줄
+~ config system sdwan
+~     set status disable
+~ end
+* 이미 정책이나 경로에 쓰이는 인터페이스는 멤버로 못 넣습니다. 참조를 먼저 지워야 합니다.
+* internet-service 를 쓰는 규칙에는 dst 를 함께 못 넣는 버전이 있습니다. 그러면 set dst 줄을 빼세요.
+* 옛 이름은 virtual-wan-link 입니다(6.2 이전).
+@ sdwan
+! Cisco Catalyst SD-WAN. 지점 cEdge 를 컨트롤러에 붙이기
+config-transaction
+system
+ system-ip 10.255.1.1
+ site-id 100
+ organization-name "CORP"
+ vbond vbond.corp.kr
+ exit
+interface GigabitEthernet1
+ ip address 203.0.113.2 255.255.255.0
+ no shutdown
+ exit
+interface Tunnel1
+ ip unnumbered GigabitEthernet1
+ tunnel source GigabitEthernet1
+ tunnel mode sdwan
+ exit
+sdwan
+ interface GigabitEthernet1
+  tunnel-interface
+   encapsulation ipsec
+   color biz-internet
+   allow-service sshd
+  exit
+ exit
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+commit
+? show sdwan control connections :: vsmart, vmanage 가 up
+? show sdwan bfd sessions :: 다른 지점과 up
+? show sdwan omp peers :: up
+~ rollback configuration 1
+* 보통은 Manager(vManage)의 템플릿이나 구성 그룹으로 배포합니다. 시간이 맞아야 인증서가 통과합니다.
+@ panos
+configure
+set network virtual-router default ecmp enable yes
+set network virtual-router default ecmp algorithm ip-modulo
+set network virtual-router default ecmp symmetric-return yes
+commit
+? show routing route ecmp yes :: 경로 두 줄
+~ set network virtual-router default ecmp enable no
+~ commit
+* Palo Alto 의 SD-WAN 은 라이선스가 있어야 하고 Panorama 의 SD-WAN 플러그인으로 구성합니다. 위는 라이선스 없이 회선 두 개를 함께 쓰는 방법입니다.
+
+= utm | 보안 프로필(백신, IPS, 웹 필터) | utm, 보안 프로필, ips, 웹 필터, web filter, 안티바이러스, antivirus, 앱 제어, application control, 유해 사이트 차단, 사이트 차단, url 필터, url filtering | 허용한 통신 안에서 악성 코드, 공격, 유해 사이트를 거름 | fwpolicy |
+@ fortios
+config webfilter profile
+    edit "WF-OFFICE"
+        config ftgd-wf
+            config filters
+                edit 1
+                    set category 26
+                    set action block
+                next
+                edit 2
+                    set category 61
+                    set action block
+                next
+            end
+        end
+    next
+end
+config firewall policy
+    edit 1
+        set utm-status enable
+        set ssl-ssh-profile "certificate-inspection"
+        set av-profile "default"
+        set ips-sensor "default"
+        set webfilter-profile "WF-OFFICE"
+        set application-list "default"
+    next
+end
+? diagnose autoupdate versions :: 서명 버전과 라이선스
+? execute log display :: 막힌 기록(먼저 execute log filter category 3)
+~ config firewall policy
+~     edit 1
+~         set utm-status disable
+~     next
+~ end
+* 26 은 악성 사이트, 61 은 피싱입니다. 번호는 get webfilter categories 로 봅니다.
+* 파일 안까지 보려면 deep-inspection 이 필요하고, 모든 PC 에 방화벽 인증서를 깔아야 합니다.
+@ panos
+configure
+set profile-group SEC virus default spyware strict vulnerability strict url-filtering default wildfire-analysis default
+set rulebase security rules SALES-INTERNET profile-setting group SEC
+commit
+? show threat id 30003 :: 서명 설명
+? show log threat direction equal backward :: 막은 기록
+~ delete rulebase security rules SALES-INTERNET profile-setting
+~ commit
+* 라이선스(Threat Prevention, Advanced URL Filtering)가 있어야 서명이 갱신됩니다. 확인은 request license info.
+@ srx
+configure
+set security utm custom-objects url-pattern BAD value [ "*.badsite.com" ]
+set security utm custom-objects custom-url-category BLOCKED value BAD
+set security utm feature-profile web-filtering juniper-local profile WF category BLOCKED action block
+set security utm feature-profile web-filtering juniper-local profile WF default permit
+set security utm utm-policy UTM web-filtering http-profile WF
+set security policies from-zone TRUST to-zone UNTRUST policy SALES-INTERNET then permit application-services utm-policy UTM
+commit
+? show security utm web-filtering statistics :: 막은 수
+~ delete security policies from-zone TRUST to-zone UNTRUST policy SALES-INTERNET then permit application-services
+~ commit
+* 최신 버전에서는 utm 이 content-security 로 바뀌었습니다.
+
+= vdom | 방화벽 나누기(VDOM, 컨텍스트) | vdom, 브이돔, 가상 방화벽, 멀티 컨텍스트, security context, multiple context, vsys | 방화벽 한 대를 여러 대처럼 나눠 씀 | |
+@ fortios
+config system global
+    set vdom-mode multi-vdom
+end
+! 다시 로그인한 뒤
+config vdom
+    edit GUEST
+    next
+end
+config global
+    config system interface
+        edit "port5"
+            set vdom "GUEST"
+        next
+    end
+end
+config vdom
+    edit GUEST
+        config router static
+            edit 1
+                set gateway 10.0.20.2
+                set device "port5"
+            next
+        end
+end
+? diagnose sys vd list :: VDOM 목록
+~ config vdom
+~     delete GUEST
+~ end
+* 인터페이스를 옮기려면 그 인터페이스를 쓰는 정책과 경로를 먼저 지워야 합니다.
+@ asa
+configure terminal
+mode multiple
+! 재부팅 뒤
+context GUEST
+ allocate-interface GigabitEthernet0/2
+ config-url disk0:/GUEST.cfg
+changeto context GUEST
+? show context :: 컨텍스트 목록
+~ changeto system
+~ configure terminal
+~ no context GUEST
+* 멀티 컨텍스트에서는 원격 접속 VPN 등 일부 기능이 제한됩니다.

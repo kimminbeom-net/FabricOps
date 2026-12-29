@@ -1,0 +1,9 @@
+# 설정서와 대응서가 내용을 모두 담고 있어, 그 카드의 예시 질문이라도 설정서나 대응서를 먼저 내는 카드.
+# 여기에 없는 카드(좁은 상황만 자세히 다룬 것)는 예시 질문과 똑같이 물으면 그 카드가 먼저. c- 와 q- 카드는 모두 해당되어 적지 않음
+fgt-backup iosxr junos-commit arista-cli nxos-checkpoint bfd r-bgpin nxos-ethanalyzer copp ios-factory fgt-ha fw-failover wlc-guest ise-guest ios-harden ios-init fw-sla arista-mlag vpc-setup mtu-jumbo
+ey-swapi r-ospfsum r-pppoe fw-pwrecovery nxos-pw pw-recovery snmp-v3 fw-syslog junos-vlan install-mode nxos-install extreme voice-vlan bgp-rr ios-aaa-tacacs ios-ssh-setup ios-syslog-conf dhcp-server-ios rapid-pvst
+hsrp-basic mst-conf nat-config macsec private-vlan route-redist ospf-auth config-rollback span epc netflow storm-control udld port-security dhcp-snooping stp-root pbr ipv6-basic sso-nsf ios-mgmtport ios-tac huawei
+acl-order wlc-apjoin bgp-flap bgp-idle bgp-noroute bgp-notadv tls-error ts-cfglost cpu-high log-duplex ts-errcount dhcp-fail dot1x eigrp-nei bpduguard f-internet ts-fwpolicy gre-tunnel hsrp-dual ts-hsrpflap log-dupip
+f-ipconflict etherchannel lb-down igmp-snoop pim-basic fgt-load log-malloc nxos-memory mpls-ldp nat-fail fw-hairpin inter-vlan svi-down ts-newvlan ssh-fail ts-noboot ntp ts-onesite ospf-2way ospf-none ospf-route ospf-exstart
+ospf-loading ts-ospfflap poe ts-portdown fgt-sslvpn globalprotect vpn-remote log-crash f-roguedhcp ts-routeloop storage-san ts-tablefull slow-net snmp ts-snmpnms native-vlan trunk-vlan f-voip vpc-consist fgt-vpn ipsec-drop
+ipsec-mmwait ipsec-p1 pan-vpn ipsec-p2 ts-vpnnoin vxlan-trouble wlc-client wlc-slow f-wifidrop s-ddos so-ddos ts-bgppath

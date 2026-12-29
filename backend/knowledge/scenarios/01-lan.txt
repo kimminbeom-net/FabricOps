@@ -1,0 +1,1407 @@
+# 장애 대응서. '= id | 증상 | 부르는 말들 | 관련 설정서' / '. 먼저' / '# 단계' / '$ 장비 명령' / '< 출력 예시' / '> 보이는 것 => 뜻 => 할 일' / '% 장비' 아래 고치는 명령 / '+ 고친 뒤' / '* 다시 안 생기게' / '& 넘길 때 모을 것'
+= s-first | 여러 곳이 한꺼번에 안 됨(처음 10분) | 전체 장애, 네트워크 전체 안됨, 전산 마비, 네트워크 마비, 회사 전체 인터넷 안됨, 대규모 장애, 장애 났어, 장애 발생, 장애 대응 순서, 장애 대응 절차, 장애 대응 | 
+. 원인을 찾기 전에 범위부터 정합니다. 어디까지 되고 어디부터 안 되는지가 답의 절반입니다. 방금 누가 무엇을 바꿨는지도 바로 물어보세요.
+# 1. 범위 정하기(2분)
+> 한 사람만 => PC, 랜선, 포트 => 그 포트의 상태와 VLAN
+> 한 층, 한 스위치 => 그 스위치나 위로 가는 선 => 스위치 전원, 업링크 포트
+> 한 VLAN 만 => 게이트웨이, DHCP, 트렁크의 허용 VLAN => 게이트웨이 IP 로 ping
+> 인터넷만 => 방화벽, 회선, DNS => 방화벽에서 8.8.8.8 로 ping
+> 전부 => 코어, 루프, 정전 => 코어의 CPU 와 로그
+# 2. 안 되는 PC 에서 순서대로
+$ windows ipconfig /all
+$ windows ping 게이트웨이
+$ windows ping 8.8.8.8
+$ windows nslookup www.google.com
+> 169.254 로 시작하는 주소 => DHCP 를 못 받음 => DHCP 장애 대응으로
+> 게이트웨이도 안 됨 => 스위치나 VLAN 문제 => 그 포트부터
+> 게이트웨이는 되고 8.8.8.8 이 안 됨 => 방화벽이나 회선 => 회선 장애 대응으로
+> 8.8.8.8 은 되고 이름만 안 됨 => DNS => DNS 장애 대응으로
+# 3. 코어에서 1분 안에 볼 것
+$ iosxe show logging | tail 50
+$ iosxe show processes cpu sorted | exclude 0.00
+$ iosxe show interfaces status | include connected
+$ nxos show logging last 50
+$ nxos show system resources
+$ junos show log messages | last 50
+$ junos show chassis routing-engine
+> CPU 가 80% 를 넘고 방송 패킷이 많음 => 루프 => 루프 장애 대응으로
+> 포트가 여러 개 한꺼번에 내려감 => 모듈, 전원, 상대 장비 => 전원과 모듈
+> 바로 전에 누가 설정을 바꿈(SYS-5-CONFIG_I) => 그 변경 => 되돌리기부터
+# 4. 방금 바꾼 것이 있으면 원인을 따지기 전에 되돌림
+% iosxe
+show archive config differences nvram:startup-config system:running-config
+configure replace nvram:startup-config force
+% nxos
+rollback running-config checkpoint BEFORE-WORK
+% junos
+configure
+rollback 1
+commit
++ 안 되던 PC 세 대(다른 층)에서 직접 확인합니다. 감시 화면의 경보도 함께 사라졌는지 봅니다.
+* 바꾸기 전에 저장본을 만들고, 바꾼 사람과 시각을 남기는 규칙을 둡니다.
+& 시작 시각, 안 되는 범위, 마지막 변경, 코어의 show tech(또는 request support information), 로그
+
+= s-portdown | 포트가 안 올라옴(링크 다운) | 포트 안 올라와, 링크 안 올라와, 링크 다운, link down, notconnect, 포트 down, 포트 죽음, 포트 불 안 들어와, 링크 불 안 켜짐, 인터페이스 다운, 포트 연결 안됨 | portcfg, breakout
+. 선, 상대 장비, 포트 순서로 봅니다. 스위치 설정보다 선과 모듈이 원인인 경우가 훨씬 많습니다.
+# 1. 포트 상태의 이름을 봄
+$ iosxe show interfaces status
+$ nxos show interface status
+$ junos show interfaces terse
+$ aoscx show interface brief
+$ huawei display interface brief
+< Port      Name               Status       Vlan       Duplex  Speed Type
+< Gi1/0/5   PRINTER            notconnect   10           auto   auto 10/100/1000BaseTX
+< Gi1/0/6   AP-3F              err-disabled 10           auto   auto 10/100/1000BaseTX
+< Gi1/0/7   OLD                disabled     1            auto   auto 10/100/1000BaseTX
+> notconnect => 선이나 상대가 없음 => 2번으로
+> disabled (administratively down) => 사람이 꺼 둠 => no shutdown
+> err-disabled => 보호 기능이 닫음 => err-disabled 대응으로
+> inactive => 그 VLAN 이 없음 => vlan 번호 를 만듦
+> sfpAbsent, xcvrAbsent => 모듈이 안 꽂힘 => 모듈을 다시 꽂음
+# 2. 선과 상대를 바꿔 봄
+$ iosxe test cable-diagnostics tdr interface gi1/0/5
+$ iosxe show cable-diagnostics tdr interface gi1/0/5
+> Pair status 가 Open 이고 몇 m => 그 거리에서 선이 끊김 => 선 교체, 벽 단자 확인
+> Short => 선끼리 닿음 => 커넥터 다시 찍기
+> 다른 포트에 꽂으면 됨 => 원래 포트 문제 => 설정 비교, 포트 고장
+> 다른 장비를 꽂으면 됨 => 단말 문제 => 랜카드, 전원
+# 3. 광 포트면 빛과 속도
+$ iosxe show interfaces te1/1/1 transceiver detail
+$ nxos show interface ethernet1/49 transceiver details
+$ junos show interfaces diagnostics optics xe-0/1/0
+> 받는 빛이 -30dBm 이하 또는 N/A => 빛이 안 옴 => 송신과 수신 가닥이 바뀌었는지, 끊겼는지
+> 받는 빛은 정상인데 안 올라옴 => 속도, FEC, 종류(SR 과 LR)가 다름 => 양쪽 모듈과 속도 맞추기
+> 모듈을 인식 못 함(unsupported) => 호환 안 되는 모듈 => 정품이나 호환 모듈
+# 4. 고치기
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/5
+ speed auto
+ duplex auto
+ no shutdown
+ end
+% nxos
+configure terminal
+interface Ethernet1/49
+  no speed
+  no shutdown
+end
+% junos
+configure
+delete interfaces ge-0/0/5 disable
+commit
++ show interfaces status 가 connected 이고, 10분 뒤에도 오류(CRC)와 내려간 횟수가 늘지 않으면 끝입니다.
+* 안 쓰는 포트는 shutdown 하고 설명을 적어 둡니다. 예비 모듈과 점퍼선을 하나씩 둡니다.
+& 포트 상태, 모듈 종류와 빛 세기, 바꿔 본 결과
+
+= s-flap | 포트가 오르락내리락함(링크 플랩) | 링크 플랩, 포트 플래핑, flapping, 포트가 자꾸 끊겨, 링크 끊겼다 붙었다, 포트 up down 반복, 회선 끊김 반복, updown 반복 | portcfg, udld
+. 끊기는 시각에 규칙이 있는지부터 봅니다. 한 포트만이면 선과 모듈, 여러 포트가 함께면 전원이나 상대 장비입니다.
+# 1. 언제, 몇 번 끊겼는지
+$ iosxe show logging | include UPDOWN
+$ iosxe show interfaces te1/1/1 | include line protocol|flapped|CRC|carrier
+$ nxos show interface ethernet1/49 | include flap|CRC|reset
+$ junos show interfaces xe-0/1/0 extensive | match "flapped|CRC|Errors"
+< Dec 29 09:12:01.112: %LINK-3-UPDOWN: Interface Te1/1/1, changed state to down
+< Dec 29 09:12:03.540: %LINK-3-UPDOWN: Interface Te1/1/1, changed state to up
+< Dec 29 09:14:22.018: %LINK-3-UPDOWN: Interface Te1/1/1, changed state to down
+> 몇 초마다 => 선, 모듈 접촉 => 모듈과 선을 다시 꽂고 교체
+> 정해진 시각마다 => 상대 장비 재부팅, 예약 작업, 절전 => 상대 쪽 일정 확인
+> 여러 포트가 같은 순간 => 상대 장비나 전원 => 상대 장비의 로그
+# 2. 빛 세기와 오류
+$ iosxe show interfaces te1/1/1 transceiver
+$ iosxe show interfaces te1/1/1 counters errors
+> 받는 빛이 기준 아래쪽 끝(보통 -14dBm 근처) => 커넥터가 더럽거나 꺾임 => 청소, 점퍼선 교체
+> CRC 가 계속 늘어남 => 선이나 모듈 불량 => 한쪽씩 바꿔 가며 확인
+# 3. 급하면 그 선을 빼고 나머지로 버팀
+% iosxe
+configure terminal
+interface TenGigabitEthernet1/1/1
+ shutdown
+ end
+% nxos
+configure terminal
+interface Ethernet1/49
+  shutdown
+end
++ 30분 동안 UPDOWN 로그가 없으면 됩니다. 통신사 회선이면 회선 번호로 접수합니다.
+* 오르내릴 때 라우팅까지 흔들리지 않게 carrier-delay 나 dampening 을 넣습니다. 스위치는 errdisable detect cause link-flap 이 처음부터 켜져 있습니다.
+& 끊긴 시각 목록, 빛 세기, 오류 수, 바꿔 본 부품
+
+= s-fiber | 광 링크가 안 되거나 약함 | 광케이블 문제, 광 링크 안됨, 광 레벨, 광세기, sfp 안됨, sfp 인식 안됨, 광 모듈, 트랜시버, 빛 세기, rx power, 광 단선, 광케이블 끊김 | udld, portcfg
+. 보내는 빛(Tx)과 받는 빛(Rx)을 양쪽 장비에서 모두 봅니다. 한쪽만 보면 어느 가닥이 문제인지 모릅니다.
+# 1. 양쪽의 빛 세기
+$ iosxe show interfaces te1/1/1 transceiver detail
+$ nxos show interface ethernet1/49 transceiver details
+$ junos show interfaces diagnostics optics xe-0/1/0
+$ aoscx show interface 1/1/49 transceiver detail
+$ huawei display transceiver interface XGigabitEthernet0/0/1 verbose
+<            Optical   Optical
+<            Tx Power  Rx Power
+< Port       (dBm)     (dBm)
+< Te1/1/1    -2.3      -33.0
+> 내 Tx 정상, 상대 Rx 없음 => 내 → 상대 가닥이 끊김 => 그 가닥 점검
+> 양쪽 모두 Rx 없음 => 선이 통째로 끊기거나 송수신이 바뀜 => LC 커넥터 두 가닥을 바꿔 꽂아 봄
+> Rx 가 너무 셈(0dBm 이상) => 가까운 거리에 장거리 모듈(LR, ER) => 감쇠기를 넣거나 모듈 교체
+> Rx 가 기준보다 3dB 이상 낮음 => 커넥터 오염, 꺾임, 접속점 많음 => 청소 후 다시 측정
+# 2. 종류가 맞는지
+> SR 모듈에 노란 선(싱글모드) => 종류가 안 맞음 => SR 은 하늘색, 보라색(OM3, OM4), LR 은 노란색(OS2)
+> 한쪽은 SR, 한쪽은 LR => 파장이 다름(850nm 와 1310nm) => 같은 종류로
+> BiDi 모듈 => 양쪽이 서로 다른 짝이어야 함 => U 와 D 를 짝으로
+# 3. 인식 안 되는 모듈
+$ iosxe show inventory
+$ iosxe show logging | include transceiver|GBIC|SFP
+% iosxe
+configure terminal
+service unsupported-transceiver
+no errdisable detect cause gbic-invalid
+ end
++ 양쪽 Rx 가 기준 가운데쯤이고 CRC 가 0 으로 멈춰 있으면 됩니다.
+* 꽂기 전에 커넥터를 늘 닦습니다. 배선도에 가닥 번호와 측정값을 적어 둡니다. 호환 모듈은 제조사 지원을 못 받을 수 있습니다.
+& 양쪽 Tx 와 Rx, 모듈 모델명, 선 종류와 길이
+
+= s-crc | 느리고 CRC 오류가 늘어남 | crc 오류, crc 에러, 인풋 에러, input error, 패킷 오류, 포트 에러 증가, runts, giants, 프레임 에러, 듀플렉스 불일치, duplex mismatch, fcs 에러 | portcfg
+. CRC 는 들어오는 쪽에서 셉니다. 즉 내 포트의 CRC 는 상대가 보낸 신호나 선이 원인입니다.
+# 1. 어떤 오류가 늘고 있는지. 두 번 재서 차이를 봄
+$ iosxe show interfaces gi1/0/5 | include duplex|error|CRC|drops
+$ iosxe show interfaces counters errors
+$ nxos show interface ethernet1/5 counters errors
+$ junos show interfaces ge-0/0/5 extensive | match "CRC|Errors|drops|Duplex"
+<   Full-duplex, 1000Mb/s, media type is 10/100/1000BaseTX
+<      15234 input errors, 15230 CRC, 0 frame, 0 overrun, 0 ignored
+<      0 output errors, 0 collisions, 3 interface resets
+> CRC 와 input errors 가 같이 늘음 => 선, 커넥터, 모듈 => 선부터 교체
+> Half-duplex 이고 late collision 이 늘음 => 한쪽만 속도를 고정 => 양쪽 모두 auto
+> output drops 만 늘음 => 오류가 아니라 막힘 => 느림 대응으로
+> giants 가 늘음 => 큰 프레임이 들어옴 => 양쪽 MTU 맞추기
+> 스위치 여러 대에서 같은 VLAN 에 CRC => 컷스루 스위치가 깨진 프레임을 그대로 넘김 => 처음 시작된 포트를 거꾸로 찾음
+# 2. 세는 값을 지우고 5분 뒤 다시 봄
+$ iosxe clear counters gi1/0/5
+$ nxos clear counters interface ethernet1/5
+$ junos clear interfaces statistics ge-0/0/5
+# 3. 고치기
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/5
+ speed auto
+ duplex auto
+ end
+% junos
+configure
+delete interfaces ge-0/0/5 ether-options speed
+delete interfaces ge-0/0/5 ether-options link-mode
+commit
++ 세는 값을 지운 뒤 하루 동안 0 이면 됩니다.
+* 속도를 고정하지 말고 auto 로 둡니다. 감시 서버에서 포트 오류 수를 재서 늘면 알리게 합니다.
+& 두 번 잰 값과 시각, 상대 장비의 같은 값
+
+= s-errdisable | 포트가 err-disabled 로 닫힘 | err-disabled, err disabled, errdisable, 에러 디세이블, 에러디스에이블, 포트 닫힘, 포트 자동으로 꺼짐, bpduguard 로 꺼짐, psecure-violation, port security violation, err-disable 로 빠짐, err-disable 됨, errdisable 됨 | errdisable, portfast, portsec
+. 살리기 전에 왜 닫혔는지 먼저 봅니다. 원인을 그대로 두고 살리면 다시 닫히거나 루프가 납니다.
+# 1. 이유
+$ iosxe show interfaces status err-disabled
+$ iosxe show logging | include ERR_DISABLE|PSECURE|BPDUGUARD
+$ nxos show interface status err-disabled
+$ eos show interfaces status errdisabled
+< Port      Name               Status       Reason               Err-disabled Vlans
+< Gi1/0/12  MEETING-ROOM       err-disabled bpduguard
+> bpduguard => PC 포트에 스위치나 공유기가 꽂힘 => 꽂힌 장비를 뺀 뒤 살림
+> psecure-violation => 허용한 수보다 MAC 이 많음 => 허락한 기기면 등록, 아니면 뺌
+> link-flap => 짧은 시간에 여러 번 끊김 => 선, 모듈 교체
+> udld => 광 한 가닥만 끊김 => 광케이블 점검
+> channel-misconfig => 한쪽만 묶여 있음 => 양쪽 LACP 설정 맞추기
+> inline-power => 전력을 너무 많이 씀 => 단말 확인
+> dhcp-rate-limit, arp-inspection => 요청이 너무 많음 => 단말 확인, 제한 값 올리기
+> storm-control => 방송 패킷 폭주 => 루프 확인
+> loopback => 자기가 보낸 신호가 돌아옴 => 그 선 아래에 루프
+# 2. 살리기
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/12
+ shutdown
+ no shutdown
+ end
+% nxos
+configure terminal
+interface Ethernet1/12
+  shutdown
+  no shutdown
+end
+% eos
+configure
+interface Ethernet12
+   shutdown
+   no shutdown
+end
+# 3. 포트 보안이면 등록된 MAC 을 지우고 다시 배우게
+% iosxe
+clear port-security sticky interface gi1/0/12
++ show interfaces status 가 connected 로 바뀌고 10분 동안 그대로면 됩니다.
+* errdisable recovery cause bpduguard, errdisable recovery interval 300 을 넣으면 5분 뒤 저절로 다시 열어 봅니다.
+& 이유, 로그, 그 포트에 꽂힌 장비의 MAC
+
+= s-newvlan | VLAN 이나 게이트웨이(SVI)로 통신이 안 됨 | vlan 추가했는데 안됨, 새 vlan 통신 안됨, vlan 통신 안됨, vlan 간 통신 안됨, 다른 vlan 안됨, vlan 끼리 통신 안됨, 게이트웨이 핑 안됨, svi down, vlan 인터페이스 다운, 인터브이랜 안됨 | vlan, svi, trunk
+. 새 VLAN 이 안 되면 여섯 곳 중 하나입니다: VLAN 만들기, 포트, 트렁크, STP, 게이트웨이, 정책(DHCP, 방화벽).
+# 1. 같은 VLAN 안에서 되는지, 게이트웨이까지 되는지
+$ windows ping 같은 VLAN 의 다른 PC
+$ windows ping 10.1.10.1
+> 같은 VLAN 끼리도 안 됨 => VLAN, 포트, 트렁크 => 2번
+> 같은 VLAN 은 되고 게이트웨이만 안 됨 => SVI 가 내려감 => 3번
+> 게이트웨이는 되고 다른 VLAN 이 안 됨 => 라우팅이나 ACL => 4번
+# 2. VLAN 이 길 전체에 있는지(지나가는 스위치마다)
+$ iosxe show vlan brief
+$ iosxe show interfaces trunk
+$ iosxe show mac address-table vlan 10
+$ nxos show vlan id 10
+$ junos show vlans SALES
+$ aoscx show vlan 10
+> 어느 스위치에 VLAN 이 없음 => 만들지 않음 => vlan 10 을 만듦
+> 트렁크의 allowed 에 없음 => 허용 안 됨 => switchport trunk allowed vlan add 10
+> allowed 에는 있는데 맨 아래 forwarding 에 없음 => STP 가 막거나 VLAN 이 없음 => show spanning-tree vlan 10
+> MAC 이 다른 포트에 보임 => 엉뚱한 선 => 배선 확인
+# 3. 게이트웨이(SVI)
+$ iosxe show ip interface brief | include Vlan10
+$ nxos show interface vlan 10
+< Vlan10                 10.1.10.1       YES manual up                    down
+> up down => 그 VLAN 에 살아 있는 포트가 없음 => 포트를 넣거나 트렁크에 허용
+> administratively down => 꺼져 있음 => no shutdown
+> 줄이 없음 => SVI 를 안 만듦 => interface vlan 10 과 ip address
+# 4. 라우팅과 막는 규칙
+$ iosxe show ip route connected
+$ iosxe show ip interface vlan 10 | include access list
+> 다른 대역이 표에 없음 => ip routing 이 꺼짐 => ip routing
+> Inbound access list 가 걸림 => ACL 이 막음 => ACL 줄 확인
+> PC 의 게이트웨이가 다른 IP => PC 설정 => DHCP 의 게이트웨이 값
+# 5. 고치기 예
+% iosxe
+configure terminal
+vlan 10
+ name SALES
+ exit
+interface TenGigabitEthernet1/1/1
+ switchport trunk allowed vlan add 10
+interface Vlan10
+ ip address 10.1.10.1 255.255.255.0
+ no shutdown
+ exit
+ip routing
+ end
+write memory
+% nxos
+configure terminal
+vlan 10
+interface port-channel1
+  switchport trunk allowed vlan add 10
+interface Vlan10
+  ip address 10.1.10.1/24
+  no shutdown
+end
+% junos
+configure
+set vlans SALES vlan-id 10 l3-interface irb.10
+set interfaces ae0 unit 0 family ethernet-switching vlan members SALES
+set interfaces irb unit 10 family inet address 10.1.10.1/24
+commit
++ PC 에서 게이트웨이, 다른 VLAN, 인터넷 순서로 ping 합니다.
+* VLAN 추가 점검표를 둡니다: VLAN, 트렁크(양쪽), 게이트웨이, DHCP 범위, 방화벽 경로와 정책, NAT, 감시.
+& 지나가는 스위치의 show vlan brief, show interfaces trunk
+
+= s-trunkvlan | 트렁크로 특정 VLAN 만 안 됨 | 특정 vlan 만 안됨, 트렁크 안됨, 트렁크 통신 안됨, 트렁크 vlan 안 넘어가, native vlan mismatch, 네이티브 vlan 불일치, 트렁크가 access 로 | trunk, vlan
+. 트렁크 양쪽에서 같은 명령을 쳐서 나란히 비교합니다.
+# 1. 양쪽의 트렁크 상태
+$ iosxe show interfaces trunk
+$ nxos show interface trunk
+$ junos show ethernet-switching interface ae0
+$ aoscx show interface trunk
+$ huawei display port vlan
+< Port        Mode         Encapsulation  Status        Native vlan
+< Te1/1/1     on           802.1q         trunking      999
+< Port        Vlans allowed on trunk
+< Te1/1/1     10,20
+< Port        Vlans in spanning tree forwarding state and not pruned
+< Te1/1/1     10
+> 포트가 목록에 없음 => 액세스로 동작 중 => 양쪽 switchport mode trunk
+> allowed 에 그 VLAN 이 없음 => 허용 안 됨 => allowed vlan add
+> allowed 에는 있고 active 줄에 없음 => 스위치에 VLAN 이 없음 => vlan 만들기
+> active 까지 있고 forwarding 줄에 없음 => STP 가 막음 => 정상일 수 있음. 다른 길이 있는지 확인
+> native 번호가 양쪽 다름 => 태그 없는 통신이 엉뚱한 VLAN 으로 => 같은 번호로
+# 2. 로그
+$ iosxe show logging | include NATIVE_VLAN|SPANTREE
+< %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on Te1/1/1 (999), with SW2 Te1/1/1 (1).
+# 3. 고치기
+% iosxe
+configure terminal
+interface TenGigabitEthernet1/1/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan add 30
+ end
+write memory
+% nxos
+configure terminal
+interface port-channel1
+  switchport trunk allowed vlan add 30
+end
++ show interfaces trunk 의 맨 아래 줄에 VLAN 30 이 보이고, 상대 스위치에서 show mac address-table vlan 30 에 MAC 이 보이면 됩니다.
+* add 를 빼먹은 실수가 큰 장애를 만듭니다. 명령 앞뒤로 show interfaces trunk 를 저장해 비교하세요.
+& 양쪽 show interfaces trunk
+
+= s-loop | 루프, 브로드캐스트 스톰 | 루프, 루프 났어, 네트워크 루프, l2 루프, 스위치 루프, 브로드캐스트 스톰, broadcast storm, 전체가 느려지고 끊김, 스위치 불이 미친듯이 깜빡, 스톰, 루프 찾는 법, 루프 잡는 법 | stp, storm, portfast
+. 루프는 저절로 안 멈춥니다. 원인을 찾기 전에 선부터 하나 빼서 멈추게 하세요. 코어에서 방송 패킷이 가장 많이 들어오는 포트를 따라 내려가면 나옵니다.
+# 1. 루프가 맞는지
+$ iosxe show processes cpu sorted | exclude 0.00
+$ iosxe show logging | include MACFLAP|LOOP|SPANTREE
+$ iosxe show interfaces | include line protocol|broadcasts|input rate
+$ nxos show logging last 100 | include MAC_MOVE|loop
+$ nxos show interface counters brief
+< %SW_MATM-4-MACFLAP_NOTIF: Host 0011.2233.4455 in vlan 10 is flapping between port Gi1/0/3 and port Gi1/0/21
+> 같은 MAC 이 두 포트를 오감(MACFLAP) => 그 두 포트 사이에 고리 => 둘 중 하나를 끔
+> 여러 포트의 받는 양이 똑같이 큼 => 방송 폭주 => 가장 많은 포트부터
+> CPU 의 ARP Input, IP Input 이 높음 => 방송이 CPU 로 올라옴 => 2번
+# 2. 들어오는 포트를 찾아 내려감
+$ iosxe show interfaces counters | exclude   0
+$ iosxe show spanning-tree detail | include ieee|from|occurr|is exec
+$ iosxe show cdp neighbors gi1/0/21
+$ nxos show spanning-tree detail | include occurred|from
+$ junos show interfaces statistics | match "Physical|broadcast"
+> Topology change 가 몇 초 전, 한 포트에서 옴 => 그 포트 아래가 시작 => 그 스위치로 접속해 같은 명령
+> 그 포트 아래가 공유기나 허브 => 사무실에서 선을 둘 다 벽에 꽂음 => 현장 확인
+# 3. 멈추기. 이중으로 연결된 선 중 하나 또는 의심 포트를 끔
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/21
+ shutdown
+ end
+% nxos
+configure terminal
+interface Ethernet1/21
+  shutdown
+end
+% junos
+configure
+set interfaces ge-0/0/21 disable
+commit
+# 4. 멈춘 뒤 원인
+> PC 포트에 PortFast 만 있고 BPDU Guard 가 없음 => 공유기나 스위치가 꽂힘 => BPDU Guard
+> STP 가 꺼진 스위치나 허브 => 보호가 없음 => STP 켜기, 장비 교체
+> 광 한 가닥만 끊김 => 막힌 포트가 열림 => Loop Guard, UDLD
+> 한쪽만 묶인 포트채널 => 양쪽 설정이 다름 => LACP active 로
++ CPU 가 내려가고 MACFLAP 로그가 멈추면 됩니다. show spanning-tree detail 의 마지막 변경 시각이 계속 늘어나야 합니다.
+* 모든 PC 포트에 portfast 와 bpduguard, 방송 제한(storm-control), 업링크에 Root Guard 를 넣습니다. 루트는 코어로 고정합니다.
+& MACFLAP 로그, 포트별 방송 수, 고리가 된 두 선의 위치
+
+= s-rootchg | STP 루트가 바뀌어 전체가 잠깐씩 끊김 | stp 루트 바뀜, 루트 브리지 변경, 토폴로지 변경, topology change, tcn, tc 발생, stp 재계산, 스패닝트리 끊김 | stp, portfast
+. 새로 꽂은 스위치가 루트가 됐거나, PC 포트에 PortFast 가 없어 켜고 끌 때마다 전체가 다시 배우는 경우입니다.
+# 1. 지금 루트와 바뀐 시각
+$ iosxe show spanning-tree root
+$ iosxe show spanning-tree detail | include ieee|occurred|from
+$ nxos show spanning-tree root
+$ junos show spanning-tree bridge
+$ aoscx show spanning-tree
+<  VLAN0010 is executing the rstp compatible Spanning Tree protocol
+<   Number of topology changes 1254 last change occurred 00:00:07 ago
+<           from GigabitEthernet1/0/14
+> 루트 MAC 이 코어가 아님 => 새 스위치가 루트가 됨 => 코어 우선순위를 4096 으로, 그 포트에 Root Guard
+> 몇 초마다 바뀌고 한 포트에서 옴 => PC 포트에 PortFast 없음 또는 끊기는 링크 => 그 포트를 따라감
+# 2. 고치기
+% iosxe
+configure terminal
+spanning-tree vlan 1-4094 priority 4096
+interface GigabitEthernet1/0/14
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+interface TenGigabitEthernet1/0/1
+ spanning-tree guard root
+ end
+write memory
+% nxos
+configure terminal
+spanning-tree vlan 1-3967 priority 4096
+interface Ethernet1/14
+  spanning-tree port type edge
+end
++ topology changes 의 숫자가 하루 동안 거의 늘지 않아야 합니다.
+* 루트와 예비 루트를 번호로 못 박고, 새 스위치는 꽂기 전에 우선순위를 확인합니다.
+& 루트 MAC, 바뀐 횟수, 시작 포트
+
+= s-macflap | MAC 이 두 포트를 오감(MAC flapping) | mac flapping, mac flap, macflap, mac 이 왔다갔다, mac 플래핑, mac move, host is flapping | stp, lag
+. 루프 말고도 흔한 원인이 있습니다: 서버 팀 묶기 방식, 가상머신 이동, 무선 단말 이동, 이중화 장비.
+# 1. 어떤 MAC 이 어디와 어디인지
+$ iosxe show logging | include MACFLAP
+$ iosxe show mac address-table address 0011.2233.4455
+$ nxos show mac address-table address 0011.2233.4455
+$ junos show ethernet-switching table 00:11:22:33:44:55
+> 서버 MAC 이고 서버의 두 랜선 포트 => 서버는 묶었는데 스위치는 안 묶음 => 양쪽 LACP 로 맞추기
+> 가상머신 MAC(0050.56 으로 시작) => vMotion 또는 잘못된 팀 방식 => ESXi 팀 방식 확인
+> 휴대폰, 노트북 => 무선 이동 => 드물면 정상. AP 가 스위치에 바로 붙은 방식(FlexConnect)에서 보임
+> VRRP, HSRP 가상 MAC(0000.0c07.ac) => 두 대가 모두 주인 => 게이트웨이 이중화 대응으로
+> 여러 MAC 이 한꺼번에 => 루프 => 루프 대응으로
+# 2. 서버 포트를 묶기
+% iosxe
+configure terminal
+interface range GigabitEthernet1/0/3 , GigabitEthernet1/0/21
+ channel-group 5 mode active
+ end
+% nxos
+configure terminal
+interface Ethernet1/3 , Ethernet1/21
+  channel-group 5 mode active
+end
++ 10분 동안 새 MACFLAP 로그가 없으면 됩니다.
+* 서버 팀 방식을 정해 둡니다. 스위치를 안 묶을 거면 active-backup, 묶을 거면 양쪽 LACP.
+& MAC, 두 포트, 그 MAC 의 주인
+
+= s-lacp | 포트채널(LACP)이 안 묶임 | 포트채널 안됨, 이더채널 안 묶임, lacp 안됨, lacp 안 묶임, lag 안됨, port-channel down, 포트채널 다운, 채널 안 올라와, eth-trunk 안됨, 묶음 안됨, suspended | lag, mlag
+. 양쪽에서 상태 글자를 보면 대부분 바로 나옵니다.
+# 1. 상태 글자
+$ iosxe show etherchannel summary
+$ nxos show port-channel summary
+$ junos show lacp interfaces ae0
+$ aoscx show lacp interfaces
+$ eos show port-channel summary
+$ huawei display eth-trunk 10
+< Group  Port-channel  Protocol    Ports
+< ------+-------------+-----------+-----------------------------------------------
+< 10     Po10(SD)        LACP      Te1/1/1(I)     Te1/1/2(s)
+> (P) => 묶임. 정상 => 없음
+> (I) 혼자 동작 => 상대가 LACP 를 안 보냄 => 상대 설정, 모드(active)
+> (s) 또는 Suspended => 속도, VLAN, 모드가 다름 => 2번
+> (D) => 선이 내려감 => 포트 다운 대응으로
+> (w) => 묶는 중 => 30초 기다림
+# 2. 양쪽을 비교
+$ iosxe show lacp neighbor
+$ iosxe show logging | include EC-5|LACP
+$ iosxe show running-config interface te1/1/1
+$ nxos show port-channel compatibility-parameters
+> 상대 MAC 이 포트마다 다름 => 선이 서로 다른 장비에 꽂힘 => 같은 장비로, 또는 상대가 vPC, MLAG 인지
+> 한쪽 on, 한쪽 active => 방식이 다름 => 둘 다 active
+> 포트 속도가 다름 => 묶을 수 없음 => 같은 속도 모듈
+> VLAN, 트렁크 설정이 다름 => 멤버끼리 다름 => 물리 포트 설정을 똑같이
+# 3. 다시 묶기. 물리 포트를 처음 상태로 돌리고 묶는 것이 가장 빠름
+% iosxe
+configure terminal
+default interface range TenGigabitEthernet1/1/1 - 2
+interface range TenGigabitEthernet1/1/1 - 2
+ channel-group 10 mode active
+ no shutdown
+interface Port-channel10
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+ end
+% nxos
+configure terminal
+interface Ethernet1/1-2
+  channel-group 10 force mode active
+  no shutdown
+end
+% junos
+configure
+set interfaces ae0 aggregated-ether-options lacp active
+commit
++ 양쪽 모두 (P) 이고, 선 하나를 빼도 통신이 이어지면 됩니다.
+* 묶은 뒤에는 물리 포트가 아니라 묶음(Port-channel)에서만 바꿉니다.
+& 양쪽 summary 와 물리 포트 설정
+
+= s-mtu | 작은 것은 되는데 큰 것만 안 됨(MTU) | mtu 문제, mtu 불일치, 큰 파일 안됨, 큰 패킷 안됨, ping 은 되는데 파일 안됨, 점보 프레임 안됨, 웹이 뜨다 멈춤, 단편화, fragmentation, df bit, 사이트 접속하다 멈춤 | mtu, gre, s2svpn
+. ping 은 되는데 웹 화면이 뜨다 멈추거나 파일 복사가 처음에 멈추면 MTU 입니다. VPN, 터널, VXLAN 구간에서 흔합니다.
+# 1. 얼마까지 지나가는지 줄여 가며 잼
+$ windows ping -f -l 1472 상대IP
+$ linux ping -M do -s 1472 상대IP
+$ iosxe ping 상대IP size 1500 df-bit
+$ nxos ping 상대IP packet-size 1472 df-bit
+$ junos ping 상대IP size 1472 do-not-fragment
+< Packet needs to be fragmented but DF set.
+> 1472 가 됨 => 1500 이 지나감. MTU 가 아님 => 다른 원인
+> 1472 안 됨, 1400 됨 => 중간에 터널(PPPoE 8, GRE 24, IPsec 약 60~80, VXLAN 50) => 2번
+> 아주 작은 것도 가끔 안 됨 => 손실 => 느림 대응으로
+# 2. 어디가 작은지
+$ iosxe show interfaces | include line protocol|MTU
+$ iosxe show ip interface tunnel 1 | include MTU
+$ linux tracepath 상대IP
+> 스위치 하나만 1500, 나머지 9000 => 그 스위치 => MTU 맞추기
+> ICMP 를 막는 방화벽 => PC 가 줄이라는 답을 못 받음 => ICMP type 3 code 4 허용
+# 3. 고치기: 터널은 MSS 를 줄이고, 내부망은 MTU 를 맞춤
+% iosxe
+configure terminal
+interface Tunnel1
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ end
+% fortios
+config firewall policy
+    edit <VPN 정책 번호>
+        set tcp-mss-sender 1360
+        set tcp-mss-receiver 1360
+    next
+end
+% srx
+configure
+set security flow tcp-mss ipsec-vpn mss 1350
+commit
+% asa
+configure terminal
+sysopt connection tcpmss 1350
+end
+% nxos
+configure terminal
+interface Ethernet1/1-48
+  mtu 9216
+end
++ 안 되던 웹이나 파일 복사를 직접 해 봅니다. 새로 연결해야 적용됩니다.
+* 점보를 쓰는 구간은 끝에서 끝까지 같은 값으로 두고 문서에 적습니다.
+& 지나가는 가장 큰 크기, 경로의 장비별 MTU
+
+= s-poe | PoE 전원이 안 나옴 | poe 안됨, poe 안 나와, ap 안 켜져, ap 가 안 켜져 poe, 카메라 안 켜져, 전화기 안 켜져, ap 전원 안 들어와, 전화기 전원 안 들어와, 카메라 전원 안됨, power denied, poe 부족, 전원 부족 | poe
+. 전체 용량이 모자란지, 그 포트만 문제인지부터 나눕니다.
+# 1. 전체 용량과 포트 상태
+$ iosxe show power inline
+$ aoscx show power-over-ethernet
+$ aoss show power-over-ethernet brief
+$ junos show poe interface
+$ huawei display poe power-state
+< Module   Available     Used     Remaining
+<           (Watts)     (Watts)    (Watts)
+< 1           437.0      430.5         6.5
+< Interface Admin  Oper       Power   Device              Class Max
+< Gi1/0/10  auto   power-deny 0.0     n/a                 4     30.0
+> Remaining 이 거의 0, power-deny => 용량 부족 => 전원 장치 추가, 덜 중요한 포트 끄기
+> off => 단말이 PoE 를 요청 안 함 => 선(8가닥), 단말, 포트 바꿔 보기
+> faulty => 포트나 선의 합선 => 다른 포트에서 시험
+> 켜졌다 꺼졌다 => 단말이 더 많은 전기를 원함 => 802.3at, bt 지원 포트인지
+# 2. 단말만 다시 켜기
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/10
+ power inline never
+! 5초 뒤
+ power inline auto
+ end
+% aoscx
+configure terminal
+interface 1/1/10
+    no power-over-ethernet
+    power-over-ethernet
+end
+% junos
+configure
+set poe interface ge-0/0/10 disable
+commit
+delete poe interface ge-0/0/10 disable
+commit
+# 3. 안 되면 컨트롤러 확인
+$ iosxe show logging | include ILPOWER
+$ iosxe show environment power
+> ILPOWER-3-CONTROLLER_PORT_ERR => 포트 전원 부품 고장 => 재부팅 뒤에도 같으면 교체
++ show power inline 에서 on 이고 와트가 나오면 됩니다.
+* 새 AP 를 달기 전에 남은 와트를 계산합니다. 중요한 포트에 power inline port priority high 를 줍니다.
+& show power inline, 단말 모델과 필요한 와트
+
+= s-stack | 스택에서 한 대가 빠지거나 둘로 갈라짐 | 스택 안됨, 스택 분리, 스택 빠짐, 스택 멤버 없어짐, version mismatch, v-mismatch, provisioned, 스택 장애, 스택 갈라짐, vc 분리, irf 분리 | stack, svl
+. 케이블이 하나 빠졌는지, 버전이 다른지, 장비가 죽었는지 셋 중 하나입니다.
+# 1. 상태
+$ iosxe show switch
+$ iosxe show switch stack-ports summary
+$ junos show virtual-chassis
+$ aoscx show vsf
+$ h3c display irf
+<                                              H/W   Current
+< Switch#   Role    Mac Address     Priority Version  State
+< -------------------------------------------------------------
+< *1       Active   a1b2.c3d4.e500     15     V02     Ready
+<  2       Standby  a1b2.c3d4.e600     14     V02     Ready
+<  3       Member   0000.0000.0000     0      V01     Removed
+<  4       Member   a1b2.c3d4.e800     1      V02     V-Mismatch
+> Removed, Provisioned => 전원이나 케이블 => 그 장비의 불빛, 스택 케이블
+> V-Mismatch => OS 가 다름 => 2번
+> 같은 스택인데 Active 가 둘(각각 접속됨) => 케이블 두 개가 다 빠져 갈라짐 => 3번
+> stack-ports 가 Down 하나 => 고리가 끊겨 반쪽으로 동작 => 케이블 다시 꽂기
+# 2. 버전 맞추기
+% iosxe
+install autoupgrade
+# 3. 갈라졌을 때. 같은 IP 가 둘이 되므로 한쪽 업링크를 먼저 빼고, 케이블을 꽂은 뒤 나중 것을 재부팅
+$ iosxe show switch detail
+$ iosxe show logging | include STACKMGR|PLATFORM_STACK
+% iosxe
+reload slot 3
++ show switch 가 모두 Ready, show switch stack-ports summary 가 모두 OK 이면 됩니다.
+* 스택 케이블은 꼭 고리 모양으로 두 줄. 업링크는 서로 다른 스위치에 하나씩 둡니다.
+& show switch, 버전, 케이블 불빛 사진
+
+= s-dhcp | IP 를 못 받음(169.254) | ip 못 받아, 아이피 못 받아, dhcp 안됨, dhcp 안 돼, 169.254, 자동 ip 안됨, ip 할당 안됨, dhcp 실패, 주소 못 받음, dhcp 장애, ip 안 잡혀 | dhcp, dhcprelay, dhcpsnoop
+. 한 대만인지, 그 VLAN 전부인지, 전 층인지로 나눕니다. 급하면 IP 를 손으로 넣어 통신이 되는지 보면 DHCP 문제인지 바로 알 수 있습니다.
+# 1. PC 에서
+$ windows ipconfig /release
+$ windows ipconfig /renew
+$ linux nmcli device reapply eth0
+> 손으로 IP 를 넣으면 됨 => 길은 되고 DHCP 만 문제 => 2번
+> 손으로 넣어도 게이트웨이 ping 이 안 됨 => 포트, VLAN 문제 => VLAN 대응으로
+# 2. 주소가 남았는지(서버)
+$ iosxe show ip dhcp pool
+$ iosxe show ip dhcp conflict
+$ windows Get-DhcpServerv4ScopeStatistics
+$ fortios execute dhcp lease-list
+$ junos show dhcp server statistics
+<  Total addresses                : 254
+<  Leased addresses               : 254
+> 쓴 수가 전체와 같음 => 주소가 바닥남 => 임대 시간 줄이기, 대역 넓히기, 오래된 임대 지우기
+> conflict 가 많음 => 누가 손으로 같은 IP 를 씀 => 제외 범위 정하기
+# 3. 요청이 서버까지 가는지(릴레이)
+$ iosxe show ip interface vlan 10 | include Helper
+$ nxos show ip dhcp relay statistics
+$ iosxe show ip dhcp snooping
+$ iosxe show ip dhcp snooping statistics
+> Helper address is not set => 릴레이가 없음 => ip helper-address
+> 서버가 게이트웨이(10.1.10.1)로 ping 이 안 됨 => 돌아오는 길이 없음 => 서버 쪽 경로
+> 스누핑의 trusted 에 업링크가 없음 => 서버 답을 버림 => 업링크에 ip dhcp snooping trust
+> 엉뚱한 대역의 주소를 받음 => 가짜 DHCP(공유기) => 가짜 DHCP 대응으로
+# 4. 고치기
+% iosxe
+configure terminal
+interface Vlan10
+ ip helper-address 10.1.100.10
+interface TenGigabitEthernet1/1/1
+ ip dhcp snooping trust
+ip dhcp pool SALES
+ lease 0 8
+ end
+clear ip dhcp conflict *
+% nxos
+configure terminal
+interface Vlan10
+  ip dhcp relay address 10.1.100.10
+end
+% windows
+Restart-Service DHCPServer
+Set-DhcpServerv4Scope -ScopeId 10.1.10.0 -LeaseDuration 0.08:00:00
++ PC 에서 ipconfig /renew 를 치고 IP, 게이트웨이, DNS 가 모두 맞는지 봅니다.
+* 남은 주소가 10% 아래면 알리게 합니다. DHCP 서버 두 대로 장애 조치(failover)를 둡니다.
+& PC 의 ipconfig /all, 서버의 범위 통계, 스위치의 스누핑 상태
+
+= s-roguedhcp | 엉뚱한 IP 를 받음(가짜 DHCP) | 가짜 dhcp, 로그 dhcp, rogue dhcp, 엉뚱한 ip 받음, 192.168.0 대역 받음, 공유기 꽂음, 다른 대역 ip 받아, 이상한 ip 받음 | dhcpsnoop
+. 누군가 공유기의 LAN 포트를 벽 단자에 꽂은 경우가 대부분입니다. 받은 DHCP 서버 IP 의 MAC 을 찾아 그 포트를 끕니다.
+# 1. 누가 줬는지
+$ windows ipconfig /all
+$ windows arp -a
+<    DHCP 서버 . . . . . . . . . . . . : 192.168.0.1
+> DHCP 서버가 우리 서버(10.1.100.10)가 아님 => 가짜 => 그 IP 의 MAC 을 적음(arp -a)
+# 2. 그 MAC 이 꽂힌 포트
+$ iosxe show mac address-table address 0011.2233.4455
+$ nxos show mac address-table address 0011.2233.4455
+$ junos show ethernet-switching table 00:11:22:33:44:55
+$ aoscx show mac-address-table address 00:11:22:33:44:55
+$ aoss show mac-address 001122-334455
+> 업링크로 나옴 => 아래 스위치에 있음 => 그 스위치로 가서 같은 명령
+# 3. 포트를 끄고, 다시 못 하게
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/17
+ shutdown
+ exit
+ip dhcp snooping vlan 10
+no ip dhcp snooping information option
+ip dhcp snooping
+interface TenGigabitEthernet1/1/1
+ ip dhcp snooping trust
+ end
+% aoscx
+configure terminal
+interface 1/1/17
+    shutdown
+dhcpv4-snooping
+vlan 10
+    dhcpv4-snooping
+interface 1/1/49
+    dhcpv4-snooping trust
+end
++ 영향을 받은 PC 에서 ipconfig /release, /renew 로 우리 대역을 받는지 봅니다.
+* DHCP 스누핑을 모든 액세스 스위치에 켜고, PC 포트에 BPDU Guard 와 포트 보안(2대)을 넣습니다.
+& 가짜 서버의 IP 와 MAC, 포트 위치
+
+= s-ipdup | IP 충돌 | ip 충돌, 아이피 충돌, ip 중복, 중복 ip, duplicate ip, duplicate address, ip 겹침, 주소 충돌 | dhcpsnoop, dhcp
+. 같은 IP 를 두 장비가 써서 되다 안 되다 합니다. ARP 의 MAC 이 바뀌는지 보면 바로 압니다.
+# 1. 두 MAC 찾기
+$ iosxe show logging | include DUPADDR
+$ iosxe show ip arp 10.1.10.50
+$ nxos show ip arp 10.1.10.50
+$ windows arp -a 10.1.10.50
+$ linux arping -D -I eth0 10.1.10.50
+< %IP-4-DUPADDR: Duplicate address 10.1.10.1 on Vlan10, sourced by 0011.2233.4455
+> 조금 뒤 다시 보면 MAC 이 다름 => 두 대가 씀 => 두 MAC 을 모두 적음
+> 게이트웨이 IP 가 겹침 => 그 VLAN 전체가 끊김 => 급함. 바로 3번
+# 2. 어디 꽂혔는지
+$ iosxe show mac address-table address 0011.2233.4455
+# 3. 잘못 쓰는 쪽을 끊음
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/22
+ shutdown
+ end
+clear ip arp 10.1.10.50
+% nxos
+configure terminal
+interface Ethernet1/22
+  shutdown
+end
+clear ip arp 10.1.10.50
++ 남은 장비로 계속 ping 해서 끊기지 않고 MAC 이 그대로면 됩니다.
+* 손으로 넣는 IP 는 DHCP 범위 밖에 두고 대장에 적습니다. DAI 와 IP Source Guard 를 켜면 마음대로 못 바꿉니다.
+& 두 MAC 과 포트, 언제부터
+
+= s-dot1x | 802.1X 인증이 안 됨 | 802.1x 안됨, dot1x 안됨, 유선 인증 안됨, 인증 실패, mab 안됨, radius 인증 실패, ise 인증 실패, 인증 안 돼 | dot1x, radius
+. 스위치에서 '방법'과 '이유'를 먼저 봅니다. 서버까지 못 간 것인지, 갔는데 거부된 것인지가 갈림길입니다.
+# 1. 포트의 상태
+$ iosxe show authentication sessions interface gi1/0/1 details
+$ aoscx show port-access clients interface 1/1/1 detail
+$ junos show dot1x interface ge-0/0/1.0 detail
+$ aoss show port-access clients 1 detailed
+<             Status:  Unauthorized
+<      Oper host mode:  multi-auth
+<          Method status list:
+<        Method           State
+<         dot1x           Stopped
+<          mab            Authc Failed
+> dot1x 가 Stopped, No Response => PC 가 답을 안 함 => PC 의 유선 자동 구성 서비스(dot3svc)
+> Authc Failed => 서버가 거부 => 서버 로그의 이유(3번)
+> 세션이 없음 => 포트에 설정이 없거나 링크 다운 => 포트 설정
+# 2. 서버와 통하는지
+$ iosxe show aaa servers | include host|State|timeouts
+$ iosxe test aaa group RAD-GRP 사용자 비밀번호 new-code
+$ aoscx show radius-server detail
+> State DEAD, timeouts 증가 => 서버까지 안 감 => 경로, 방화벽(UDP 1812, 1813), 출발지 IP
+> 서버 로그에 '모르는 장비' => 등록 안 됨 => 서버에 스위치 IP(source-interface) 등록
+> 서버 로그에 invalid authenticator => 공유키가 다름 => 양쪽 키 다시
+# 3. 서버가 거부한 이유
+> 인증서 만료, 신뢰 안 함 => PC 가 서버 인증서를 거부 => 루트 인증서 배포, 인증서 갱신
+> 비밀번호 틀림, 계정 잠김 => 사용자 계정 => AD 계정 확인
+> MAC 이 등록 안 됨(MAB) => 프린터 등 => 서버에 MAC 등록
+# 4. 급하면 그 포트만 잠시 열어 둠
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/1
+ no authentication port-control auto
+ end
+clear authentication sessions interface gi1/0/1
+% aoscx
+configure terminal
+interface 1/1/1
+    no aaa authentication port-access dot1x authenticator enable
+end
++ show authentication sessions 가 Authorized 이고 PC 가 맞는 VLAN 의 IP 를 받으면 됩니다. 열어 둔 포트는 꼭 되돌리세요.
+* 서버 두 대, 서버가 죽었을 때 열어 줄 VLAN(server dead action), 인증서 만료 90일 전 알림을 둡니다.
+& 세션 상세, 서버의 인증 로그, PC 의 이벤트 기록(Wired-AutoConfig)
+
+= s-noaccess | 장비에 접속이 안 됨 | 스위치 접속 안됨, 장비 접속 안됨, ssh 안됨, ssh 접속 안됨, 텔넷 안됨, 콘솔 안됨, 장비 로그인 안됨, 원격 접속 안됨, connection refused, no matching key exchange, 장비 관리 접속 안됨 | ssh, vtyacl, user
+. ping 이 되는지, 접속 창이 뜨는지, 로그인이 안 되는지 어디서 막히는지로 나눕니다.
+# 1. 내 PC 에서
+$ windows ping 10.1.99.11
+$ windows Test-NetConnection 10.1.99.11 -Port 22
+$ linux ssh -v admin@10.1.99.11
+> ping 도 안 됨 => 경로, 관리 VLAN, 장비 다운 => 옆 장비에서 접속해 봄, 콘솔
+> ping 은 되고 22 가 안 됨 => SSH 꺼짐, ACL, 접속 자리가 참 => 2번
+> Connection refused => SSH 서비스가 꺼짐 => SSH 켜기
+> no matching key exchange method => 암호 방식이 안 맞음 => 접속 프로그램을 올리거나 옛 방식 허용
+> 로그인 창은 뜨는데 거부됨 => 계정, TACACS 서버 => TACACS 대응으로
+# 2. 콘솔(9600 8N1)이나 옆 장비에서
+$ iosxe show ip interface brief | include Vlan99
+$ iosxe show line vty 0 15 | include VTY
+$ iosxe show users
+$ iosxe show ip ssh
+$ iosxe show running-config | section line vty
+> vty 가 모두 사용 중 => 끊긴 접속이 자리를 차지 => clear line vty 0
+> access-class 에 내 IP 가 없음 => 막힘 => ACL 에 내 대역 추가
+> transport input none 또는 telnet => SSH 안 받음 => transport input ssh
+> SSH Disabled - no keys => 키가 없음 => crypto key generate rsa modulus 2048
+# 3. 고치기
+% iosxe
+configure terminal
+crypto key generate rsa modulus 2048
+ip access-list standard MGMT-ONLY
+ permit 10.1.99.0 0.0.0.255
+line vty 0 15
+ transport input ssh
+ exec-timeout 10 0
+ end
+% nxos
+configure terminal
+feature ssh
+end
+% fortios
+config system interface
+    edit "port1"
+        append allowaccess ssh https
+    next
+end
++ 새 창에서 SSH 로 들어가 보고 저장합니다.
+* 콘솔 서버나 별도 관리망(OOB)을 둡니다. exec-timeout 으로 끊긴 접속이 저절로 정리되게 합니다.
+& ping 과 포트 결과, 콘솔 출력, 접속 프로그램 이름과 오류 글
+
+= s-tacacs | TACACS 서버로 로그인이 안 됨 | tacacs 안됨, 타카스 안됨, tacacs 로그인 안됨, aaa 로그인 실패, ise 로그인 안됨, 장비 로그인 실패, authorization failed, command authorization failed | tacacs, radius
+. 로컬 계정으로 들어갈 수 있는지부터 봅니다. aaa 목록 끝에 local 이 있으면 서버가 '답이 없을 때만' 로컬로 넘어갑니다. 서버가 '거부'하면 로컬로 안 넘어갑니다.
+# 1. 서버가 답하는지
+$ iosxe show tacacs
+$ iosxe test aaa group TAC-GRP 사용자 비밀번호 new-code
+$ nxos show tacacs-server statistics 10.1.100.20
+$ junos show log messages | match tacplus
+<    Socket opens:       120
+<    Failed connect attempts:        118
+> Failed connect 가 늘음 => 서버까지 TCP 49 가 안 됨 => 경로, 방화벽, VRF
+> 연결은 되고 거부 => 계정, 권한, 키 => 서버 로그
+> User was rejected 이고 서버 로그에 아무것도 없음 => 키가 다르거나 장비 미등록 => 서버의 장비 IP 와 키
+# 2. 로그인은 되는데 명령이 거부됨
+> Command authorization failed => 서버의 명령 허용 목록 => 서버에서 권한(shell profile, command set) 확인
+# 3. 고치기
+% iosxe
+configure terminal
+tacacs server ISE1
+ address ipv4 10.1.100.20
+ key <비밀번호>
+aaa group server tacacs+ TAC-GRP
+ server name ISE1
+ ip vrf forwarding MGMT
+ ip tacacs source-interface Vlan99
+ end
+% nxos
+configure terminal
+aaa group server tacacs+ TAC-GRP
+  use-vrf management
+  source-interface mgmt0
+end
++ 지금 창을 열어 둔 채 새 창으로 로그인합니다. 서버 로그에 기록이 남는지도 봅니다.
+* 콘솔은 로컬 계정으로 들어가게 따로 둡니다. 서버는 두 대.
+& test aaa 결과, 서버 로그, 출발지 IP
+
+= s-voip | 전화기가 안 됨, 소리가 끊김 | 전화 안됨, 전화기 안됨, ip 폰 안됨, voip 안됨, 통화 끊김, 전화 소리 끊김, 목소리 끊김, 한쪽만 들림, 등록 안됨, 음성 품질, 통화 품질 | voicevlan, qos, dhcp
+. '전화기가 켜지고 등록되는가'와 '통화 소리가 나쁜가'는 다른 문제입니다.
+# 1. 등록이 안 됨
+$ iosxe show power inline gi1/0/1
+$ iosxe show cdp neighbors gi1/0/1 detail
+$ iosxe show interfaces gi1/0/1 switchport | include Voice
+$ iosxe show mac address-table interface gi1/0/1
+> 전원이 안 들어옴 => PoE => PoE 대응으로
+> Voice VLAN: none => 음성 VLAN 이 없음 => switchport voice vlan 20
+> VLAN 20 에서 IP 를 못 받음 => 음성 대역의 DHCP, 릴레이 => DHCP 대응으로
+> IP 는 받았는데 등록 안 됨 => 옵션 150(또는 66), 교환기까지의 방화벽 => TFTP 서버 주소와 포트(SIP 5060, SCCP 2000)
+# 2. 소리가 나쁨. 손실 1%, 지연 150ms, 흔들림(지터) 30ms 를 넘는지
+$ iosxe show policy-map interface gi0/0/0 output class VOICE
+$ iosxe show interfaces gi0/0/0 | include rate|drops
+> VOICE 등급의 drops 가 늘음 => 우선 대역이 모자람 => priority 비율 올리기
+> VOICE 등급의 패킷이 0 => EF 표시가 없음 => 스위치가 표시를 지우는지, 전화기 설정
+> 한쪽만 들림 => 소리(RTP)가 한 방향만 지나감 => 방화벽 UDP 포트, NAT 의 SIP ALG
+> 회선이 꽉 참 => 다른 통신 => 느림 대응으로
+# 3. 고치기
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/1
+ switchport voice vlan 20
+ auto qos voip cisco-phone
+ end
+% fortios
+config system settings
+    set default-voip-alg-mode kernel-helper-based
+end
+config system session-helper
+    show
+    delete <sip 번호>
+end
++ 직접 통화해 1분 넘게 들어 봅니다. 전화기의 통화 통계(손실, 지터)를 봅니다.
+* 음성 VLAN 과 QoS 를 액세스 스위치 기본값으로 둡니다.
+& 전화기 모델과 IP, 통화 시각, 손실과 지터 값
+
+= s-cfglost | 재부팅했더니 설정이 사라짐 | 설정 사라짐, 설정 날아감, 설정이 없어졌어, 설정이 비었어, 설정 초기화됨, 재부팅하니 설정이 비었어, 재부팅 후 설정 없음, 저장 안하고 재부팅, startup-config 없음, 설정 복구 | backup, init
+. 저장하지 않았거나, 설정을 건너뛰고 켜지게 되어 있거나, 저장소가 고장난 것입니다. 보관본부터 찾으세요.
+# 1. 저장된 것이 있는지
+$ iosxe show startup-config
+$ iosxe show version | include register
+$ iosxe dir flash:
+$ nxos show checkpoint summary
+$ junos show system commit
+> Configuration register is 0x2142 => 설정을 건너뛰고 켜짐 => config-register 0x2102
+> startup-config 는 있는데 적용 안 됨 => 건너뛰기 => copy startup-config running-config
+> 아무것도 없음 => 저장 안 함 => 백업 서버, flash 의 옛 파일
+> 저장할 때 오류가 났었음 => 플래시 고장 => 장비 교체 준비
+# 2. 되돌리기
+% iosxe
+copy scp://backup@10.1.100.9/F3-SW1.cfg running-config
+configure terminal
+config-register 0x2102
+ end
+write memory
+% nxos
+copy scp://backup@10.1.100.9/DC-LEAF1.cfg running-config vrf management
+copy running-config startup-config
+% junos
+configure
+rollback 1
+commit
++ show running-config 를 백업과 비교하고, 다시 한번 재부팅해도 남는지 확인합니다(작업 시간에).
+* archive 와 자동 백업을 켭니다. 이 앱의 설정 백업도 매일 돕니다.
+& 재부팅 원인(show version 의 System returned to ROM by), 마지막 백업 시각
+
+= s-upgrade | 업그레이드 뒤 문제가 생김 | 업그레이드 후 안됨, 업그레이드 실패, os 올린 뒤 문제, 펌웨어 업데이트 후 안됨, 업그레이드 후 장애, 업그레이드 후 부팅 안돼 | upgrade, backup
+. 켜지지 않는 것인지, 켜졌는데 기능이 안 되는 것인지로 나눕니다. 되돌릴 시간을 정해 두고(예: 30분) 넘으면 되돌립니다.
+# 1. 켜졌는데 무언가 안 됨
+$ iosxe show logging | include ^%|Traceback
+$ iosxe show install summary
+$ iosxe show license summary
+$ nxos show logging last 100
+$ nxos show feature | include enabled
+$ junos show system alarms
+$ fortios diagnose debug config-error-log read
+> 거부된 명령이 있음(% Invalid input) => 새 버전에서 명령이 바뀜 => 릴리스 노트에서 바뀐 명령
+> 라이선스 오류 => 새 방식의 라이선스 => 라이선스 등록
+> 이웃이 안 맺어짐 => 처음 값이 바뀜(암호 방식, MTU 등) => 상대와 비교
+# 2. 되돌리기
+% iosxe
+install rollback to committed
+% nxos
+install all nxos bootflash:nxos.9.3.13.bin
+% junos
+request system software rollback
+request system reboot
+% fortios
+execute set-next-reboot secondary
+execute reboot
+% aoscx
+boot system primary
+# 3. 켜지지 않음. 콘솔에서
+> rommon 1 > 또는 switch: => 켤 파일을 못 찾음 => 플래시의 다른 파일로 켬
+> loader> (Nexus) => 파일이 없거나 깨짐 => dir 로 찾아 boot 파일이름
+> 계속 재부팅 => 파일이 깨짐 => 옛 파일이나 USB
+% iosxe
+dir flash:
+boot flash:packages.conf
+! 파일이 없으면 USB
+dir usbflash0:
+boot usbflash0:cat9k_iosxe.17.09.05.SPA.bin
+% nxos
+dir
+boot nxos.9.3.13.bin
++ 이웃(OSPF, BGP), vPC, 인터페이스 수, 라이선스를 업그레이드 전 기록과 비교합니다.
+* 올리기 전에 show 결과를 파일로 남기고, 옛 파일은 지우지 않습니다. 같은 모델로 먼저 시험합니다.
+& 콘솔 전체 출력, 올린 파일과 해시값, 앞 버전
+
+= s-reboot | 장비가 저절로 재부팅함 | 저절로 재부팅, 갑자기 재부팅, 스위치 재부팅, 장비 꺼졌다 켜짐, 리부트, crash, 크래시, 재부팅 원인, 왜 재부팅 됐어 | 
+. 전원인지, 소프트웨어인지, 사람이 한 것인지 장비가 이유를 적어 둡니다.
+# 1. 이유 보기
+$ iosxe show version | include uptime|returned|reason
+$ iosxe show reload history
+$ nxos show system reset-reason
+$ junos show system uptime
+$ junos show chassis routing-engine | match reason
+$ aoscx show boot-history
+$ fortios diagnose debug crashlog read
+$ huawei display reboot-info
+< System returned to ROM by power-on
+< Last reload reason: Critical process fman_fp fault on rp_0_0
+> power-on, PowerOn => 전기가 끊김 => 전원선, UPS, 멀티탭
+> Reload Command => 사람이 함 => 로그의 사용자
+> Critical process ... fault, crash => 소프트웨어 버그 => 충돌 파일을 모아 제조사에
+> over temperature, thermal => 온도 => 팬, 공조
+> watchdog, memory => 메모리 새는 버그 => 버전 확인
+# 2. 충돌 파일
+$ iosxe dir crashinfo:
+$ iosxe dir flash:/core
+$ nxos show cores
+$ junos show system core-dumps
+# 3. 전원과 온도
+$ iosxe show environment all
+$ nxos show environment
+$ junos show chassis environment
++ 다음 하루 동안 다시 재부팅하지 않는지, 메모리가 계속 늘지 않는지 봅니다.
+* 전원 두 개를 서로 다른 UPS 에 꽂습니다. 같은 버그가 있는지 릴리스 노트에서 이유 글로 찾습니다.
+& 재부팅 이유, 충돌 파일, show tech-support, 재부팅 시각
+
+= s-cpu | 장비 CPU 가 높음 | cpu 높음, cpu 100, cpu 과부하, 스위치 cpu, 라우터 cpu, 장비가 느림, 장비 버벅임, 명령이 느리게 나와, cpu 사용률 높음 | copp, storm
+. 어떤 프로세스가 쓰는지, 아니면 패킷이 CPU 로 몰리는지로 나눕니다.
+# 1. 무엇이 쓰는지
+$ iosxe show processes cpu sorted | exclude 0.00
+$ iosxe show processes cpu platform sorted
+$ iosxe show processes cpu history
+$ nxos show processes cpu sort | head
+$ junos show chassis routing-engine
+$ junos show system processes extensive | except 0.00
+$ aoscx show system resource-utilization
+$ fortios diagnose sys top 2 20
+$ panos show system resources
+< CPU utilization for five seconds: 96%/71%; one minute: 94%; five minutes: 91%
+<  PID Runtime(ms)     Invoked      uSecs   5Sec   1Min   5Min TTY Process
+<  112   98213123   412312321        238 18.23% 17.90% 17.11%   0 ARP Input
+> 96%/71% 에서 뒤 숫자가 큼 => 패킷이 CPU 로 몰림 => 2번
+> ARP Input => ARP 요청 폭주 => 루프, 스캔하는 PC
+> IP Input => CPU 로 처리하는 통신 => ACL log, 옵션, TTL, 라우팅 안 됨
+> SNMP ENGINE => 감시가 너무 자주 물어봄 => 간격 늘리기, 물어보는 항목 줄이기
+> BGP Router, OSPF => 경로가 계속 바뀜 => 라우팅 이웃 확인
+# 2. CPU 로 오는 패킷
+$ iosxe show platform hardware fed switch active qos queue stats internal cpu policer
+$ iosxe monitor capture CPU control-plane both match any
+$ iosxe monitor capture CPU start
+$ iosxe show monitor capture CPU buffer brief
+$ nxos ethanalyzer local interface inband limit-captured-frames 100
+$ junos monitor traffic interface em0 no-resolve count 100
+> 한 출발지가 대부분 => 그 PC 를 막음 => 그 포트를 찾음
+# 3. 급하면 막기
+% iosxe
+configure terminal
+ip access-list extended BLOCK-HOST
+ deny ip host 10.1.10.77 any
+ permit ip any any
+interface Vlan10
+ ip access-group BLOCK-HOST in
+ end
+no debug all
+% nxos
+configure terminal
+ip access-list BLOCK-HOST
+  deny ip 10.1.10.77/32 any
+  permit ip any any
+interface Vlan10
+  ip access-group BLOCK-HOST in
+end
++ 5분 평균이 평소로 돌아오면 됩니다.
+* ACL 의 log 를 꼭 필요한 줄에만 씁니다. 감시에서 평소 값을 알아 두고 2배면 알리게 합니다.
+& CPU 상위 목록 세 번, 캡처 파일, 시작 시각
+
+= s-memory | 메모리가 부족함 | 메모리 부족, 메모리 누수, memory leak, malloc 실패, mallocfail, 메모리 사용률 높음, conserve mode, 컨서브 모드, 메모리 높음 | 
+. 조금씩 계속 늘면 버그(누수), 갑자기 늘면 경로나 세션이 는 것입니다.
+# 1. 무엇이 쓰는지
+$ iosxe show memory platform
+$ iosxe show processes memory sorted
+$ nxos show system resources
+$ nxos show processes memory shared
+$ junos show system memory
+$ fortios get system performance status
+$ fortios diagnose hardware sysinfo conserve
+$ panos show system resources
+< memory conserve mode:                         on
+< total RAM:                                          3955 MB
+< memory used:                                        3520 MB  89% of total RAM
+> 매일 조금씩 늘음 => 누수 => 같은 버그가 있는 버전인지, 재부팅 일정
+> 경로 수가 늘음 => 인터넷 전체 경로 유입 등 => maximum-prefix, 필터
+> 포티게이트 conserve mode => 검사 기능이 메모리를 다 씀 => 2번
+# 2. 급하게 줄이기
+% fortios
+diagnose sys session stat
+diagnose test application ipsmonitor 99
+config firewall policy
+    edit <많이 쓰는 정책>
+        set inspection-mode flow
+    next
+end
+% iosxe
+show ip route summary
+show ip bgp summary
++ 며칠 동안 그래프가 평평해야 합니다.
+* 메모리 사용률을 감시하고, 누수 버그면 버전을 올립니다. 재부팅은 임시로만.
+& 하루 간격으로 잰 값, 프로세스 목록, 버전
+
+= s-env | 전원, 팬, 온도 경보 | 온도 높음, 팬 고장, 전원 고장, 전원 이중화 경고, 온도 경고, power supply fail, fan fail, 팬 불량, psu, 파워 고장, 장비 뜨거움 | 
+. 전원이 두 개면 하나가 죽어도 계속 돕니다. 하지만 남은 하나가 죽으면 끝이니 바로 바꿉니다.
+# 1. 상태
+$ iosxe show environment all
+$ nxos show environment
+$ junos show chassis alarms
+$ junos show chassis environment
+$ aoscx show environment power-supply
+$ aoscx show environment fan
+$ huawei display device
+$ fortios execute sensor list
+< PS1     C9300-48P PWR-C1-715WAC    Good            Good     Good     715
+< PS2     Not Present / FAULTY       No Input Power  Bad      Bad      0
+> No Input Power => 전기가 안 들어옴 => 전원선, 멀티탭, 차단기
+> Faulty, Bad => 부품 고장 => 교체(대부분 켜 둔 채 교체 가능)
+> 온도 Yellow, Red => 더움 => 공조, 막힌 앞뒤, 팬
+# 2. 온도면 바로 할 것
+> 랙 전체가 더움 => 공조기 고장 => 시설 담당, 덜 중요한 장비부터 끄기
+> 한 장비만 더움 => 팬, 먼지, 바람 방향 => 팬 교체, 위아래 간격
++ show environment 가 모두 Good, OK 이고 경보 불이 꺼지면 됩니다.
+* 랙 온도 감시를 두고, 예비 전원과 팬을 하나씩 갖춥니다. 두 전원은 다른 전기 계통에.
+& 부품 번호와 시리얼(show inventory), 사진
+
+= s-snmp | 감시 서버에 장비가 안 뜸 | snmp 안됨, 감시 안됨, nms 안 보여, snmp timeout, 장비 감시 안됨, snmp 응답 없음, 감시 화면에 안 떠 | snmp, vtyacl
+. 감시 서버에서 직접 물어보면(snmpwalk) 어디서 막히는지 바로 나옵니다.
+# 1. 서버에서 물어봄
+$ linux snmpwalk -v3 -l authPriv -u nmsuser -a SHA -A 비밀번호 -x AES -X 비밀번호 10.1.99.11 sysDescr
+$ linux snmpwalk -v2c -c 문자열 10.1.99.11 sysDescr
+> Timeout: No Response => 막히거나 장비가 무시 => 2번
+> Unknown user name => 사용자가 없음 => 장비에 사용자 만들기
+> Authentication failure, Decryption error => 비밀번호나 방식이 다름 => SHA, AES 종류까지 맞추기
+> 잘 나옴 => 감시 프로그램의 설정 => 버전, 계정, IP
+# 2. 장비에서
+$ iosxe show snmp
+$ iosxe show snmp user
+$ iosxe show ip access-lists NMS
+$ nxos show snmp user
+$ junos show snmp statistics
+$ fortios diagnose sniffer packet any 'port 161' 4 10
+> ACL 의 deny 가 늘음 => 감시 서버 IP 가 빠짐 => ACL 에 추가
+> 요청이 아예 안 옴 => 중간 방화벽 => UDP 161 허용
+> 포티게이트에 요청은 오는데 답이 없음 => allowaccess 에 snmp 없음 => append allowaccess snmp
+# 3. 고치기
+% iosxe
+configure terminal
+ip access-list standard NMS
+ permit 10.1.100.7
+ end
+% fortios
+config system interface
+    edit "port1"
+        append allowaccess snmp
+    next
+end
++ snmpwalk 이 답하고 감시 화면이 초록이면 됩니다.
+* 새 장비 점검표에 감시 등록을 넣습니다. v2c 의 public 은 쓰지 않습니다.
+& snmpwalk 결과, ACL 횟수
+
+= s-syslog | 로그가 서버에 안 쌓임 | 로그 안 쌓여, syslog 안됨, 시스로그 안 와, 로그 서버에 안 들어와, 로그 안 남아 | syslog, ntp
+. 장비가 보내는지, 중간에서 막히는지, 서버가 버리는지 셋입니다. 시험 로그를 하나 보내며 봅니다.
+# 1. 장비가 보내는지
+$ iosxe show logging | include Trap|Logging to
+$ iosxe send log 5 "syslog test"
+$ nxos show logging server
+$ fortios diagnose log test
+$ asa show logging | include host|Trap
+> Logging to 줄이 없음 => 서버를 안 적음 => logging host
+> Trap logging: level errors => 중요한 것만 보냄 => logging trap informational
+> 보낸 수(message lines logged)가 늘음 => 보내고는 있음 => 2번
+# 2. 서버까지 오는지
+$ linux tcpdump -nni any port 514 and host 10.1.99.11
+$ linux ss -lunp | grep 514
+> 아무것도 안 옴 => 경로, 방화벽(UDP 514), 출발지 VRF => 중간 확인
+> 오는데 파일에 없음 => 서버 설정, 방화벽(firewalld), 디스크 꽉 참 => rsyslog 설정, df -h
+> 시각이 9시간 다름 => 시간대 => NTP, clock timezone KST 9
++ 시험 로그가 1분 안에 서버 파일에 보이면 됩니다.
+* 장비마다 하루에 한 줄도 안 오면 알리게 합니다.
+& 장비의 show logging 앞부분, 서버의 tcpdump
+
+= s-ntp | 시간이 안 맞음 | ntp 안됨, ntp 동기화 안됨, 시간 안 맞아, 시간 틀림, unsynchronized, 시간 안 맞음, 장비 시간 이상 | ntp
+. 시간이 틀리면 로그 비교, 인증서, VPN, 도메인 로그인이 함께 고장납니다.
+# 1. 상태
+$ iosxe show ntp status
+$ iosxe show ntp associations
+$ nxos show ntp peer-status
+$ junos show ntp associations
+$ fortios diagnose sys ntp status
+$ windows w32tm /query /status
+<   address         ref clock       st   when   poll reach  delay  offset   disp
+<  ~10.1.100.5      .INIT.          16      -     64     0  0.000   0.000 15937.
+> reach 0, st 16 => 답이 없음 => 경로, UDP 123, VRF, 서버가 켜졌는지
+> reach 377 인데 * 가 없음 => 차이가 너무 큼 => 시간을 대충 맞춘 뒤 기다림
+> 인증 실패 => 키가 다름 => trusted-key, 키 값
+> 서버 자신의 st 가 16 => 서버도 못 맞춤 => 서버의 바깥 연결
+# 2. 고치기
+% iosxe
+clock set 10:30:00 29 Dec 2026
+configure terminal
+ntp source Vlan99
+ntp server 10.1.100.5 prefer
+ end
+% nxos
+configure terminal
+ntp server 10.1.100.5 prefer use-vrf management
+end
+% junos
+set date ntp 10.1.100.5
++ 10분 뒤 주소 앞에 * 가 붙고 status 가 synchronized 입니다.
+* 내부 NTP 서버 두 대를 두고 모든 장비가 같은 서버를 봅니다.
+& associations 출력, 서버 쪽 상태
+
+= s-dns | 이름으로만 접속이 안 됨(DNS) | dns 안됨, dns 장애, 이름 해석 안됨, nslookup 실패, 사이트 이름으로 안됨, ip 로는 되는데 이름으로 안됨, dns 서버 응답 없음, dns 오류 | 
+. IP 로는 되고 이름으로만 안 되면 DNS 입니다. 어느 DNS 서버에 물어보는지부터 봅니다.
+# 1. PC 에서
+$ windows ipconfig /all | findstr DNS
+$ windows nslookup www.google.com
+$ windows nslookup www.google.com 8.8.8.8
+$ linux dig @10.1.100.10 www.google.com
+> 우리 서버로는 안 되고 8.8.8.8 로는 됨 => 우리 DNS 서버 => 2번
+> 둘 다 안 됨 => UDP 53 이 막힘 => 방화벽
+> 내부 이름만 안 됨 => PC 가 바깥 DNS 를 봄 => DHCP 의 DNS 값
+> 한 PC 만 => 저장된 값, hosts 파일 => ipconfig /flushdns
+# 2. 서버에서
+$ windows Get-Service DNS
+$ windows Resolve-DnsName www.google.com -Server 127.0.0.1
+$ linux systemctl status named
+$ linux journalctl -u named -n 50
+> 서비스가 멈춤 => 다시 시작 => Restart-Service DNS
+> 바깥 이름만 안 됨 => 전달 서버(forwarder), 인터넷 => 전달 주소 확인
+> SERVFAIL => 영역 파일 오류, DNSSEC => 로그
+# 3. 고치기
+% windows
+Restart-Service DNS
+ipconfig /flushdns
+% linux
+systemctl restart named
++ PC 에서 내부 이름과 바깥 이름을 하나씩 nslookup 합니다.
+* DNS 서버 두 대, DHCP 에 둘 다 적기, 서버의 전달 주소도 두 개.
+& nslookup 결과 두 개(우리 서버, 8.8.8.8), 서버 로그
+
+= s-acl | ACL 을 넣은 뒤 통신이 안 됨 | acl 안됨, acl 때문에 막힘, acl 넣고 안됨, access-list 막힘, acl 적용 후 통신 안됨, acl 이 안 먹어, acl 이 안 막아 | acl
+. 방향(in, out), 순서, 맨 끝의 보이지 않는 거부, 셋 중 하나입니다. 급하면 인터페이스에서 떼는 것이 먼저입니다.
+# 1. 어디에 걸렸고 몇 번 맞았는지
+$ iosxe show ip interface vlan 20 | include access list
+$ iosxe show ip access-lists VLAN20-IN
+$ nxos show ip access-lists VLAN20-IN
+$ junos show firewall filter VLAN20-IN
+$ asa packet-tracer input inside tcp 10.1.10.5 50000 10.1.50.10 443
+< Extended IP access list VLAN20-IN
+<     10 permit udp any host 10.1.100.10 eq domain (1523 matches)
+<     30 deny ip any 10.0.0.0 0.255.255.255 log (98 matches)
+> deny 줄이 늘음 => 그 줄이 막음 => 허용 줄을 그 위 번호로
+> 아무 줄도 안 늘음 => 방향이 반대거나 다른 인터페이스 => in 은 그 VLAN 에서 나오는 것
+> permit 만 있고 안 됨 => 끝의 보이지 않는 거부 => 필요한 것(DHCP, DNS) 추가
+# 2. 급하면 떼고, 고쳐서 다시
+% iosxe
+configure terminal
+interface Vlan20
+ no ip access-group VLAN20-IN in
+ exit
+ip access-list extended VLAN20-IN
+ 25 permit tcp any host 10.1.50.10 eq 443
+ exit
+interface Vlan20
+ ip access-group VLAN20-IN in
+ end
+% nxos
+configure terminal
+ip access-list VLAN20-IN
+  25 permit tcp any 10.1.50.10/32 eq 443
+end
++ 허용할 것 하나, 막을 것 하나를 직접 시험합니다.
+* 넣기 전에 끝에 permit ip any any log 를 두고 며칠 본 뒤 거부로 바꿉니다.
+& ACL 전체와 횟수, 시험한 출발지와 목적지
+
+= s-wifi | 와이파이가 안 됨 | 와이파이 안됨, 무선 안됨, wifi 안됨, 와이파이 연결 안됨, ssid 안 보여, 무선 접속 안됨, 와이파이 인터넷 안됨, 와이파이 비밀번호 맞는데 안됨 | wlan, apjoin, dhcp
+. 이름이 안 보임, 보이는데 못 붙음, 붙었는데 인터넷이 안 됨. 셋은 원인이 다릅니다.
+# 1. 단말이 어디까지 갔는지
+$ wlc show wireless client mac-address 0011.2233.4455 detail
+$ wlc show wireless client summary
+$ aireos show client detail 00:11:22:33:44:55
+$ fortios diagnose wireless-controller wlac -d sta online
+$ windows netsh wlan show wlanreport
+< Client State : Associated
+< Policy Manager State: IP Learn
+> 목록에 없음 => AP 가 죽었거나 무선이 꺼짐 => 2번
+> Authenticating 에서 멈춤 => 인증 => 비밀번호, 인증 서버
+> IP Learn 에서 멈춤 => 주소를 못 받음 => DHCP, AP 쪽 트렁크 VLAN
+> Webauth Pending => 로그인 화면을 안 누름 => DNS, 로그인 화면
+> Run 인데 인터넷 안 됨 => 게이트웨이, 방화벽 => 유선과 비교
+# 2. AP 와 무선
+$ wlc show ap summary
+$ wlc show wlan summary
+$ wlc show ap dot11 5ghz summary
+> AP 가 없음 => AP 등록 문제 => AP 등록 대응으로
+> WLAN 이 Disabled => 꺼짐 => no shutdown
+> 이름은 5GHz 만 있고 단말이 2.4GHz 만 지원 => 주파수 => 2.4GHz 켜기
+# 3. 고치기 예
+% wlc
+configure terminal
+wlan OFFICE-PSK 2 OFFICE-PSK
+ no shutdown
+ end
+wireless client mac-address 0011.2233.4455 deauthenticate
++ 안 되던 단말과 다른 단말 하나씩 붙여 봅니다.
+* AP 가 빠지면 알리게 합니다. 무선 VLAN 은 AP 가 꽂힌 스위치마다 허용합니다.
+& 단말 MAC 과 시각, 단말 상세, 위치
+
+= s-wifislow | 와이파이가 느리거나 자주 끊김 | 와이파이 느려, 무선 느려, 와이파이 끊겨, 무선 끊김, 신호 약해, 와이파이 자꾸 끊김, 회의실 와이파이 느려, 채널 간섭 | wlan
+. 신호 세기, 채널 혼잡, 한 AP 에 몰린 사람 수 순서로 봅니다. 유선은 빠른지도 같은 자리에서 재 봅니다.
+# 1. 그 단말의 신호
+$ wlc show wireless client mac-address 0011.2233.4455 detail | include RSSI|SNR|Speed|Channel|AP Name
+$ windows netsh wlan show interfaces
+> 신호(RSSI)가 -70dBm 보다 약함 => 멀거나 벽 => AP 를 옮기거나 더함
+> SNR 이 20 보다 작음 => 잡음 => 채널 바꾸기
+> 가까운 AP 가 있는데 먼 AP 에 붙어 있음 => 안 옮겨 감 => 낮은 속도 끄기, 802.11k, v 켜기
+> 2.4GHz 에 붙음 => 느림 => 5GHz 로 유도
+# 2. AP 의 혼잡
+$ wlc show ap dot11 5ghz summary
+$ wlc show ap dot11 5ghz load-info
+$ wlc show ap auto-rf dot11 5ghz
+> 채널 사용률 70% 이상 => 꽉 참 => 채널 폭 줄이기(80 → 40), AP 추가
+> 한 AP 에 40명 이상 => 몰림 => AP 추가, 부하 나누기
+> 가까운 AP 끼리 같은 채널 => 서로 방해 => 채널 다시 계산
+# 3. 고치기
+% wlc
+configure terminal
+ap dot11 24ghz shutdown
+ap dot11 24ghz rate RATE_1M disable
+ap dot11 24ghz rate RATE_2M disable
+ap dot11 24ghz rate RATE_5_5M disable
+ap dot11 24ghz rate RATE_11M disable
+no ap dot11 24ghz shutdown
+ end
+ap dot11 5ghz rrm channel-update
++ 같은 자리에서 신호와 속도를 다시 잽니다. 바꾸기 전후 숫자를 남기세요.
+* 자리 배치가 바뀌면 다시 측정합니다. 회의실은 사람 수로 계산합니다.
+& 자리, 시각, 신호와 채널, 전후 속도
+
+= s-apjoin | AP 가 컨트롤러에 안 붙음 | ap 안 붙어, ap 등록 안됨, ap 조인 안됨, ap join 실패, ap 안 올라와, ap 가 안 보여, ap 끊김, ap down, capwap 안됨 | apjoin, dhcp, poe
+. 전원 → IP → 컨트롤러 주소 → 인증서 순서로 봅니다.
+# 1. 스위치에서 AP 가 켜졌는지
+$ iosxe show power inline gi1/0/10
+$ iosxe show cdp neighbors gi1/0/10 detail | include Device|IP address|Version
+> 전원이 없음 => PoE => PoE 대응으로
+> IP 가 없음 => DHCP => AP VLAN 의 DHCP
+> IP 는 있음 => 컨트롤러를 못 찾음 => 2번
+# 2. 컨트롤러에서 거부한 이유
+$ wlc show wireless stats ap join summary
+$ wlc show ap summary
+$ aireos show ap join stats summary all
+> 기록이 아예 없음 => 요청이 안 옴 => 옵션 43, DNS(CISCO-CAPWAP-CONTROLLER), 방화벽 UDP 5246, 5247
+> DTLS, certificate 오류 => 시간이 틀리거나 인증서 만료 => 양쪽 시간, 인증서
+> regulatory domain, country => 나라 코드가 안 맞음 => wireless country KR
+> 라이선스, AP 수 초과 => 자리 없음 => 라이선스
+> 버전 차이 => 이미지 받는 중 => 10분쯤 기다림
+# 3. AP 콘솔에서
+$ wlc show capwap client rcb
+$ wlc capwap ap primary-base WLC1 10.1.99.5
+$ wlc capwap ap restart
++ show ap summary 에 Registered 로 보이고 태그가 맞으면 됩니다.
+* AP 전용 VLAN 과 DHCP 옵션 43 을 표준으로 둡니다. 컨트롤러 버전이 그 AP 모델을 지원하는지 먼저 봅니다.
+& AP 모델과 MAC, join 이유, AP 콘솔 출력
+
+= s-noboot | 장비가 부팅되지 않음 | 부팅 안됨, 부팅 안 돼, 스위치 부팅 안됨, 라우터 부팅 안됨, 안 켜짐, 스위치 안 켜져, 장비 안 켜져, rommon 에서 멈춤, rommon 화면, loader 화면, loader 에서 멈춤, 부팅하다 멈춤, 부팅 반복 | upgrade, backup
+. 불빛과 콘솔 화면 두 가지로 나눕니다. 불이 하나도 안 들어오면 전원, 불은 있는데 안 되면 콘솔을 꽂으세요(9600 8N1).
+# 1. 전원부터
+> 불이 하나도 없음 => 전기, 전원 장치 => 다른 콘센트, 다른 전원선, 전원 장치 교체
+> 팬만 돌고 불이 없음 => 메인보드 => 교체
+> 주황 불에서 멈춤 => 자체 점검 실패 => 콘솔 화면 확인
+# 2. 콘솔 화면이 어디서 멈췄는지
+> rommon 1 > => 켤 파일을 못 찾음 => 3번
+> switch: => 플래시의 파일이 없거나 깨짐 => 3번
+> loader> => NX-OS, Junos 가 파일을 못 읽음 => 3번
+> 아무 글자도 안 나옴 => 속도가 다르거나 케이블 문제 => 9600, 115200 을 번갈아 시험
+> 글자가 계속 되풀이 => 켜다가 죽음 => 되풀이되는 오류 글을 적어 둠, 메모리나 파일
+> 설정을 묻는 화면(initial configuration dialog) => 켜졌지만 설정이 없음 => 설정 사라짐 대응으로
+# 3. 다른 파일로 켜기
+% iosxe
+dir flash:
+boot flash:packages.conf
+! 파일이 없으면 USB 메모리(FAT32)에 담아서
+dir usbflash0:
+boot usbflash0:cat9k_iosxe.17.12.04.SPA.bin
+% nxos
+dir
+boot nxos64-cs.10.3.5.M.bin
+% junos
+install file:///junos-ex-22.4R3.tgz
+% aoscx
+! 켤 때 나오는 메뉴에서 1. Primary, 2. Secondary 를 바꿔 고름
+% fortios
+! 켤 때 아무 키나 눌러 메뉴로. B: 예비 파일로 켜기, F: 초기화, T: TFTP 로 새로 받기
+% iosxr
+! 켤 때 메뉴에서 이전 버전을 고르거나 iPXE 로 새로 설치
+# 4. 켜진 뒤 다음에도 켜지게
+$ iosxe show boot
+$ nxos show boot
+$ iosxe show romvar
+% iosxe
+configure terminal
+no boot system
+boot system flash:packages.conf
+ end
+write memory
+% nxos
+configure terminal
+boot nxos bootflash:nxos64-cs.10.3.5.M.bin
+end
+copy running-config startup-config
++ 저장한 뒤 한 번 더 재부팅해 스스로 켜지는지 봅니다.
+* 예비 파일을 하나 남겨 두고, 장비를 끌 때는 전원을 뽑지 말고 reload 나 halt 를 먼저 합니다.
+& 콘솔 전체 화면, 모델과 시리얼, 마지막으로 한 작업

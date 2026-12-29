@@ -1,0 +1,1071 @@
+= gre | GRE 터널 | gre, 지알이, gre 터널, gre tunnel, tunnel 인터페이스, 터널 인터페이스 | IP 망 위에 가상의 선을 하나 만듦. 라우팅과 멀티캐스트도 지나감(암호화는 안 됨) | static | s-gre
+@ iosxe
+configure terminal
+interface Tunnel10
+ ip address 172.16.10.1 255.255.255.252
+ ip mtu 1476
+ ip tcp adjust-mss 1436
+ tunnel source GigabitEthernet0/0/0
+ tunnel destination 198.51.100.2
+ tunnel mode gre ip
+ keepalive 10 3
+! 암호화하려면(IPsec 프로파일을 먼저 만들고)
+! tunnel protection ipsec profile IPSECP
+ip route 10.2.0.0 255.255.0.0 172.16.10.2
+ end
+write memory
+? show interfaces tunnel 10 :: up, line protocol up
+? ping 172.16.10.2 :: 상대 터널 IP
+~ no interface Tunnel10
+* 상대 주소(198.51.100.2)로 가는 경로가 터널 안으로 잡히면 터널이 오르내립니다. 정적 경로로 바깥 길을 고정하세요.
+* IPsec 을 함께 쓰면 ip mtu 1400, adjust-mss 1360 으로 줄이고 keepalive 는 빼세요.
+* 지나가는 방화벽에서 프로토콜 47(GRE)을 열어야 합니다.
+@ nxos
+configure terminal
+feature tunnel
+interface Tunnel10
+  ip address 172.16.10.1/30
+  tunnel source Ethernet1/1
+  tunnel destination 198.51.100.2
+  tunnel mode gre ip
+  mtu 1476
+  no shutdown
+end
+? show interface tunnel 10 :: up
+~ no interface Tunnel10
+@ iosxr
+configure
+interface tunnel-ip10
+ ipv4 address 172.16.10.1 255.255.255.252
+ tunnel source TenGigE0/0/0/0
+ tunnel destination 198.51.100.2
+commit
+? show interfaces tunnel-ip10 :: up
+~ no interface tunnel-ip10
+~ commit
+@ junos
+configure
+set chassis fpc 0 pic 0 tunnel-services bandwidth 1g
+set interfaces gr-0/0/0 unit 10 tunnel source 203.0.113.2
+set interfaces gr-0/0/0 unit 10 tunnel destination 198.51.100.2
+set interfaces gr-0/0/0 unit 10 family inet address 172.16.10.1/30
+set routing-options static route 10.2.0.0/16 next-hop gr-0/0/0.10
+commit
+? show interfaces gr-0/0/0.10 :: up
+~ delete interfaces gr-0/0/0 unit 10
+~ commit
+* chassis 줄은 MX 에서만 필요합니다. SRX 는 gr-0/0/0 이 바로 있고, 존에도 넣어야 합니다.
+@ eos
+configure
+interface Tunnel10
+   ip address 172.16.10.1/30
+   tunnel mode gre
+   tunnel source 203.0.113.2
+   tunnel destination 198.51.100.2
+   mtu 1476
+end
+? show interfaces Tunnel10 :: up
+~ no interface Tunnel10
+@ huawei
+system-view
+interface Tunnel0/0/10
+ tunnel-protocol gre
+ ip address 172.16.10.1 255.255.255.252
+ source 203.0.113.2
+ destination 198.51.100.2
+ keepalive period 10 retry-times 3
+ quit
+ip route-static 10.2.0.0 255.255.0.0 Tunnel0/0/10
+? display interface Tunnel0/0/10 :: up up
+~ undo interface Tunnel0/0/10
+@ fortios
+config system gre-tunnel
+    edit "GRE10"
+        set interface "wan1"
+        set remote-gw 198.51.100.2
+        set local-gw 203.0.113.2
+        set keepalive-interval 10
+    next
+end
+config system interface
+    edit "GRE10"
+        set ip 172.16.10.1 255.255.255.255
+        set remote-ip 172.16.10.2 255.255.255.252
+    next
+end
+? diagnose sys gre list :: 터널
+~ config system gre-tunnel
+~     delete "GRE10"
+~ end
+* 정책도 internal ↔ GRE10 으로 양쪽 필요합니다.
+@ panos
+configure
+set network interface tunnel units tunnel.11 ip 172.16.10.1/30
+set network virtual-router default interface tunnel.11
+set zone VPN network layer3 tunnel.11
+set network tunnel gre GRE10 local-address interface ethernet1/1
+set network tunnel gre GRE10 local-address ip 203.0.113.2/24
+set network tunnel gre GRE10 peer-address ip 198.51.100.2
+set network tunnel gre GRE10 tunnel-interface tunnel.11
+set network tunnel gre GRE10 keep-alive enable yes
+commit
+? show interface tunnel.11 :: 오간 양
+~ delete network tunnel gre GRE10
+~ commit
+@ linux
+ip tunnel add gre10 mode gre local 203.0.113.2 remote 198.51.100.2 ttl 255
+ip addr add 172.16.10.1/30 dev gre10
+ip link set gre10 up mtu 1476
+ip route add 10.2.0.0/16 dev gre10
+? ip -s link show gre10 :: RX, TX 가 늘어남
+~ ip tunnel del gre10
+@ mikrotik
+/interface gre add name=gre10 local-address=203.0.113.2 remote-address=198.51.100.2 keepalive=10s,3
+/ip address add address=172.16.10.1/30 interface=gre10
+/ip route add dst-address=10.2.0.0/16 gateway=172.16.10.2
+? /interface gre print :: R(running)
+~ /interface gre remove [find name=gre10]
+
+= dmvpn | DMVPN | dmvpn, 디엠브이피엔, nhrp, mgre, 허브 스포크 vpn, hub spoke vpn | 본사(허브)에만 설정해 두면 지점끼리도 필요할 때 바로 터널이 생김(시스코) | s2svpn | s-dmvpn
+@ iosxe
+! ===== 본사(허브) =====
+configure terminal
+crypto ikev2 keyring KR
+ peer ANY
+  address 0.0.0.0 0.0.0.0
+  pre-shared-key <비밀번호>
+crypto ikev2 profile IKEP
+ match identity remote address 0.0.0.0
+ authentication remote pre-share
+ authentication local pre-share
+ keyring local KR
+crypto ipsec transform-set TS esp-aes 256 esp-sha256-hmac
+ mode transport
+crypto ipsec profile DMVPN
+ set transform-set TS
+ set ikev2-profile IKEP
+interface Tunnel0
+ ip address 172.16.0.1 255.255.255.0
+ no ip redirects
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ ip nhrp authentication DMKEY
+ ip nhrp network-id 1
+ ip nhrp map multicast dynamic
+ ip nhrp redirect
+ ip ospf network point-to-multipoint
+ tunnel source GigabitEthernet0/0/0
+ tunnel mode gre multipoint
+ tunnel key 1
+ tunnel protection ipsec profile DMVPN
+! ===== 지점(스포크): 위 crypto 는 같고 터널만 다름 =====
+!  interface Tunnel0
+!   ip address 172.16.0.11 255.255.255.0
+!   ip mtu 1400
+!   ip tcp adjust-mss 1360
+!   ip nhrp authentication DMKEY
+!   ip nhrp network-id 1
+!   ip nhrp nhs 172.16.0.1 nbma 203.0.113.2 multicast
+!   ip nhrp shortcut
+!   tunnel source GigabitEthernet0/0/0
+!   tunnel mode gre multipoint
+!   tunnel key 1
+!   tunnel protection ipsec profile DMVPN
+ end
+write memory
+? show dmvpn :: 지점마다 State UP, 허브에서는 D(Dynamic)
+? show ip nhrp :: 터널 IP 와 진짜 IP 짝
+? show crypto ikev2 sa :: READY
+~ interface Tunnel0
+~  shutdown
+* nhrp redirect(허브)와 shortcut(지점)이 있어야 지점끼리 바로 통신합니다(3단계).
+* 라우팅은 EIGRP 나 BGP 를 많이 씁니다. EIGRP 면 허브 터널에 no ip split-horizon eigrp 100 이 필요합니다.
+@ fortios
+! 비슷한 기능인 ADVPN. 허브 쪽
+config vpn ipsec phase1-interface
+    edit "ADVPN"
+        set type dynamic
+        set interface "wan1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal aes256-sha256
+        set add-route disable
+        set auto-discovery-sender enable
+        set psksecret <비밀번호>
+    next
+end
+config vpn ipsec phase2-interface
+    edit "ADVPN"
+        set phase1name "ADVPN"
+        set proposal aes256-sha256
+    next
+end
+config system interface
+    edit "ADVPN"
+        set ip 172.16.0.1 255.255.255.255
+        set remote-ip 172.16.0.254 255.255.255.0
+    next
+end
+? get vpn ipsec tunnel summary :: 지점마다 한 줄
+~ config vpn ipsec phase2-interface
+~     delete "ADVPN"
+~ end
+* 지점은 type static, remote-gw 에 허브 주소, set auto-discovery-receiver enable 을 넣고 BGP(iBGP, 허브가 RR)로 경로를 나눕니다.
+
+= pppoe | PPPoE 회선 | pppoe, 피피피오이, 인터넷 pppoe, dialer, 다이얼러 | 통신사가 준 아이디와 비밀번호로 접속하는 회선 | | s-wandown
+@ iosxe
+configure terminal
+interface GigabitEthernet0/0/0
+ no ip address
+ pppoe enable group global
+ pppoe-client dial-pool-number 1
+ no shutdown
+interface Dialer1
+ mtu 1492
+ ip address negotiated
+ ip nat outside
+ encapsulation ppp
+ ip tcp adjust-mss 1452
+ dialer pool 1
+ ppp authentication chap pap callin
+ ppp chap hostname <아이디>
+ ppp chap password <비밀번호>
+ ppp pap sent-username <아이디> password <비밀번호>
+ip route 0.0.0.0 0.0.0.0 Dialer1
+ end
+write memory
+? show pppoe session :: UP
+? show ip interface brief | include Dialer :: 받은 공인 IP
+~ no interface Dialer1
+@ fortios
+config system interface
+    edit "wan1"
+        set mode pppoe
+        set username <아이디>
+        set password <비밀번호>
+        set tcp-mss 1452
+        set defaultgw enable
+    next
+end
+? get system interface | grep wan1 :: 받은 IP
+~ config system interface
+~     edit "wan1"
+~         set mode static
+~     next
+~ end
+@ srx
+configure
+set interfaces ge-0/0/0 unit 0 encapsulation ppp-over-ether
+set interfaces pp0 unit 0 pppoe-options underlying-interface ge-0/0/0.0
+set interfaces pp0 unit 0 pppoe-options auto-reconnect 10
+set interfaces pp0 unit 0 ppp-options pap local-name <아이디>
+set interfaces pp0 unit 0 ppp-options pap local-password <비밀번호>
+set interfaces pp0 unit 0 ppp-options pap passive
+set interfaces pp0 unit 0 family inet negotiate-address
+set interfaces pp0 unit 0 family inet mtu 1492
+set routing-options static route 0.0.0.0/0 next-hop pp0.0
+set security zones security-zone UNTRUST interfaces pp0.0
+commit
+? show pppoe interfaces :: Session up
+~ delete interfaces pp0 unit 0
+~ commit
+@ mikrotik
+/interface pppoe-client add name=pppoe-out1 interface=ether1 user=<아이디> password=<비밀번호> add-default-route=yes use-peer-dns=yes disabled=no
+? /interface pppoe-client monitor pppoe-out1 once :: status: connected
+~ /interface pppoe-client remove [find name=pppoe-out1]
+@ huawei
+system-view
+interface Dialer1
+ link-protocol ppp
+ ppp chap user <아이디>
+ ppp chap password cipher <비밀번호>
+ ppp pap local-user <아이디> password cipher <비밀번호>
+ ip address ppp-negotiate
+ dialer user isp
+ dialer bundle 1
+ tcp adjust-mss 1452
+ nat outbound 2000
+ quit
+interface GigabitEthernet0/0/0
+ pppoe-client dial-bundle-number 1
+ quit
+ip route-static 0.0.0.0 0.0.0.0 Dialer1
+? display pppoe-client session summary :: UP
+~ undo interface Dialer1
+
+= mpls | MPLS 와 LDP | mpls, 엠피엘에스, ldp, 라벨 스위칭, label switching, mpls ldp, mpls 설정 | 라벨을 붙여 전달하는 통신사 망의 바탕 | ospf | s-mpls
+@ iosxe
+configure terminal
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+interface GigabitEthernet0/0/1
+ mpls ip
+ mpls mtu 1512
+ end
+? show mpls ldp neighbor :: State: Oper
+? show mpls forwarding-table :: 라벨 표
+? ping mpls ipv4 10.255.0.2/32 :: 라벨 길이 이어졌는지
+~ interface GigabitEthernet0/0/1
+~  no mpls ip
+* OSPF 에서 mpls ldp autoconfig 를 쓰면 포트마다 안 쳐도 됩니다.
+* 루프백 /32 가 라우팅으로 서로 보여야 LDP 가 맺어집니다.
+@ iosxr
+configure
+mpls ldp
+ router-id 10.255.0.1
+ interface TenGigE0/0/0/0
+commit
+? show mpls ldp neighbor brief :: Up 시간
+? show mpls forwarding :: 라벨 표
+~ no mpls ldp
+~ commit
+@ junos
+configure
+set interfaces ge-0/0/1 unit 0 family mpls
+set protocols mpls interface ge-0/0/1.0
+set protocols ldp interface ge-0/0/1.0
+set protocols ldp interface lo0.0
+commit
+? show ldp session :: State Operational
+? show route table inet.3 :: 라벨 길이 있는 루프백
+~ delete protocols ldp
+~ commit
+@ huawei
+system-view
+mpls lsr-id 10.255.0.1
+mpls
+ quit
+mpls ldp
+ quit
+interface GigabitEthernet0/0/1
+ mpls
+ mpls ldp
+ quit
+? display mpls ldp session :: Operational
+~ undo mpls ldp
+@ nxos
+configure terminal
+install feature-set mpls
+feature-set mpls
+feature mpls ldp
+interface Ethernet1/1
+  mpls ip
+end
+? show mpls ldp neighbor :: Oper
+~ no feature mpls ldp
+* Nexus 7000 계열 기준입니다. Nexus 9000 은 모델과 버전에 따라 LDP 대신 segment-routing 을 씁니다.
+@ eos
+configure
+ip routing
+mpls ip
+mpls ldp
+   router-id 10.255.0.1
+   transport-address interface Loopback0
+   no shutdown
+interface Ethernet1
+   mpls ldp interface
+end
+? show mpls ldp neighbor :: Oper
+~ mpls ldp
+~    shutdown
+
+= l3vpn | MPLS L3VPN | l3vpn, mpls vpn, mpls l3vpn, vpnv4, 전용회선 vpn, pe ce, mp-bgp | 통신사 망 위에 고객마다 따로 된 사설망 | mpls, vrf, ibgp | s-mpls
+@ iosxe
+! PE 라우터
+configure terminal
+vrf definition CUST-A
+ rd 65001:100
+ address-family ipv4
+  route-target export 65001:100
+  route-target import 65001:100
+ exit-address-family
+interface GigabitEthernet0/0/2
+ vrf forwarding CUST-A
+ ip address 192.168.100.1 255.255.255.252
+router bgp 65001
+ neighbor 10.255.0.9 remote-as 65001
+ neighbor 10.255.0.9 update-source Loopback0
+ address-family vpnv4
+  neighbor 10.255.0.9 activate
+  neighbor 10.255.0.9 send-community extended
+ exit-address-family
+ address-family ipv4 vrf CUST-A
+  neighbor 192.168.100.2 remote-as 65100
+  neighbor 192.168.100.2 activate
+  redistribute connected
+ exit-address-family
+ end
+? show bgp vpnv4 unicast all summary :: PE 끼리 맺어짐
+? show ip route vrf CUST-A :: 다른 지점 대역이 B 로 보임
+? ping vrf CUST-A 192.168.200.1 :: 다른 지점까지
+~ interface GigabitEthernet0/0/2
+~  no vrf forwarding CUST-A
+* route-target 의 import 가 상대의 export 와 같아야 경로가 들어옵니다.
+@ iosxr
+configure
+vrf CUST-A
+ address-family ipv4 unicast
+  import route-target
+   65001:100
+  export route-target
+   65001:100
+interface TenGigE0/0/0/2
+ vrf CUST-A
+ ipv4 address 192.168.100.1 255.255.255.252
+route-policy PASS
+  pass
+end-policy
+router bgp 65001
+ address-family vpnv4 unicast
+ neighbor 10.255.0.9
+  remote-as 65001
+  update-source Loopback0
+  address-family vpnv4 unicast
+ vrf CUST-A
+  rd 65001:100
+  address-family ipv4 unicast
+   redistribute connected
+  neighbor 192.168.100.2
+   remote-as 65100
+   address-family ipv4 unicast
+    route-policy PASS in
+    route-policy PASS out
+commit
+? show bgp vpnv4 unicast summary :: 맺어짐
+? show route vrf CUST-A :: 다른 지점 대역
+~ no vrf CUST-A
+~ commit
+@ junos
+configure
+set routing-instances CUST-A instance-type vrf
+set routing-instances CUST-A interface ge-0/0/2.0
+set routing-instances CUST-A route-distinguisher 65001:100
+set routing-instances CUST-A vrf-target target:65001:100
+set routing-instances CUST-A vrf-table-label
+set routing-instances CUST-A protocols bgp group CE type external
+set routing-instances CUST-A protocols bgp group CE peer-as 65100
+set routing-instances CUST-A protocols bgp group CE neighbor 192.168.100.2
+set protocols bgp group PE type internal
+set protocols bgp group PE local-address 10.255.0.1
+set protocols bgp group PE family inet-vpn unicast
+set protocols bgp group PE neighbor 10.255.0.9
+commit
+? show route table CUST-A.inet.0 :: 다른 지점 대역
+? show bgp summary :: bgp.l3vpn.0
+~ delete routing-instances CUST-A
+~ commit
+@ huawei
+system-view
+ip vpn-instance CUST-A
+ ipv4-family
+  route-distinguisher 65001:100
+  vpn-target 65001:100 both
+  quit
+ quit
+interface GigabitEthernet0/0/2
+ ip binding vpn-instance CUST-A
+ ip address 192.168.100.1 255.255.255.252
+ quit
+bgp 65001
+ peer 10.255.0.9 as-number 65001
+ peer 10.255.0.9 connect-interface LoopBack0
+ ipv4-family vpnv4
+  peer 10.255.0.9 enable
+  quit
+ ipv4-family vpn-instance CUST-A
+  peer 192.168.100.2 as-number 65100
+  import-route direct
+  quit
+? display bgp vpnv4 all peer :: Established
+? display ip routing-table vpn-instance CUST-A :: 다른 지점 대역
+~ undo ip vpn-instance CUST-A
+
+= l2vpn | L2 연장(EoMPLS, L2VPN) | l2vpn, eompls, xconnect, 슈도와이어, pseudowire, vpls, vpws, l2 연장, l2 확장, l2tpv3 | 떨어진 두 곳을 같은 VLAN 처럼 이음 | mpls | s-mpls
+@ iosxe
+configure terminal
+interface GigabitEthernet0/0/3
+ no ip address
+ service instance 10 ethernet
+  encapsulation dot1q 10
+  xconnect 10.255.0.9 100 encapsulation mpls
+ no shutdown
+ end
+? show mpls l2transport vc 100 :: Local, Remote 모두 UP
+? show xconnect all :: UP
+~ interface GigabitEthernet0/0/3
+~  no service instance 10
+* 양쪽의 번호(VC ID 100)와 MTU 가 같아야 합니다.
+* 스위치 포트나 간단한 라우터는 인터페이스에 바로 xconnect 10.255.0.9 100 encapsulation mpls 를 넣습니다.
+@ iosxr
+configure
+interface TenGigE0/0/0/3.10 l2transport
+ encapsulation dot1q 10
+l2vpn
+ xconnect group CUST-A
+  p2p SITE1-2
+   interface TenGigE0/0/0/3.10
+   neighbor ipv4 10.255.0.9 pw-id 100
+commit
+? show l2vpn xconnect :: UP UP UP
+~ l2vpn
+~  no xconnect group CUST-A
+~ commit
+@ junos
+configure
+set interfaces ge-0/0/3 vlan-tagging
+set interfaces ge-0/0/3 encapsulation vlan-ccc
+set interfaces ge-0/0/3 unit 600 encapsulation vlan-ccc vlan-id 600
+set protocols l2circuit neighbor 10.255.0.9 interface ge-0/0/3.600 virtual-circuit-id 100
+commit
+? show l2circuit connections :: St Up
+~ delete protocols l2circuit neighbor 10.255.0.9
+~ commit
+@ huawei
+system-view
+mpls l2vpn
+ quit
+interface GigabitEthernet0/0/3.10
+ dot1q termination vid 10
+ mpls l2vc 10.255.0.9 100
+ quit
+? display mpls l2vc :: VC state up
+~ interface GigabitEthernet0/0/3.10
+~  undo mpls l2vc
+
+= srmpls | 세그먼트 라우팅(SR-MPLS) | segment routing, 세그먼트 라우팅, sr-mpls, segment-routing, prefix sid | LDP 없이 라우팅이 라벨을 함께 나눠 줌 | isis |
+@ iosxr
+configure
+segment-routing
+ global-block 16000 23999
+router isis CORE
+ address-family ipv4 unicast
+  metric-style wide
+  segment-routing mpls
+ interface Loopback0
+  address-family ipv4 unicast
+   prefix-sid index 1
+commit
+? show isis segment-routing label table :: 장비마다 라벨
+? show mpls forwarding :: SR Pfx
+~ router isis CORE
+~  address-family ipv4 unicast
+~   no segment-routing mpls
+~ commit
+@ iosxe
+configure terminal
+segment-routing mpls
+ global-block 16000 23999
+ connected-prefix-sid-map
+  address-family ipv4
+   10.255.0.1/32 index 1 range 1
+  exit-address-family
+router isis CORE
+ segment-routing mpls
+ end
+? show segment-routing mpls connected-prefix-sid-map ipv4 :: 짝
+~ router isis CORE
+~  no segment-routing mpls
+@ junos
+configure
+set protocols isis source-packet-routing srgb start-label 16000 index-range 8000
+set protocols isis source-packet-routing node-segment ipv4-index 1
+set interfaces ge-0/0/1 unit 0 family mpls
+set protocols mpls interface ge-0/0/1.0
+commit
+? show isis overview :: Source Packet Routing Enabled
+? show route table inet.3 protocol isis :: L-ISIS 경로
+~ delete protocols isis source-packet-routing
+~ commit
+
+= mcast | 멀티캐스트(PIM) | 멀티캐스트, multicast, pim, 핌, pim sparse mode, rp, 랑데부 포인트, rendezvous point, 멀티캐스트 라우팅, ssm | 한 번 보낸 영상을 필요한 여러 곳에만 복사해 전달 | ospf | s-mcast
+@ iosxe
+configure terminal
+ip multicast-routing
+interface Loopback0
+ ip pim sparse-mode
+interface Vlan10
+ ip pim sparse-mode
+ ip igmp version 3
+interface GigabitEthernet0/0/1
+ ip pim sparse-mode
+ip pim rp-address 10.255.0.9
+! 보내는 곳을 지정해 받는 방식(SSM)
+ip pim ssm default
+ end
+write memory
+? show ip pim neighbor :: 이웃 라우터
+? show ip pim rp mapping :: RP 10.255.0.9
+? show ip mroute 239.1.1.1 :: Incoming interface 와 Outgoing interface 가 모두 있음
+? show ip igmp groups :: 받겠다고 한 단말이 있는 인터페이스
+~ no ip pim rp-address 10.255.0.9
+~ interface Vlan10
+~  no ip pim sparse-mode
+* 모든 라우터의 RP 주소가 같아야 합니다.
+* 보내는 서버 쪽으로 가는 길(RPF)이 PIM 이 켜진 인터페이스여야 합니다. show ip rpf 서버IP 로 봅니다.
+* Catalyst 일부 모델은 명령이 ip multicast-routing distributed 입니다.
+@ nxos
+configure terminal
+feature pim
+ip pim rp-address 10.255.0.9 group-list 224.0.0.0/4
+interface Vlan10
+  ip pim sparse-mode
+  ip igmp version 3
+interface Ethernet1/1
+  ip pim sparse-mode
+interface loopback0
+  ip pim sparse-mode
+end
+? show ip pim neighbor :: 이웃
+? show ip mroute 239.1.1.1 :: 들어오고 나가는 인터페이스
+~ no feature pim
+@ junos
+configure
+set protocols pim rp static address 10.255.0.9
+set protocols pim interface irb.10 mode sparse
+set protocols pim interface ge-0/0/1.0 mode sparse
+set protocols pim interface lo0.0
+set protocols igmp interface irb.10 version 3
+commit
+? show pim neighbors :: 이웃
+? show multicast route group 239.1.1.1 extensive :: Upstream, Downstream
+~ delete protocols pim
+~ commit
+* RP 장비 자신은 set protocols pim rp local address 10.255.0.9 입니다.
+@ eos
+configure
+router multicast
+   ipv4
+      routing
+router pim sparse-mode
+   ipv4
+      rp address 10.255.0.9
+interface Vlan10
+   pim ipv4 sparse-mode
+interface Ethernet1
+   pim ipv4 sparse-mode
+end
+? show ip pim neighbor :: 이웃
+? show ip mroute 239.1.1.1 :: 들어오고 나가는 인터페이스
+~ interface Vlan10
+~    no pim ipv4 sparse-mode
+@ aoscx
+configure terminal
+router pim
+    enable
+    rp-address 10.255.0.9
+interface vlan 10
+    ip igmp enable
+    ip pim-sparse enable
+interface 1/1/1
+    ip pim-sparse enable
+end
+? show ip pim neighbor :: 이웃
+? show ip mroute 239.1.1.1 :: 들어오고 나가는 인터페이스
+~ router pim
+~     disable
+@ huawei
+system-view
+multicast routing-enable
+interface Vlanif10
+ pim sm
+ igmp enable
+ quit
+interface GigabitEthernet0/0/1
+ pim sm
+ quit
+pim
+ static-rp 10.255.0.9
+ quit
+? display pim neighbor :: 이웃
+? display pim routing-table 239.1.1.1 :: 들어오고 나가는 인터페이스
+~ interface Vlanif10
+~  undo pim sm
+* 새 버전은 multicast routing-enable 이 multicast ipv4 routing-enable 로 바뀐 모델이 있습니다.
+@ fortios
+config router multicast
+    set multicast-routing enable
+    config pim-sm-global
+        config rp-address
+            edit 1
+                set ip-address 10.255.0.9
+            next
+        end
+    end
+    config interface
+        edit "internal"
+            set pim-mode sparse-mode
+        next
+        edit "wan1"
+            set pim-mode sparse-mode
+        next
+    end
+end
+config firewall multicast-policy
+    edit 1
+        set srcintf "wan1"
+        set dstintf "internal"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+    next
+end
+? get router info multicast pim sparse-mode neighbour :: 이웃
+~ config router multicast
+~     set multicast-routing disable
+~ end
+* 멀티캐스트는 일반 정책이 아니라 multicast-policy 로 허용합니다.
+
+= igmpsnoop | IGMP 스누핑 | igmp snooping, igmp 스누핑, igmp querier, 쿼리어, 멀티캐스트 플러딩, igmp | 영상이 받겠다고 한 포트로만 나가게 함 | vlan | s-mcast
+@ iosxe
+configure terminal
+ip igmp snooping
+ip igmp snooping vlan 30
+! 라우터(PIM)가 없는 VLAN 이면 쿼리어를 켬
+ip igmp snooping querier
+ip igmp snooping vlan 30 querier address 10.1.30.1
+! PC 포트가 빠지면 바로 끊기
+ip igmp snooping vlan 30 immediate-leave
+ end
+? show ip igmp snooping groups vlan 30 :: 그룹마다 포트
+? show ip igmp snooping querier vlan 30 :: 쿼리어 IP
+~ no ip igmp snooping querier
+* 쿼리어가 없으면 몇 분 뒤 영상이 끊깁니다. 가장 흔한 원인입니다.
+@ nxos
+configure terminal
+vlan configuration 30
+  ip igmp snooping querier 10.1.30.1
+  ip igmp snooping fast-leave
+end
+? show ip igmp snooping groups vlan 30 :: 그룹과 포트
+~ vlan configuration 30
+~   no ip igmp snooping querier 10.1.30.1
+@ junos
+configure
+set protocols igmp-snooping vlan SALES
+set protocols igmp-snooping vlan SALES immediate-leave
+set protocols igmp-snooping vlan SALES l2-querier source-address 10.1.30.1
+commit
+? show igmp snooping membership :: 그룹과 포트
+~ delete protocols igmp-snooping vlan SALES
+~ commit
+@ eos
+configure
+ip igmp snooping vlan 30
+ip igmp snooping vlan 30 querier
+ip igmp snooping vlan 30 querier address 10.1.30.1
+end
+? show ip igmp snooping groups vlan 30 :: 그룹과 포트
+~ no ip igmp snooping vlan 30 querier
+@ aoscx
+configure terminal
+vlan 30
+    ip igmp snooping enable
+interface vlan 30
+    ip igmp enable
+    ip igmp querier
+end
+? show ip igmp snooping vlan 30 :: 그룹과 포트
+~ vlan 30
+~     no ip igmp snooping enable
+@ aoss
+configure terminal
+vlan 30 ip igmp
+vlan 30 ip igmp querier
+write memory
+? show ip igmp vlan 30 :: 그룹과 포트, 쿼리어
+~ no vlan 30 ip igmp
+@ huawei
+system-view
+igmp-snooping enable
+vlan 30
+ igmp-snooping enable
+ igmp-snooping querier enable
+ quit
+? display igmp-snooping port-info vlan 30 :: 그룹과 포트
+~ vlan 30
+~  undo igmp-snooping enable
+
+= qos | QoS(전화, 회의 우선) | qos, 큐오에스, 트래픽 우선순위, 음성 우선, voip qos, service-policy, policy-map, 대역폭 보장, 우선순위 설정, priority queue, 우선 처리, 마킹, dscp 마킹, dscp 설정 | 막힐 때 전화와 회의를 먼저 보냄 | | s-qos
+@ iosxe
+configure terminal
+! 1. 무엇이 중요한지 표시로 고름
+class-map match-any VOICE
+ match dscp ef
+class-map match-any VIDEO
+ match dscp af41 cs4
+class-map match-any BIZ
+ match access-group name BIZ-APP
+ip access-list extended BIZ-APP
+ permit tcp any host 10.1.50.20 eq 1433
+! 2. 나누기
+policy-map WAN-QUEUE
+ class VOICE
+  priority percent 10
+ class VIDEO
+  bandwidth percent 25
+ class BIZ
+  bandwidth percent 25
+  set dscp af31
+ class class-default
+  fair-queue
+  random-detect dscp-based
+! 3. 회선 속도(100M)에 맞춰 묶고 그 안에서 나누기
+policy-map WAN-OUT
+ class class-default
+  shape average 95000000
+  service-policy WAN-QUEUE
+interface GigabitEthernet0/0/0
+ service-policy output WAN-OUT
+ end
+write memory
+? show policy-map interface gi0/0/0 output :: 등급마다 offered rate 와 drop rate. VOICE 의 drops 가 0
+~ interface GigabitEthernet0/0/0
+~  no service-policy output WAN-OUT
+* 포트는 1G 인데 회선은 100M 이면 shape 가 꼭 있어야 우선순위가 동작합니다.
+* 음성은 전체의 33% 를 넘기지 마세요.
+* 전화기가 EF 로 표시해 보내는지, 스위치가 그 표시를 지우지 않는지 확인하세요.
+* Catalyst 9000 액세스 포트는 auto qos voip cisco-phone 한 줄로 시작할 수 있습니다.
+@ nxos
+configure terminal
+class-map type qos match-any CM-VOICE
+  match dscp 46
+policy-map type qos PM-MARK
+  class CM-VOICE
+    set qos-group 5
+interface Ethernet1/1
+  service-policy type qos input PM-MARK
+policy-map type queuing PM-OUT
+  class type queuing c-out-8q-q5
+    priority level 1
+  class type queuing c-out-8q-q-default
+    bandwidth remaining percent 100
+end
+? show policy-map interface ethernet1/1 type qos :: 맞은 양
+? show queuing interface ethernet1/1 :: 큐마다 버린 수
+~ interface Ethernet1/1
+~   no service-policy type qos input PM-MARK
+* 큐 정책은 system qos 아래에서 service-policy type queuing output 으로 전체에 겁니다. 큐 이름은 모델마다 다르니 show class-map type queuing 으로 보세요.
+@ junos
+configure
+set class-of-service classifiers dscp CLASSIFY import default
+set class-of-service classifiers dscp CLASSIFY forwarding-class expedited-forwarding loss-priority low code-points ef
+set class-of-service schedulers VOICE buffer-size percent 5
+set class-of-service schedulers VOICE priority strict-high
+set class-of-service schedulers BE transmit-rate remainder
+set class-of-service schedulers BE buffer-size remainder
+set class-of-service scheduler-maps SM forwarding-class expedited-forwarding scheduler VOICE
+set class-of-service scheduler-maps SM forwarding-class best-effort scheduler BE
+set class-of-service interfaces ge-0/0/0 scheduler-map SM
+set class-of-service interfaces ge-0/0/1 unit 0 classifiers dscp CLASSIFY
+commit
+? show interfaces queue ge-0/0/0 :: 큐마다 보낸 수와 버린 수
+~ delete class-of-service interfaces ge-0/0/0
+~ commit
+@ eos
+configure
+qos rewrite dscp
+interface Ethernet1
+   qos trust dscp
+   tx-queue 5
+      priority strict
+end
+? show qos interfaces Ethernet1 :: Trust Mode: DSCP
+? show interfaces counters queue :: 큐별 버린 수
+~ interface Ethernet1
+~    no qos trust
+* 플랫폼에 따라 tx-queue 대신 uc-tx-queue 를 씁니다.
+@ aoscx
+configure terminal
+qos trust dscp
+qos schedule-profile VOICE-FIRST
+    strict queue 7
+    dwrr queue 0 weight 10
+    dwrr queue 1 weight 10
+    dwrr queue 2 weight 10
+    dwrr queue 3 weight 10
+    dwrr queue 4 weight 20
+    dwrr queue 5 weight 20
+    dwrr queue 6 weight 20
+apply qos schedule-profile VOICE-FIRST
+end
+? show qos trust :: dscp
+? show interface 1/1/1 queues :: 큐마다 버린 수
+~ apply qos schedule-profile factory-default
+* 큐 정책은 queue-profile 과 짝이라 모든 큐가 들어 있어야 적용됩니다.
+@ aoss
+configure terminal
+qos type-of-service diff-services
+vlan 20 qos priority 6
+write memory
+? show qos vlan-priority :: VLAN 20 이 6
+~ no vlan 20 qos
+@ huawei
+system-view
+traffic classifier VOICE operator or
+ if-match dscp ef
+ quit
+traffic behavior VOICE
+ queue llq bandwidth pct 10
+ quit
+traffic classifier BIZ operator or
+ if-match acl 3050
+ quit
+traffic behavior BIZ
+ remark dscp af31
+ queue af bandwidth pct 30
+ quit
+traffic policy WAN
+ classifier VOICE behavior VOICE
+ classifier BIZ behavior BIZ
+ quit
+interface GigabitEthernet0/0/0
+ traffic-policy WAN outbound
+ quit
+? display traffic policy statistics interface GigabitEthernet0/0/0 outbound :: 맞은 양
+~ interface GigabitEthernet0/0/0
+~  undo traffic-policy outbound
+* 라우터(AR) 기준입니다. 스위치는 인터페이스의 trust dscp 와 qos pq, qos wrr 로 합니다.
+@ fortios
+config firewall shaper traffic-shaper
+    edit "VOICE-HIGH"
+        set guaranteed-bandwidth 10000
+        set maximum-bandwidth 100000
+        set bandwidth-unit kbps
+        set priority high
+    next
+end
+config firewall shaping-policy
+    edit 1
+        set service "SIP" "RTSP"
+        set dstintf "wan1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set traffic-shaper "VOICE-HIGH"
+        set traffic-shaper-reverse "VOICE-HIGH"
+    next
+end
+config system interface
+    edit "wan1"
+        set outbandwidth 95000
+    next
+end
+? diagnose firewall shaper traffic-shaper list :: 지금 쓰는 양과 버린 수
+~ config firewall shaping-policy
+~     delete 1
+~ end
+* outbandwidth 를 실제 회선 속도보다 조금 작게 정해야 우선순위가 동작합니다.
+@ panos
+configure
+set network profiles qos-profile WAN-QOS class-bandwidth-type mbps class class1 priority real-time
+set network profiles qos-profile WAN-QOS class-bandwidth-type mbps class class1 class-bandwidth egress-guaranteed 10
+set network profiles qos-profile WAN-QOS class-bandwidth-type mbps class class4 priority medium
+set network qos interface ethernet1/1 enabled yes
+set network qos interface ethernet1/1 interface-bandwidth egress-max 95
+set network qos interface ethernet1/1 regular-traffic default-group qos-profile WAN-QOS
+set rulebase qos rules VOICE from TRUST to UNTRUST source any destination any application [ sip rtp zoom-meeting ms-teams-audio-video ] service any action class 1
+commit
+? show qos interface ethernet1/1 counter :: 등급마다 양
+~ delete network qos interface ethernet1/1
+~ commit
+
+= ratelimit | 속도 제한(폴리싱, 셰이핑) | 속도 제한, 대역폭 제한, rate limit, rate-limit, policing, police, 폴리싱, shaping, 셰이핑, shape, 트래픽 제한, 손님 망 속도 제한 | 한 포트나 한 망이 쓰는 속도를 묶음 | | s-slow
+@ iosxe
+configure terminal
+policy-map GUEST-20M
+ class class-default
+  police cir 20000000 conform-action transmit exceed-action drop
+interface GigabitEthernet1/0/10
+ service-policy input GUEST-20M
+ service-policy output GUEST-20M
+ end
+? show policy-map interface gi1/0/10 :: conformed, exceeded
+~ interface GigabitEthernet1/0/10
+~  no service-policy input GUEST-20M
+~  no service-policy output GUEST-20M
+* police 는 넘으면 버리고, shape average 는 잠깐 모았다 보냅니다(내보내는 방향만).
+@ nxos
+configure terminal
+policy-map type qos LIMIT-1G
+  class class-default
+    police cir 1 gbps bc 200 ms conform transmit violate drop
+interface Ethernet1/10
+  service-policy type qos input LIMIT-1G
+end
+? show policy-map interface ethernet1/10 :: 넘어서 버린 수
+~ interface Ethernet1/10
+~   no service-policy type qos input LIMIT-1G
+@ junos
+configure
+set firewall policer P20M if-exceeding bandwidth-limit 20m burst-size-limit 250k
+set firewall policer P20M then discard
+set firewall family inet filter GUEST term 1 then policer P20M
+set firewall family inet filter GUEST term 1 then accept
+set interfaces irb unit 30 family inet filter input GUEST
+commit
+? show policer :: 넘은 수
+~ delete interfaces irb unit 30 family inet filter input
+~ commit
+@ eos
+configure
+interface Ethernet10
+   shape rate 20000 kbps
+end
+? show qos interfaces Ethernet10 :: Port shaping rate
+~ interface Ethernet10
+~    no shape rate
+@ aoscx
+configure terminal
+interface 1/1/10
+    qos shape 20 mbps
+    rate-limit unknown-unicast 1000 kbps
+end
+? show interface 1/1/10 qos :: 값
+~ interface 1/1/10
+~     no qos shape
+* 단위와 지원 명령은 모델마다 다릅니다.
+@ aoss
+configure terminal
+interface 10 rate-limit all in kbps 20000
+interface 10 rate-limit all out kbps 20000
+write memory
+? show rate-limit all 10 :: 값
+~ no interface 10 rate-limit all in
+@ huawei
+system-view
+interface GigabitEthernet0/0/10
+ qos lr inbound cir 20000
+ qos lr outbound cir 20000
+ quit
+? display qos lr outbound interface GigabitEthernet0/0/10 :: 값
+~ interface GigabitEthernet0/0/10
+~  undo qos lr outbound
+@ fortios
+config firewall shaper per-ip-shaper
+    edit "GUEST-10M"
+        set max-bandwidth 10000
+        set bandwidth-unit kbps
+    next
+end
+config firewall shaping-policy
+    edit 2
+        set service "ALL"
+        set srcintf "guest"
+        set dstintf "wan1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set per-ip-shaper "GUEST-10M"
+    next
+end
+? diagnose firewall shaper per-ip-shaper list :: IP 마다 쓰는 양
+~ config firewall shaping-policy
+~     delete 2
+~ end
+@ mikrotik
+/queue simple add name=GUEST target=10.1.30.0/24 max-limit=20M/20M
+? /queue simple print stats :: 지금 쓰는 양
+~ /queue simple remove [find name=GUEST]
+@ linux
+tc qdisc add dev eth0 root tbf rate 20mbit burst 32kbit latency 400ms
+? tc -s qdisc show dev eth0 :: 버린 수
+~ tc qdisc del dev eth0 root

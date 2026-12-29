@@ -1,0 +1,1079 @@
+= hsrp | HSRP | hsrp, 에이치에스알피, 핫스탠바이, hot standby, standby 그룹, 게이트웨이 이중화 | 게이트웨이 두 대가 가상 IP 하나를 함께 씀. 하나가 죽으면 다른 쪽이 받음(시스코 전용) | svi | s-hsrp
+@ iosxe
+! 1번 스위치(주)
+configure terminal
+interface Vlan10
+ ip address 10.1.10.2 255.255.255.0
+ standby version 2
+ standby 10 ip 10.1.10.1
+ standby 10 priority 110
+ standby 10 preempt delay minimum 180
+ standby 10 timers 1 3
+ standby 10 authentication md5 key-string <비밀번호>
+ standby 10 track 1 decrement 20
+exit
+track 1 interface TenGigabitEthernet1/1/1 line-protocol
+end
+write memory
+! 2번 스위치는 ip address 10.1.10.3, priority 100(처음 값) 으로 하고 나머지는 같게
+? show standby brief :: 한쪽은 Active, 다른 쪽은 Standby. 둘 다 Active 면 서로 안 보이는 것
+? show standby vlan 10 :: 가상 MAC, 우선순위, 추적 상태
+~ interface Vlan10
+~  no standby 10
+* PC 의 게이트웨이는 가상 IP(10.1.10.1)입니다.
+* 두 스위치 사이 트렁크에 VLAN 10 이 허용돼 있어야 합니다. STP 루트도 Active 쪽과 맞추세요.
+* preempt delay 를 넣어야 재부팅한 장비가 라우팅을 다 배우기 전에 자리를 빼앗지 않습니다.
+@ nxos
+configure terminal
+feature hsrp
+feature interface-vlan
+interface Vlan10
+  ip address 10.1.10.2/24
+  hsrp version 2
+  hsrp 10
+    ip 10.1.10.1
+    priority 110
+    preempt delay minimum 180
+    authentication md5 key-string <비밀번호>
+  no shutdown
+end
+copy running-config startup-config
+? show hsrp brief :: Active 와 Standby
+~ interface Vlan10
+~   no hsrp 10
+* vPC 한 쌍에서는 Standby 도 직접 전달하므로 타이머를 줄일 필요가 없습니다.
+
+= vrrp | VRRP | vrrp, 브이알알피, keepalived, 서버 vip, 가상 라우터, 표준 게이트웨이 이중화 | HSRP 와 같은 일을 하는 표준. 다른 회사 장비끼리도 됨 | svi | s-hsrp
+@ iosxe
+configure terminal
+fhrp version vrrp v3
+interface Vlan10
+ ip address 10.1.10.2 255.255.255.0
+ vrrp 10 address-family ipv4
+  address 10.1.10.1 primary
+  priority 110
+  preempt delay minimum 180
+  exit-vrrp
+ end
+write memory
+? show vrrp brief :: State 가 MASTER, 다른 쪽은 BACKUP
+~ interface Vlan10
+~  no vrrp 10 address-family ipv4
+* 옛 방식은 인터페이스에서 vrrp 10 ip 10.1.10.1, vrrp 10 priority 110 입니다.
+@ nxos
+configure terminal
+feature vrrp
+interface Vlan10
+  ip address 10.1.10.2/24
+  vrrp 10
+    address 10.1.10.1
+    priority 110
+    preempt
+    no shutdown
+end
+? show vrrp :: Master 또는 Backup
+~ interface Vlan10
+~   no vrrp 10
+* vrrp 안에서도 no shutdown 을 해야 켜집니다.
+@ junos
+configure
+set interfaces irb unit 10 family inet address 10.1.10.2/24 vrrp-group 10 virtual-address 10.1.10.1
+set interfaces irb unit 10 family inet address 10.1.10.2/24 vrrp-group 10 priority 110
+set interfaces irb unit 10 family inet address 10.1.10.2/24 vrrp-group 10 preempt hold-time 180
+set interfaces irb unit 10 family inet address 10.1.10.2/24 vrrp-group 10 accept-data
+set interfaces irb unit 10 family inet address 10.1.10.2/24 vrrp-group 10 track interface xe-0/1/0 priority-cost 20
+commit
+? show vrrp summary :: master 와 backup
+~ delete interfaces irb unit 10 family inet address 10.1.10.2/24 vrrp-group 10
+~ commit
+* accept-data 가 없으면 가상 IP 로 ping 이 안 됩니다.
+@ eos
+configure
+interface Vlan10
+   ip address 10.1.10.2/24
+   vrrp 10 ipv4 10.1.10.1
+   vrrp 10 priority-level 110
+   vrrp 10 preempt delay minimum 180
+end
+? show vrrp :: Master, Backup
+~ interface Vlan10
+~    no vrrp 10
+* MLAG 한 쌍이면 VRRP 대신 VARP(ip virtual-router address)를 많이 씁니다.
+@ aoscx
+configure terminal
+router vrrp enable
+interface vlan 10
+    ip address 10.1.10.2/24
+    vrrp 10 address-family ipv4
+        address 10.1.10.1 primary
+        priority 110
+        preempt delay minimum 180
+        no shutdown
+end
+? show vrrp brief :: MASTER, BACKUP
+~ interface vlan 10
+~     no vrrp 10 address-family ipv4
+* VSX 한 쌍이면 VRRP 대신 active-gateway 를 씁니다.
+@ aoss
+configure terminal
+router vrrp
+   ipv4 enable
+   exit
+vlan 10
+   vrrp vrid 10
+      virtual-ip-address 10.1.10.1
+      priority 110
+      enable
+      exit
+   exit
+? show vrrp :: State Master
+~ vlan 10 no vrrp vrid 10
+@ huawei
+system-view
+interface Vlanif10
+ ip address 10.1.10.2 255.255.255.0
+ vrrp vrid 10 virtual-ip 10.1.10.1
+ vrrp vrid 10 priority 110
+ vrrp vrid 10 preempt-mode timer delay 180
+ vrrp vrid 10 track interface XGigabitEthernet0/0/1 reduced 20
+ quit
+return
+save
+? display vrrp brief :: Master, Backup
+~ interface Vlanif10
+~  undo vrrp vrid 10
+@ h3c
+system-view
+interface Vlan-interface10
+ ip address 10.1.10.2 24
+ vrrp vrid 10 virtual-ip 10.1.10.1
+ vrrp vrid 10 priority 110
+ quit
+? display vrrp :: Master, Backup
+~ interface Vlan-interface10
+~  undo vrrp vrid 10
+@ exos
+create vrrp vlan SALES vrid 10
+configure vrrp vlan SALES vrid 10 priority 110
+configure vrrp vlan SALES vrid 10 add 10.1.10.1
+enable vrrp vlan SALES vrid 10
+save configuration
+? show vrrp :: MSTR, BKUP
+~ delete vrrp vlan SALES vrid 10
+@ fortios
+config system interface
+    edit "internal"
+        config vrrp
+            edit 10
+                set vrip 10.1.10.1
+                set priority 110
+                set preempt enable
+            next
+        end
+    next
+end
+? get router info vrrp :: state: PRIMARY(Master)
+~ config system interface
+~     edit "internal"
+~         config vrrp
+~             delete 10
+~         end
+~     next
+~ end
+* 포티게이트 두 대는 보통 VRRP 보다 HA(FGCP)로 묶습니다.
+@ linux
+! keepalived. /etc/keepalived/keepalived.conf
+cat > /etc/keepalived/keepalived.conf <<'EOF'
+vrrp_instance VI_10 {
+    state MASTER
+    interface eth0
+    virtual_router_id 10
+    priority 110
+    advert_int 1
+    virtual_ipaddress {
+        10.1.10.1/24
+    }
+}
+EOF
+systemctl enable --now keepalived
+? ip -4 addr show eth0 :: 주 서버에 10.1.10.1 이 보임
+~ systemctl disable --now keepalived
+* 방화벽에서 VRRP(프로토콜 112)를 허용해야 합니다: firewall-cmd --add-rich-rule='rule protocol value="vrrp" accept' --permanent
+
+= mlag | 스위치 두 대로 묶기(vPC, MLAG, VSX, MC-LAG) | vpc, 브이피씨, mlag, 엠랙, mc-lag, mclag, vsx, m-lag, 버추얼 포트채널, virtual port channel, peer link, peer-link, 피어링크, 피어 링크, keepalive, vpc 도메인, vpc domain | 스위치 두 대를 아래 장비에게 한 대처럼 보이게 해서 선을 모두 씀 | lag | s-vpc
+@ nxos
+! 두 대 모두. 2번은 keepalive 의 source 와 destination 을 바꾸고 role priority 20000
+configure terminal
+feature vpc
+feature lacp
+feature interface-vlan
+! 1. keepalive: 관리 포트(mgmt0)로 서로 살아 있는지 확인
+vpc domain 10
+  role priority 10000
+  peer-keepalive destination 10.1.99.12 source 10.1.99.11 vrf management
+  peer-switch
+  peer-gateway
+  layer3 peer-router
+  ip arp synchronize
+  auto-recovery
+  delay restore 150
+! 2. 피어링크: 두 대를 잇는 굵은 묶음
+interface Ethernet1/53-54
+  switchport
+  switchport mode trunk
+  channel-group 1 mode active
+  no shutdown
+interface port-channel1
+  switchport
+  switchport mode trunk
+  switchport trunk allowed vlan 10,20,30
+  spanning-tree port type network
+  vpc peer-link
+! 3. 아래 장비로 가는 묶음: 두 대 모두 같은 vpc 번호
+interface Ethernet1/1
+  switchport
+  switchport mode trunk
+  channel-group 20 mode active
+  no shutdown
+interface port-channel20
+  switchport mode trunk
+  switchport trunk allowed vlan 10,20,30
+  vpc 20
+end
+copy running-config startup-config
+? show vpc brief :: peer adjacency formed ok, peer is alive, Configuration consistency status: success, vPC 20 up success
+? show vpc consistency-parameters global :: 양쪽 값이 같은지(Type 1 이 다르면 vPC 가 내려감)
+? show vpc role :: primary 와 secondary
+? show port-channel summary :: Po1, Po20 이 (SU)
+~ interface port-channel20
+~   no vpc 20
+* vpc domain 번호는 한 쌍끼리는 같고, 서로 이어진 다른 쌍과는 달라야 합니다. 같으면 LACP 가 안 묶입니다.
+* 피어링크에 vPC VLAN 이 모두 허용돼 있어야 합니다.
+* keepalive 를 피어링크 위로 지나가게 하지 마세요. 피어링크가 끊기면 둘 다 주인이 됩니다.
+@ eos
+! 두 대 모두. 2번은 IP 10.255.255.2, peer-address 10.255.255.1
+configure
+vlan 4094
+   name MLAG-PEER
+   trunk group MLAG
+no spanning-tree vlan-id 4094
+interface Ethernet53-54
+   channel-group 2000 mode active
+interface Port-Channel2000
+   switchport mode trunk
+   switchport trunk group MLAG
+interface Vlan4094
+   ip address 10.255.255.1/30
+   no autostate
+mlag configuration
+   domain-id LEAF1
+   local-interface Vlan4094
+   peer-address 10.255.255.2
+   peer-link Port-Channel2000
+   reload-delay mlag 300
+   reload-delay non-mlag 330
+! 아래 장비로 가는 묶음
+interface Ethernet1
+   channel-group 20 mode active
+interface Port-Channel20
+   switchport mode trunk
+   mlag 20
+end
+write memory
+? show mlag :: state Active, negotiation status Connected, peer-link status Up, config-sanity consistent
+? show mlag interfaces :: active-full 이면 양쪽 모두 살아 있음
+~ interface Port-Channel20
+~    no mlag
+* 두 대의 게이트웨이는 VARP 로 같은 IP 를 줍니다: ip virtual-router mac-address 001c.7300.0099 와 인터페이스의 ip virtual-router address 10.1.10.1
+@ aoscx
+! 두 대 모두. 2번은 role secondary, IP 와 peer 를 바꿈
+configure terminal
+interface lag 256
+    no shutdown
+    no routing
+    vlan trunk native 1
+    vlan trunk allowed all
+    lacp mode active
+interface 1/1/49
+    no shutdown
+    mtu 9198
+    lag 256
+interface 1/1/48
+    no shutdown
+    vrf attach KEEPALIVE
+    ip address 192.168.255.1/30
+vsx
+    system-mac 02:01:00:00:01:00
+    inter-switch-link lag 256
+    role primary
+    keepalive peer 192.168.255.2 source 192.168.255.1 vrf KEEPALIVE
+    vsx-sync vsx-global
+! 아래 장비로 가는 묶음
+interface lag 20 multi-chassis
+    no shutdown
+    no routing
+    vlan trunk native 1
+    vlan trunk allowed 10,20,30
+    lacp mode active
+interface 1/1/1
+    no shutdown
+    lag 20
+end
+write memory
+? show vsx status :: ISL channel In-Sync, ISL mgmt channel operational, Keepalive Established
+? show lacp interfaces multi-chassis :: 양쪽 모두 ALFNCD
+? show vsx config-consistency :: 양쪽 값이 같은지
+~ no interface lag 20
+* vrf KEEPALIVE 를 먼저 만들어야 합니다(vrf KEEPALIVE).
+@ junos
+! QFX MC-LAG. 두 대 모두, 2번은 chassis-id 1 과 주소를 바꿈
+configure
+set interfaces ae0 unit 0 family ethernet-switching interface-mode trunk
+set interfaces ae0 unit 0 family ethernet-switching vlan members all
+set interfaces irb unit 4000 family inet address 10.255.255.1/30
+set vlans ICCP vlan-id 4000 l3-interface irb.4000
+set protocols iccp local-ip-addr 10.255.255.1
+set protocols iccp peer 10.255.255.2 redundancy-group-id-list 1
+set protocols iccp peer 10.255.255.2 liveness-detection minimum-interval 1000
+set protocols iccp peer 10.255.255.2 liveness-detection multiplier 3
+set switch-options service-id 1
+set multi-chassis multi-chassis-protection 10.255.255.2 interface ae0
+set interfaces ae20 aggregated-ether-options lacp active
+set interfaces ae20 aggregated-ether-options lacp system-id 00:01:02:03:04:20
+set interfaces ae20 aggregated-ether-options lacp admin-key 20
+set interfaces ae20 aggregated-ether-options mc-ae mc-ae-id 20
+set interfaces ae20 aggregated-ether-options mc-ae redundancy-group 1
+set interfaces ae20 aggregated-ether-options mc-ae chassis-id 0
+set interfaces ae20 aggregated-ether-options mc-ae mode active-active
+set interfaces ae20 aggregated-ether-options mc-ae status-control active
+commit
+? show iccp :: TCP Connection Established, Liveliness Detection Up
+? show interfaces mc-ae :: Local State active, Peer State active
+~ delete interfaces ae20 aggregated-ether-options mc-ae
+~ commit
+* 새로 만드는 곳에서는 MC-LAG 대신 EVPN 의 ESI-LAG 를 많이 씁니다.
+@ huawei
+! CloudEngine M-LAG. 두 대 모두, 2번은 source ip 와 peer 를 바꿈
+system-view
+stp mode rstp
+stp v-stp enable
+dfs-group 1
+ dual-active detection source ip 10.1.99.11 vpn-instance MGMT peer 10.1.99.12
+ priority 150
+ quit
+interface Eth-Trunk0
+ mode lacp-static
+ trunkport 40GE1/0/1 to 1/0/2
+ stp disable
+ peer-link 1
+ quit
+interface Eth-Trunk20
+ mode lacp-static
+ port link-type trunk
+ port trunk allow-pass vlan 10 20 30
+ trunkport 10GE1/0/1
+ dfs-group 1 m-lag 20
+ quit
+commit
+? display dfs-group 1 m-lag :: Heart beat state OK, 한쪽 Master 와 한쪽 Backup
+? display dfs-group 1 node 1 m-lag brief :: 묶음 상태 active
+~ interface Eth-Trunk20
+~  undo dfs-group 1 m-lag
+~ commit
+* CloudEngine 의 system-view 는 commit 을 해야 적용됩니다(버전 설정에 따라 다름).
+@ dellos
+! OS10 VLT. 두 대 모두
+configure terminal
+vlt-domain 1
+ backup destination 10.1.99.12
+ discovery-interface ethernet1/1/53-1/1/54
+ vlt-mac 00:11:22:33:44:01
+ priority 4096
+ peer-routing
+interface port-channel20
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+ vlt-port-channel 20
+interface ethernet1/1/1
+ no shutdown
+ no switchport
+ channel-group 20 mode active
+end
+write memory
+? show vlt 1 :: VLT Peer Status up, Role primary
+? show vlt 1 vlt-port-detail :: 포트채널 상태 up
+~ interface port-channel20
+~  no vlt-port-channel
+
+= svl | StackWise Virtual | stackwise virtual, 스택와이즈 버추얼, svl, vss, 버추얼 스위칭, catalyst 9500 이중화 | Catalyst 9400, 9500, 9600 두 대를 한 대처럼 묶음 | | s-stack
+@ iosxe
+! 두 대 모두 같은 버전과 라이선스로 맞춘 뒤
+! 1. 번호와 우선순위(실행 모드). 2번 장비에서만 renumber
+switch 1 priority 15
+switch 1 renumber 2
+! 2. 두 대 모두에서 묶기 켜기. 저장하고 재부팅(2번 장비는 이때부터 포트가 2/0/x 로 보임)
+configure terminal
+stackwise-virtual
+ domain 100
+ end
+write memory
+reload
+! 3. 두 대를 잇는 포트와, 둘 다 주인이 되는 것을 막는 감지 포트
+configure terminal
+interface HundredGigE1/0/25
+ stackwise-virtual link 1
+interface HundredGigE1/0/26
+ stackwise-virtual link 1
+interface TenGigabitEthernet1/0/24
+ stackwise-virtual dual-active-detection
+ end
+write memory
+reload
+? show stackwise-virtual :: Switch 1, 2 와 링크 번호
+? show stackwise-virtual link :: Link Status U, Protocol Status R(Ready)
+? show stackwise-virtual dual-active-detection :: 상태 up
+? show redundancy :: sso, STANDBY HOT
+~ configure terminal
+~ no stackwise-virtual
+~ end
+* 모델에 따라 쓸 수 있는 포트와 필요한 라이선스(Network Advantage)가 정해져 있습니다.
+* 아래 스위치는 두 대에 하나씩 꽂아 보통의 포트채널로 묶으면 됩니다.
+
+= vxlan | VXLAN EVPN | vxlan, 브이엑스랜, evpn, vxlan evpn, vxlan 설정, nve, vtep, vni, l2vni, 오버레이, 데이터센터 패브릭, leaf spine, 리프 스파인, l3vni, symmetric irb | IP 망 위에 VLAN 을 늘려 보냄. EVPN 은 어느 서버가 어느 스위치에 있는지 BGP 로 알려 줌 | ospf, ibgp, mtu | s-vxlan
+@ nxos
+! ===== Leaf(VTEP) =====
+configure terminal
+nv overlay evpn
+feature ospf
+feature bgp
+feature pim
+feature interface-vlan
+feature vn-segment-vlan-based
+feature nv overlay
+! 1. 밑바탕(언더레이): 루프백과 OSPF. 업링크 MTU 9216
+interface loopback0
+  ip address 10.255.0.11/32
+  ip router ospf 1 area 0.0.0.0
+interface loopback1
+  description VTEP
+  ip address 10.255.1.11/32
+  ip router ospf 1 area 0.0.0.0
+router ospf 1
+  router-id 10.255.0.11
+interface Ethernet1/49
+  description TO-SPINE1
+  no switchport
+  mtu 9216
+  ip address 10.0.1.1/31
+  ip ospf network point-to-point
+  ip router ospf 1 area 0.0.0.0
+  no shutdown
+! 2. VLAN 과 VNI 짝짓기. VLAN 3001 은 대역 사이 라우팅용(L3VNI)
+vlan 10
+  name SALES
+  vn-segment 10010
+vlan 20
+  vn-segment 10020
+vlan 3001
+  name L3VNI-TENANT-A
+  vn-segment 50001
+vrf context TENANT-A
+  vni 50001
+  rd auto
+  address-family ipv4 unicast
+    route-target both auto
+    route-target both auto evpn
+! 3. 어디서나 같은 게이트웨이(애니캐스트)
+fabric forwarding anycast-gateway-mac 0000.2222.3333
+interface Vlan10
+  no shutdown
+  mtu 9216
+  vrf member TENANT-A
+  ip address 10.1.10.1/24
+  fabric forwarding mode anycast-gateway
+interface Vlan20
+  no shutdown
+  vrf member TENANT-A
+  ip address 10.1.20.1/24
+  fabric forwarding mode anycast-gateway
+interface Vlan3001
+  no shutdown
+  mtu 9216
+  vrf member TENANT-A
+  no ip redirects
+  ip forward
+! 4. 터널(NVE). 멀티캐스트를 쓰지 않는 방식
+interface nve1
+  no shutdown
+  host-reachability protocol bgp
+  source-interface loopback1
+  member vni 10010
+    suppress-arp
+    ingress-replication protocol bgp
+  member vni 10020
+    ingress-replication protocol bgp
+  member vni 50001 associate-vrf
+! 5. BGP EVPN: 스파인(RR)과 맺기
+router bgp 65001
+  router-id 10.255.0.11
+  neighbor 10.255.0.1
+    remote-as 65001
+    update-source loopback0
+    address-family l2vpn evpn
+      send-community
+      send-community extended
+  vrf TENANT-A
+    address-family ipv4 unicast
+      advertise l2vpn evpn
+      redistribute direct route-map ALL
+route-map ALL permit 10
+evpn
+  vni 10010 l2
+    rd auto
+    route-target import auto
+    route-target export auto
+  vni 10020 l2
+    rd auto
+    route-target import auto
+    route-target export auto
+end
+copy running-config startup-config
+! ===== Spine(RR): 터널 없이 BGP 만 전달 =====
+!  nv overlay evpn / feature ospf / feature bgp
+!  router bgp 65001
+!    neighbor 10.255.0.11
+!      remote-as 65001
+!      update-source loopback0
+!      address-family l2vpn evpn
+!        send-community extended
+!        route-reflector-client
+? show nve peers :: 다른 Leaf 가 State Up
+? show nve vni :: 10010, 10020(L2), 50001(L3)이 Up
+? show bgp l2vpn evpn summary :: 스파인과 숫자(맺어짐)
+? show l2route evpn mac-ip all :: 서버의 MAC 과 IP 가 어느 Leaf 에 있는지
+? show ip route vrf TENANT-A :: 다른 Leaf 의 /32 가 보이고 segid: 50001 tunnelid 가 붙음
+~ interface nve1
+~   no member vni 10010
+~ no feature nv overlay
+* suppress-arp 는 모델에 따라 TCAM 을 먼저 나눠야 합니다(hardware access-list tcam region arp-ether 256 double-wide 와 재부팅).
+* 업링크 MTU 가 작으면 ping 은 되는데 큰 파일이 안 됩니다. VXLAN 이 50바이트를 더 붙입니다.
+* vPC 한 쌍이면 loopback1 에 두 대가 같은 secondary IP 를 넣습니다.
+@ iosxe
+! Catalyst 9000. 언더레이(OSPF, 루프백)는 이미 되어 있다고 봄
+configure terminal
+l2vpn evpn
+ replication-type ingress
+ router-id Loopback0
+ default-gateway advertise
+l2vpn evpn instance 10 vlan-based
+ encapsulation vxlan
+vlan configuration 10
+ member evpn-instance 10 vni 10010
+vlan 901
+vlan configuration 901
+ member vni 50001
+vrf definition TENANT-A
+ rd 65001:50001
+ address-family ipv4
+  route-target export 65001:50001
+  route-target import 65001:50001
+  route-target export 65001:50001 stitching
+  route-target import 65001:50001 stitching
+ exit-address-family
+interface Vlan10
+ mac-address 0000.2222.3333
+ vrf forwarding TENANT-A
+ ip address 10.1.10.1 255.255.255.0
+ no shutdown
+interface Vlan901
+ vrf forwarding TENANT-A
+ ip unnumbered Loopback0
+ no autostate
+ no shutdown
+interface nve1
+ no ip address
+ source-interface Loopback1
+ host-reachability protocol bgp
+ member vni 10010 ingress-replication
+ member vni 50001 vrf TENANT-A
+ no shutdown
+router bgp 65001
+ neighbor 10.255.0.1 remote-as 65001
+ neighbor 10.255.0.1 update-source Loopback0
+ address-family l2vpn evpn
+  neighbor 10.255.0.1 activate
+  neighbor 10.255.0.1 send-community both
+ exit-address-family
+ address-family ipv4 vrf TENANT-A
+  advertise l2vpn evpn
+  redistribute connected
+ exit-address-family
+ end
+write memory
+? show nve peers :: State UP
+? show nve vni :: 10010 L2CP, 50001 L3CP 가 Up
+? show l2vpn evpn mac ip :: 서버 MAC 과 IP, 어느 VTEP 인지
+? show bgp l2vpn evpn summary :: 스파인과 맺어짐
+~ interface nve1
+~  no member vni 10010 ingress-replication
+* Network Advantage 라이선스가 필요합니다. 버전 17.3 이상을 권합니다.
+@ junos
+! QFX. 게이트웨이를 Leaf 에 두는 방식
+configure
+set interfaces lo0 unit 0 family inet address 10.255.0.11/32
+set routing-options router-id 10.255.0.11
+set routing-options autonomous-system 65001
+set routing-options forwarding-table export LB
+set policy-options policy-statement LB then load-balance per-packet
+set protocols bgp group OVERLAY type internal
+set protocols bgp group OVERLAY local-address 10.255.0.11
+set protocols bgp group OVERLAY family evpn signaling
+set protocols bgp group OVERLAY neighbor 10.255.0.1
+set protocols evpn encapsulation vxlan
+set protocols evpn extended-vni-list all
+set protocols evpn default-gateway no-gateway-community
+set switch-options vtep-source-interface lo0.0
+set switch-options route-distinguisher 10.255.0.11:1
+set switch-options vrf-target target:65001:1
+set switch-options vrf-target auto
+set vlans SALES vlan-id 10
+set vlans SALES vxlan vni 10010
+set vlans SALES l3-interface irb.10
+set interfaces irb unit 10 family inet address 10.1.10.1/24
+set interfaces irb unit 10 mac 00:00:22:22:33:33
+set interfaces lo0 unit 1 family inet address 10.255.2.11/32
+set routing-instances TENANT-A instance-type vrf
+set routing-instances TENANT-A interface irb.10
+set routing-instances TENANT-A interface lo0.1
+set routing-instances TENANT-A route-distinguisher 10.255.0.11:50001
+set routing-instances TENANT-A vrf-target target:65001:50001
+set routing-instances TENANT-A protocols evpn ip-prefix-routes advertise direct-nexthop
+set routing-instances TENANT-A protocols evpn ip-prefix-routes encapsulation vxlan
+set routing-instances TENANT-A protocols evpn ip-prefix-routes vni 50001
+commit
+? show ethernet-switching vxlan-tunnel-end-point remote :: 다른 VTEP 과 VNI
+? show evpn database :: 서버 MAC, IP, 어느 VTEP 인지
+? show bgp summary :: bgp.evpn.0 이 Establ
+~ delete vlans SALES vxlan
+~ commit
+@ eos
+configure
+service routing protocols model multi-agent
+interface Loopback0
+   ip address 10.255.0.11/32
+interface Loopback1
+   ip address 10.255.1.11/32
+vlan 10
+   name SALES
+vrf instance TENANT-A
+ip routing vrf TENANT-A
+ip virtual-router mac-address 00:1c:73:00:00:99
+interface Vlan10
+   vrf TENANT-A
+   ip address virtual 10.1.10.1/24
+interface Vxlan1
+   vxlan source-interface Loopback1
+   vxlan udp-port 4789
+   vxlan vlan 10 vni 10010
+   vxlan vrf TENANT-A vni 50001
+router bgp 65001
+   router-id 10.255.0.11
+   neighbor SPINE peer group
+   neighbor SPINE remote-as 65001
+   neighbor SPINE update-source Loopback0
+   neighbor SPINE send-community extended
+   neighbor 10.255.0.1 peer group SPINE
+   vlan 10
+      rd auto
+      route-target both 10010:10010
+      redistribute learned
+   vrf TENANT-A
+      rd 10.255.0.11:50001
+      route-target import evpn 50001:50001
+      route-target export evpn 50001:50001
+      redistribute connected
+   address-family evpn
+      neighbor SPINE activate
+end
+write memory
+? show vxlan vtep :: 다른 VTEP 주소
+? show bgp evpn summary :: Estab
+? show vxlan address-table :: 서버 MAC 이 어느 VTEP 에 있는지
+? show vxlan config-sanity :: 모두 OK
+~ interface Vxlan1
+~    no vxlan vlan 10 vni 10010
+* service routing protocols model multi-agent 는 재부팅해야 적용됩니다.
+@ aoscx
+configure terminal
+interface loopback 0
+    ip address 10.255.0.11/32
+    ip ospf 1 area 0.0.0.0
+vrf TENANT-A
+    rd 10.255.0.11:50001
+    route-target export 65001:50001 evpn
+    route-target import 65001:50001 evpn
+vlan 10
+virtual-mac 02:00:00:00:01:11
+evpn
+    vlan 10
+        rd auto
+        route-target export auto
+        route-target import auto
+interface vxlan 1
+    source ip 10.255.0.11
+    no shutdown
+    vni 10010
+        vlan 10
+    vni 50001
+        vrf TENANT-A
+        routing
+interface vlan 10
+    vrf attach TENANT-A
+    ip address 10.1.10.1/24
+    active-gateway ip mac 00:00:22:22:33:33
+    active-gateway ip 10.1.10.1
+router bgp 65001
+    bgp router-id 10.255.0.11
+    neighbor 10.255.0.1 remote-as 65001
+    neighbor 10.255.0.1 update-source loopback 0
+    address-family l2vpn evpn
+        neighbor 10.255.0.1 activate
+        neighbor 10.255.0.1 send-community extended
+    vrf TENANT-A
+        address-family ipv4 unicast
+            redistribute connected
+end
+write memory
+? show interface vxlan 1 vteps :: 다른 VTEP 이 operational
+? show bgp l2vpn evpn summary :: Established
+? show evpn evi 10010 :: 상태 up
+? show mac-address-table :: 다른 Leaf 의 서버는 Port 가 vxlan1(...)
+~ interface vxlan 1
+~     no vni 10010
+@ huawei
+! CloudEngine
+system-view
+evpn-overlay enable
+bridge-domain 10
+ vxlan vni 10010
+ evpn
+  route-distinguisher 10:10010
+  vpn-target 65001:10010 both
+  vpn-target 65001:50001 export-extcommunity
+  quit
+ quit
+ip vpn-instance TENANT-A
+ ipv4-family
+  route-distinguisher 65001:50001
+  vpn-target 65001:50001 both evpn
+  quit
+ vxlan vni 50001
+ quit
+interface Nve1
+ source 10.255.1.11
+ vni 10010 head-end peer-list protocol bgp
+ quit
+interface Vbdif10
+ ip binding vpn-instance TENANT-A
+ ip address 10.1.10.1 255.255.255.0
+ mac-address 0000-5e00-0102
+ vxlan anycast-gateway enable
+ arp collect host enable
+ quit
+interface 10GE1/0/1.10 mode l2
+ encapsulation dot1q vid 10
+ bridge-domain 10
+ quit
+bgp 65001
+ peer 10.255.0.1 as-number 65001
+ peer 10.255.0.1 connect-interface LoopBack0
+ l2vpn-family evpn
+  peer 10.255.0.1 enable
+  peer 10.255.0.1 advertise irb
+  quit
+ ipv4-family vpn-instance TENANT-A
+  import-route direct
+  advertise l2vpn evpn
+  quit
+ quit
+commit
+? display vxlan tunnel :: State up
+? display bgp evpn peer :: Established
+? display vxlan vni :: 10010 과 bridge-domain 10
+~ undo bridge-domain 10
+~ commit
+
+= anycastgw | 애니캐스트 게이트웨이 | 애니캐스트 게이트웨이, 애니캐스트게이트웨이, 애니 캐스트 게이트웨이, anycast gateway, anycast-gateway, anycast gw, 분산 게이트웨이, distributed anycast gateway, dag, fabric forwarding, varp, ip address virtual, virtual-gateway-address, active-gateway | 모든 Leaf 스위치가 같은 게이트웨이 IP 와 같은 MAC 을 가짐. 서버가 어느 스위치에 붙어도 바로 옆 스위치가 게이트웨이 | vxlan, svi | s-anycastgw
+@ nxos
+! 모든 Leaf 에 똑같이 넣음. MAC 과 IP 가 한 글자도 다르면 안 됨
+configure terminal
+! 1. 필요한 기능
+nv overlay evpn
+feature interface-vlan
+feature vn-segment-vlan-based
+feature nv overlay
+! 2. 게이트웨이가 함께 쓸 가상 MAC(스위치 전체에 하나)
+fabric forwarding anycast-gateway-mac 0000.2222.3333
+! 3. VLAN 과 VNI
+vlan 10
+  name SALES
+  vn-segment 10010
+! 4. 게이트웨이 인터페이스
+interface Vlan10
+  no shutdown
+  vrf member TENANT-A
+  ip address 10.1.10.1/24
+  fabric forwarding mode anycast-gateway
+end
+copy running-config startup-config
+? show fabric forwarding ip local-host-db vrf TENANT-A :: 이 Leaf 에 붙은 서버의 /32 가 보임
+? show running-config interface vlan 10 :: anycast-gateway 줄이 있고 모든 Leaf 에서 IP 가 같음
+? show ip interface vlan 10 :: protocol-up. IP 10.1.10.1
+? show running-config | include anycast-gateway-mac :: 모든 Leaf 에서 같은 값
+? show nve vni :: 10010 이 Up
+? show ip arp vrf TENANT-A :: 서버의 ARP 가 보임
+~ interface Vlan10
+~   no fabric forwarding mode anycast-gateway
+~ no fabric forwarding anycast-gateway-mac
+* 이 구성에서는 HSRP, VRRP 를 쓰지 않습니다. 같은 인터페이스에 함께 넣을 수 없습니다.
+* anycast-gateway-mac 은 장비 전체에 하나만 됩니다. 인터페이스 설정보다 먼저 넣고, 모든 Leaf 에서 같은 값을 쓰세요.
+* vn-segment 가 있는 VLAN 의 인터페이스에 mode anycast-gateway 를 빼먹으면 그 인터페이스가 안 올라올 수 있습니다.
+* 버전에 따라 feature fabric forwarding 을 따로 켜야 명령이 보입니다.
+* vrf member 를 치면 IP 가 지워지니 IP 보다 먼저 치세요.
+* 모든 Leaf 의 IP 가 같아서, 게이트웨이에서 다른 Leaf 의 서버로 ping 하면 답이 엉뚱한 Leaf 로 갈 수 있습니다. 시험은 Leaf 마다 다른 루프백을 VRF 에 두고 source 로 쓰세요.
+@ iosxe
+! Catalyst 9000 의 BGP EVPN VXLAN. 모든 Leaf 의 SVI 에 같은 IP 와 같은 MAC 을 직접 넣음
+configure terminal
+l2vpn evpn
+ replication-type ingress
+ default-gateway advertise
+interface Vlan10
+ mac-address 0000.2222.3333
+ vrf forwarding TENANT-A
+ ip address 10.1.10.1 255.255.255.0
+ no shutdown
+ end
+write memory
+? show l2vpn evpn default-gateway :: VLAN 10 의 게이트웨이 IP 와 MAC
+? show interfaces vlan 10 | include address is :: 모든 Leaf 에서 0000.2222.3333
+? show ip interface brief | include Vlan10 :: up up
+~ interface Vlan10
+~  no mac-address
+~  exit
+~ l2vpn evpn
+~  no default-gateway advertise
+* default-gateway advertise 를 VNI 마다 따로 정하려면 l2vpn evpn instance 10 vlan-based 안에서 default-gateway advertise enable 을 씁니다.
+* mac-address 를 빼먹으면 Leaf 마다 MAC 이 달라, 서버가 옮겨 갔을 때 통신이 잠깐 끊깁니다.
+* SD-Access 로 관리하는 망이면 Catalyst Center 가 넣어 주므로 손으로 바꾸지 않습니다.
+@ junos
+configure
+! 방법 1: 모든 Leaf 의 IP 와 MAC 을 똑같이(단순함. 권장)
+set vlans SALES vlan-id 10
+set vlans SALES vxlan vni 10010
+set vlans SALES l3-interface irb.10
+set interfaces irb unit 10 family inet address 10.1.10.1/24
+set interfaces irb unit 10 mac 00:00:22:22:33:33
+set protocols evpn default-gateway do-not-advertise
+commit
+! 방법 2: Leaf 마다 진짜 IP 를 따로 주고 가상 IP 를 함께 씀
+!  set interfaces irb unit 10 family inet address 10.1.10.2/24 virtual-gateway-address 10.1.10.1
+!  set interfaces irb unit 10 virtual-gateway-v4-mac 00:00:22:22:33:33
+!  set protocols evpn default-gateway no-gateway-community
+? show interfaces irb.10 :: 주소와 MAC 이 모든 Leaf 에서 같음
+? show ethernet-switching table vlan-name SALES :: 게이트웨이 MAC 이 보임
+? show evpn database mac-address 00:00:22:22:33:33 extensive :: 게이트웨이로 표시됨
+~ delete interfaces irb unit 10 mac
+~ delete vlans SALES l3-interface
+~ commit
+* 방법 2 에서는 가상 IP 로 ping 이 되게 하려면 virtual-gateway-accept-data 를 넣습니다.
+@ eos
+configure
+ip virtual-router mac-address 00:1c:73:00:00:99
+interface Vlan10
+   vrf TENANT-A
+   ip address virtual 10.1.10.1/24
+interface Vxlan1
+   vxlan vlan 10 vni 10010
+end
+write memory
+? show ip virtual-router vrf TENANT-A :: 가상 IP, MAC, active
+? show ip interface brief :: Vlan10 이 up
+~ interface Vlan10
+~    no ip address virtual 10.1.10.1/24
+* ip address virtual 은 스위치마다 따로 IP 가 없습니다. 스위치에서 ping 을 보낼 일이 있으면 ip address virtual source-nat vrf TENANT-A address 10.255.2.11 을 넣으세요.
+* VXLAN 없이 MLAG 한 쌍이면 ip address 10.1.10.2/24 와 ip virtual-router address 10.1.10.1 을 씁니다(VARP).
+@ aoscx
+configure terminal
+interface vlan 10
+    vrf attach TENANT-A
+    ip address 10.1.10.1/24
+    active-gateway ip mac 00:00:22:22:33:33
+    active-gateway ip 10.1.10.1
+    no shutdown
+end
+write memory
+? show interface vlan 10 :: active-gateway IP 와 MAC 이 보임
+? show running-config interface vlan 10 :: 모든 Leaf 가 같은 값
+~ interface vlan 10
+~     no active-gateway ip 10.1.10.1
+~     no active-gateway ip mac
+* VSX 한 쌍만 있을 때는 스위치마다 다른 IP(10.1.10.2, .3)를 주고 active-gateway 만 같게 합니다.
+* active-gateway 에 쓸 수 있는 서로 다른 가상 MAC 수가 모델마다 정해져 있습니다. 모든 VLAN 에 같은 MAC 을 쓰세요.
+@ huawei
+system-view
+bridge-domain 10
+ vxlan vni 10010
+ quit
+interface Vbdif10
+ ip binding vpn-instance TENANT-A
+ ip address 10.1.10.1 255.255.255.0
+ mac-address 0000-5e00-0102
+ vxlan anycast-gateway enable
+ arp collect host enable
+ quit
+commit
+? display interface Vbdif10 :: 모든 Leaf 에서 IP 와 MAC 이 같음
+? display arp all :: 서버 ARP 가 보임
+~ interface Vbdif10
+~  undo vxlan anycast-gateway enable
+~ commit
+* arp collect host enable 이 있어야 서버의 /32 경로가 만들어져 다른 Leaf 에 알려집니다.
+@ h3c
+system-view
+vsi SALES
+ gateway vsi-interface 10
+ vxlan 10010
+  quit
+ evpn encapsulation vxlan
+  route-distinguisher auto
+  vpn-target auto
+  quit
+ quit
+interface Vsi-interface10
+ ip binding vpn-instance TENANT-A
+ ip address 10.1.10.1 255.255.255.0
+ mac-address 0001-0001-0001
+ distributed-gateway local
+ quit
+save
+? display interface vsi-interface 10 :: up, IP 와 MAC 이 모든 Leaf 에서 같음
+? display evpn route mac :: 서버 MAC
+~ interface Vsi-interface10
+~  undo distributed-gateway
+@ dellos
+! OS10
+configure terminal
+ip virtual-router mac-address 00:00:22:22:33:33
+virtual-network 10
+ vxlan-vni 10010
+interface virtual-network10
+ ip vrf forwarding TENANT-A
+ ip address 10.1.10.11/24
+ ip virtual-router address 10.1.10.1
+ no shutdown
+end
+write memory
+? show running-configuration interface virtual-network 10 :: 가상 IP 가 모든 Leaf 에서 같음
+~ interface virtual-network10
+~  no ip virtual-router address 10.1.10.1
+
+= evpnmh | EVPN 멀티호밍(ESI-LAG) | esi, esi-lag, esi lag, evpn 멀티호밍, evpn multihoming, evpn multi-homing, 이더넷 세그먼트 | 피어링크 없이 Leaf 여러 대에 서버를 함께 묶음 | vxlan, lag |
+@ junos
+configure
+set interfaces ae20 esi 00:11:22:33:44:55:66:77:88:20
+set interfaces ae20 esi all-active
+set interfaces ae20 aggregated-ether-options lacp active
+set interfaces ae20 aggregated-ether-options lacp system-id 00:00:00:00:00:20
+set interfaces ae20 unit 0 family ethernet-switching interface-mode trunk
+set interfaces ae20 unit 0 family ethernet-switching vlan members SALES
+commit
+? show evpn instance extensive :: ESI 와 붙은 Leaf 목록, DF 가 보임
+? show lacp interfaces ae20 :: Collecting distributing
+~ delete interfaces ae20 esi
+~ commit
+* 같은 서버에 붙은 Leaf 끼리는 ESI 와 LACP system-id 가 같아야 합니다.
+@ eos
+configure
+interface Port-Channel20
+   switchport mode trunk
+   evpn ethernet-segment
+      identifier 0011:2233:4455:6677:8820
+      route-target import 00:11:22:33:44:20
+   lacp system-id 0011.2233.4420
+end
+? show bgp evpn route-type ethernet-segment :: 두 Leaf 의 ESI 가 보임
+~ interface Port-Channel20
+~    no evpn ethernet-segment
+@ iosxe
+configure terminal
+l2vpn evpn ethernet-segment 1
+ identifier type 0 11.22.33.44.55.66.77.88.20
+ redundancy single-active
+interface GigabitEthernet1/0/10
+ evpn ethernet-segment 1
+ end
+? show l2vpn evpn ethernet-segment detail :: 상태와 이웃 VTEP
+~ interface GigabitEthernet1/0/10
+~  no evpn ethernet-segment 1
+* Catalyst 9000 은 버전에 따라 single-active 만 됩니다.
+
+= fczone | SAN 조닝(FC Zoning) | 조닝, zoning, fc zone, san zoning, san 조닝, zoneset, vsan, 파이버채널 | 서버와 저장소끼리만 보이게 묶음 | | s-san
+@ mds
+configure terminal
+vsan database
+  vsan 10 name FAB-A
+  vsan 10 interface fc1/1
+  vsan 10 interface fc1/2
+device-alias mode enhanced
+device-alias database
+  device-alias name ESX01_HBA0 pwwn 21:00:00:24:ff:11:22:33
+  device-alias name STG01_CT0 pwwn 50:06:01:60:47:20:11:22
+device-alias commit
+zone name ESX01_STG01 vsan 10
+  member device-alias ESX01_HBA0
+  member device-alias STG01_CT0
+zoneset name FABA_ZS vsan 10
+  member ESX01_STG01
+zoneset activate name FABA_ZS vsan 10
+interface fc1/1-2
+  no shutdown
+end
+copy running-config startup-config
+? show flogi database vsan 10 :: 서버와 저장소의 pWWN 이 보임
+? show zoneset active vsan 10 :: 멤버 앞에 * 가 붙으면 접속 중
+~ zoneset name FABA_ZS vsan 10
+~   no member ESX01_STG01
+~ zoneset activate name FABA_ZS vsan 10
+* 존 하나에 서버 포트 하나만 넣는 것이 원칙입니다.
+* 이미 있는 zoneset 에 더해서 activate 하세요. 새 이름으로 활성화하면 기존 존이 모두 빠집니다.
+* enhanced 존이면 zone commit vsan 10 이 필요합니다.
+@ fos
+alicreate "ESX01_HBA0", "21:00:00:24:ff:11:22:33"
+alicreate "STG01_CT0", "50:06:01:60:47:20:11:22"
+zonecreate "ESX01_STG01", "ESX01_HBA0; STG01_CT0"
+cfgadd "FABA_CFG", "ESX01_STG01"
+cfgsave
+cfgenable "FABA_CFG"
+? nsshow :: 로그인한 장치
+? cfgactvshow :: 지금 쓰는 존 목록
+~ cfgremove "FABA_CFG", "ESX01_STG01"
+~ cfgenable "FABA_CFG"
+* 처음 만들 때는 cfgadd 대신 cfgcreate "FABA_CFG", "ESX01_STG01" 입니다.
+* cfgenable 은 전체 설정을 다시 적용하므로 한 패브릭(A)을 끝내고 확인한 뒤 다른 쪽(B)을 하세요.
+@ nxos
+configure terminal
+feature fcoe
+vsan database
+  vsan 10 name FAB-A
+vlan 1010
+  fcoe vsan 10
+interface vfc11
+  bind interface Ethernet1/11
+  no shutdown
+vsan database
+  vsan 10 interface vfc11
+end
+? show interface vfc11 :: up, 로그인한 pWWN
+? show flogi database :: 서버가 보임
+~ no interface vfc11
+* FCoE 를 쓸 때입니다. FC 전용 스위치의 조닝은 MDS 쪽을 보세요. NPV 지원 여부는 모델마다 다릅니다.

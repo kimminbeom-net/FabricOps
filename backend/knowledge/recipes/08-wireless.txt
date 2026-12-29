@@ -1,0 +1,286 @@
+= wlan | 무선랜(SSID) 만들기 | wlan, ssid, 에스에스아이디, 무선 설정, 와이파이 만들기, ssid 추가, 무선랜 설정, wlc 설정, wpa2, wpa3, 와이파이 설정, 무선 컨트롤러 설정 | 무선 이름과 비밀번호 방식을 정해 AP 로 내보냄 | vlan | s-wifi
+@ wlc
+! Catalyst 9800. 사내용(802.1X)과 비밀번호 방식
+configure terminal
+vlan 10
+ name CORP-WIFI
+wlan CORP 1 CORP
+ security wpa akm dot1x
+ security dot1x authentication-list ISE
+ no shutdown
+wlan OFFICE-PSK 2 OFFICE-PSK
+ no security wpa akm dot1x
+ security wpa psk set-key ascii 0 <비밀번호>
+ security wpa akm psk
+ no shutdown
+wireless profile policy PP-CORP
+ vlan CORP-WIFI
+ no shutdown
+wireless tag policy TAG-HQ
+ wlan CORP policy PP-CORP
+ wlan OFFICE-PSK policy PP-CORP
+ap 0011.2233.4455
+ policy-tag TAG-HQ
+ end
+write memory
+? show wlan summary :: Status UP
+? show wireless client summary :: 붙은 단말
+? show ap tag summary :: AP 마다 붙은 태그
+~ configure terminal
+~ wlan OFFICE-PSK 2 OFFICE-PSK
+~  shutdown
+* wlan 이나 정책 프로파일을 고칠 때는 shutdown 한 뒤 바꾸고 no shutdown 합니다. 그동안 그 무선은 끊깁니다.
+* AP 에 태그를 바꾸면 AP 가 컨트롤러에 다시 붙습니다(잠깐 끊김).
+* 802.1X 목록 ISE 는 aaa authentication dot1x ISE group RAD-GRP 로 먼저 만듭니다.
+@ aireos
+config wlan create 2 OFFICE-PSK OFFICE-PSK
+config wlan interface 2 vlan10
+config wlan security wpa akm 802.1x disable 2
+config wlan security wpa akm psk enable 2
+config wlan security wpa akm psk set-key ascii <비밀번호> 2
+config wlan enable 2
+save config
+? show wlan summary :: Status Enabled
+? show client summary :: 붙은 단말
+~ config wlan disable 2
+@ arubaos
+configure terminal
+wlan ssid-profile OFFICE-PSK
+ essid OFFICE-PSK
+ opmode wpa2-psk-aes
+ wpa-passphrase <비밀번호>
+aaa profile OFFICE-PSK
+ initial-role authenticated
+ authentication-dot1x default-psk
+wlan virtual-ap OFFICE-PSK
+ ssid-profile OFFICE-PSK
+ aaa-profile OFFICE-PSK
+ vlan 10
+ap-group HQ
+ virtual-ap OFFICE-PSK
+write memory
+? show ap active :: AP 마다 채널과 단말 수
+? show user-table :: 붙은 단말과 역할
+~ ap-group HQ
+~  no virtual-ap OFFICE-PSK
+* Mobility Conductor 를 쓰면 해당 /md 경로로 들어가서(cd /md/HQ) 설정합니다.
+@ fortios
+config wireless-controller vap
+    edit "OFFICE"
+        set ssid "OFFICE"
+        set security wpa2-only-personal
+        set passphrase <비밀번호>
+        set schedule "always"
+    next
+end
+config system interface
+    edit "OFFICE"
+        set ip 10.1.30.1 255.255.255.0
+        set allowaccess ping
+    next
+end
+config wireless-controller wtp-profile
+    edit "FAP231F-default"
+        config radio-1
+            set vap-all manual
+            set vaps "OFFICE"
+        end
+        config radio-2
+            set vap-all manual
+            set vaps "OFFICE"
+        end
+    next
+end
+? diagnose wireless-controller wlac -d sta online :: 붙은 단말
+~ config wireless-controller vap
+~     delete "OFFICE"
+~ end
+* 이 망에도 DHCP 서버와 OFFICE → wan1 정책이 있어야 인터넷이 됩니다.
+
+= apjoin | AP 등록 | ap 등록, ap 조인, ap join, ap 붙이기, ap 연결, option 43, 옵션 43, capwap, 새 ap | AP 가 컨트롤러를 찾아 붙게 함 | dhcp | s-apjoin
+@ wlc
+! 1. 컨트롤러: 관리 인터페이스와 나라 코드
+configure terminal
+wireless management interface Vlan99
+wireless country KR
+ap dot11 24ghz shutdown
+ap dot11 5ghz shutdown
+no ap dot11 24ghz shutdown
+no ap dot11 5ghz shutdown
+ end
+! 2. AP 가 다른 대역이면 DHCP 옵션 43 (컨트롤러 10.1.99.5 → f104.0a01.6305)
+!  ip dhcp pool AP
+!   network 10.1.40.0 255.255.255.0
+!   default-router 10.1.40.1
+!   option 43 hex f104.0a01.6305
+! 3. AP 콘솔에서 직접 알려 줄 때
+!  capwap ap primary-base WLC1 10.1.99.5
+? show ap summary :: State Registered
+? show wireless stats ap join summary :: 실패한 이유
+~ ap name AP01 reset
+* 옵션 43: f1, 길이(컨트롤러 수 × 4 를 16진수로), 그다음 IP 를 16진수로 적습니다.
+* AP 와 컨트롤러 사이 방화벽에서 UDP 5246, 5247 을 엽니다. 시간이 다르면 인증서에서 거부됩니다.
+@ arubaos
+! AP 가 컨트롤러를 찾는 법: DHCP 옵션 43 에 컨트롤러 IP(글자 그대로), 옵션 60 은 ArubaAP, 또는 DNS 이름 aruba-master
+configure terminal
+whitelist-db cpsec add mac-address 00:11:22:33:44:55 ap-group HQ ap-name AP01
+write memory
+? show ap database :: Status Up
+? show ap database long | include 00:11:22 :: 플래그
+~ whitelist-db cpsec del mac-address 00:11:22:33:44:55
+* 버전에 따라 whitelist-db 명령은 Mobility Conductor 에서 칩니다.
+@ aireos
+config country KR
+save config
+? show ap summary :: AP 이름과 모델
+? show ap join stats summary all :: 실패한 이유
+~ config ap reset AP01
+* 나라 코드를 바꾸려면 802.11a, 802.11b 망을 먼저 꺼야 합니다(config 802.11a disable network).
+@ fortios
+config system interface
+    edit "port6"
+        set ip 10.1.40.1 255.255.255.0
+        set allowaccess ping fabric
+    next
+end
+config wireless-controller wtp
+    edit "FP231FTF20001234"
+        set admin enable
+        set name "AP01"
+        set wtp-profile "FAP231F-default"
+    next
+end
+? diagnose wireless-controller wlac -c wtp :: 상태 RUN
+~ config wireless-controller wtp
+~     delete "FP231FTF20001234"
+~ end
+
+= guestwifi | 손님용 와이파이 | 게스트 와이파이, 손님 와이파이, 방문자 와이파이, 방문자용 와이파이, 방문자 ssid, 게스트망, guest wifi, 게스트 ssid, 손님용 무선, captive portal, 캡티브 포털, 웹 인증 | 손님은 인터넷만 되고 회사 망에는 못 들어오게 함 | wlan, acl | s-wifi
+@ wlc
+configure terminal
+parameter-map type webauth GUEST
+ type consent
+vlan 30
+ name GUEST
+wlan GUEST 3 GUEST
+ no security wpa
+ no security wpa wpa2
+ no security wpa akm dot1x
+ security web-auth
+ security web-auth authentication-list default
+ security web-auth parameter-map GUEST
+ no shutdown
+wireless profile policy PP-GUEST
+ vlan GUEST
+ peer-blocking drop
+ no shutdown
+wireless tag policy TAG-HQ
+ wlan GUEST policy PP-GUEST
+ end
+? show wireless client summary :: 손님 단말
+~ configure terminal
+~ wlan GUEST 3 GUEST
+~  shutdown
+* 스위치의 게이트웨이(interface Vlan30)에 내부 대역을 막는 ACL 을 꼭 거세요.
+* 로그인 화면이 안 뜨면 단말이 DNS 를 쓸 수 있는지부터 봅니다.
+* 새 OWE(암호화된 공개망)를 쓰려면 security wpa akm owe 를 봅니다.
+@ fortios
+config wireless-controller vap
+    edit "GUEST"
+        set ssid "GUEST"
+        set security captive-portal
+        set portal-type disclaimer-only
+        set intra-vap-privacy enable
+        set schedule "always"
+    next
+end
+config firewall policy
+    edit 0
+        set name "GUEST-NET"
+        set srcintf "GUEST"
+        set dstintf "wan1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "HTTP" "HTTPS" "DNS"
+        set nat enable
+    next
+end
+? diagnose wireless-controller wlac -d sta online :: 붙은 단말
+~ config wireless-controller vap
+~     delete "GUEST"
+~ end
+* 내부(internal)로 가는 정책을 만들지 않으면 저절로 막힙니다.
+
+= lb | 부하분산(가상 서버) | 로드밸런서, 로드 밸런싱, 부하분산, 부하 분산, l4 스위치, load balancer, virtual server, 버추얼 서버, 가상 서버, pool 만들기, 풀 멤버, health monitor, 헬스 체크 | 주소 하나로 온 접속을 서버 여러 대로 나눔 | | s-lb
+@ f5
+create ltm monitor https MON-WEB { send "GET /health HTTP/1.1\r\nHost: www.corp.kr\r\nConnection: close\r\n\r\n" recv "200 OK" interval 5 timeout 16 }
+create ltm pool POOL-WEB { members add { 10.1.50.11:443 { address 10.1.50.11 } 10.1.50.12:443 { address 10.1.50.12 } } monitor MON-WEB load-balancing-mode least-connections-member }
+create ltm virtual VS-WEB { destination 203.0.113.10:443 ip-protocol tcp pool POOL-WEB profiles add { tcp } source-address-translation { type automap } persist replace-all-with { source_addr } }
+save sys config
+? show ltm virtual VS-WEB :: Availability : available
+? show ltm pool POOL-WEB members :: 서버마다 available, 접속 수
+~ delete ltm virtual VS-WEB
+~ delete ltm pool POOL-WEB
+* tmsh 에서 칩니다. 서버를 빼는 작업: modify ltm pool POOL-WEB members modify { 10.1.50.11:443 { session user-disabled } } (새 접속만 막고 기존은 유지)
+* automap 을 쓰면 서버에 보이는 출발지가 L4 주소입니다. 진짜 주소가 필요하면 http 프로필의 X-Forwarded-For 를 씁니다.
+* 이중화면 마지막에 run cm config-sync to-group 그룹이름
+@ fortios
+config firewall ldb-monitor
+    edit "MON-WEB"
+        set type tcp
+        set interval 5
+    next
+end
+config firewall vip
+    edit "VS-WEB"
+        set type server-load-balance
+        set extip 203.0.113.10
+        set extintf "wan1"
+        set server-type tcp
+        set extport 443
+        set monitor "MON-WEB"
+        set ldb-method least-session
+        config realservers
+            edit 1
+                set ip 10.1.50.11
+                set port 443
+            next
+            edit 2
+                set ip 10.1.50.12
+                set port 443
+            next
+        end
+    next
+end
+? diagnose firewall vip realserver list :: 서버마다 status active
+~ config firewall vip
+~     delete "VS-WEB"
+~ end
+* wan1 → dmz 정책의 목적지에 VS-WEB 을 넣어야 동작합니다.
+@ linux
+! HAProxy. /etc/haproxy/haproxy.cfg 에 더함
+dnf install -y haproxy
+cat >> /etc/haproxy/haproxy.cfg <<'EOF'
+frontend web_in
+    bind *:443
+    mode tcp
+    default_backend web_srv
+backend web_srv
+    mode tcp
+    balance leastconn
+    option tcp-check
+    server web1 10.1.50.11:443 check
+    server web2 10.1.50.12:443 check
+listen stats
+    bind 10.1.99.150:8404
+    mode http
+    stats enable
+    stats uri /
+EOF
+haproxy -c -f /etc/haproxy/haproxy.cfg
+systemctl enable --now haproxy
+? echo "show stat" | socat stdio /var/lib/haproxy/stats :: 서버마다 UP
+~ systemctl disable --now haproxy
+* SELinux 에서 막히면 setsebool -P haproxy_connect_any 1

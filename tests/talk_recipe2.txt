@@ -1,0 +1,10 @@
+# 이어 묻는 대화 2번째 묶음. 처음 한 번 잰 점수는 21 / 26. 쓰는 법은 talk_recipe.txt
+ospf 설정하는 법 좀 => recipe:ospf >> 주니퍼로 => recipe:ospf@junos >> 잘 됐는지는 어떻게 봐? => recipe:ospf/chk@junos >> 안 붙으면? => scene:s-ospfdown
+넥서스 vpc 설정 => recipe:mlag@nxos >> 확인 명령어도 => recipe:mlag/chk@nxos >> 아리스타는 어떻게 해 => recipe:mlag@eos
+vlan이 뭐야? => - >> 설정하는 명령어는? => recipe:vlan >> 화웨이에서는? => recipe:vlan@huawei
+포티게이트 vpn 설정 알려줘 => recipe:s2svpn@fortios >> 아니 재택용 => recipe:ravpn@fortios
+bgp 안 붙어요 => scene:s-bgpdown >> 주니퍼에서는? => scene:s-bgpdown@junos >> 설정 자체를 다시 보여줘 => recipe:bgp@junos
+hsrp 설정 => recipe:hsrp >> 지우는건? => recipe:hsrp/undo >> vrrp는? => recipe:vrrp
+스위치 ssh 설정 명령어 => recipe:ssh >> 아니 넥서스 => recipe:ssh@nxos >> acl로 막는건? => recipe:vtyacl
+qos 설정 알려줘 => recipe:qos >> 아니 개념 말고 명령어 => recipe:qos
+포트채널이 안 묶여 => scene:s-lacp >> 넥서스야 => scene:s-lacp@nxos >> 설정 예시 줘 => recipe:lag@nxos

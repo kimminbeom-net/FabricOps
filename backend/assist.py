@@ -32,6 +32,7 @@ import kb as K
 import learn as LN
 import library as LB
 import quick as QK
+import recipes as RC
 import semantic as SM
 
 router = APIRouter()
@@ -278,6 +279,13 @@ def _hm(iso: str) -> str:
         return A.datetime.fromisoformat(iso).astimezone().strftime("%m-%d %H:%M")
     except Exception:
         return str(iso)[:16]
+
+
+def _nameless(q: str, nodes: list[dict]) -> str:
+    """지도에 있는 장비 이름을 뺀 질문. 'CORE-01 ospf 설정 명령어' 의 CORE-01 은 장비 종류를 알아내는 데만 씀"""
+    for n in nodes:
+        q = re.sub(re.escape(str(n.get("name", ""))) + r"(?:에서는|에서|의|에)?", " ", q, flags=re.I)
+    return q
 
 
 def _named(t: dict, q: str) -> list[dict]:
@@ -766,6 +774,16 @@ async def api_chat(req: Request):
                 for x in direct(r):
                     yield x
                 return
+            rcp = {"r": None, "weak": None, "corr": False, "last": ""}
+            if rule and b.get("noguide") is not True:      # 기술 하나의 설정 전체나 장애 대응 순서. 앞에서 말한 기술과 장비를 기억함
+                names = _named(top, q) if top else []
+                rcp = await run_in_threadpool(RC.answer, _nameless(q, names), hist, " ".join(f"{n.get('vendor', '')} {n.get('os', '')} {n.get('model', '')}" for n in names))
+                if rcp["r"] and (rcp["corr"] or not await run_in_threadpool(QK.better, q, rcp["r"]["kind"])):
+                    for x in direct(await run_in_threadpool(QK.recipe, rcp["r"], q)):
+                        yield x
+                    return
+                if rcp["q"] != q and not names:
+                    q = rcp["q"]
             last = str(b.get("last") or "")[:80]      # 방금 본 카드. '더 쉽게' 처럼 이름 없이 묻는 말이 무엇을 가리키는지
             if rule and b.get("noguide") is not True and not await run_in_threadpool(K.said, q) and (r := await run_in_threadpool(QK.learn, q, last, next((h["content"] for h in reversed(hist) if h["role"] == "assistant"), "") if last else "")):
                 for x in direct(r):
@@ -789,6 +807,8 @@ async def api_chat(req: Request):
                 named = _named(top, q) if top else []
                 hint = " ".join(f"{n.get('vendor', '')} {n.get('os', '')} {n.get('model', '')}" for n in named)
                 if r := await run_in_threadpool(QK.answer, q, diag, prev, hint, bool(named), b.get("noguide") is True):
+                    if r["kind"] == "diag" and not diag and rcp["r"]:
+                        r["opts"] = [*r["opts"], {"t": "처음부터 끝까지 대응 순서 보기", "q": rcp["r"]["title"] + " 장애 대응", "c": 1}]
                     for x in direct(r, trouble(tid, top) if r["kind"] == "diag" and top and not diag else ""):
                         yield x
                     return
@@ -801,6 +821,8 @@ async def api_chat(req: Request):
             alone = bool(K.TELL.search(q)) and bool((await run_in_threadpool(K.guide, q, K.IDX.items))[0])      # '그럼 BGP 는 뭐야' 는 앞 질문이 없어도 뜻이 통하므로 새 질문
             follow = bool(prev) and not alone and not K.sides(q) and bool(FOLLOW.match(q.lstrip()) or (len(q) < 18 and not terms and not re.search(r"[A-Za-z0-9]", q)))
             cards = await run_in_threadpool(lambda: K.IDX.search(prev[:300] + " " + q if follow else q, 9, kinds={"base"}, extra=" ".join(b for _, b in terms), loose=True, near=sem))
+            if rcp["corr"] and rcp["last"] and len(cards) > 1:      # '그게 아니라 …' 고 했으면 방금 보여 준 카드는 다시 내지 않음
+                cards = [x for x in cards if x["title"] != rcp["last"]] or cards
             if two := await run_in_threadpool(both, q, cards):
                 duo, cards = True, two + [x for x in cards if x["id"] not in {y["id"] for y in two}]
             if cards and cards[0]["vs"]:      # 같은 둘을 짧게 다룬 카드는 함께 볼 카드에서 뺌
@@ -810,7 +832,7 @@ async def api_chat(req: Request):
                 L = [x for x in K.beside(cards[0]) if K.about(x["title"]) != K.about(cards[0]["title"]) or not x["id"].startswith("base:b-")]
                 cards = cards[:1] + L + [x for x in cards[1:] if x["id"] not in {y["id"] for y in L}]
             ask1 = rule and b.get("noguide") is not True and not follow
-            if ask1 and AB.ours(q) and not (cards and cards[0].get("said")):      # 회사마다 답이 다른 질문. 올려 둔 문서나 기록에 있으면 그것으로, 없으면 모른다고 함
+            if ask1 and AB.ours(q) and not (cards and cards[0].get("said")) and not ((g1 := await run_in_threadpool(RC.guess, q))["r"] and (await run_in_threadpool(RC.find, q))["k"] == "fail"):      # 회사마다 답이 다른 질문. 올려 둔 문서나 기록에 있으면 그것으로, 없으면 모른다고 함
                 own = [s for s in src if s["kind"] in ("doc", "note") and s["cover"] >= 0.6]
                 if not own and not any(s["kind"] == "live" for s in src):
                     for x in direct(await run_in_threadpool(lost, "ours")):
@@ -822,6 +844,8 @@ async def api_chat(req: Request):
                     return
             mo = await more(q, src, terms)
             cm = None if seen or odd or b.get("noguide") is True and not long else await run_in_threadpool(command, q, prev, tid)
+            gs: dict = {"r": None, "card": "", "opts": [], "like": []}
+            may_be: list = []      # 이것을 물은 것일 수도 있는 설정서와 대응서
 
             def book():      # 명령어 사전으로 바로 답함. 카드와 우리 회사 기록은 함께 볼 자료로
                 L = [x for x in cards if x["fit"] and x["cover"] >= 0.5][:5]
@@ -830,7 +854,7 @@ async def api_chat(req: Request):
                 sh += [{k: s.get(k, "") for k in ("kind", "title", "text", "view", "node", "t")} | {"n": len(sh) + i, "label": K.KIND[s["kind"]], "ref": {}} for i, s in enumerate([x for x in src if x["kind"] in OWN][:3], 1)]
                 yield _line({"type": "src", "src": sh, "terms": terms, "more": mo})
                 yield _line({"type": "tok", "t": f"## {cm['title']}\n{cm['md']}"})
-                yield _line({"type": "done", "stat": NOSTAT, "used": [1], "bad": [], "ips": [], "direct": True, "choose": False, "note": "", "long": long, "opts": cm["opts"][:45]})
+                yield _line({"type": "done", "stat": NOSTAT, "used": [1], "bad": [], "ips": [], "direct": True, "choose": False, "note": "", "long": long, "opts": [*(RC.side(q) if rule else []), *cm["opts"]][:45]})
 
             def card(note: str = "", choose: bool = False):      # 카드를 그대로 답으로. 첫 카드가 답이고 나머지는 함께 볼 자료
                 sh = [{k: s.get(k, "") for k in ("id", "kind", "title", "text", "ref")} | {"n": i, "label": K.KIND["base"], "view": "", "node": "", "t": "", "md": K.md(s)} for i, s in enumerate(cards[:6], 1)]
@@ -839,7 +863,14 @@ async def api_chat(req: Request):
                 n = 0 if choose else 2 if duo else 1
                 if n:
                     yield _line({"type": "tok", "t": ("둘을 나란히 비교한 카드는 아직 없어 하나씩 보여 드립니다.\n" if duo else "") + "\n".join(f"## {x['title']}\n{x['md']}" for x in sh[:n])})
-                yield _line({"type": "done", "stat": NOSTAT, "used": list(range(1, n + 1)), "bad": [], "ips": [], "direct": True, "choose": choose, "note": note, "long": long})
+                yield _line({"type": "done", "stat": NOSTAT, "used": list(range(1, n + 1)), "bad": [], "ips": [], "direct": True, "choose": choose, "note": note, "long": long, "opts": [*(may_be if choose else []), *RC.side(q)] if rule else []})
+            wk = rcp["weak"]
+            if ask1 and cards and not duo and cards[0]["id"].startswith(("base:c-", "base:q-")) and RC.wants(q):      # 설정을 물었는데 명령어 모음이나 옛 설정 예시 카드가 맞았으면, 같은 것을 처음부터 끝까지 다룬 설정서로
+                g2 = {"r": wk} if wk else await run_in_threadpool(RC.guess, q, hint, True)
+                if g2["r"] and g2["r"]["k"] == "set":
+                    for x in direct(await run_in_threadpool(QK.recipe, g2["r"], q)):
+                        yield x
+                    return
             free = b.get("noguide") is not True and (not long or (b.get("long") is not True and bool(cards) and (cards[0]["vs"] or cards[0]["gd"]))) and (plain(q, src, cards, follow) or (follow and bool(cards) and cards[0]["gd"] and bool(K.aspects(q)[1])))
             if cm and cards and cards[0]["gd"] and not CM.ASK.search(q):      # 'area 0 이 뭐야', '카탈리스트가 뭐야' 처럼 명령이나 장비 이름이면서 기술 이름이면 설명부터
                 cm = {**cm, "sure": False, "cover": 0}
@@ -856,18 +887,41 @@ async def api_chat(req: Request):
             if ask1 and not (cm and cm["sure"]) and not any(s["kind"] in ("live", "screen", "lib") or s["kind"] in OWN and (s["cover"] >= 0.6 or PAST.search(q)) for s in src):
                 near_txt = " ".join([*(n.get("name", "") for n in (top or {}).get("nodes", [])), (top or {}).get("name", ""), *(f"{x} {y}" for x, y in terms), *(s["title"] + " " + s["text"][:1500] for s in src if s["kind"] in OWN)])
                 od = await run_in_threadpool(AB.odd, q, cards[0]["ask"] if cards else "", near_txt)
-                if await run_in_threadpool(AB.off, q, od):
+                if rcp["weak"]:
+                    gs = {"r": rcp["weak"], "card": "", "opts": [], "like": []}
+                elif not (duo or sure(cards, q)):      # 이름은 안 맞아도 하고 싶은 일이나 증상을 풀어 쓴 말과 닮은 것. '소스 ip 따라 회선 나누기'
+                    gs = await run_in_threadpool(RC.guess, q, hint)
+                off = await run_in_threadpool(AB.off, q, od)
+                if off and not (gs["r"] and (await run_in_threadpool(RC.find, q))["k"] == "fail"):
                     for x in direct(await run_in_threadpool(lost, "off")):
                         yield x
                     return
-                if od:      # 자료 어디에도 없는 이름을 묻는 말. 비슷한 카드를 답인 것처럼 내놓지 않음
+                if od and not (gs["r"] and RC.plain_word(q, od)):      # 자료 어디에도 없는 이름을 묻는 말. 비슷한 카드를 답인 것처럼 내놓지 않음. 길게 풀어 쓴 말이면 그 낱말만 빼고 찾은 것을 보여 줌
                     for x in direct(await run_in_threadpool(lost, "odd", od)):
                         yield x
                     return
-                if not (duo or sure(cards, q)) and (cm is None or cm.get("cover", 0) < 0.5) and await run_in_threadpool(AB.far, q, cards):
+                if gs["r"] and (od or not rcp["weak"] and not (cm and (cm.get("cover", 0) >= 0.75 or cm["kind"] == "near" and cm["ask"] and gs["r"]["k"] != "set"))):      # 명령 하나를 물었으면 사전의 가까운 명령이 나음
+                    if od:
+                        gs["r"]["md"] = f"'{', '.join(map(str, od[:3]))}' 은(는) 자료에 없는 말이라 빼고 찾았습니다.\n" + gs["r"]["md"]
+                    for x in direct(await run_in_threadpool(QK.recipe, gs["r"], q)):
+                        yield x
+                    return
+                may_be = gs["opts"]
+                if gs["like"] and not od:      # 예시 질문과 닮은 카드를 앞으로. 아주 가까우면 그 카드가 답
+                    top3 = [x for i in gs["like"] for x in [next((y for y in cards if y["id"] == i), None) or await run_in_threadpool(K.one, i)] if x]
+                    cards = top3 + [x for x in cards if x["id"] not in {y["id"] for y in top3}]
+                    if gs["card"] and cards[0]["id"] == gs["card"] and free and not (cm and cm.get("cover", 0) >= 0.75):
+                        for x in card():
+                            yield x
+                        return
+                if not rcp["weak"] and not may_be and not (duo or sure(cards, q)) and (cm is None or cm.get("cover", 0) < 0.5) and await run_in_threadpool(AB.far, q, cards):
                     for x in direct(await run_in_threadpool(lost, "none")):
                         yield x
                     return
+            if rcp["weak"] and rule and (rcp["weak"].get("must") or not (rcp["weak"]["k"] == "chk" and cm) and not duo and not sure(cards, q)) and not any(s["kind"] in ("live", "screen") for s in src):      # 낱말이 더 있지만 이 기술을 물은 것. 카드 목록만 보여 주는 것보다 나음
+                for x in direct(await run_in_threadpool(QK.recipe, rcp["weak"], q)):
+                    yield x
+                return
             near = bool(cm and b.get("long") is not True and cm["kind"] == "near" and cm["ask"] and free and not (duo or sure(cards, q) and cards[0]["ask"] == "cmd" and cards[0]["cover"] >= 0.9))      # 명령을 물었는데 어느 것인지 확실하지 않음
             if near and not c["model"]:
                 for x in book():
@@ -1389,6 +1443,18 @@ async def api_lib_file(fid: int, req: Request):
 
 
 A.EXT_START.append(LB.loop)
+
+
+async def _preload():
+    """설정서와 예시 질문을 미리 읽어 둠. 첫 질문이 기다리지 않게"""
+    await asyncio.sleep(1)
+    try:
+        await asyncio.to_thread(lambda: (K.IDX.build(), RC.BOOK.load()))
+    except Exception as e:
+        print("설정서 읽기 실패", type(e).__name__, e)
+
+
+A.EXT_START.append(_preload)
 
 
 # ================================================================ 정답률 시험

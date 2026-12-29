@@ -1,0 +1,92 @@
+# 1번째 묶음. 규칙을 보지 않고 새로 쓴 질문으로, 처음 한 번 잰 점수는 43 / 90. 그 뒤로는 놓친 것을 보고 고치는 데 썼으므로 지금 점수는 '처음 보는 말' 의 점수가 아님
+# 질문 | 답이어야 할 것(recipe:id 는 설정서, scene:id 는 장애 대응서. 여럿이면 빈칸으로) | 장비(있으면)
+넥서스 9300 에서 애니캐스트 게이트웨이 잡으려면 뭐 쳐야 돼? | recipe:anycastgw | nxos
+아리스타 anycast gateway 구성 예시 보여줘 | recipe:anycastgw | eos
+카탈리스트 9500 두 대 스택와이즈 버추얼 묶는 법 | recipe:svl | iosxe
+포티게이트에서 지점이랑 ipsec 맺는 설정 처음부터 끝까지 | recipe:s2svpn | fortios
+팔로알토 포트포워딩 어떻게 해 | recipe:dnat | panos
+주니퍼 스위치 두 대 mc-lag 구성 | recipe:mlag | junos
+화웨이 eth-trunk 만드는 법 | recipe:lag | huawei
+h3c irf 구성 방법 | recipe:stack | h3c
+아루바 cx vsx 설정 순서 | recipe:mlag | aoscx
+시스코 라우터 pppoe 접속 설정 | recipe:pppoe | iosxe
+회선 두 개 자동 절체 설정 명령어 | recipe:ipsla |
+스위치 시간 서버 맞추는 명령어 | recipe:ntp |
+액세스 스위치에 가짜 dhcp 막는 설정 | recipe:dhcpsnoop |
+포트에 pc 한 대만 붙게 mac 제한 설정 | recipe:portsec |
+넥서스 설정 롤백 어떻게 해 | recipe:backup | nxos
+srx 클러스터 구성 명령어 | recipe:fwha | srx
+bgp as-path prepend 설정 방법 | recipe:bgppath |
+ospf stub area 설정 | recipe:ospfarea |
+junos ospf md5 인증 거는 법 | recipe:ospfauth | junos
+xr 라우터 bgp 설정 예시 | recipe:bgp | iosxr
+mpls l3vpn pe 설정 | recipe:l3vpn |
+브로케이드 조닝 하는 법 | recipe:fczone | fos
+무선 컨트롤러 9800 에서 ssid 하나 추가 | recipe:wlan | wlc
+손님용 와이파이 구성 | recipe:guestwifi |
+esxi 연결 포트 트렁크 설정 | recipe:trunk |
+스패닝트리 루트를 코어로 고정하는 설정 | recipe:stp |
+점보프레임 9216 설정 넥서스 | recipe:mtu | nxos
+라우터 서브인터페이스로 vlan 나누기 | recipe:roas |
+asa anyconnect 설정 | recipe:ravpn | asa
+snmpv3 유저 만드는 명령어 | recipe:snmp |
+syslog 서버로 로그 쏘는 설정 주니퍼 | recipe:syslog | junos
+netflow 켜는 방법 | recipe:netflow |
+vrf 나누는 설정 넥서스 | recipe:vrf | nxos
+fortigate sd-wan 구성법 | recipe:sdwan | fortios
+tacacs 로그인 설정 시스코 | recipe:tacacs | iosxe
+콘솔 비번 까먹었는데 복구 어떻게 해 | recipe:pwrecovery |
+스위치 공장 초기화 명령어 | recipe:factory |
+카탈리스트 ios 업그레이드 절차 | recipe:upgrade | iosxe
+f5 가상 서버 만드는 명령어 | recipe:lb | f5
+igmp 스누핑 쿼리어 설정 | recipe:igmpsnoop |
+qinq 설정법 | recipe:qinq |
+private vlan 구성 | recipe:pvlan |
+macsec 설정 시스코 | recipe:macsec | iosxe
+udld 켜는 법 | recipe:udld |
+isis 기본 설정 주니퍼 | recipe:isis | junos
+리눅스 본딩 설정 | recipe:lag | linux
+vxlan evpn 리프 설정 전체 | recipe:vxlan |
+esi-lag 설정 | recipe:evpnmh |
+dhcp 릴레이 넥서스 | recipe:dhcprelay | nxos
+포트 미러링 주니퍼 설정 | recipe:span | junos
+hsrp 상태 어떻게 확인해 | recipe:hsrp |
+bgp 이웃 확인 화웨이 | recipe:bgp | huawei
+vpc 정상인지 보는 명령어 | recipe:mlag | nxos
+lacp 묶였는지 확인하는 법 | recipe:lag |
+ospf 이웃이 exstart 에서 안 넘어가요 | scene:s-ospfdown |
+bgp 가 active 에서 멈춰 있어 | scene:s-bgpdown |
+포트채널 한쪽이 suspended 로 떠 | scene:s-lacp |
+스위치 두 대가 둘 다 hsrp active 야 | scene:s-hsrp |
+vpc 피어링크가 끊겼어 어떡해 | scene:s-vpc |
+pc 들이 169.254 주소를 받아 | scene:s-dhcp |
+갑자기 192.168.0 대역 ip 를 받는 pc 가 생겼어 | scene:s-roguedhcp |
+스위치 cpu 가 99% 야 | scene:s-cpu |
+포트가 err-disabled 로 빠졌는데 어떻게 살려 | scene:s-errdisable |
+ap 가 wlc 에 조인이 안돼 | scene:s-apjoin |
+vpn 터널은 올라왔는데 핑이 안 가 | scene:s-vpn2 |
+포티게이트 vpn phase1 실패 | scene:s-vpn1 | fortios
+asa 정책 넣었는데 막혀 | scene:s-fwdeny | asa
+외부에서 웹서버 접속이 안돼 포트포워딩 했는데 | scene:s-nat |
+방화벽 ha 동기화가 깨졌어 | scene:s-fwha |
+큰 파일만 전송이 안돼 ping 은 되는데 | scene:s-mtu |
+traceroute 가 두 라우터 사이를 왔다갔다 해 | scene:s-routeloop |
+전화기 소리가 한쪽만 들려 | scene:s-voip |
+백업 회선으로 안 넘어가 | scene:s-wandown |
+mac flapping 로그가 계속 떠 | scene:s-macflap |
+루프 난 것 같은데 어떻게 찾아 | scene:s-loop |
+업그레이드하고 나서 부팅이 안돼 | scene:s-upgrade scene:s-noboot |
+sfp 꽂았는데 인식을 못해 | scene:s-fiber scene:s-portdown |
+다른 leaf 에 있는 서버랑 통신이 안돼 vxlan | scene:s-vxlan |
+서버를 다른 leaf 로 옮겼더니 게이트웨이가 안돼 | scene:s-anycastgw scene:s-vxlan |
+멀티캐스트 영상이 3분 지나면 멈춰 | scene:s-mcast |
+스위치에 ssh 접속이 안돼 | scene:s-noaccess |
+tacacs 서버 죽으니까 로그인이 안돼 | scene:s-tacacs |
+인증서 만료됐는데 어떻게 갱신해 | scene:s-cert |
+포티게이트 conserve mode 들어갔어 | scene:s-memory | fortios
+스택 멤버 하나가 v-mismatch | scene:s-stack |
+poe 전원이 부족하대 | scene:s-poe |
+dmvpn 지점 하나가 안 붙어 | scene:s-dmvpn |
+전용회선 지점이 통째로 안돼 | scene:s-mpls |
+스위치가 새벽에 저절로 재부팅됐어 원인 찾는 법 | scene:s-reboot |
+재부팅했더니 설정이 다 날아갔어 | scene:s-cfglost |

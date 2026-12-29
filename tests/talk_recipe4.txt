@@ -1,0 +1,9 @@
+# 이어 묻는 대화 4번째 묶음. 처음 한 번 잰 점수는 20 / 23. 쓰는 법은 talk_recipe.txt
+vrrp 가 뭐예요 => - >> 설정 명령어 줘 => recipe:vrrp/set >> 주니퍼는 어떻게 쳐 => recipe:vrrp/set@junos >> 지우려면? => recipe:vrrp/undo@junos
+포티게이트 ha 설정 => recipe:fwha/set@fortios >> 상태 보는 건? => recipe:fwha/chk@fortios >> 동기화가 안되면 => scene:s-fwha@fortios
+트렁크 설정하는 법 => recipe:trunk/set >> 넥서스 => recipe:trunk/set@nxos >> vlan 하나만 안 넘어가 => scene:s-trunkvlan
+아니 그게 아니라 802.1x 설정하는 명령어 => recipe:dot1x/set >> 아루바 cx 버전으로 => recipe:dot1x@aoscx
+ospf 이웃이 안 붙어요 => scene:s-ospfdown any >> 포티게이트야 => scene:s-ospfdown >> 설정 다시 보여줘 => recipe:ospf/set@fortios
+포트채널 => any >> 설정 명령어 전부 => recipe:lag/set >> 아니 lacp 말고 상태 확인 명령어 => recipe:lag/chk >> 화웨이는 => recipe:lag@huawei
+무선 ap 가 안 붙어 => scene:s-apjoin any >> 등록하는 설정은? => recipe:apjoin
+dhcp 스누핑 설정 => recipe:dhcpsnoop/set >> 이거 켜고 나서 ip 를 못 받아 => scene:s-dhcp

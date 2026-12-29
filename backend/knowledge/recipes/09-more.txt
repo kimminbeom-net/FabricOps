@@ -1,0 +1,1523 @@
+= glbp | GLBP | glbp, 지엘비피, 게이트웨이 부하분산 | 게이트웨이 여러 대가 함께 일하는 이중화(시스코 전용) | svi | s-hsrp
+@ iosxe
+configure terminal
+interface Vlan10
+ ip address 10.1.10.2 255.255.255.0
+ glbp 10 ip 10.1.10.1
+ glbp 10 priority 110
+ glbp 10 preempt
+ glbp 10 load-balancing round-robin
+ end
+write memory
+? show glbp brief :: Active 한 대, Standby 한 대, 그 아래 전달하는 장비마다 한 줄
+~ interface Vlan10
+~  no glbp 10
+* Catalyst 9000 은 GLBP 를 지원하지 않는 모델이 많습니다. 새로 만들 때는 HSRP 나 VRRP 를 권합니다.
+@ nxos
+configure terminal
+feature glbp
+interface Vlan10
+  ip address 10.1.10.2/24
+  glbp 10
+    ip 10.1.10.1
+    priority 110
+    preempt
+end
+? show glbp brief :: Active, Standby
+~ interface Vlan10
+~   no glbp 10
+* Nexus 7000 계열 기준입니다. Nexus 9000 에는 없습니다.
+
+= fex | FEX(패브릭 익스텐더) | fex, 패브릭 익스텐더, fabric extender, nexus 2000, 넥서스 2k | Nexus 2000 을 위 Nexus 의 포트처럼 씀 | lag | s-fex
+@ nxos
+configure terminal
+install feature-set fex
+feature-set fex
+fex 101
+  description RACK-A01
+  pinning max-links 1
+interface Ethernet1/1-2
+  switchport
+  switchport mode fex-fabric
+  fex associate 101
+  channel-group 101
+  no shutdown
+interface port-channel101
+  switchport mode fex-fabric
+  fex associate 101
+interface Ethernet101/1/1
+  switchport access vlan 10
+  no shutdown
+end
+copy running-config startup-config
+? show fex :: FEX State 가 Online
+? show interface fex-fabric :: 위로 가는 선이 Active
+? show interface ethernet101/1/1 status :: FEX 의 포트
+~ interface port-channel101
+~   no fex associate 101
+~ no fex 101
+* 처음 붙이면 OS 를 받느라 10분 넘게 걸립니다. 그동안 Image Download 로 보입니다.
+* FEX 포트에 스위치를 꽂으면 BPDU Guard 로 닫힙니다. 서버만 연결하세요.
+
+= vrfleak | VRF 끼리 일부만 통하게(라우트 리킹) | vrf 리킹, 라우트 리킹, route leaking, vrf leaking, vrf 간 통신, vrf 사이 통신, vrf route leak | 나눈 망끼리 필요한 대역만 서로 알려 줌 | vrf, bgp | s-vrf
+@ iosxe
+configure terminal
+! SHARED 의 서버 대역을 GUEST 에, GUEST 를 SHARED 에 알려 줌
+vrf definition SHARED
+ rd 65001:10
+ address-family ipv4
+  route-target export 65001:10
+  route-target import 65001:20
+vrf definition GUEST
+ rd 65001:20
+ address-family ipv4
+  route-target export 65001:20
+  route-target import 65001:10
+router bgp 65001
+ address-family ipv4 vrf SHARED
+  redistribute connected
+ address-family ipv4 vrf GUEST
+  redistribute connected
+ end
+write memory
+? show ip route vrf GUEST bgp :: SHARED 의 대역이 B 로 보임
+? ping vrf GUEST 10.1.100.10 :: 공용 서버까지
+~ vrf definition GUEST
+~  address-family ipv4
+~   no route-target import 65001:10
+* 대역 하나만 넘기려면 import map 과 prefix-list 로 거릅니다.
+* 이웃이 없어도 BGP 프로세스가 있어야 동작합니다.
+@ nxos
+configure terminal
+feature bgp
+vrf context SHARED
+  rd 65001:10
+  address-family ipv4 unicast
+    route-target export 65001:10
+    route-target import 65001:20
+vrf context GUEST
+  rd 65001:20
+  address-family ipv4 unicast
+    route-target export 65001:20
+    route-target import 65001:10
+route-map ALL permit 10
+router bgp 65001
+  vrf SHARED
+    address-family ipv4 unicast
+      redistribute direct route-map ALL
+  vrf GUEST
+    address-family ipv4 unicast
+      redistribute direct route-map ALL
+end
+? show ip route vrf GUEST :: 상대 대역이 bgp 로 보이고 next-hop 에 %SHARED
+~ vrf context GUEST
+~   address-family ipv4 unicast
+~     no route-target import 65001:10
+@ junos
+configure
+set routing-instances SHARED instance-type virtual-router
+set routing-instances GUEST instance-type virtual-router
+set policy-options policy-statement FROM-SHARED term 1 from instance SHARED
+set policy-options policy-statement FROM-SHARED term 1 from route-filter 10.1.100.0/24 exact
+set policy-options policy-statement FROM-SHARED term 1 then accept
+set policy-options policy-statement FROM-SHARED term 9 then reject
+set routing-instances GUEST routing-options instance-import FROM-SHARED
+set policy-options policy-statement FROM-GUEST term 1 from instance GUEST
+set policy-options policy-statement FROM-GUEST term 1 then accept
+set policy-options policy-statement FROM-GUEST term 9 then reject
+set routing-instances SHARED routing-options instance-import FROM-GUEST
+commit
+? show route table GUEST.inet.0 10.1.100.0/24 :: 상대 대역이 보임
+~ delete routing-instances GUEST routing-options instance-import
+~ commit
+@ eos
+configure
+router general
+   vrf GUEST
+      leak routes source-vrf SHARED subscribe-policy RM-SHARED
+   vrf SHARED
+      leak routes source-vrf GUEST subscribe-policy RM-GUEST
+route-map RM-SHARED permit 10
+route-map RM-GUEST permit 10
+end
+? show ip route vrf GUEST :: 상대 대역이 L 로 보임
+~ router general
+~    vrf GUEST
+~       no leak routes source-vrf SHARED subscribe-policy RM-SHARED
+
+= msdp | RP 이중화(Anycast RP, MSDP) | msdp, anycast rp, anycast-rp, 애니캐스트 rp, rp 이중화, auto-rp, bsr | 멀티캐스트 모이는 곳(RP)을 두 대로 | mcast | s-mcast
+@ iosxe
+configure terminal
+! RP 두 대에 같은 주소를 하나 더. 2번은 originator-id 와 peer 를 바꿈
+interface Loopback0
+ ip address 10.255.0.1 255.255.255.255
+interface Loopback1
+ description ANYCAST-RP
+ ip address 10.255.0.9 255.255.255.255
+ ip pim sparse-mode
+ip pim rp-address 10.255.0.9
+ip msdp peer 10.255.0.2 connect-source Loopback0
+ip msdp originator-id Loopback0
+ end
+write memory
+? show ip msdp summary :: 상대가 Up
+? show ip msdp sa-cache :: 상대가 알려 준 보내는 곳
+~ no ip msdp peer 10.255.0.2
+* Loopback1 도 OSPF 로 알려야 합니다. router-id 로는 쓰이지 않게 Loopback0 을 고정하세요.
+@ nxos
+configure terminal
+feature pim
+interface loopback0
+  ip address 10.255.0.1/32
+  ip pim sparse-mode
+interface loopback1
+  ip address 10.255.0.9/32
+  ip pim sparse-mode
+ip pim rp-address 10.255.0.9 group-list 224.0.0.0/4
+ip pim anycast-rp 10.255.0.9 10.255.0.1
+ip pim anycast-rp 10.255.0.9 10.255.0.2
+end
+? show ip pim rp :: RP 와 anycast-RP members
+~ no ip pim anycast-rp 10.255.0.9 10.255.0.2
+* Nexus 는 MSDP 없이 PIM 만으로 됩니다. 두 줄(자기와 상대)을 모두 두 대에 넣으세요.
+@ junos
+configure
+set interfaces lo0 unit 0 family inet address 10.255.0.1/32 primary
+set interfaces lo0 unit 0 family inet address 10.255.0.9/32
+set protocols pim rp local address 10.255.0.9
+set protocols pim rp local family inet anycast-pim rp-set address 10.255.0.2
+set protocols pim rp local family inet anycast-pim local-address 10.255.0.1
+commit
+? show pim rps extensive :: anycast-pim rpset
+~ delete protocols pim rp local family inet anycast-pim
+~ commit
+
+= bgpcomm | BGP 커뮤니티 | bgp community, bgp 커뮤니티, blackhole community, rtbh, 블랙홀 라우팅, no-export | 경로에 꼬리표를 달아 다음 라우터나 통신사가 정해진 처리를 하게 함 | bgp |
+@ iosxe
+configure terminal
+ip bgp-community new-format
+ip community-list standard CUST permit 65001:100
+! 보낼 때 꼬리표 달기
+route-map TO-ISP permit 10
+ match ip address prefix-list OUR-NET
+ set community 65010:80 additive
+! 받을 때 꼬리표로 고르기
+route-map FROM-ISP permit 10
+ match community CUST
+ set local-preference 150
+route-map FROM-ISP permit 20
+router bgp 65001
+ address-family ipv4 unicast
+  neighbor 198.51.100.1 send-community both
+  neighbor 198.51.100.1 route-map TO-ISP out
+  neighbor 198.51.100.1 route-map FROM-ISP in
+ end
+clear ip bgp 198.51.100.1 soft
+? show ip bgp 203.0.113.0/24 :: Community 줄
+? show ip bgp community 65001:100 :: 그 꼬리표가 붙은 경로
+~ router bgp 65001
+~  address-family ipv4 unicast
+~   no neighbor 198.51.100.1 route-map TO-ISP out
+* send-community 를 빼면 꼬리표가 전달되지 않습니다.
+* 공격받는 주소를 통신사에서 버리게 하려면 통신사가 정한 블랙홀 커뮤니티(표준은 65535:666)를 단 /32 를 보냅니다. 통신사에 먼저 확인하세요.
+@ nxos
+configure terminal
+ip community-list standard CUST permit 65001:100
+route-map TO-ISP permit 10
+  match ip address prefix-list OUR-NET
+  set community 65010:80 additive
+router bgp 65001
+  neighbor 198.51.100.1
+    address-family ipv4 unicast
+      send-community both
+      route-map TO-ISP out
+end
+? show ip bgp 203.0.113.0/24 :: Community
+~ router bgp 65001
+~   neighbor 198.51.100.1
+~     address-family ipv4 unicast
+~       no route-map TO-ISP out
+@ junos
+configure
+set policy-options community ISP-80 members 65010:80
+set policy-options community CUST members 65001:100
+set policy-options policy-statement ISP-OUT term 1 from prefix-list OUR-NET
+set policy-options policy-statement ISP-OUT term 1 then community add ISP-80
+set policy-options policy-statement ISP-OUT term 1 then accept
+set policy-options policy-statement ISP-IN term 1 from community CUST
+set policy-options policy-statement ISP-IN term 1 then local-preference 150
+set policy-options policy-statement ISP-IN term 1 then accept
+set protocols bgp group ISP export ISP-OUT
+set protocols bgp group ISP import ISP-IN
+commit
+? show route 203.0.113.0/24 detail | match Communities :: 꼬리표
+~ rollback 1
+~ commit
+@ iosxr
+configure
+community-set CUST
+  65001:100
+end-set
+route-policy TO-ISP
+  if destination in OUR-NET then
+    set community (65010:80) additive
+    pass
+  endif
+end-policy
+router bgp 65001
+ neighbor 198.51.100.1
+  address-family ipv4 unicast
+   send-community-ebgp
+   route-policy TO-ISP out
+commit
+? show bgp 203.0.113.0/24 :: Community
+~ rollback configuration last 1
+* OUR-NET 은 prefix-set 으로 먼저 만들어 둡니다. eBGP 이웃에는 send-community-ebgp 를 따로 넣어야 합니다.
+@ eos
+configure
+ip community-list CUST permit 65001:100
+route-map TO-ISP permit 10
+   match ip address prefix-list OUR-NET
+   set community 65010:80 additive
+router bgp 65001
+   neighbor 198.51.100.1 send-community
+   neighbor 198.51.100.1 route-map TO-ISP out
+end
+? show ip bgp 203.0.113.0/24 :: Community
+~ router bgp 65001
+~    no neighbor 198.51.100.1 route-map TO-ISP out
+
+= bgpv6 | IPv6 BGP | bgp ipv6, ipv6 bgp, mp-bgp ipv6, bgp v6 | IPv6 대역을 BGP 로 주고받음 | ipv6, bgp | s-bgpdown
+@ iosxe
+configure terminal
+ipv6 unicast-routing
+ipv6 prefix-list V6-OUT seq 5 permit 2001:DB8::/32
+ipv6 route 2001:DB8::/32 Null0
+router bgp 65001
+ neighbor 2001:DB8:FFFF::1 remote-as 65010
+ address-family ipv6 unicast
+  neighbor 2001:DB8:FFFF::1 activate
+  neighbor 2001:DB8:FFFF::1 prefix-list V6-OUT out
+  network 2001:DB8::/32
+ end
+? show bgp ipv6 unicast summary :: 숫자면 맺어짐
+? show bgp ipv6 unicast neighbors 2001:DB8:FFFF::1 advertised-routes :: 보내는 대역
+~ router bgp 65001
+~  no neighbor 2001:DB8:FFFF::1
+@ nxos
+configure terminal
+feature bgp
+router bgp 65001
+  address-family ipv6 unicast
+    network 2001:db8::/32
+  neighbor 2001:db8:ffff::1
+    remote-as 65010
+    address-family ipv6 unicast
+end
+? show bgp ipv6 unicast summary :: 숫자면 맺어짐
+~ router bgp 65001
+~   no neighbor 2001:db8:ffff::1
+@ junos
+configure
+set protocols bgp group ISP6 type external
+set protocols bgp group ISP6 peer-as 65010
+set protocols bgp group ISP6 neighbor 2001:db8:ffff::1
+set protocols bgp group ISP6 family inet6 unicast
+set routing-options rib inet6.0 static route 2001:db8::/32 discard
+set policy-options policy-statement V6-OUT term 1 from route-filter 2001:db8::/32 exact
+set policy-options policy-statement V6-OUT term 1 then accept
+set policy-options policy-statement V6-OUT term 9 then reject
+set protocols bgp group ISP6 export V6-OUT
+commit
+? show bgp summary :: inet6.0 이 보임
+~ delete protocols bgp group ISP6
+~ commit
+@ eos
+configure
+router bgp 65001
+   neighbor 2001:db8:ffff::1 remote-as 65010
+   address-family ipv6
+      neighbor 2001:db8:ffff::1 activate
+      network 2001:db8::/32
+end
+? show bgp ipv6 unicast summary :: Estab
+~ router bgp 65001
+~    no neighbor 2001:db8:ffff::1
+
+= v6acl | IPv6 ACL | ipv6 acl, ipv6 access-list, ipv6 필터, ipv6 traffic-filter, ipv6 차단 | IPv6 통신을 고르고 막음 | ipv6, acl | s-ipv6
+@ iosxe
+configure terminal
+ipv6 access-list V6-GUEST
+ permit icmp any any nd-ns
+ permit icmp any any nd-na
+ permit icmp any any router-solicitation
+ permit udp any any eq 547
+ deny ipv6 any 2001:DB8::/32
+ permit ipv6 any any
+interface Vlan20
+ ipv6 traffic-filter V6-GUEST in
+ end
+? show ipv6 access-list V6-GUEST :: matches
+~ interface Vlan20
+~  no ipv6 traffic-filter V6-GUEST in
+* 이웃 찾기(nd-ns, nd-na)를 막으면 IPv6 가 통째로 안 됩니다. 와일드카드 대신 /길이 로 적습니다.
+@ nxos
+configure terminal
+ipv6 access-list V6-GUEST
+  10 permit icmp any any
+  20 deny ipv6 any 2001:db8::/32
+  30 permit ipv6 any any
+interface Vlan20
+  ipv6 traffic-filter V6-GUEST in
+end
+? show ipv6 access-lists V6-GUEST :: 내용
+~ interface Vlan20
+~   no ipv6 traffic-filter V6-GUEST in
+@ junos
+configure
+set firewall family inet6 filter V6-GUEST term ICMP from next-header icmp6
+set firewall family inet6 filter V6-GUEST term ICMP then accept
+set firewall family inet6 filter V6-GUEST term LOCAL from destination-address 2001:db8::/32
+set firewall family inet6 filter V6-GUEST term LOCAL then discard
+set firewall family inet6 filter V6-GUEST term REST then accept
+set interfaces irb unit 20 family inet6 filter input V6-GUEST
+commit confirmed 5
+commit
+? show configuration interfaces irb unit 20 :: 걸린 필터
+~ delete interfaces irb unit 20 family inet6 filter
+~ commit
+
+= dhcpv6srv | DHCPv6 서버 | dhcpv6 서버, dhcpv6 pool, dhcpv6 server, ipv6 dhcp 서버, stateful dhcpv6 | IPv6 주소와 DNS 를 나눠 줌 | ipv6 | s-ipv6
+@ iosxe
+configure terminal
+ipv6 dhcp pool V6-SALES
+ address prefix 2001:DB8:10::/64 lifetime 86400 43200
+ dns-server 2001:DB8:100::10
+ domain-name corp.local
+interface Vlan10
+ ipv6 address 2001:DB8:10::1/64
+ ipv6 dhcp server V6-SALES
+ ipv6 nd managed-config-flag
+ ipv6 nd prefix default no-autoconfig
+ end
+? show ipv6 dhcp binding :: 나눠 준 주소
+~ interface Vlan10
+~  no ipv6 dhcp server V6-SALES
+* 안드로이드는 DHCPv6 로 주소를 받지 않습니다. 휴대폰이 있는 망은 스스로 만드는 방식(SLAAC)을 쓰고 DNS 만 알려 주세요.
+@ junos
+configure
+set access address-assignment pool V6 family inet6 prefix 2001:db8:10::/64
+set access address-assignment pool V6 family inet6 range R1 low 2001:db8:10::100/128
+set access address-assignment pool V6 family inet6 range R1 high 2001:db8:10::1ff/128
+set access address-assignment pool V6 family inet6 dhcp-attributes dns-server 2001:db8:100::10
+set system services dhcp-local-server dhcpv6 group SALES interface irb.10
+set protocols router-advertisement interface irb.10 managed-configuration
+commit
+? show dhcpv6 server binding :: 나눠 준 주소
+~ delete system services dhcp-local-server dhcpv6
+~ commit
+
+= vacl | 같은 VLAN 안에서 막기(VACL, MAC ACL) | vacl, vlan acl, vlan access-map, vlan filter, mac acl, mac access-list, pacl, 포트 acl | 게이트웨이를 안 지나는 같은 VLAN 안의 통신도 거름 | vlan, acl | s-acl
+@ iosxe
+configure terminal
+ip access-list extended SMB
+ permit tcp any any eq 445
+vlan access-map BLOCK-SMB 10
+ match ip address SMB
+ action drop
+vlan access-map BLOCK-SMB 20
+ action forward
+vlan filter BLOCK-SMB vlan-list 10
+ end
+? show vlan access-map BLOCK-SMB :: 내용
+? show vlan filter :: 걸린 VLAN
+~ no vlan filter BLOCK-SMB vlan-list 10
+* 마지막에 action forward 줄이 없으면 나머지가 모두 막힙니다.
+* 포트 하나에만 걸려면 인터페이스에 ip access-group 이름 in 을 넣습니다(PACL).
+* MAC 으로 막기: mac access-list extended BAD-MAC, deny host 0011.2233.4455 any, permit any any 를 만들고 포트에 mac access-group BAD-MAC in
+@ nxos
+configure terminal
+ip access-list SMB
+  10 permit tcp any any eq 445
+vlan access-map BLOCK-SMB 10
+  match ip address SMB
+  action drop
+  statistics per-entry
+vlan access-map BLOCK-SMB 20
+  match ip address ALL-IP
+  action forward
+ip access-list ALL-IP
+  10 permit ip any any
+vlan filter BLOCK-SMB vlan-list 10
+end
+? show vlan access-map BLOCK-SMB :: 내용과 수
+~ no vlan filter BLOCK-SMB vlan-list 10
+@ eos
+configure
+mac access-list BAD-MAC
+   10 deny 00:11:22:33:44:55 00:00:00:00:00:00 any
+   20 permit any any
+interface Ethernet1
+   mac access-group BAD-MAC in
+end
+? show mac access-lists BAD-MAC :: 내용
+~ interface Ethernet1
+~    no mac access-group BAD-MAC in
+
+= lagtune | 포트채널 조절(나누는 방식, 최소 개수) | 포트채널 부하분산, etherchannel load-balance, port-channel load-balance, lacp fast, min-links, lacp min-links, 최소 링크, 로드밸런스 방식, l3 포트채널, l3 etherchannel | 어느 값으로 선을 나눌지, 몇 개 이상 살아 있어야 쓸지 정함 | lag | s-lacp
+@ iosxe
+configure terminal
+port-channel load-balance src-dst-mixed-ip-port
+interface Port-channel10
+ port-channel min-links 2
+interface range TenGigabitEthernet1/1/1 - 2
+ lacp rate fast
+! L3 묶음으로 쓸 때
+interface Port-channel20
+ no switchport
+ ip address 10.0.0.1 255.255.255.252
+interface range TenGigabitEthernet1/1/3 - 4
+ no switchport
+ channel-group 20 mode active
+ end
+write memory
+? show etherchannel load-balance :: 지금 방식
+? show interfaces port-channel 10 etherchannel :: 선마다 나뉜 정도
+~ no port-channel load-balance
+* 한 통신은 늘 한 선으로만 갑니다. 선마다 양이 크게 다르면 포트까지 보는 방식으로 바꾸세요.
+@ nxos
+configure terminal
+port-channel load-balance src-dst ip-l4port-vlan
+interface port-channel10
+  lacp min-links 2
+interface Ethernet1/1-2
+  lacp rate fast
+end
+* lacp rate fast 는 포트를 끈 상태(shutdown)에서만 들어가는 버전이 있습니다. 한 선씩 하세요.
+? show port-channel load-balance :: 방식
+? show port-channel traffic interface port-channel 10 :: 선마다 비율
+~ no port-channel load-balance
+@ junos
+configure
+set interfaces ae0 aggregated-ether-options minimum-links 2
+set interfaces ae0 aggregated-ether-options lacp periodic fast
+set forwarding-options enhanced-hash-key hash-mode layer2-payload
+commit
+? show interfaces ae0 extensive | match Minimum :: 최소 개수
+~ delete interfaces ae0 aggregated-ether-options minimum-links
+~ commit
+@ eos
+configure
+port-channel load-balance trident fields ip source-ip destination-ip source-port destination-port
+interface Port-Channel10
+   port-channel min-links 2
+interface Ethernet1-2
+   lacp timer fast
+end
+? show port-channel load-balance trident fields :: 방식
+~ interface Port-Channel10
+~    no port-channel min-links
+* 나누는 방식 명령은 칩 종류(trident, jericho, tomahawk)마다 다릅니다.
+@ huawei
+system-view
+interface Eth-Trunk10
+ load-balance src-dst-ip
+ least active-linknumber 2
+ lacp timeout fast
+ quit
+? display eth-trunk 10 :: 방식과 살아 있는 수
+~ interface Eth-Trunk10
+~  undo least active-linknumber
+
+= flexlink | 업링크 두 줄 예비(Flex Link, Smart Link) | flex link, flexlink, 플렉스 링크, smart link, 스마트 링크, switchport backup interface, 업링크 이중화 | STP 없이 한 줄은 쓰고 한 줄은 대기 | trunk | s-loop
+@ iosxe
+configure terminal
+interface TenGigabitEthernet1/1/1
+ switchport mode trunk
+ switchport backup interface TenGigabitEthernet1/1/2
+ switchport backup interface TenGigabitEthernet1/1/2 preemption mode forced
+ switchport backup interface TenGigabitEthernet1/1/2 preemption delay 60
+ end
+? show interfaces switchport backup detail :: Active Up/Backup Standby
+~ interface TenGigabitEthernet1/1/1
+~  no switchport backup interface TenGigabitEthernet1/1/2
+* 두 포트에서는 STP 가 꺼집니다. 위 스위치 두 대는 STP 로 따로 보호하세요. 모델에 따라 없을 수 있습니다.
+@ huawei
+system-view
+smart-link group 1
+ smart-link enable
+ port XGigabitEthernet0/0/1 master
+ port XGigabitEthernet0/0/2 slave
+ restore enable
+ quit
+? display smart-link group 1 :: Master ACTIVE, Slave INACTIVE
+~ undo smart-link group 1
+* 두 포트에서 stp disable 을 먼저 해야 합니다.
+@ h3c
+system-view
+smart-link group 1
+ protected-vlan reference-instance 0 to 2
+ preemption mode role
+ port Ten-GigabitEthernet1/0/49 primary
+ port Ten-GigabitEthernet1/0/50 secondary
+ flush enable
+ quit
+? display smart-link group 1 :: ACTIVE, STANDBY
+~ undo smart-link group 1
+
+= erps | 링 이중화(ERPS) | erps, g.8032, 링 이중화, 이더넷 링, rrpp, 링 네트워크, eaps | 스위치를 고리로 이어 한 곳이 끊겨도 50ms 안에 돌아감 | trunk |
+@ huawei
+system-view
+erps ring 1
+ control-vlan 4000
+ protected-instance 0 to 48
+ version v2
+ quit
+interface XGigabitEthernet0/0/1
+ stp disable
+ port link-type trunk
+ port trunk allow-pass vlan 10 20 4000
+ erps ring 1 rpl owner
+ quit
+interface XGigabitEthernet0/0/2
+ stp disable
+ port link-type trunk
+ port trunk allow-pass vlan 10 20 4000
+ erps ring 1
+ quit
+? display erps ring 1 verbose :: State Idle 이고 한 포트가 Discarding
+~ interface XGigabitEthernet0/0/1
+~  undo erps ring 1
+* 고리에서 rpl owner 는 딱 한 포트만 정합니다. 그 포트가 평소에 막혀 있습니다.
+@ exos
+create eaps RING1
+configure eaps RING1 mode master
+configure eaps RING1 primary port 49
+configure eaps RING1 secondary port 50
+create vlan CTRL tag 4000
+configure vlan CTRL add ports 49,50 tagged
+configure eaps RING1 add control vlan CTRL
+configure eaps RING1 add protected vlan SALES
+enable eaps
+enable eaps RING1
+? show eaps RING1 :: State: Complete
+~ disable eaps RING1
+* EXOS 는 EAPS 라고 부릅니다. 나머지 스위치는 mode transit 입니다.
+@ junos
+configure
+set vlans CTRL vlan-id 4000
+delete protocols rstp interface xe-0/1/0
+delete protocols rstp interface xe-0/1/1
+set protocols protection-group ethernet-ring RING1 ring-protection-link-owner
+set protocols protection-group ethernet-ring RING1 control-vlan 4000
+set protocols protection-group ethernet-ring RING1 data-channel vlan 10
+set protocols protection-group ethernet-ring RING1 east-interface control-channel xe-0/1/0.0
+set protocols protection-group ethernet-ring RING1 east-interface control-channel vlan 4000
+set protocols protection-group ethernet-ring RING1 east-interface ring-protection-link-end
+set protocols protection-group ethernet-ring RING1 west-interface control-channel xe-0/1/1.0
+set protocols protection-group ethernet-ring RING1 west-interface control-channel vlan 4000
+commit
+? show protection-group ethernet-ring aps :: State idle
+~ delete protocols protection-group ethernet-ring RING1
+~ commit
+* ring-protection-link-owner 와 ring-protection-link-end 는 고리에서 한 대에만 넣습니다. 고리 포트에는 RSTP 를 쓰지 않습니다.
+
+= ptp | PTP 정밀 시각 | ptp, 1588, ieee 1588, 정밀 시간, 정밀 시각, boundary clock, 그랜드마스터 | 마이크로초 단위로 시각을 맞춤. 방송, 증권, 공장에서 씀 | |
+@ nxos
+configure terminal
+feature ptp
+ptp source 10.255.0.11
+ptp domain 0
+interface Ethernet1/1
+  ptp
+  no shutdown
+end
+? show ptp clock :: Clock identity 와 offset
+? show ptp brief :: 포트마다 Master, Slave
+~ no feature ptp
+@ eos
+configure
+ptp mode boundary
+ptp source ip 10.255.0.11
+ptp domain 0
+interface Ethernet1
+   ptp enable
+end
+? show ptp :: PTP Mode: Boundary Clock, 포트 상태
+~ no ptp mode
+@ iosxe
+configure terminal
+ptp mode boundary delay-req
+interface TenGigabitEthernet1/0/1
+ ptp enable
+ end
+? show ptp clock :: 상태
+? show ptp port te1/0/1 :: Port state
+~ no ptp mode boundary delay-req
+* 모델(9300, 9400, IE 계열)과 라이선스에 따라 명령이 다릅니다.
+
+= sgt | TrustSec(SGT) | trustsec, sgt, 트러스트섹, cts, 보안 그룹 태그, sgacl, micro segmentation, 마이크로 세그멘테이션 | IP 대신 신분(꼬리표)으로 막음 | dot1x, radius |
+@ iosxe
+configure terminal
+aaa new-model
+aaa authorization network CTS-LIST group RAD-GRP
+cts authorization list CTS-LIST
+radius server ISE1
+ address ipv4 10.1.100.20 auth-port 1812 acct-port 1813
+ pac key <비밀번호>
+! 장비 안에서 직접 짝을 정할 때
+cts role-based sgt-map 10.1.30.0/24 sgt 30
+ip access-list role-based NO-SMB
+ deny tcp dst eq 445
+ permit ip
+cts role-based permissions from 30 to 100 ipv4 NO-SMB
+cts role-based enforcement
+cts role-based enforcement vlan-list 10,20,30
+ end
+cts credentials id SW1 password <비밀번호>
+? show cts role-based sgt-map all :: IP 와 꼬리표
+? show cts role-based counters :: 막은 수
+~ configure terminal
+~ no cts role-based enforcement
+* 보통은 ISE 에서 꼬리표와 규칙을 내려 줍니다. 처음에는 감시만 하도록 두고 결과를 보세요.
+
+= bannerdns | DNS, 배너, 로그인 안내 | 배너, banner, banner motd, 로그인 문구, dns 서버 설정, 장비 dns, name-server, ip name-server, 도메인 이름 | 장비가 쓸 DNS 와 접속할 때 보일 글 | |
+@ iosxe
+configure terminal
+ip name-server 10.1.100.10 10.1.100.11
+ip domain name corp.local
+ip domain lookup source-interface Vlan99
+banner login ^
+허가받은 사람만 접속할 수 있습니다. 모든 접속은 기록됩니다.
+^
+ end
+? ping www.google.com :: 이름이 풀리는지
+~ no banner login
+~ no ip name-server 10.1.100.10
+* ip domain lookup 을 켜 두면 명령을 잘못 쳤을 때 이름을 찾느라 멈춥니다. 콘솔에서는 Ctrl+Shift+6 으로 끊으세요.
+@ nxos
+configure terminal
+ip name-server 10.1.100.10 use-vrf management
+ip domain-name corp.local
+banner motd ^
+Authorized access only
+^
+end
+? ping www.google.com vrf management :: 이름이 풀리는지
+~ no banner motd
+@ junos
+configure
+set system name-server 10.1.100.10
+set system domain-name corp.local
+set system login message "Authorized access only\n"
+commit
+? ping www.google.com count 3 :: 이름이 풀리는지
+~ delete system login message
+~ commit
+@ eos
+configure
+ip name-server vrf MGMT 10.1.100.10
+dns domain corp.local
+banner login
+Authorized access only
+EOF
+end
+? show ip name-server :: DNS 목록
+~ no banner login
+@ aoscx
+configure terminal
+ip dns server-address 10.1.100.10 vrf mgmt
+ip dns domain-name corp.local vrf mgmt
+banner motd ^
+Authorized access only
+^
+end
+? show ip dns vrf mgmt :: DNS 목록
+~ no banner motd
+@ huawei
+system-view
+dns resolve
+dns server 10.1.100.10
+dns domain corp.local
+header login information "Authorized access only"
+quit
+? display dns server :: DNS 목록
+~ undo header login
+@ fortios
+config system dns
+    set primary 10.1.100.10
+    set secondary 10.1.100.11
+    set domain "corp.local"
+end
+config system global
+    set pre-login-banner enable
+end
+? execute ping www.google.com :: 이름이 풀리는지
+~ config system global
+~     set pre-login-banner disable
+~ end
+@ panos
+configure
+set deviceconfig system dns-setting servers primary 10.1.100.10 secondary 10.1.100.11
+set deviceconfig system login-banner "Authorized access only"
+commit
+? ping host www.google.com :: 이름이 풀리는지
+~ delete deviceconfig system login-banner
+~ commit
+
+= license | 라이선스 등록 | 라이선스, 라이센스, license, 스마트 라이선스, smart license, smart licensing, 라이선스 등록 | 산 기능을 쓸 수 있게 등록 | | s-license
+@ iosxe
+configure terminal
+license smart transport smart
+license smart url default
+ip http client source-interface Vlan99
+ end
+license smart trust idtoken <토큰> all force
+write memory
+? show license summary :: Status IN USE
+? show license status :: Trust Code Installed, 마지막 보고 시각
+~ license smart factory reset
+* 17.3.2 부터 쓰는 방식(SLP)입니다. 인터넷이 안 되면 사용 보고서를 파일로 뽑아(license smart save usage all file flash:usage.txt) 포털에 올리고, 받은 파일을 다시 넣습니다.
+* 기능 단계 바꾸기: license boot level network-advantage addon dna-advantage 를 넣고 저장, 재부팅
+@ nxos
+configure terminal
+license smart transport smart
+license smart url default
+end
+license smart trust idtoken <토큰> all force
+? show license status :: Smart Licensing using Policy: ENABLED, Trust Code 가 들어감
+? show license summary :: 쓰는 기능
+~ license smart factory reset
+* 10.2(1) 부터의 방식입니다. 9.3(3)~10.1 은 feature license smart 를 켜고 license smart register idtoken <토큰> 을 씁니다. 그 전은 install license bootflash:파일.lic, show license host-id
+@ junos
+request system license add terminal
+? show system license :: 이름과 만료일
+~ request system license delete <이름>
+* terminal 을 치고 받은 글을 붙인 뒤 Ctrl+D 를 누릅니다.
+@ fortios
+execute update-now
+? diagnose autoupdate versions :: 서명 버전과 계약 만료일
+? get system fortiguard-service status :: 서비스 상태
+* 등록은 support.fortinet.com 에서 시리얼로 합니다. VM 은 execute restore vmlicense tftp 파일 서버IP
+@ panos
+request license fetch
+? request license info :: 기능마다 만료일
+* 인증 코드로 넣기: request license fetch auth-code <코드>
+
+= ztp | 자동 설치(ZTP, PnP) | ztp, zero touch, 제로터치, 제로 터치, pnp, plug and play, 자동 설치, 자동 프로비저닝, poap | 새 장비가 켜지면 스스로 OS 와 설정을 받아 감 | dhcp |
+@ iosxe
+! DHCP 서버에 스크립트 주소를 넣어 둠. 새 장비는 켜면 저절로 받아 실행
+configure terminal
+ip dhcp pool ZTP
+ network 10.1.98.0 255.255.255.0
+ default-router 10.1.98.1
+ option 67 ascii http://10.1.100.9/ztp.py
+ end
+? show ip dhcp binding :: 새 장비가 주소를 받음
+? show logging | include PNP|ZTP :: 새 장비 쪽 진행
+~ no ip dhcp pool ZTP
+* 저장된 설정이 있으면 동작하지 않습니다. write erase 뒤 켜세요. Catalyst Center 를 쓰면 option 43 에 5A1D;B2;K4;I<IP>;J80 을 넣습니다.
+@ nxos
+! POAP. 저장된 설정이 없으면 켤 때 저절로 시작
+! DHCP 서버: next-server(옵션 66) 와 bootfile(옵션 67) 에 poap.py
+configure terminal
+boot poap enable
+end
+? show boot | include poap :: 다음에 켤 때 POAP
+~ configure terminal
+~ no boot poap enable
+@ junos
+! DHCP 서버: 옵션 43 의 하위 00 이미지, 01 설정 파일, 03 방식(http), 옵션 150 또는 66 서버
+configure
+set chassis auto-image-upgrade
+set interfaces me0 unit 0 family inet dhcp
+commit
+? show log image_load_log :: 진행
+~ delete chassis auto-image-upgrade
+~ commit
+@ eos
+! DHCP 옵션 67 에 설정이나 스크립트 주소. 저장된 설정이 없으면 저절로 시작
+? show zerotouch :: ZeroTouch Mode
+~ zerotouch cancel
+* 끄고 계속 쓰려면 zerotouch disable 입니다. 재부팅합니다.
+@ fortios
+! FortiManager 로 등록. DHCP 옵션 240(주소), 241(이름) 또는 FortiZTP
+config system central-management
+    set type fortimanager
+    set fmg "10.1.100.60"
+end
+? diagnose fdsm central-mgmt-status :: Connection status: Up
+~ config system central-management
+~     set type none
+~ end
+
+= ikev1 | 옛 방식 VPN(IKEv1, crypto map) | ikev1, isakmp, crypto isakmp, 정책 기반 vpn, policy-based vpn, 옛날 방식 vpn | 상대 장비가 오래돼 IKEv2 를 못 쓸 때 | static | s-vpn1
+@ iosxe
+configure terminal
+crypto isakmp policy 10
+ encryption aes 256
+ hash sha256
+ authentication pre-share
+ group 14
+ lifetime 28800
+crypto isakmp key <비밀번호> address 198.51.100.2
+crypto isakmp keepalive 10 3
+crypto ipsec transform-set TS esp-aes 256 esp-sha256-hmac
+ mode tunnel
+ip access-list extended VPN-BR
+ permit ip 10.1.0.0 0.0.255.255 10.2.0.0 0.0.255.255
+crypto map CMAP 10 ipsec-isakmp
+ set peer 198.51.100.2
+ set transform-set TS
+ set pfs group14
+ match address VPN-BR
+interface GigabitEthernet0/0/0
+ crypto map CMAP
+ end
+write memory
+? show crypto isakmp sa :: QM_IDLE 이면 1단계 정상
+? show crypto ipsec sa :: encaps, decaps
+~ interface GigabitEthernet0/0/0
+~  no crypto map CMAP
+* NAT 를 쓰면 이 통신을 NAT ACL 에서 먼저 deny 하세요.
+* 새로 만드는 곳은 IKEv2 를 쓰세요.
+@ asa
+configure terminal
+crypto ikev1 policy 10
+ authentication pre-share
+ encryption aes-256
+ hash sha
+ group 14
+ lifetime 28800
+crypto ikev1 enable outside
+crypto ipsec ikev1 transform-set TS esp-aes-256 esp-sha-hmac
+access-list VPN-BR extended permit ip 10.1.0.0 255.255.0.0 10.2.0.0 255.255.0.0
+tunnel-group 198.51.100.2 type ipsec-l2l
+tunnel-group 198.51.100.2 ipsec-attributes
+ ikev1 pre-shared-key <비밀번호>
+crypto map CMAP 10 match address VPN-BR
+crypto map CMAP 10 set peer 198.51.100.2
+crypto map CMAP 10 set ikev1 transform-set TS
+crypto map CMAP interface outside
+end
+write memory
+? show crypto ikev1 sa :: State MM_ACTIVE
+? show crypto ipsec sa peer 198.51.100.2 :: encaps, decaps
+~ no crypto map CMAP 10 match address VPN-BR
+* ASA 의 IKEv1 은 해시가 sha(SHA-1)까지입니다.
+@ fortios
+config vpn ipsec phase1-interface
+    edit "BRANCH-V1"
+        set interface "wan1"
+        set ike-version 1
+        set mode main
+        set peertype any
+        set proposal aes256-sha256
+        set dhgrp 14
+        set remote-gw 198.51.100.2
+        set psksecret <비밀번호>
+    next
+end
+config vpn ipsec phase2-interface
+    edit "BRANCH-V1"
+        set phase1name "BRANCH-V1"
+        set proposal aes256-sha256
+        set dhgrp 14
+        set src-subnet 10.1.0.0 255.255.0.0
+        set dst-subnet 10.2.0.0 255.255.0.0
+    next
+end
+? diagnose vpn ike gateway list name BRANCH-V1 :: established
+~ config vpn ipsec phase2-interface
+~     delete "BRANCH-V1"
+~ end
+* 상대 IP 가 바뀌는 곳이면 mode aggressive 와 localid, peerid 를 씁니다.
+
+= addrobj | 방화벽 객체(주소, 서비스, 그룹) | 주소 객체, 객체 추가, 서비스 객체, 주소 그룹, address group, address object, object-group, object network, fqdn 객체, 서비스 그룹 | 정책에 쓸 IP, 포트에 이름을 붙이고 묶음 | |
+@ fortios
+config firewall address
+    edit "SRV-WEB1"
+        set subnet 10.1.50.10 255.255.255.255
+    next
+    edit "FQDN-UPDATE"
+        set type fqdn
+        set fqdn "update.vendor.com"
+    next
+    edit "RANGE-CCTV"
+        set type iprange
+        set start-ip 10.1.60.10
+        set end-ip 10.1.60.50
+    next
+end
+config firewall addrgrp
+    edit "GRP-WEB"
+        set member "SRV-WEB1"
+    next
+end
+config firewall service custom
+    edit "TCP-8443"
+        set tcp-portrange 8443
+    next
+end
+? show firewall address SRV-WEB1 :: 내용
+? diagnose firewall fqdn list :: FQDN 이 풀린 IP
+~ config firewall address
+~     delete "SRV-WEB1"
+~ end
+* 그룹에 더할 때는 append member 를 쓰세요. set member 는 나머지를 지웁니다.
+* 어디서 쓰는지: diagnose sys cmdb refcnt show firewall.address:name SRV-WEB1
+@ panos
+configure
+set address SRV-WEB1 ip-netmask 10.1.50.10/32
+set address FQDN-UPDATE fqdn update.vendor.com
+set address RANGE-CCTV ip-range 10.1.60.10-10.1.60.50
+set address-group GRP-WEB static SRV-WEB1
+set service TCP-8443 protocol tcp port 8443
+commit
+? show running security-policy :: 정책에 들어간 값
+? request system fqdn show :: FQDN 이 풀린 IP
+~ delete address-group GRP-WEB
+~ commit
+@ asa
+configure terminal
+object network SRV-WEB1
+ host 10.1.50.10
+object network FQDN-UPDATE
+ fqdn v4 update.vendor.com
+object-group network GRP-WEB
+ network-object object SRV-WEB1
+object-group service SVC-WEB tcp
+ port-object eq https
+ port-object range 8443 8444
+end
+? show running-config object-group :: 내용
+~ no object-group network GRP-WEB
+@ srx
+configure
+set security address-book global address SRV-WEB1 10.1.50.10/32
+set security address-book global address FQDN-UPDATE dns-name update.vendor.com
+set security address-book global address-set GRP-WEB address SRV-WEB1
+set applications application TCP-8443 protocol tcp destination-port 8443
+commit
+? show configuration security address-book :: 내용
+~ delete security address-book global address-set GRP-WEB
+~ commit
+@ checkpoint
+mgmt_cli login user admin > id.txt
+mgmt_cli add host name SRV-WEB1 ip-address 10.1.50.10 -s id.txt
+mgmt_cli add group name GRP-WEB members SRV-WEB1 -s id.txt
+mgmt_cli add service-tcp name TCP-8443 port 8443 -s id.txt
+mgmt_cli publish -s id.txt
+mgmt_cli logout -s id.txt
+? mgmt_cli show host name SRV-WEB1 -r true :: 내용
+~ mgmt_cli delete host name SRV-WEB1 -r true
+
+= ssldecrypt | SSL 복호화 검사 | ssl 복호화, ssl decryption, ssl inspection, deep inspection, 딥 인스펙션, https 검사, ssl 검사, 암호화 트래픽 검사 | 암호화된 통신을 풀어 악성 코드를 찾음 | utm | s-cert
+@ fortios
+config firewall ssl-ssh-profile
+    edit "DEEP-OFFICE"
+        config https
+            set ports 443
+            set status deep-inspection
+        end
+        config ssl-exempt
+            edit 1
+                set fortiguard-category 31
+            next
+            edit 2
+                set fortiguard-category 33
+            next
+        end
+        set caname "Fortinet_CA_SSL"
+    next
+end
+config firewall policy
+    edit 1
+        set utm-status enable
+        set ssl-ssh-profile "DEEP-OFFICE"
+        set av-profile "default"
+    next
+end
+? diagnose test application wad 1000 :: 검사 프로세스
+~ config firewall policy
+~     edit 1
+~         set ssl-ssh-profile "certificate-inspection"
+~     next
+~ end
+* 31 은 금융, 33 은 건강 분류입니다. 은행, 병원, 개인정보는 풀지 않도록 예외로 두세요.
+* 방화벽 인증서(Fortinet_CA_SSL)를 모든 PC 의 신뢰 목록에 넣어야 경고가 안 뜹니다. 그룹 정책으로 배포하세요.
+* 직원에게 미리 알리고 동의와 법률 검토를 받으세요. 장비 성능도 크게 떨어집니다.
+@ panos
+configure
+set shared certificate FW-CA
+set rulebase decryption rules NO-FINANCE from TRUST to UNTRUST source any destination any category financial-services action no-decrypt
+set rulebase decryption rules DECRYPT-WEB from TRUST to UNTRUST source any destination any category any action decrypt type ssl-forward-proxy
+commit
+? show session all filter ssl-decrypt yes :: 풀고 있는 세션
+~ delete rulebase decryption rules DECRYPT-WEB
+~ commit
+* 인증서(Forward Trust)는 웹 화면 Device → Certificates 에서 만들고 표시를 켜는 것이 안전합니다.
+
+= dosprotect | 공격 막기(DoS, 존 보호) | dos 방어, dos policy, 존 보호, zone protection, syn flood 방어, ddos 방어 설정, 위협 탐지, geo ip 차단, 국가 차단, 해외 ip 차단, 지역 차단 | 한꺼번에 몰리는 접속과 특정 나라를 막음 | fwpolicy | s-ddos
+@ fortios
+config firewall DoS-policy
+    edit 1
+        set interface "wan1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set service "ALL"
+        config anomaly
+            edit "tcp_syn_flood"
+                set status enable
+                set log enable
+                set action block
+                set threshold 2000
+            next
+            edit "tcp_port_scan"
+                set status enable
+                set log enable
+                set action block
+                set threshold 1000
+            next
+        end
+    next
+end
+! 나라로 막기
+config firewall address
+    edit "GEO-BLOCK"
+        set type geography
+        set country "KP"
+    next
+end
+config firewall policy
+    edit 0
+        set name "DENY-GEO"
+        set srcintf "wan1"
+        set dstintf "any"
+        set srcaddr "GEO-BLOCK"
+        set dstaddr "all"
+        set action deny
+        set schedule "always"
+        set service "ALL"
+        set match-vip enable
+        set logtraffic all
+    next
+end
+? diagnose firewall ipgeo ip2country 8.8.8.8 :: 그 IP 의 나라
+? execute log filter category 7 :: 이어서 execute log display 로 막은 기록
+~ config firewall DoS-policy
+~     delete 1
+~ end
+* set match-vip enable 이 없으면 서버 공개(VIP)로 들어오는 접속은 안 막힙니다.
+* threshold 는 평소 값을 며칠 본 뒤 정하세요.
+@ panos
+configure
+set network profiles zone-protection-profile OUTSIDE flood tcp-syn enable yes syn-cookies alarm-rate 10000 activate-rate 10000 maximal-rate 40000
+set network profiles zone-protection-profile OUTSIDE scan 8001 action block-ip track-by source duration 300
+set network profiles zone-protection-profile OUTSIDE scan 8001 interval 2
+set network profiles zone-protection-profile OUTSIDE scan 8001 threshold 100
+set zone UNTRUST network zone-protection-profile OUTSIDE
+set rulebase security rules DENY-GEO from UNTRUST to any source KP destination any application any service any action deny
+move rulebase security rules DENY-GEO top
+commit
+? show zone-protection zone UNTRUST :: 막은 수
+~ delete zone UNTRUST network zone-protection-profile
+~ commit
+@ asa
+configure terminal
+threat-detection basic-threat
+threat-detection scanning-threat shun duration 3600
+threat-detection statistics access-list
+policy-map global_policy
+ class class-default
+  set connection embryonic-conn-max 1000 per-client-embryonic-max 50
+end
+? show threat-detection rate :: 종류별 양
+? show shun :: 막힌 IP
+~ no threat-detection scanning-threat
+* shun 은 정상 사용자도 막을 수 있으니 예외(threat-detection scanning-threat shun except)를 두세요.
+@ srx
+configure
+set security screen ids-option OUTSIDE tcp syn-flood attack-threshold 2000
+set security screen ids-option OUTSIDE tcp syn-flood timeout 20
+set security screen ids-option OUTSIDE tcp port-scan threshold 5000
+set security screen ids-option OUTSIDE icmp ping-death
+set security screen ids-option OUTSIDE ip source-route-option
+set security zones security-zone UNTRUST screen OUTSIDE
+commit
+? show security screen statistics zone UNTRUST :: 막은 수
+~ delete security zones security-zone UNTRUST screen
+~ commit
+
+= userauth | 사용자별 정책(AD 연동) | ad 연동, ldap, ldap 연동, 사용자별 정책, 사용자 기반 정책, user-id, 유저 아이디, fsso, 액티브 디렉터리 연동, ldap 서버 | IP 가 아니라 로그인한 사람으로 정책을 나눔 | fwpolicy |
+@ fortios
+config user ldap
+    edit "AD"
+        set server "10.1.100.10"
+        set cnid "sAMAccountName"
+        set dn "dc=corp,dc=local"
+        set type regular
+        set username "corp\\fw-reader"
+        set password <비밀번호>
+        set secure ldaps
+        set port 636
+    next
+end
+config user group
+    edit "GRP-SALES"
+        set member "AD"
+        config match
+            edit 1
+                set server-name "AD"
+                set group-name "CN=Sales,OU=Groups,DC=corp,DC=local"
+            next
+        end
+    next
+end
+config firewall policy
+    edit 1
+        set groups "GRP-SALES"
+    next
+end
+? diagnose test authserver ldap AD 사용자 비밀번호 :: succeeded 와 그룹 목록
+~ config firewall policy
+~     edit 1
+~         unset groups
+~     next
+~ end
+* 로그인 창 없이 하려면 FSSO(도메인 컨트롤러의 로그인 기록)를 씁니다. 상태: diagnose debug authd fsso list
+@ panos
+configure
+set shared server-profile ldap AD server DC1 address 10.1.100.10 port 636
+set shared server-profile ldap AD base "dc=corp,dc=local"
+set shared server-profile ldap AD bind-dn "fw-reader@corp.local"
+set shared server-profile ldap AD bind-password <비밀번호>
+set group-mapping AD-GRP server-profile AD
+set group-mapping AD-GRP group-include-list [ "cn=sales,ou=groups,dc=corp,dc=local" ]
+set zone TRUST enable-user-identification yes
+set rulebase security rules SALES-INTERNET source-user "cn=sales,ou=groups,dc=corp,dc=local"
+commit
+? show user ip-user-mapping all :: IP 와 사용자 짝
+? show user group list :: 읽어 온 그룹
+~ set rulebase security rules SALES-INTERNET source-user any
+~ commit
+@ asa
+configure terminal
+aaa-server AD protocol ldap
+aaa-server AD (inside) host 10.1.100.10
+ ldap-base-dn dc=corp,dc=local
+ ldap-scope subtree
+ ldap-naming-attribute sAMAccountName
+ ldap-login-dn cn=fw-reader,cn=users,dc=corp,dc=local
+ ldap-login-password <비밀번호>
+ ldap-over-ssl enable
+ server-port 636
+ server-type microsoft
+end
+? test aaa-server authentication AD host 10.1.100.10 username 사용자 password 비밀번호 :: Authentication Successful
+~ no aaa-server AD (inside) host 10.1.100.10
+
+= wifirf | 무선 채널과 출력 조절 | 무선 채널, 채널 변경, 채널 설정, 출력 조절, 송신 출력, tx power, 채널 폭, rrm, arm, 무선 튜닝, 무선 최적화 | AP 끼리 방해하지 않게 채널과 세기를 맞춤 | wlan | s-wifislow
+@ wlc
+configure terminal
+wireless rf-network HQ
+ap dot11 5ghz rrm channel dca chan-width 40
+ap dot11 5ghz rrm channel dca global auto
+ap dot11 5ghz rrm txpower auto
+ap dot11 24ghz rrm channel dca global auto
+ end
+! AP 하나만 손으로
+ap name AP01 dot11 5ghz channel 44
+ap name AP01 dot11 5ghz txpower 4
+write memory
+? show ap dot11 5ghz summary :: AP 마다 채널, 출력(1 이 가장 셈)
+? show ap dot11 5ghz load-info :: 채널 사용률과 단말 수
+~ ap name AP01 dot11 5ghz channel auto
+~ ap name AP01 dot11 5ghz txpower auto
+* 사무실은 5GHz 40MHz, 2.4GHz 는 1, 6, 11 만 씁니다. AP 가 많으면 2.4GHz 를 일부 끄세요.
+* 천장 높이나 자리 배치에 따라 다릅니다. 바꾼 뒤 실제로 재 보세요.
+@ arubaos
+configure terminal
+rf dot11a-radio-profile HQ-5G
+ max-channel-bandwidth 40MHz
+ eirp-min 12
+ eirp-max 18
+ap-group HQ
+ dot11a-radio-profile HQ-5G
+write memory
+? show ap active :: 채널과 출력
+~ ap-group HQ
+~  no dot11a-radio-profile
+* 새 버전은 AirMatch 가 저절로 정합니다. 범위만 정해 주세요.
+@ fortios
+config wireless-controller wtp-profile
+    edit "FAP231F-default"
+        config radio-2
+            set channel-bonding 40MHz
+            set darrp enable
+            set auto-power-level enable
+            set auto-power-low 10
+            set auto-power-high 17
+        end
+    next
+end
+? diagnose wireless-controller wlac -c wtp :: AP 마다 채널과 세기
+~ config wireless-controller wtp-profile
+~     edit "FAP231F-default"
+~         config radio-2
+~             set auto-power-level disable
+~         end
+~     next
+~ end
+
+= flexconnect | 지점 AP(FlexConnect) | flexconnect, 플렉스커넥트, flex connect, 지점 ap, 로컬 스위칭, local switching, 원격 ap, rap | 본사 컨트롤러로 관리하되 통신은 지점에서 바로 나감 | apjoin, wlan | s-apjoin
+@ wlc
+configure terminal
+wireless profile flex FLEX-BR
+ native-vlan-id 99
+ vlan-name USER
+  vlan-id 10
+wireless tag site SITE-BR
+ no local-site
+ flex-profile FLEX-BR
+wireless profile policy PP-BR
+ no central switching
+ no central dhcp
+ vlan USER
+ no shutdown
+wireless tag policy TAG-BR
+ wlan CORP policy PP-BR
+ap 0011.2233.4455
+ site-tag SITE-BR
+ policy-tag TAG-BR
+ end
+write memory
+? show ap tag summary :: 태그가 맞음
+? show ap name AP-BR01 config general | include Mode :: AP Mode: FlexConnect
+~ configure terminal
+~ ap 0011.2233.4455
+~  no site-tag SITE-BR
+* AP 가 꽂힌 지점 스위치 포트는 트렁크(네이티브 99, 허용 10)여야 합니다.
+* 본사와 끊겨도 이미 붙은 단말은 계속 쓸 수 있습니다. 새 로그인은 인증 방식에 따라 다릅니다.
+@ arubaos
+configure terminal
+wlan virtual-ap BR-CORP
+ ssid-profile CORP
+ aaa-profile CORP
+ vlan 10
+ forward-mode bridge
+ap-group BRANCH
+ virtual-ap BR-CORP
+write memory
+? show ap active :: 지점 AP
+~ ap-group BRANCH
+~  no virtual-ap BR-CORP
+
+= wlcha | 무선 컨트롤러 이중화 | wlc 이중화, wlc ha, 무선 컨트롤러 ha, 무선 컨트롤러 이중화, ha sso, 9800 이중화, n+1 | 컨트롤러 하나가 죽어도 무선이 이어짐 | wlan | s-wlcha
+@ wlc
+! 두 대 모두 같은 버전. 1번에서
+chassis redundancy ha-interface GigabitEthernet3 local-ip 169.254.99.1 /24 remote-ip 169.254.99.2
+chassis 1 priority 2
+write memory
+! 2번에서
+!  chassis redundancy ha-interface GigabitEthernet3 local-ip 169.254.99.2 /24 remote-ip 169.254.99.1
+!  chassis 1 renumber 2
+!  write memory
+!  reload
+reload
+? show chassis :: 1 Active, 2 Standby, Ready
+? show redundancy :: Operating Redundancy Mode = sso, STANDBY HOT
+~ clear chassis redundancy
+* 위는 가상 컨트롤러(9800-CL) 기준입니다. 9800-40, 80, L 은 전용 RP 포트로 잇고, 17.1 부터는 redun-management interface Vlan99 chassis 1 address 10.1.99.6 chassis 2 address 10.1.99.7 방식(RMI)을 권합니다.
+* 넘기기: redundancy force-switchover
+@ aireos
+config interface address redundancy-management 10.1.99.6 peer-redundancy-management 10.1.99.7
+config redundancy unit primary
+config redundancy mode sso
+? show redundancy summary :: Local ACTIVE, Peer STANDBY HOT
+~ config redundancy mode disable
+* sso 를 켜면 두 대 모두 재부팅합니다.
+
+= vswitch | ESXi 가상 스위치 | vswitch, 가상 스위치, 포트그룹, port group, 포트 그룹, esxi 네트워크, esxi vlan, vmkernel, esxi 네트워크 설정 | 가상머신이 쓰는 스위치와 VLAN | trunk |
+@ esxi
+esxcli network vswitch standard add -v vSwitch1
+esxcli network vswitch standard uplink add -u vmnic2 -v vSwitch1
+esxcli network vswitch standard uplink add -u vmnic3 -v vSwitch1
+esxcli network vswitch standard portgroup add -p SALES -v vSwitch1
+esxcli network vswitch standard portgroup set -p SALES --vlan-id 10
+esxcli network vswitch standard set -v vSwitch1 -m 9000
+esxcli network vswitch standard policy failover set -v vSwitch1 -a vmnic2,vmnic3 -l portid
+esxcli network ip interface add -i vmk1 -p VMOTION
+esxcli network ip interface ipv4 set -i vmk1 -t static -I 10.1.70.11 -N 255.255.255.0
+? esxcli network vswitch standard list :: 업링크와 포트그룹
+? esxcli network nic list :: vmnic 이 Up
+~ esxcli network vswitch standard portgroup remove -p SALES -v vSwitch1
+* VMOTION 포트그룹을 먼저 만들어야 vmk1 을 붙일 수 있습니다.
+* 물리 스위치 포트는 트렁크로 두고 포트채널로 묶지 않습니다(portid 방식일 때). 묶으려면 -l iphash 와 스위치 쪽 mode on 입니다.
+
+= linuxbr | 리눅스 VLAN, 브리지 | 리눅스 vlan, linux vlan, 리눅스 브리지, linux bridge, 리눅스 태그, nmcli vlan, 리눅스 ip 설정, 리눅스 고정 ip | 리눅스 서버에 VLAN 태그, 고정 IP, 브리지를 만듦 | |
+@ linux
+! 고정 IP
+nmcli con mod ens192 ipv4.method manual ipv4.addresses 10.1.30.25/24 ipv4.gateway 10.1.30.1 ipv4.dns 10.1.100.10
+nmcli con up ens192
+! VLAN 20 을 태그로
+nmcli con add type vlan con-name vlan20 ifname vlan20 dev ens224 id 20 ipv4.method manual ipv4.addresses 10.1.20.25/24
+nmcli con up vlan20
+! 가상머신용 브리지
+nmcli con add type bridge con-name br0 ifname br0 ipv4.method manual ipv4.addresses 10.1.40.25/24
+nmcli con add type bridge-slave ifname ens256 master br0
+nmcli con up br0
+? ip -br addr :: 인터페이스마다 IP 와 UP
+? ip -d link show vlan20 :: vlan protocol 802.1Q id 20
+~ nmcli con del vlan20
+~ nmcli con del br0
+* 우분투(netplan)는 /etc/netplan/*.yaml 에 적고 netplan try 로 시험합니다. 120초 안에 확인하지 않으면 되돌아옵니다.
+
+= dnssrv | DNS 서버 만들기 | dns 서버 만들기, dns 서버 구축, bind, named, dns 존 추가, 정방향 조회 영역, a 레코드 추가, dns 레코드 | 이름을 IP 로 바꿔 주는 서버 | | s-dns
+@ linux
+dnf install -y bind bind-utils
+cat >> /etc/named.conf <<'EOF'
+zone "corp.local" IN {
+    type master;
+    file "corp.local.zone";
+};
+EOF
+cat > /var/named/corp.local.zone <<'EOF'
+$TTL 3600
+@   IN SOA ns1.corp.local. admin.corp.local. ( 2026122901 3600 900 604800 3600 )
+    IN NS  ns1.corp.local.
+ns1 IN A   10.1.100.10
+web IN A   10.1.50.10
+EOF
+sed -i 's/listen-on port 53 {.*/listen-on port 53 { any; };/; s/allow-query .*/allow-query { 10.0.0.0\/8; localhost; };/' /etc/named.conf
+named-checkconf
+named-checkzone corp.local /var/named/corp.local.zone
+systemctl enable --now named
+firewall-cmd --permanent --add-service=dns
+firewall-cmd --reload
+? dig @localhost web.corp.local +short :: 10.1.50.10
+~ systemctl disable --now named
+* 레코드를 바꿀 때마다 SOA 의 일련번호를 올려야 예비 서버가 가져갑니다.
+@ windows
+Install-WindowsFeature DNS -IncludeManagementTools
+Add-DnsServerPrimaryZone -Name corp.local -ZoneFile corp.local.dns
+Add-DnsServerResourceRecordA -ZoneName corp.local -Name web -IPv4Address 10.1.50.10
+Add-DnsServerForwarder -IPAddress 8.8.8.8
+? Resolve-DnsName web.corp.local -Server localhost :: 10.1.50.10
+~ Remove-DnsServerResourceRecord -ZoneName corp.local -RRType A -Name web -Force
+* 도메인 컨트롤러라면 AD 와 함께 이미 있습니다. 레코드만 추가하세요.
+@ iosxe
+configure terminal
+ip dns server
+ip host web.corp.local 10.1.50.10
+ip name-server 8.8.8.8
+ip domain lookup
+ end
+? show hosts :: 등록한 이름
+~ no ip dns server
+* 작은 지점에서 임시로 쓸 때만 권합니다. 바깥 인터페이스에서 UDP 53 을 꼭 막으세요.
+
+= firewalld | 리눅스와 윈도우 방화벽 열기 | firewalld, firewall-cmd, ufw, iptables, nftables, 리눅스 방화벽, 윈도우 방화벽, 서버 방화벽, 리눅스 포트 열기, 윈도우 포트 열기 | 서버 자신의 방화벽에서 포트를 엶 | |
+@ linux
+firewall-cmd --permanent --add-port=8443/tcp
+firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=10.1.99.0/24 port port=3306 protocol=tcp accept'
+firewall-cmd --reload
+! 우분투(ufw)
+!  ufw allow 8443/tcp
+!  ufw allow from 10.1.99.0/24 to any port 3306 proto tcp
+!  ufw status numbered
+? firewall-cmd --list-all :: 열린 포트와 규칙
+? ss -lntp :: 그 포트를 서비스가 듣고 있는지
+~ firewall-cmd --permanent --remove-port=8443/tcp
+~ firewall-cmd --reload
+* --permanent 만 치면 reload 해야 적용됩니다. 빼고 치면 바로 적용되지만 재부팅하면 사라집니다.
+@ windows
+New-NetFirewallRule -DisplayName "APP-8443" -Direction Inbound -Protocol TCP -LocalPort 8443 -Action Allow
+New-NetFirewallRule -DisplayName "SQL-ADMIN" -Direction Inbound -Protocol TCP -LocalPort 1433 -RemoteAddress 10.1.99.0/24 -Action Allow
+? Get-NetFirewallRule -DisplayName "APP-8443" | Get-NetFirewallPortFilter :: 포트
+? Test-NetConnection localhost -Port 8443 :: TcpTestSucceeded True
+~ Remove-NetFirewallRule -DisplayName "APP-8443"
+
+= policybk | 방화벽 정책 점검과 정리 | 정책 정리, 안 쓰는 정책, 미사용 정책, 정책 hit count, 정책 사용량, 룰 정리, 룰 최적화 | 맞은 횟수를 보고 안 쓰는 정책을 찾음 | fwpolicy |
+@ fortios
+diagnose firewall iprope show 100004 1
+config firewall policy
+    edit 25
+        set status disable
+        set comments "2026-12-29 disable, delete after 30 days"
+    next
+end
+? diagnose firewall iprope show 100004 25 :: 그 정책의 맞은 수와 마지막 시각
+~ config firewall policy
+~     edit 25
+~         set status enable
+~     next
+~ end
+* 바로 지우지 말고 먼저 끄고 한 달 지켜보세요. 월말, 분기말에만 쓰는 정책이 있습니다.
+@ panos
+show rule-hit-count vsys vsys-name vsys1 rule-base security rules all
+configure
+set rulebase security rules OLD-RULE disabled yes
+commit
+? show rule-hit-count vsys vsys-name vsys1 rule-base security rules list [ OLD-RULE ] :: 마지막 사용 시각
+~ set rulebase security rules OLD-RULE disabled no
+~ commit
+@ asa
+configure terminal
+access-list OUTSIDE-IN line 12 extended permit tcp any host 10.1.50.99 eq 8080 inactive
+end
+? show access-list OUTSIDE-IN | include hitcnt=0 :: 한 번도 안 맞은 줄
+~ access-list OUTSIDE-IN line 12 extended permit tcp any host 10.1.50.99 eq 8080
+* inactive 를 붙이면 지우지 않고 끌 수 있습니다. clear access-list OUTSIDE-IN counters 로 0 부터 다시 셉니다.
+@ srx
+configure
+deactivate security policies from-zone TRUST to-zone UNTRUST policy OLD-RULE
+commit
+? show security policies hit-count ascending :: 적게 맞은 것부터
+~ activate security policies from-zone TRUST to-zone UNTRUST policy OLD-RULE
+~ commit
+
+= acitenant | ACI 기본 구성 | aci 설정, aci 구성, epg, bridge domain, 브리지 도메인, aci 테넌트, aci tenant, contract, aci contract, apic 설정 | 테넌트, VRF, BD, EPG, 계약 순서로 만듦 | |
+@ aci
+! 웹 화면이 기본이고, APIC 의 NX-OS 방식 CLI 로는
+configure
+tenant CORP
+  vrf context PROD
+  exit
+  bridge-domain BD-WEB
+    vrf member PROD
+  exit
+  interface bridge-domain BD-WEB
+    ip address 10.1.10.1/24 scope public
+  exit
+  access-list ALLOW-HTTPS
+    match tcp dest 443
+  exit
+  contract WEB-TO-DB
+    subject S1
+      access-group ALLOW-HTTPS both
+    exit
+  exit
+  application SHOP
+    epg WEB
+      bridge-domain member BD-WEB
+      contract consumer WEB-TO-DB
+    exit
+    epg DB
+      bridge-domain member BD-WEB
+      contract provider WEB-TO-DB
+    exit
+  exit
+exit
+leaf 101
+  interface ethernet 1/10
+    switchport trunk allowed vlan 10 tenant CORP application SHOP epg WEB
+end
+? show tenant CORP detail :: 만든 것
+? show endpoints ip 10.1.10.5 :: 서버의 MAC, IP 와 붙은 Leaf
+? show faults leaf 101 :: 오류가 없는지
+~ configure
+~ no tenant CORP
+* BD 의 주소가 모든 Leaf 에 저절로 들어가는 분산 게이트웨이입니다. 따로 애니캐스트 게이트웨이를 만들지 않습니다.
+* 서로 다른 EPG 는 계약이 없으면 통신이 안 됩니다. 같은 EPG 끼리는 됩니다.
+* 포트에 VLAN 을 쓰려면 VLAN 풀, 도메인, AEP 가 먼저 있어야 합니다.

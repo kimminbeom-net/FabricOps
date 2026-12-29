@@ -20,7 +20,7 @@ import triage as TR
 import typo as TY
 
 MAX_PASTE = 20000
-LABEL = {"paste": "붙여 넣은 출력", "calc": "계산", "draft": "설정 초안", "diag": "장애 좁히기", "help": "안내", "ask": "모르는 질문", "qa": "사내 답변", "learn": "쉬운 설명"}
+LABEL = {"paste": "붙여 넣은 출력", "calc": "계산", "draft": "설정 초안", "diag": "장애 좁히기", "help": "안내", "ask": "모르는 질문", "qa": "사내 답변", "learn": "쉬운 설명", "recipe": "설정서", "scene": "장애 대응서"}
 _HI = re.compile(r"(?:안녕(?:하세요|하십니까)?|하이|헬로|hi|hello|ㅎㅇ|반가워요?|고마워요?|감사합니다|감사해요|땡큐|thanks?|ㄱㅅ|수고(?:했어|하셨습니다|해)?|오케이|ok|[ㅋㅎㅠㅜ]+)[\s.!~?ㅎㅋ^]*", re.I)
 _WHAT = re.compile(r"(?:너는?|넌|네가|니가|여기서|이거|ai|에이아이)?\s*(?:뭐|뭘|무엇을?|무슨\s*일을?|어떤\s*(?:걸|것을?|질문을?))\s*(?:를|을)?\s*(?:할|해\s*줄|도와\s*줄|물어\s*볼|물어봐도|답할)\s*(?:수\s*)?(?:있어|있니|있나|있냐|있나요|있어요|있습니까|돼|되)\S*[\s?!.]*|(?:사용법|도움말|help|기능)\s*(?:알려\s*줘|좀|이?\s*뭐야)?[\s?!.]*", re.I)
 _KO = re.compile(r"[가-힣]")
@@ -81,11 +81,12 @@ def hello(q: str) -> dict | None:
     q = q.strip()
     if not (_WHAT.fullmatch(q) or _HI.fullmatch(q)):
         return None
-    ex = ["3층만 인터넷이 안 돼", "VLAN 10,20 만들고 24번 포트를 트렁크로 설정해 줘", "10.10.20.0/24를 4개로 나눠줘", "OSPF와 BGP 차이", "넥서스 vPC 명령어", "장비 설정 백업은 어디서 해?"]
+    ex = ["3층만 인터넷이 안 돼", "VLAN 10,20 만들고 24번 포트를 트렁크로 설정해 줘", "10.10.20.0/24를 4개로 나눠줘", "OSPF와 BGP 차이", "넥서스 vPC 설정 명령어", "OSPF 이웃이 안 맺어져", "설정서 목록", "장애 대응 시나리오 목록", "장비 설정 백업은 어디서 해?"]
     return _out("help", {"title": "이런 것을 물어보세요", "opts": [{"t": x, "q": x} for x in ex], "md": "\n".join([
         "- **장애:** 증상을 한 줄로 적으면 하나씩 여쭤보며 원인을 좁혀 드립니다.",
         "- **장비 출력:** show 명령의 결과를 그대로 붙여 넣으면 이상한 곳과 다음 명령을 알려 드립니다.",
         "- **설정:** VLAN 번호와 포트, IP를 적으면 넣을 수 있는 설정 초안을 만들어 드립니다. 장비에 직접 넣지는 않습니다.",
+        "- **설정 전체:** 'OSPF 설정 명령어' 처럼 물으면 칠 순서대로의 설정, 확인 명령, 되돌리기까지 장비별로 보여 드립니다. 이어서 '주니퍼는?', '확인은?', '안 되면?' 하고 물어도 됩니다.",
         "- **계산:** 서브넷, 대역 나누기와 합치기, 전송 시간을 계산합니다.",
         "- **지식과 명령어:** 기술 설명, 비교, 제조사별 명령을 찾아 드립니다.",
         "- **우리 회사:** 지금 장애, 장비 상태, 장애 기록과 올린 문서를 읽고 답합니다."])})
@@ -112,6 +113,19 @@ def known(q: str, tid: str = "", may=None) -> dict | None:
 def learn(q: str, last: str = "", text: str = "") -> dict | None:
     r = LN.answer(q, last, text)
     return _out("learn", r) | {"id": r["id"]} if r else None
+
+
+def better(q: str, kind_: str) -> bool:
+    """설정서나 대응서보다 다른 규칙의 답이 나은 질문: 값을 적어 준 설정(그 값으로 만든 초안), 되물어 좁힐 말('인터넷이 안 돼요')"""
+    if kind_ == "scene":
+        return "장애 대응" not in q and bool(TR.start(q))
+    return bool(re.search(r"\d", q) and DR.answer(q, ""))
+
+
+def recipe(r: dict, q: str) -> dict:
+    """설정서나 대응서를 답으로. 같은 것을 다룬 지식 카드를 함께 볼 자료로"""
+    c = [x for x in K.IDX.search(q, 6, kinds={"base"}, loose=True) if x["fit"] and x["cover"] >= 0.6][:4] if r["id"] else []
+    return _out(r["kind"], r, c) | {"id": r["id"]}
 
 
 def unknown(q: str, why: str, cards: list, names: list, odd: list, box: dict | None) -> dict:

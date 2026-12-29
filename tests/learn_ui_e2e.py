@@ -84,7 +84,7 @@ async def main():
         await step("더 쉽게 → 먼저 알아야 할 것 (쉬운 것부터)", easy)
 
         async def terms():
-            await ask("OSPF 이웃이 아예 안 보임")
+            await ask("파일 복사(TFTP, FTP, SCP)가 실패함")
             if await last("[data-ailn=words]").count():
                 await last("[data-ailn=words]").click()
                 await pg.wait_for_function("()=>!AI.busy&&/말 풀이/.test(AI.msgs.at(-1).content)", timeout=20000)

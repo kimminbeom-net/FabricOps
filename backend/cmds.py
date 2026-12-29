@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 import re
 import threading
+import time
 from collections import Counter
 
 import kb as K
@@ -50,7 +51,7 @@ class Row:
 
 class Book:
     def __init__(self):
-        self.lock, self.stamp = threading.Lock(), None
+        self.lock, self.stamp, self.seen = threading.Lock(), None, 0.0
         self.os: dict = {}
         self.ways: list | None = None      # [(같은 일, 낱말들)]
         self.wi: dict = {}
@@ -58,6 +59,9 @@ class Book:
         self.notes: dict = {}      # 같은 일 = 알아 둘 것
 
     def load(self) -> dict:
+        if self.stamp and time.monotonic() - self.seen < 1:      # 파일이 바뀌었는지는 1초에 한 번만 봄
+            return self.os
+        self.seen = time.monotonic()
         st = tuple((p.name, p.stat().st_mtime_ns) for p in sorted(DIR.glob("*.*")))
         if st != self.stamp:
             with self.lock:

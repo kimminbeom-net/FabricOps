@@ -1,0 +1,97 @@
+# 2번째 묶음. 규칙을 보지 않고 새로 쓴 질문으로, 처음 한 번 잰 점수는 68 / 95. 그 뒤로는 놓친 것을 보고 고치는 데 썼으므로 지금 점수는 '처음 보는 말' 의 점수가 아님
+# 질문 | 맞는 답(여럿이면 쉼표) | 장비
+넥서스에서 vpc 어떻게 잡아요? 전체 설정 좀 | recipe:mlag | nxos
+시스코 스위치 처음 샀는데 뭐부터 쳐야돼 | recipe:init | iosxe
+아리스타 vxlan evpn 컨피그 예시 | recipe:vxlan | eos
+트렁크에 vlan 30 추가하는 방법 | recipe:trunk |
+포티게이트 외부 ip로 웹서버 열어주는 설정 | recipe:dnat | fortios
+팔로알토 내부에서 인터넷 나가게 nat 잡는 법 | recipe:snat | panos
+주니퍼 ospf 설정 처음부터 | recipe:ospf | junos
+화웨이 스위치 링크 두개 묶는 명령어 | recipe:lag | huawei
+hsrp 우선순위 주고 설정하는 예시 | recipe:hsrp |
+라우터에 디폴트 라우트 넣는법 | recipe:static |
+아루바 cx vsx 구성 방법 | recipe:mlag | aoscx
+스위치 비번 까먹었는데 복구 절차 | recipe:pwrecovery |
+9300 ios 업그레이드 명령어 순서대로 | recipe:upgrade | iosxe
+syslog 서버로 로그 쏘는 설정 넥서스 | recipe:syslog | nxos
+snmpv3 설정 알려줘 | recipe:snmp |
+시스코 dot1x 설정 전부 | recipe:dot1x | iosxe
+dhcp 스누핑 켜는 설정 전체 | recipe:dhcpsnoop |
+지점간 ipsec vpn 포티 | recipe:s2svpn | fortios
+asa ipsec 터널 구성 | recipe:s2svpn | asa
+srx 정책 추가하는 방법 | recipe:fwpolicy | srx
+bgp 두 회선 중 하나 우선으로 쓰는 설정 | recipe:bgppath |
+stp 루트 브리지 고정 설정 | recipe:stp |
+qinq 설정하는법 | recipe:qinq |
+스위치 포트 미러링 어떻게 해 | recipe:span |
+netflow 켜는 방법 | recipe:netflow |
+MTU 9000으로 바꾸는 설정 | recipe:mtu |
+포트시큐리티 설정 예제 | recipe:portsec |
+라우터 온 어 스틱 구성 | recipe:roas |
+eigrp 설정 알려줘 | recipe:eigrp |
+isis 구성 예시 주니퍼 | recipe:isis | junos
+ospf stub area 만드는 방법 | recipe:ospfarea |
+라우트맵으로 특정 대역만 광고 | recipe:routefilter |
+소스 ip 따라 회선 나누는 설정 | recipe:pbr |
+ip sla로 회선 죽으면 넘어가게 | recipe:ipsla |
+fortigate ha 묶는 법 | recipe:fwha | fortios
+팔로 ha active passive 설정 | recipe:fwha | panos
+포티게이트 sdwan 회선 두개 구성 | recipe:sdwan | fortios
+글로벌프로텍트 설정 순서 | recipe:ravpn | panos
+gre 터널 만드는 방법 | recipe:gre |
+dmvpn 허브 스포크 설정 | recipe:dmvpn |
+mpls l3vpn PE 설정 xr | recipe:l3vpn | iosxr
+멀티캐스트 라우팅 설정 | recipe:mcast |
+qos 전화 우선순위 설정 | recipe:qos |
+9800에서 ssid 만드는법 | recipe:wlan | wlc
+f5 가상서버 만드는 명령어 | recipe:lb | f5
+스위치 스택 묶는 방법 | recipe:stack |
+irf 구성 | recipe:stack | h3c
+mds 조닝 추가 | recipe:fczone | mds
+nat 말고 라우팅만 되는 방화벽 존 설정 srx | recipe:fwif | srx
+애니캐스트 게이트웨이 넥서스 설정 | recipe:anycastgw | nxos
+ntp 서버 등록 | recipe:ntp |
+스위치 설정 백업 tftp로 | recipe:backup |
+tacacs 서버 연동 설정 | recipe:tacacs |
+acl로 특정 ip만 막는 설정 | recipe:acl |
+관리자 pc만 ssh 되게 | recipe:vtyacl |
+vrf 만들어서 인터페이스 넣는법 | recipe:vrf |
+bgp community 달아서 보내기 | recipe:bgpcomm |
+aci epg랑 contract 만드는법 | recipe:acitenant |
+esxi 포트그룹 vlan 설정 | recipe:vswitch | esxi
+포티게이트 특정 국가 ip 차단 | recipe:dosprotect | fortios
+무선 컨트롤러 이중화 구성 | recipe:wlcha |
+ospf 네이버가 init에서 안 넘어가요 | scene:s-ospfdown |
+bgp가 active 상태로 멈춰있어 | scene:s-bgpdown |
+포트 노란불이고 통신 안돼요 | scene:s-errdisable scene:s-portdown scene:s-newvlan |
+아침부터 3층 전체 인터넷이 안됩니다 | scene:s-first scene:s-newvlan scene:s-loop |
+서버 두대가 vpc로 물렸는데 한쪽만 올라와 | scene:s-lacp scene:s-vpc |
+스위치 cpu 90퍼센트 넘어감 | scene:s-cpu |
+핑은 되는데 웹페이지가 안열려요 | scene:s-mtu scene:s-dns scene:s-onesite scene:s-fwdeny |
+vpn 연결은 됐는데 내부 서버 접속이 안됨 | scene:s-vpn2 scene:s-ravpn |
+ipsec phase1이 안올라와요 | scene:s-vpn1 |
+포티게이트 정책 넣었는데도 막혀요 | scene:s-fwdeny |
+포트포워딩 했는데 외부에서 접속이 안돼 | scene:s-nat |
+스위치끼리 케이블 하나 더 꽂았더니 전체가 죽었어요 | scene:s-loop |
+광모듈 꽂았는데 링크가 안떠요 | scene:s-fiber scene:s-portdown |
+hsrp 둘다 active야 | scene:s-hsrp |
+사용자들이 169.254로 뜹니다 | scene:s-dhcp |
+ip 충돌났다고 떠요 | scene:s-ipdup |
+스위치 재부팅하고 설정 다 날아감 | scene:s-cfglost |
+업그레이드하고 나서 부팅이 안됩니다 | scene:s-noboot scene:s-upgrade |
+와이파이 자꾸 끊긴대요 | scene:s-wifislow scene:s-roam |
+ap가 컨트롤러에 조인을 못해요 | scene:s-apjoin |
+회의실 전화기 전원이 안들어와요 | scene:s-poe scene:s-voip |
+vxlan 서버끼리 핑이 안가 | scene:s-vxlan |
+스위치에 ssh가 접속 안됩니다 | scene:s-noaccess |
+tacacs 서버 죽어서 로그인이 안돼 | scene:s-tacacs |
+밤에 랜섬웨어 걸린거 같아 | scene:s-ddos |
+인증서 만료됐다고 브라우저에 떠요 | scene:s-cert |
+특정 사이트만 접속이 안돼요 | scene:s-onesite |
+스토리지가 서버에서 안보여요 | scene:s-san scene:s-iscsi |
+mac flapping 로그가 계속 찍혀 | scene:s-macflap |
+방화벽 failover 했는데 안넘어가요 | scene:s-fwha |
+정전 후에 네트워크가 안살아나요 | scene:s-power |
+ospf가 하루에 몇번씩 끊겼다 붙어 | scene:s-ospfflap |
+시간이 안맞아서 로그가 이상해 | scene:s-ntp |
+회선은 살아있는데 느려요 | scene:s-slow |

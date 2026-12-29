@@ -95,3 +95,6 @@ jobs:
 
       - name: Wider knowledge, unknown questions and question box
         run: python -W ignore tests/test_infra.py
+
+      - name: Config recipes and incident playbooks (every technology x vendor, follow-up questions)
+        run: python -W ignore tests/test_recipes.py

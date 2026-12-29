@@ -142,7 +142,7 @@ async function aiToggle(on){aiInit();AI.open=on==null?!AI.open:on;const p=$('#ai
 function aiIdeas(){const L=[],al=(S.alarms||[]).filter(a=>!a.cleared&&a.sev==='crit'&&!a.cause)[0];
  if(al)L.push(`${al.name||al.node} 장애 원인으로 뭘 먼저 확인해야 해?`);
  L.push('지금 어떤 장애가 있고 뭐부터 해야 해?');const n=(MT()?.nodes||[]).find(x=>isM(x)&&/core|코어/i.test(x.name));if(n)L.push(`${n.name}이 죽으면 어디까지 끊겨?`);
- L.push('3층만 인터넷이 안 돼','VLAN 10,20 만들고 24번 포트를 트렁크로 설정해 줘','이 화면에 나온 내용 설명해 줘','장비 설정 백업은 어디서 해?');return L.slice(0,6)}
+ L.push('3층만 인터넷이 안 돼','OSPF 설정 명령어','VLAN 10,20 만들고 24번 포트를 트렁크로 설정해 줘','이 화면에 나온 내용 설명해 줘','장비 설정 백업은 어디서 해?');return L.slice(0,6)}
 async function aiOpenAsk(q){if(!AI.open)await aiToggle(true);if(aiOff())return;if(AI.busy)await aiNew();aiAsk(q)}
 function aiOff(){if(S.mode!=='live')return'사내 AI 는 서버에 로그인했을 때 쓸 수 있습니다. 데모 모드에서는 모델을 연결하지 않습니다.';
  if(!AI.st)return'서버에 연결할 수 없습니다. 잠시 뒤 다시 열어 주세요.';

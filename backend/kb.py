@@ -954,6 +954,12 @@ def beside(c: dict) -> list[dict]:
     return [{k: d[i].get(k, "") for k in ("id", "kind", "title", "text", "ref", "keys")} | {"cover": 1.0, "raw": 0.0, "fit": True, "vs": False, "gd": False, "head": d[i]["head"]} for i in ("base:" + x for x in it.get("more", [])) if i in d]
 
 
+def one(i: str) -> dict | None:
+    """카드 하나를 찾은 결과와 같은 모양으로"""
+    it = cards_by([i]).get(i)
+    return {k: it.get(k, "") for k in ("id", "kind", "title", "text", "ref", "keys")} | {"t": "", "view": "", "node": "", "cover": 0.55, "raw": 1.0, "fit": True, "ask": "", "vs": False, "gd": False, "head": it["head"]} if it else None
+
+
 def eval_questions() -> list[dict]:
     return json.loads((KDIR / "eval.json").read_text(encoding="utf-8"))["questions"]
 

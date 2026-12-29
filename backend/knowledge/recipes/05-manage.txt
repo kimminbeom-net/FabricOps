@@ -1,0 +1,1850 @@
+= init | 장비 처음 설정 | 초기 설정, 처음 설정, 기본 설정, 스위치 처음 설정, 새 장비 설정, 초기 세팅, hostname, 장비 이름 바꾸기, 관리 ip, 관리 아이피 설정, 관리 ip 설정, 기본 세팅 | 이름, 관리 IP, 계정, 접속, 시간까지 새 장비에 먼저 넣을 것 | | s-noaccess
+@ iosxe
+enable
+configure terminal
+hostname F3-SW1
+no ip domain lookup
+ip domain name corp.local
+clock timezone KST 9 0
+enable algorithm-type scrypt secret <비밀번호>
+username admin privilege 15 algorithm-type scrypt secret <비밀번호>
+crypto key generate rsa modulus 2048
+ip ssh version 2
+vlan 99
+ name MGMT
+interface Vlan99
+ ip address 10.1.99.11 255.255.255.0
+ no shutdown
+ip default-gateway 10.1.99.1
+line console 0
+ login local
+ logging synchronous
+line vty 0 15
+ login local
+ transport input ssh
+ntp server 10.1.100.5
+logging host 10.1.100.6
+service timestamps log datetime msec localtime show-timezone
+ end
+write memory
+? show ip interface brief | include Vlan99 :: 관리 IP 가 up up
+? ping 10.1.99.1 :: 게이트웨이까지
+~ write erase
+~ reload
+* ip routing 을 켠 L3 스위치면 ip default-gateway 대신 ip route 0.0.0.0 0.0.0.0 10.1.99.1 입니다.
+* 맨 아래 되돌리기는 공장 초기화입니다. 새 장비에서만 쓰세요.
+@ nxos
+configure terminal
+hostname DC-LEAF1
+clock timezone KST 9 0
+username admin password <비밀번호> role network-admin
+feature ssh
+interface mgmt0
+  vrf member management
+  ip address 10.1.99.21/24
+  no shutdown
+vrf context management
+  ip route 0.0.0.0/0 10.1.99.1
+ntp server 10.1.100.5 use-vrf management
+logging server 10.1.100.6 6 use-vrf management
+end
+copy running-config startup-config
+? show interface mgmt0 :: up, IP
+? ping 10.1.99.1 vrf management :: 게이트웨이까지
+~ write erase
+~ reload
+@ iosxr
+configure
+hostname PE1
+interface MgmtEth0/RP0/CPU0/0
+ ipv4 address 10.1.99.31 255.255.255.0
+ no shutdown
+router static
+ address-family ipv4 unicast
+  10.1.0.0/16 10.1.99.1
+domain name corp.local
+ssh server v2
+ntp
+ server 10.1.100.5
+logging 10.1.100.6 severity info
+commit
+? show ipv4 interface brief :: 관리 포트 Up Up
+~ commit replace
+* commit replace 는 설정을 통째로 바꿉니다. 새 장비에서만 쓰세요.
+@ junos
+cli
+configure
+set system host-name EX-SW1
+set system time-zone Asia/Seoul
+set system root-authentication plain-text-password
+set system login user admin class super-user
+set system login user admin authentication plain-text-password
+set system services ssh
+set interfaces me0 unit 0 family inet address 10.1.99.41/24
+set routing-options static route 10.1.0.0/16 next-hop 10.1.99.1
+set system ntp server 10.1.100.5
+set system syslog host 10.1.100.6 any info
+delete chassis auto-image-upgrade
+commit
+? show interfaces terse me0 :: up up
+? show system commit :: 저장한 기록
+~ load factory-default
+~ set system root-authentication plain-text-password
+~ commit
+* root 비밀번호를 정하지 않으면 commit 이 안 됩니다.
+* 관리 포트 이름은 EX 가 me0(vme), MX 와 SRX 는 fxp0, QFX 는 em0 입니다.
+@ eos
+enable
+configure
+hostname LEAF1
+clock timezone Asia/Seoul
+username admin privilege 15 role network-admin secret <비밀번호>
+vrf instance MGMT
+interface Management1
+   vrf MGMT
+   ip address 10.1.99.51/24
+ip route vrf MGMT 0.0.0.0/0 10.1.99.1
+management ssh
+   vrf MGMT
+      no shutdown
+ntp server vrf MGMT 10.1.100.5
+logging vrf MGMT host 10.1.100.6
+no aaa root
+end
+write memory
+? show ip interface brief :: Management1 up
+~ write erase
+~ reload
+* 새 장비가 ZTP 로 계속 재부팅하면 zerotouch cancel 을 먼저 치세요.
+@ aoscx
+configure terminal
+hostname CX-SW1
+clock timezone asia/seoul
+user admin password plaintext <비밀번호>
+interface mgmt
+    no shutdown
+    ip static 10.1.99.61/24
+    default-gateway 10.1.99.1
+    nameserver 10.1.100.10
+ssh server vrf mgmt
+https-server vrf mgmt
+ntp server 10.1.100.5 iburst
+ntp vrf mgmt
+logging 10.1.100.6 severity info vrf mgmt
+end
+write memory
+? show interface mgmt :: Admin State up, IP
+~ erase startup-config
+~ boot system
+@ aoss
+configure terminal
+hostname "ARUBA-SW1"
+time timezone 540
+password manager user-name admin plaintext <비밀번호>
+vlan 99
+   name "MGMT"
+   untagged 48
+   ip address 10.1.99.71 255.255.255.0
+   exit
+ip default-gateway 10.1.99.1
+crypto key generate ssh rsa bits 2048
+ip ssh
+timesync ntp
+ntp server 10.1.100.5 iburst
+ntp unicast
+ntp enable
+logging 10.1.100.6
+write memory
+? show ip :: 관리 IP 와 게이트웨이
+~ erase startup-config
+@ huawei
+system-view
+sysname HW-SW1
+clock timezone KST add 09:00:00
+interface MEth0/0/1
+ ip address 10.1.99.81 255.255.255.0
+ quit
+ip route-static 0.0.0.0 0.0.0.0 10.1.99.1
+aaa
+ local-user admin password irreversible-cipher <비밀번호>
+ local-user admin privilege level 15
+ local-user admin service-type terminal ssh
+ quit
+rsa local-key-pair create
+stelnet server enable
+user-interface vty 0 4
+ authentication-mode aaa
+ protocol inbound ssh
+ quit
+ntp-service unicast-server 10.1.100.5
+info-center loghost 10.1.100.6
+return
+save
+? display ip interface brief :: 관리 IP up
+~ reset saved-configuration
+~ reboot
+* clock timezone 은 버전에 따라 사용자 화면(< > 표시)에서 칩니다.
+@ h3c
+system-view
+sysname H3C-SW1
+interface M-GigabitEthernet0/0/0
+ ip address 10.1.99.91 24
+ quit
+ip route-static 0.0.0.0 0 10.1.99.1
+local-user admin class manage
+ password simple <비밀번호>
+ service-type ssh terminal
+ authorization-attribute user-role network-admin
+ quit
+public-key local create rsa
+ssh server enable
+line vty 0 63
+ authentication-mode scheme
+ quit
+save
+? display ip interface brief :: 관리 IP up
+~ reset saved-configuration
+~ reboot
+@ exos
+configure snmp sysname EXOS-SW1
+configure vlan Mgmt ipaddress 10.1.99.101/24
+configure iproute add default 10.1.99.1 vr VR-Mgmt
+configure account admin password
+enable ssh2
+configure timezone name KST 540
+configure ntp server add 10.1.100.5 vr VR-Mgmt
+enable ntp
+save configuration
+? show vlan Mgmt :: 관리 IP
+~ unconfigure switch all
+@ fortios
+config system global
+    set hostname "FG-HQ"
+    set timezone "Asia/Seoul"
+    set admintimeout 10
+    set admin-sport 8443
+end
+config system interface
+    edit "port1"
+        set mode static
+        set ip 10.1.99.111 255.255.255.0
+        set allowaccess ping https ssh
+        set alias "MGMT"
+    next
+end
+config system dns
+    set primary 10.1.100.10
+end
+config system ntp
+    set ntpsync enable
+    set type custom
+    config ntpserver
+        edit 1
+            set server "10.1.100.5"
+        next
+    end
+end
+? get system status :: 버전, 이름, 시간, 라이선스
+~ execute factoryreset
+* 옛 버전은 timezone 이 번호입니다. set timezone ? 를 치면 서울(GMT+9:00)의 번호가 나옵니다. 웹 주소는 https://10.1.99.111:8443 이 됩니다.
+@ panos
+configure
+set deviceconfig system hostname PA-HQ
+set deviceconfig system ip-address 10.1.99.121 netmask 255.255.255.0 default-gateway 10.1.99.1
+set deviceconfig system type static
+set deviceconfig system dns-setting servers primary 10.1.100.10
+set deviceconfig system ntp-servers primary-ntp-server ntp-server-address 10.1.100.5
+set deviceconfig system timezone Asia/Seoul
+set mgt-config users admin password
+commit
+? show system info :: 관리 IP, 버전, 시리얼
+~ request system private-data-reset
+@ asa
+configure terminal
+hostname ASA-HQ
+clock timezone KST 9
+enable password <비밀번호>
+username admin password <비밀번호> privilege 15
+interface Management0/0
+ management-only
+ nameif management
+ security-level 100
+ ip address 10.1.99.131 255.255.255.0
+ no shutdown
+crypto key generate rsa modulus 2048
+aaa authentication ssh console LOCAL
+ssh 10.1.99.0 255.255.255.0 management
+http server enable
+http 10.1.99.0 255.255.255.0 management
+ntp server 10.1.100.5 source management
+end
+write memory
+? show interface ip brief :: 관리 IP up up
+~ configure factory-default
+
+= ntp | NTP 시간 맞추기 | ntp, 엔티피, 시간 동기화, 시간 맞추기, 시간 서버, 시각 동기화, clock timezone | 모든 장비의 시계를 맞춤. 로그 비교와 인증서에 꼭 필요 | | s-ntp
+@ iosxe
+configure terminal
+clock timezone KST 9 0
+ntp authentication-key 1 hmac-sha2-256 <비밀번호>
+ntp authenticate
+ntp trusted-key 1
+ntp server 10.1.100.5 key 1 prefer
+ntp server 10.1.100.6 key 1
+ntp source Vlan99
+service timestamps log datetime msec localtime show-timezone
+ end
+write memory
+? show ntp status :: Clock is synchronized
+? show ntp associations :: 앞에 * 가 붙은 서버가 지금 맞추는 곳, reach 377
+~ no ntp server 10.1.100.5
+* 인증을 안 쓰면 authentication 세 줄과 key 1 을 빼면 됩니다. hmac-sha2-256 이 없는 옛 버전은 md5 입니다.
+* 처음 맞추는 데 5~15분 걸립니다. 차이가 너무 크면 clock set 으로 대충 맞춘 뒤 기다리세요.
+@ nxos
+configure terminal
+clock timezone KST 9 0
+ntp server 10.1.100.5 prefer use-vrf management
+ntp server 10.1.100.6 use-vrf management
+ntp source-interface mgmt0
+end
+? show ntp peer-status :: * 가 붙은 서버
+~ no ntp server 10.1.100.5
+@ iosxr
+configure
+clock timezone KST Asia/Seoul
+ntp
+ server 10.1.100.5 prefer
+ source Loopback0
+commit
+? show ntp associations :: * 가 붙은 서버
+~ no ntp
+~ commit
+@ junos
+configure
+set system time-zone Asia/Seoul
+set system ntp server 10.1.100.5 prefer
+set system ntp server 10.1.100.6
+set system ntp source-address 10.1.99.41
+commit
+? show ntp associations :: * 가 붙은 서버
+? show system uptime :: 지금 시각
+~ delete system ntp
+~ commit
+* 바로 맞추기: set date ntp 10.1.100.5 (실행 모드)
+@ eos
+configure
+clock timezone Asia/Seoul
+ntp server vrf MGMT 10.1.100.5 prefer
+ntp local-interface vrf MGMT Management1
+end
+? show ntp status :: synchronised
+~ no ntp server vrf MGMT 10.1.100.5
+@ aoscx
+configure terminal
+clock timezone asia/seoul
+ntp server 10.1.100.5 iburst prefer
+ntp vrf mgmt
+ntp enable
+end
+? show ntp status :: Synchronized
+~ no ntp server 10.1.100.5
+@ aoss
+configure terminal
+time timezone 540
+timesync ntp
+ntp unicast
+ntp server 10.1.100.5 iburst
+ntp enable
+write memory
+? show ntp status :: Synchronization Status : Synchronized
+~ no ntp server 10.1.100.5
+* 옛 버전은 timesync sntp, sntp unicast, sntp server priority 1 10.1.100.5 입니다.
+@ huawei
+system-view
+ntp-service unicast-server 10.1.100.5 preference
+ntp-service source-interface Vlanif99
+quit
+clock timezone KST add 09:00:00
+? display ntp-service status :: clock status: synchronized
+~ undo ntp-service unicast-server 10.1.100.5
+@ h3c
+system-view
+clock timezone KST add 09:00:00
+clock protocol ntp
+ntp-service enable
+ntp-service unicast-server 10.1.100.5
+save
+? display ntp-service status :: Clock status: synchronized
+~ undo ntp-service unicast-server 10.1.100.5
+@ fortios
+config system ntp
+    set ntpsync enable
+    set type custom
+    set syncinterval 60
+    config ntpserver
+        edit 1
+            set server "10.1.100.5"
+        next
+    end
+end
+? diagnose sys ntp status :: synchronized: yes
+~ config system ntp
+~     set type fortiguard
+~ end
+@ panos
+configure
+set deviceconfig system ntp-servers primary-ntp-server ntp-server-address 10.1.100.5
+set deviceconfig system ntp-servers secondary-ntp-server ntp-server-address 10.1.100.6
+set deviceconfig system timezone Asia/Seoul
+commit
+? show ntp :: NTP state: synched
+~ delete deviceconfig system ntp-servers
+~ commit
+@ asa
+configure terminal
+clock timezone KST 9
+ntp server 10.1.100.5 source inside prefer
+end
+? show ntp status :: Clock is synchronized
+~ no ntp server 10.1.100.5
+@ linux
+timedatectl set-timezone Asia/Seoul
+dnf install -y chrony
+sed -i 's/^pool .*/server 10.1.100.5 iburst/' /etc/chrony.conf
+systemctl enable --now chronyd
+systemctl restart chronyd
+? chronyc sources -v :: ^* 가 붙은 서버
+? chronyc tracking :: System time 차이
+~ systemctl disable --now chronyd
+* 우분투는 설정 파일이 /etc/chrony/chrony.conf 입니다.
+* 서버로도 쓰려면 allow 10.0.0.0/8 을 넣고 방화벽에서 ntp(UDP 123)를 엽니다.
+@ windows
+w32tm /config /manualpeerlist:"10.1.100.5,0x8" /syncfromflags:manual /reliable:yes /update
+net stop w32time
+net start w32time
+w32tm /resync
+? w32tm /query /status :: Source 가 10.1.100.5
+~ w32tm /config /syncfromflags:domhier /update
+* 도메인에 속한 PC 는 도메인 컨트롤러에서 저절로 맞춥니다. 이 설정은 PDC 역할 서버에서만 하세요.
+
+= syslog | 로그를 서버로 보내기(Syslog) | syslog, 시스로그, 시스템 로그, 로그 서버, 로그 보내기, logging host, 원격 로그, 로그 설정 | 장비 로그를 한 서버에 모음 | ntp | s-syslog
+@ iosxe
+configure terminal
+service timestamps log datetime msec localtime show-timezone
+service sequence-numbers
+logging buffered 64000 informational
+logging trap informational
+logging source-interface Vlan99
+logging host 10.1.100.6
+no logging console
+archive
+ log config
+  logging enable
+  notify syslog contenttype plaintext
+  hidekeys
+ end
+write memory
+? show logging | include host|Logging to :: 서버와 보낸 줄 수
+~ no logging host 10.1.100.6
+* 시험: send log 5 "syslog test" (실행 모드)
+* 등급: 0 emergencies ~ 7 debugging. trap 6(informational)이면 0~6 을 보냅니다.
+@ nxos
+configure terminal
+logging server 10.1.100.6 6 use-vrf management facility local7
+logging source-interface mgmt0
+logging timestamp milliseconds
+logging logfile messages 6 size 4194304
+end
+? show logging server :: 서버와 등급
+~ no logging server 10.1.100.6
+@ iosxr
+configure
+logging 10.1.100.6 vrf default severity info
+logging source-interface Loopback0
+logging buffered 6291456
+service timestamps log datetime localtime msec show-timezone
+commit
+? show logging | include Trap :: 보낸 줄 수
+~ no logging 10.1.100.6 vrf default
+~ commit
+@ junos
+configure
+set system syslog host 10.1.100.6 any info
+set system syslog host 10.1.100.6 authorization any
+set system syslog host 10.1.100.6 interactive-commands any
+set system syslog source-address 10.1.99.41
+set system syslog file messages any notice
+commit
+? show log messages | last 20 :: 장비 안 로그
+~ delete system syslog host 10.1.100.6
+~ commit
+@ eos
+configure
+logging buffered 10000 informational
+logging trap informational
+logging vrf MGMT host 10.1.100.6
+logging vrf MGMT source-interface Management1
+logging format timestamp high-resolution
+end
+? show logging :: Logging to '10.1.100.6'
+~ no logging vrf MGMT host 10.1.100.6
+@ aoscx
+configure terminal
+logging 10.1.100.6 udp severity info vrf mgmt
+end
+? show logging :: 장비 안 로그(show running-config | include logging 으로 서버 확인)
+~ no logging 10.1.100.6 vrf mgmt
+@ aoss
+configure terminal
+logging 10.1.100.6
+logging facility local7
+logging severity info
+write memory
+? show debug :: 로그를 보낼 곳
+~ no logging 10.1.100.6
+@ huawei
+system-view
+info-center enable
+info-center loghost source Vlanif99
+info-center loghost 10.1.100.6 facility local7
+info-center source default channel loghost log level informational
+? display info-center :: Log host 와 보낸 수
+~ undo info-center loghost 10.1.100.6
+@ h3c
+system-view
+info-center loghost source Vlan-interface99
+info-center loghost 10.1.100.6 facility local7
+info-center source default loghost level informational
+? display info-center :: Log host
+~ undo info-center loghost 10.1.100.6
+@ fortios
+config log syslogd setting
+    set status enable
+    set server "10.1.100.6"
+    set port 514
+    set facility local7
+    set source-ip 10.1.99.111
+end
+config log syslogd filter
+    set severity information
+end
+? diagnose log test :: 시험 로그를 보냄. 서버에서 확인
+~ config log syslogd setting
+~     set status disable
+~ end
+* 정책마다 set logtraffic all 이 있어야 통신 로그가 남습니다.
+@ panos
+configure
+set shared log-settings syslog SYS server SRV1 server 10.1.100.6 transport UDP port 514 format BSD facility LOG_USER
+set shared log-settings system match-list ALL filter "All Logs" send-syslog SYS
+set shared log-settings profiles FWD match-list TRAFFIC log-type traffic filter "All Logs" send-syslog SYS
+set rulebase security rules ALLOW-WEB log-setting FWD
+commit
+? show log system direction equal backward :: 장비 안 로그
+~ delete rulebase security rules ALLOW-WEB log-setting
+~ commit
+* 처음에는 관리 포트로 나갑니다. 다른 포트로 보내려면 service route 를 바꾸세요.
+@ asa
+configure terminal
+logging enable
+logging timestamp
+logging buffered informational
+logging trap informational
+logging host inside 10.1.100.6
+logging device-id hostname
+end
+write memory
+? show logging | include Trap|host :: 등급과 서버
+~ no logging host inside 10.1.100.6
+@ linux
+! 보내는 쪽(rsyslog)
+echo '*.info @@10.1.100.6:514' > /etc/rsyslog.d/90-remote.conf
+systemctl restart rsyslog
+logger "syslog test"
+! 받는 서버
+!  /etc/rsyslog.conf 에 module(load="imudp") input(type="imudp" port="514") 와 imtcp 도 같은 식으로
+!  firewall-cmd --permanent --add-port=514/udp --add-port=514/tcp ; firewall-cmd --reload
+? tail -f /var/log/messages :: 받는 서버에서 시험 줄이 보임
+~ rm /etc/rsyslog.d/90-remote.conf
+~ systemctl restart rsyslog
+* @@ 는 TCP, @ 하나는 UDP 입니다. SELinux 를 쓰면 다른 포트는 semanage port 로 열어야 합니다.
+
+= snmp | SNMPv3 감시 | snmp, 에스엔엠피, snmpv3, snmp v3, snmp trap, 감시 연동, nms 연동 | 감시 서버가 장비 상태를 읽어 가게 함 | | s-snmp
+@ iosxe
+configure terminal
+ip access-list standard NMS
+ permit 10.1.100.7
+snmp-server view ALL iso included
+snmp-server group NMSGRP v3 priv read ALL access NMS
+snmp-server user nmsuser NMSGRP v3 auth sha <비밀번호> priv aes 128 <비밀번호>
+snmp-server location HQ-3F
+snmp-server contact netadmin
+snmp-server enable traps
+snmp-server host 10.1.100.7 version 3 priv nmsuser
+snmp-server trap-source Vlan99
+snmp-server ifindex persist
+ end
+write memory
+? show snmp user :: nmsuser, 인증 SHA, 암호화 AES128
+? show snmp group :: NMSGRP v3 priv
+~ no snmp-server user nmsuser NMSGRP v3
+~ no snmp-server group NMSGRP v3 priv
+* 사용자는 show running-config 에 안 보입니다. show snmp user 로 보세요.
+* v2c 를 꼭 써야 하면: snmp-server community <문자열> RO NMS (public 은 쓰지 마세요).
+* 서버에서 시험: snmpwalk -v3 -l authPriv -u nmsuser -a SHA -A 비밀번호 -x AES -X 비밀번호 장비IP sysDescr
+@ nxos
+configure terminal
+snmp-server user nmsuser network-operator auth sha <비밀번호> priv aes-128 <비밀번호>
+snmp-server globalEnforcePriv
+snmp-server host 10.1.100.7 traps version 3 priv nmsuser
+snmp-server host 10.1.100.7 use-vrf management
+snmp-server enable traps
+end
+? show snmp user :: nmsuser
+~ no snmp-server user nmsuser
+@ junos
+configure
+set snmp v3 usm local-engine user nmsuser authentication-sha authentication-password <비밀번호>
+set snmp v3 usm local-engine user nmsuser privacy-aes128 privacy-password <비밀번호>
+set snmp v3 vacm security-to-group security-model usm security-name nmsuser group NMSGRP
+set snmp v3 vacm access group NMSGRP default-context-prefix security-model usm security-level privacy read-view ALL
+set snmp view ALL oid .1 include
+set snmp location HQ-3F
+commit
+? show snmp v3 :: 사용자와 그룹
+~ delete snmp v3
+~ commit
+@ eos
+configure
+snmp-server view ALL iso included
+snmp-server group NMSGRP v3 priv read ALL
+snmp-server user nmsuser NMSGRP v3 auth sha <비밀번호> priv aes <비밀번호>
+snmp-server host 10.1.100.7 vrf MGMT version 3 priv nmsuser
+snmp-server vrf MGMT
+snmp-server location HQ-3F
+end
+? show snmp user :: nmsuser
+~ no snmp-server user nmsuser NMSGRP v3
+@ aoscx
+configure terminal
+snmp-server vrf mgmt
+snmpv3 user nmsuser auth sha auth-pass plaintext <비밀번호> priv aes priv-pass plaintext <비밀번호>
+snmpv3 context NMS vrf mgmt
+snmp-server host 10.1.100.7 trap version v3 user nmsuser vrf mgmt
+snmp-server system-location HQ-3F
+end
+? show snmpv3 users :: nmsuser Enabled
+~ no snmpv3 user nmsuser
+* v2c 를 막으려면 snmp-server snmpv3-only 를 넣습니다.
+@ aoss
+configure terminal
+snmpv3 enable
+snmpv3 user nmsuser auth sha <비밀번호> priv aes <비밀번호>
+snmpv3 group managerpriv user nmsuser sec-model ver3
+snmpv3 only
+no snmp-server community "public"
+write memory
+? show snmpv3 user :: nmsuser
+~ no snmpv3 user nmsuser
+@ huawei
+system-view
+snmp-agent
+snmp-agent sys-info version v3
+snmp-agent mib-view included ALL iso
+snmp-agent group v3 NMSGRP privacy read-view ALL notify-view ALL acl 2010
+snmp-agent usm-user v3 nmsuser group NMSGRP
+snmp-agent usm-user v3 nmsuser authentication-mode sha2-256
+snmp-agent usm-user v3 nmsuser privacy-mode aes128
+snmp-agent trap enable
+snmp-agent target-host trap address udp-domain 10.1.100.7 params securityname nmsuser v3 privacy
+? display snmp-agent usm-user :: nmsuser
+~ undo snmp-agent usm-user v3 nmsuser
+* 버전에 따라 비밀번호를 한 줄에 적거나 따로 물어봅니다.
+@ h3c
+system-view
+snmp-agent
+snmp-agent sys-info version v3
+snmp-agent mib-view included ALL iso
+snmp-agent group v3 NMSGRP privacy read-view ALL
+snmp-agent usm-user v3 nmsuser NMSGRP simple authentication-mode sha <비밀번호> privacy-mode aes128 <비밀번호>
+save
+? display snmp-agent usm-user :: nmsuser
+~ undo snmp-agent usm-user v3 nmsuser NMSGRP local
+@ fortios
+config system snmp sysinfo
+    set status enable
+    set location "HQ-3F"
+end
+config system snmp user
+    edit "nmsuser"
+        set security-level auth-priv
+        set auth-proto sha256
+        set auth-pwd <비밀번호>
+        set priv-proto aes256
+        set priv-pwd <비밀번호>
+        set notify-hosts 10.1.100.7
+    next
+end
+config system interface
+    edit "port1"
+        append allowaccess snmp
+    next
+end
+? diagnose debug application snmp -1 :: 요청이 오는지(끝나면 diagnose debug reset)
+~ config system snmp user
+~     delete "nmsuser"
+~ end
+* 인터페이스의 allowaccess 에 snmp 가 없으면 답하지 않습니다.
+@ panos
+configure
+set deviceconfig system snmp-setting access-setting version v3 views ALL view iso oid 1 option include mask 0x80
+set deviceconfig system snmp-setting access-setting version v3 users nmsuser view ALL authpwd <비밀번호> privpwd <비밀번호>
+set deviceconfig system service disable-snmp no
+commit
+? show config running xpath devices/entry/deviceconfig/system/snmp-setting :: 내용
+~ delete deviceconfig system snmp-setting
+~ commit
+@ asa
+configure terminal
+snmp-server group NMSGRP v3 priv
+snmp-server user nmsuser NMSGRP v3 auth sha <비밀번호> priv aes 128 <비밀번호>
+snmp-server host inside 10.1.100.7 version 3 nmsuser
+snmp-server location HQ
+end
+? show snmp-server user :: nmsuser
+~ no snmp-server host inside 10.1.100.7
+@ linux
+dnf install -y net-snmp net-snmp-utils
+systemctl stop snmpd
+net-snmp-create-v3-user -ro -A <비밀번호> -a SHA -X <비밀번호> -x AES nmsuser
+systemctl enable --now snmpd
+firewall-cmd --permanent --add-service=snmp
+firewall-cmd --reload
+? snmpwalk -v3 -l authPriv -u nmsuser -a SHA -A 비밀번호 -x AES -X 비밀번호 localhost sysDescr :: 장비 설명이 나옴
+~ systemctl disable --now snmpd
+
+= netflow | NetFlow, sFlow | netflow, 넷플로우, 넷플로, sflow, 에스플로우, flexible netflow, flow exporter, ipfix, jflow, 트래픽 분석 | 누가 어디로 얼마나 쓰는지 수집 서버로 보냄 | |
+@ iosxe
+configure terminal
+flow record REC
+ match ipv4 protocol
+ match ipv4 source address
+ match ipv4 destination address
+ match transport source-port
+ match transport destination-port
+ match interface input
+ collect counter bytes long
+ collect counter packets long
+ collect timestamp absolute first
+ collect timestamp absolute last
+flow exporter EXP
+ destination 10.1.100.8
+ source Vlan99
+ transport udp 2055
+ template data timeout 60
+flow monitor MON
+ record REC
+ exporter EXP
+ cache timeout active 60
+interface Vlan10
+ ip flow monitor MON input
+ end
+write memory
+? show flow monitor MON cache :: 통신 목록
+? show flow exporter EXP statistics :: 보낸 패킷이 늘어남
+~ interface Vlan10
+~  no ip flow monitor MON input
+* Catalyst 9200, 9300 은 라이선스(Advantage)와 모델에 따라 붙일 수 있는 인터페이스가 다릅니다.
+@ nxos
+configure terminal
+feature netflow
+flow exporter EXP
+  destination 10.1.100.8 use-vrf management
+  source mgmt0
+  transport udp 2055
+  version 9
+flow record REC
+  match ipv4 source address
+  match ipv4 destination address
+  match ip protocol
+  match transport source-port
+  match transport destination-port
+  collect counter bytes long
+  collect counter packets long
+flow monitor MON
+  record REC
+  exporter EXP
+interface Vlan10
+  ip flow monitor MON input
+end
+? show flow cache :: 통신 목록
+~ interface Vlan10
+~   no ip flow monitor MON input
+* TCAM 을 나눠야 하는 모델이 있습니다(hardware access-list tcam region ing-netflow). 재부팅이 필요합니다.
+@ junos
+configure
+set protocols sflow collector 10.1.100.8 udp-port 6343
+set protocols sflow source-ip 10.1.99.41
+set protocols sflow polling-interval 20
+set protocols sflow sample-rate ingress 2000
+set protocols sflow interfaces ge-0/0/47.0
+commit
+? show sflow :: Enabled
+? show sflow collector :: 보낸 수
+~ delete protocols sflow
+~ commit
+@ eos
+configure
+sflow sample 16384
+sflow polling-interval 20
+sflow vrf MGMT destination 10.1.100.8
+sflow vrf MGMT source-interface Management1
+sflow run
+end
+? show sflow :: Status running, 보낸 수
+~ no sflow run
+@ aoscx
+configure terminal
+sflow collector 10.1.100.8 vrf mgmt
+sflow agent-ip 10.1.99.61
+sflow sampling 4096
+sflow polling 20
+sflow
+end
+? show sflow :: Enabled, 표본 수
+~ no sflow
+@ aoss
+configure terminal
+sflow 1 destination 10.1.100.8
+sflow 1 sampling all 2000
+sflow 1 polling all 20
+write memory
+? show sflow 1 destination :: 보낸 수
+~ no sflow 1 destination
+@ huawei
+system-view
+sflow collector 1 ip 10.1.100.8
+sflow agent ip 10.1.99.81
+interface GigabitEthernet0/0/48
+ sflow sampling collector 1
+ sflow sampling rate 2048
+ sflow counter collector 1
+ quit
+? display sflow :: 수집 서버와 보낸 수
+~ undo sflow collector 1
+@ fortios
+config system netflow
+    set collector-ip 10.1.100.8
+    set collector-port 2055
+    set source-ip 10.1.99.111
+end
+config system interface
+    edit "wan1"
+        set netflow-sampler both
+    next
+end
+? diagnose test application sflowd 3 :: 보낸 수
+~ config system interface
+~     edit "wan1"
+~         set netflow-sampler disable
+~     next
+~ end
+* 7.2.8 부터는 config system netflow 아래 config collectors 로 여러 대를 넣습니다.
+
+= dhcp | DHCP 서버 | dhcp, 디에이치씨피, dhcp 서버, dhcp server, dhcp pool, dhcp 풀, 자동 ip, ip 자동 할당, 주소 자동 배포, dhcp 예약 | PC 에 IP, 게이트웨이, DNS 를 저절로 나눠 줌 | svi | s-dhcp
+@ iosxe
+configure terminal
+ip dhcp excluded-address 10.1.10.1 10.1.10.20
+ip dhcp pool SALES
+ network 10.1.10.0 255.255.255.0
+ default-router 10.1.10.1
+ dns-server 10.1.100.10 10.1.100.11
+ domain-name corp.local
+ lease 0 8
+! 특정 PC 에 늘 같은 주소
+ip dhcp pool PRINTER1
+ host 10.1.10.50 255.255.255.0
+ client-identifier 0100.1122.3344.55
+ default-router 10.1.10.1
+ end
+write memory
+? show ip dhcp binding :: 나눠 준 주소
+? show ip dhcp pool :: 전체와 쓴 수
+? show ip dhcp conflict :: 겹쳐서 뺀 주소
+~ no ip dhcp pool SALES
+* client-identifier 는 MAC 앞에 01 을 붙인 값입니다. 리눅스처럼 다르게 보내는 기기는 hardware-address 로 적습니다.
+* 전화기용 주소는 option 150 ip 10.1.100.30, AP 는 option 43 을 더합니다.
+@ nxos
+configure terminal
+feature dhcp
+service dhcp
+ip dhcp relay
+interface Vlan10
+  ip dhcp relay address 10.1.100.10
+end
+? show ip dhcp relay :: 걸린 인터페이스
+~ interface Vlan10
+~   no ip dhcp relay address 10.1.100.10
+* Nexus 는 DHCP 서버 기능이 없습니다. 위처럼 다른 서버로 전달(relay)만 합니다.
+@ junos
+configure
+set access address-assignment pool SALES family inet network 10.1.10.0/24
+set access address-assignment pool SALES family inet range R1 low 10.1.10.21
+set access address-assignment pool SALES family inet range R1 high 10.1.10.250
+set access address-assignment pool SALES family inet dhcp-attributes maximum-lease-time 28800
+set access address-assignment pool SALES family inet dhcp-attributes router 10.1.10.1
+set access address-assignment pool SALES family inet dhcp-attributes name-server 10.1.100.10
+set system services dhcp-local-server group SALES interface irb.10
+commit
+? show dhcp server binding :: 나눠 준 주소
+~ delete system services dhcp-local-server group SALES
+~ commit
+* SRX 는 존에서 host-inbound-traffic system-services dhcp 도 열어야 합니다.
+@ eos
+configure
+dhcp server
+   subnet 10.1.10.0/24
+      range 10.1.10.21 10.1.10.250
+      default-gateway 10.1.10.1
+      dns server 10.1.100.10
+      lease time 0 days 8 hours 0 minutes
+interface Vlan10
+   dhcp server ipv4
+end
+? show dhcp server leases :: 나눠 준 주소
+~ interface Vlan10
+~    no dhcp server ipv4
+@ aoscx
+configure terminal
+dhcp-server vrf default
+    pool SALES
+        range 10.1.10.21 10.1.10.250 prefix-len 24
+        default-router 10.1.10.1
+        dns-server 10.1.100.10
+        lease 00:08:00
+    enable
+end
+? show dhcp-server leases all-vrfs :: 나눠 준 주소
+~ no dhcp-server vrf default
+@ aoss
+configure terminal
+dhcp-server pool "SALES"
+   network 10.1.10.0 255.255.255.0
+   range 10.1.10.21 10.1.10.250
+   default-router "10.1.10.1"
+   dns-server "10.1.100.10"
+   exit
+vlan 10 dhcp-server
+dhcp-server enable
+write memory
+? show dhcp-server binding :: 나눠 준 주소
+~ dhcp-server disable
+@ huawei
+system-view
+dhcp enable
+ip pool SALES
+ network 10.1.10.0 mask 255.255.255.0
+ gateway-list 10.1.10.1
+ excluded-ip-address 10.1.10.2 10.1.10.20
+ dns-list 10.1.100.10
+ lease day 0 hour 8 minute 0
+ static-bind ip-address 10.1.10.50 mac-address 0011-2233-4455
+ quit
+interface Vlanif10
+ dhcp select global
+ quit
+? display ip pool name SALES used :: 나눠 준 주소
+~ interface Vlanif10
+~  undo dhcp select global
+@ h3c
+system-view
+dhcp enable
+dhcp server forbidden-ip 10.1.10.1 10.1.10.20
+dhcp server ip-pool SALES
+ network 10.1.10.0 mask 255.255.255.0
+ gateway-list 10.1.10.1
+ dns-list 10.1.100.10
+ expired day 0 hour 8
+ quit
+interface Vlan-interface10
+ dhcp select server
+ quit
+save
+? display dhcp server ip-in-use :: 나눠 준 주소
+~ undo dhcp server ip-pool SALES
+@ fortios
+config system dhcp server
+    edit 1
+        set interface "internal"
+        set default-gateway 10.1.10.1
+        set netmask 255.255.255.0
+        set dns-service specify
+        set dns-server1 10.1.100.10
+        set lease-time 28800
+        config ip-range
+            edit 1
+                set start-ip 10.1.10.21
+                set end-ip 10.1.10.250
+            next
+        end
+        config reserved-address
+            edit 1
+                set mac 00:11:22:33:44:55
+                set ip 10.1.10.50
+            next
+        end
+    next
+end
+? execute dhcp lease-list :: 나눠 준 주소
+~ config system dhcp server
+~     delete 1
+~ end
+@ panos
+configure
+set network dhcp interface ethernet1/2 server mode enabled
+set network dhcp interface ethernet1/2 server ip-pool 10.1.10.21-10.1.10.250
+set network dhcp interface ethernet1/2 server option gateway 10.1.10.1
+set network dhcp interface ethernet1/2 server option subnet-mask 255.255.255.0
+set network dhcp interface ethernet1/2 server option dns primary 10.1.100.10
+set network dhcp interface ethernet1/2 server option lease timeout 480
+commit
+? show dhcp server lease interface ethernet1/2 :: 나눠 준 주소
+~ delete network dhcp interface ethernet1/2 server
+~ commit
+@ asa
+configure terminal
+dhcpd address 10.1.10.21-10.1.10.150 inside
+dhcpd dns 10.1.100.10 interface inside
+dhcpd lease 28800 interface inside
+dhcpd enable inside
+end
+? show dhcpd binding :: 나눠 준 주소
+~ no dhcpd enable inside
+* 게이트웨이는 늘 ASA 의 inside 주소가 나갑니다. 바꾸려면 dhcpd option 3 ip 를 씁니다.
+@ mikrotik
+/ip pool add name=SALES ranges=10.1.10.21-10.1.10.250
+/ip dhcp-server add name=SALES interface=vlan10 address-pool=SALES lease-time=8h disabled=no
+/ip dhcp-server network add address=10.1.10.0/24 gateway=10.1.10.1 dns-server=10.1.100.10
+? /ip dhcp-server lease print :: 나눠 준 주소
+~ /ip dhcp-server disable [find name=SALES]
+@ windows
+Install-WindowsFeature DHCP -IncludeManagementTools
+Add-DhcpServerInDC -DnsName dhcp1.corp.local -IPAddress 10.1.100.10
+Add-DhcpServerv4Scope -Name SALES -StartRange 10.1.10.21 -EndRange 10.1.10.250 -SubnetMask 255.255.255.0 -LeaseDuration 0.08:00:00
+Set-DhcpServerv4OptionValue -ScopeId 10.1.10.0 -Router 10.1.10.1 -DnsServer 10.1.100.10 -DnsDomain corp.local
+Add-DhcpServerv4Reservation -ScopeId 10.1.10.0 -IPAddress 10.1.10.50 -ClientId 00-11-22-33-44-55 -Name PRINTER1
+? Get-DhcpServerv4ScopeStatistics :: 쓴 비율
+? Get-DhcpServerv4Lease -ScopeId 10.1.10.0 :: 나눠 준 주소
+~ Remove-DhcpServerv4Scope -ScopeId 10.1.10.0 -Force
+* PowerShell 관리자 창에서 칩니다. 도메인에서는 승인(Add-DhcpServerInDC)을 해야 주소를 줍니다.
+
+= dhcprelay | DHCP 릴레이(ip helper) | dhcp relay, dhcp 릴레이, 릴레이 에이전트, helper-address, ip helper, ip helper-address, 헬퍼 주소, dhcp 중계 | 다른 대역에 있는 DHCP 서버로 요청을 전달 | svi | s-dhcp
+@ iosxe
+configure terminal
+service dhcp
+interface Vlan10
+ ip helper-address 10.1.100.10
+ ip helper-address 10.1.100.11
+ end
+write memory
+? show ip interface vlan 10 | include Helper :: 서버 주소
+? show ip helper-address :: 전체 목록
+~ interface Vlan10
+~  no ip helper-address 10.1.100.10
+* 서버에 그 대역(10.1.10.0/24)의 범위가 있어야 하고, 서버에서 10.1.10.1 로 돌아오는 경로가 있어야 합니다.
+* 헬퍼는 DHCP 말고도 TFTP, DNS 등 몇 가지 UDP 방송을 함께 보냅니다. 필요 없으면 no ip forward-protocol udp 로 끕니다.
+@ nxos
+configure terminal
+feature dhcp
+service dhcp
+ip dhcp relay
+interface Vlan10
+  ip dhcp relay address 10.1.100.10
+end
+? show ip dhcp relay address :: 인터페이스와 서버
+? show ip dhcp relay statistics :: 주고받은 수
+~ interface Vlan10
+~   no ip dhcp relay address 10.1.100.10
+* 서버가 다른 VRF 에 있으면 ip dhcp relay address 10.1.100.10 use-vrf 이름 을 씁니다.
+@ junos
+configure
+set forwarding-options dhcp-relay server-group DHCP 10.1.100.10
+set forwarding-options dhcp-relay group SALES active-server-group DHCP
+set forwarding-options dhcp-relay group SALES interface irb.10
+commit
+? show dhcp relay binding :: 전달한 단말
+? show dhcp relay statistics :: 주고받은 수
+~ delete forwarding-options dhcp-relay group SALES
+~ commit
+* 옛 EX 는 set forwarding-options helpers bootp server 10.1.100.10 입니다.
+@ eos
+configure
+interface Vlan10
+   ip helper-address 10.1.100.10
+end
+? show ip helper-address :: 목록
+~ interface Vlan10
+~    no ip helper-address 10.1.100.10
+@ aoscx
+configure terminal
+dhcp-relay
+interface vlan 10
+    ip helper-address 10.1.100.10
+end
+? show ip helper-address :: 목록
+? show dhcp-relay :: 상태와 수
+~ interface vlan 10
+~     no ip helper-address 10.1.100.10
+@ aoss
+configure terminal
+dhcp-relay
+vlan 10
+   ip helper-address 10.1.100.10
+   exit
+write memory
+? show ip helper-address vlan 10 :: 목록
+~ vlan 10 no ip helper-address 10.1.100.10
+@ huawei
+system-view
+dhcp enable
+interface Vlanif10
+ dhcp select relay
+ dhcp relay server-ip 10.1.100.10
+ quit
+? display dhcp relay interface Vlanif10 :: 서버 주소
+~ interface Vlanif10
+~  undo dhcp select relay
+@ h3c
+system-view
+dhcp enable
+interface Vlan-interface10
+ dhcp select relay
+ dhcp relay server-address 10.1.100.10
+ quit
+? display dhcp relay server-address :: 목록
+~ interface Vlan-interface10
+~  undo dhcp relay server-address 10.1.100.10
+@ exos
+configure bootprelay add 10.1.100.10 vr VR-Default
+enable bootprelay vlan SALES
+save configuration
+? show bootprelay :: 상태
+~ disable bootprelay vlan SALES
+@ fortios
+config system interface
+    edit "internal"
+        set dhcp-relay-service enable
+        set dhcp-relay-ip "10.1.100.10"
+    next
+end
+? diagnose debug application dhcprelay -1 :: 전달 과정(끝나면 diagnose debug reset)
+~ config system interface
+~     edit "internal"
+~         set dhcp-relay-service disable
+~     next
+~ end
+@ panos
+configure
+set network dhcp interface ethernet1/2 relay ip enabled yes
+set network dhcp interface ethernet1/2 relay ip server 10.1.100.10
+commit
+? show dhcp server settings all :: 설정
+~ delete network dhcp interface ethernet1/2 relay
+~ commit
+@ asa
+configure terminal
+dhcprelay server 10.1.100.10 dmz
+dhcprelay enable inside
+dhcprelay setroute inside
+end
+? show dhcprelay statistics :: 주고받은 수
+~ no dhcprelay enable inside
+
+= backup | 설정 백업과 되돌리기 | 설정 백업, 백업, config backup, 자동 백업, archive, 설정 되돌리기, 롤백, rollback, 복구, 설정 복원, tftp 백업, scp 백업 | 설정을 서버에 보관하고 잘못되면 되돌림 | | s-cfglost
+@ iosxe
+! 지금 한 번 서버로
+copy running-config scp://backup@10.1.100.9/F3-SW1.cfg
+! 바꿀 때마다, 그리고 매일 저절로 장비 안에
+configure terminal
+archive
+ path flash:cfg-$h-$t
+ maximum 10
+ write-memory
+ time-period 1440
+ end
+write memory
+? show archive :: 보관한 목록
+? show archive config differences nvram:startup-config system:running-config :: 저장 전과 다른 줄
+~ configure replace flash:cfg-F3-SW1-1 force
+* 위험한 작업 전: configure terminal revert timer 10 으로 들어가면 10분 뒤 저절로 되돌아옵니다. 잘 되면 configure confirm 을 치세요(archive 를 먼저 켜 둬야 함).
+* TFTP: copy running-config tftp://10.1.100.9/F3-SW1.cfg
+@ nxos
+checkpoint BEFORE-WORK description before change
+copy running-config scp://backup@10.1.100.9/DC-LEAF1.cfg vrf management
+copy running-config startup-config
+? show checkpoint summary :: 보관한 목록
+? show diff rollback-patch checkpoint BEFORE-WORK running-config :: 달라진 줄
+~ rollback running-config checkpoint BEFORE-WORK
+@ iosxr
+show configuration commit list
+copy running-config scp://backup@10.1.100.9/PE1.cfg
+? show configuration commit changes last 1 :: 마지막에 바뀐 줄
+~ rollback configuration last 1
+* commit confirmed 300 을 쓰면 300초 안에 다시 commit 하지 않을 때 저절로 되돌아옵니다.
+@ junos
+configure
+set system archival configuration transfer-on-commit
+set system archival configuration archive-sites "scp://backup@10.1.100.9/junos" password <비밀번호>
+commit
+? show system commit :: 바꾼 기록(0~49)
+? show configuration | compare rollback 1 :: 바로 앞과 다른 줄
+~ configure
+~ rollback 1
+~ commit
+* 원격 작업에는 commit confirmed 5 를 쓰세요. 5분 안에 다시 commit 하지 않으면 되돌아옵니다.
+@ eos
+copy running-config flash:BEFORE-WORK.cfg
+copy running-config scp://backup@10.1.100.9/LEAF1.cfg
+write memory
+? dir flash: :: BEFORE-WORK.cfg 가 보임
+? show running-config diffs :: 저장 전과 다른 줄
+~ configure replace flash:BEFORE-WORK.cfg
+@ aoscx
+copy running-config checkpoint BEFORE-WORK
+copy running-config scp://backup@10.1.100.9/CX-SW1.cfg cli vrf mgmt
+write memory
+? show checkpoint :: 보관한 목록
+? checkpoint diff BEFORE-WORK running-config :: 달라진 줄
+~ checkpoint rollback BEFORE-WORK
+* checkpoint auto 10 을 치고 작업하면 10분 안에 checkpoint auto confirm 을 하지 않을 때 되돌아옵니다.
+@ aoss
+copy running-config tftp 10.1.100.9 ARUBA-SW1.cfg
+write memory
+? show running-config changes-history :: 바꾼 기록
+~ copy tftp startup-config 10.1.100.9 ARUBA-SW1.cfg
+* 되돌리는 명령은 받은 뒤 재부팅합니다.
+@ huawei
+save backup.cfg
+! 서버로
+scp backup.cfg backup@10.1.100.9:/HW-SW1.cfg
+? compare configuration :: 저장한 것과 다른 줄
+? display saved-configuration :: 저장된 설정
+~ startup saved-configuration backup.cfg
+~ reboot
+* CloudEngine 은 commit 기록이 있어 rollback configuration last 1 로 되돌립니다.
+* 파일 복사 명령은 버전에 따라 scp, sftp, tftp 10.1.100.9 put backup.cfg 중 되는 것을 씁니다.
+@ h3c
+save backup.cfg
+tftp 10.1.100.9 put backup.cfg H3C-SW1.cfg
+? display diff current-configuration saved-configuration :: 다른 줄
+~ system-view
+~ configuration replace file flash:/backup.cfg
+@ fortios
+execute backup config tftp FG-HQ.conf 10.1.100.9
+config system global
+    set revision-backup-on-logout enable
+end
+? execute revision list config :: 장비 안에 보관한 목록
+~ execute revision revert config 1
+* 되돌리면 재부팅합니다. 비밀번호까지 담긴 백업은 full-config 대신 암호를 걸어(파일명 IP 뒤에 비밀번호) 저장하세요.
+@ panos
+configure
+save config to BEFORE-WORK.xml
+exit
+scp export configuration from BEFORE-WORK.xml to backup@10.1.100.9:/PA-HQ.xml
+? show config audit info :: 바꾼 기록
+~ configure
+~ load config from BEFORE-WORK.xml
+~ commit
+@ asa
+copy running-config scp://backup@10.1.100.9/ASA-HQ.cfg
+write memory
+? show running-config | redirect disk0:/before.cfg :: 장비 안에도 하나 남김
+~ copy disk0:/before.cfg running-config
+* 위처럼 덮으면 더해지기만 하고 지워지지 않습니다. 완전히 되돌리려면 startup-config 로 복사하고 재부팅하세요.
+@ mikrotik
+/system backup save name=before password=<비밀번호>
+/export file=before
+? /file print :: before.backup, before.rsc
+~ /system backup load name=before
+
+= upgrade | OS 업그레이드 | os 업그레이드, 업그레이드, 펌웨어, 펌웨어 업그레이드, 펌웨어 업데이트, 버전 올리기, ios 업그레이드, install add, 이미지 올리기, 패치 적용 | 장비 프로그램을 새 버전으로 바꿈 | backup | s-upgrade
+@ iosxe
+! 1. 미리 보기: 남은 용량과 지금 버전
+show version | include Version|INSTALL|BUNDLE
+dir flash: | include free
+copy running-config scp://backup@10.1.100.9/before.cfg
+! 2. 자리 비우고 새 파일 받기
+install remove inactive
+copy scp://backup@10.1.100.9/cat9k_iosxe.17.12.04.SPA.bin flash:
+verify /md5 flash:cat9k_iosxe.17.12.04.SPA.bin
+write memory
+! 3. 한 번에 올리기(재부팅함)
+install add file flash:cat9k_iosxe.17.12.04.SPA.bin activate commit
+? show version | include Version :: 새 버전
+? show install summary :: 새 버전 앞에 C(Committed)
+? show switch :: 스택이면 모두 Ready
+~ install rollback to committed
+* 되돌리기는 commit 하기 전에만 됩니다. 여유가 있으면 activate 까지만 하고 확인한 뒤 install commit 을 따로 치세요.
+* BUNDLE 모드 장비는 no boot system, boot system flash:packages.conf 로 바꾼 뒤 위 명령으로 올립니다.
+* 제조사 홈페이지의 MD5, SHA512 값과 비교하세요.
+@ nxos
+show version
+show incompatibility-all nxos bootflash:nxos64-cs.10.3.5.M.bin
+copy scp://backup@10.1.100.9/nxos64-cs.10.3.5.M.bin bootflash: vrf management
+show file bootflash:nxos64-cs.10.3.5.M.bin sha256sum
+checkpoint BEFORE-UPGRADE
+copy running-config startup-config
+show install all impact nxos bootflash:nxos64-cs.10.3.5.M.bin
+install all nxos bootflash:nxos64-cs.10.3.5.M.bin
+? show version | include NXOS :: 새 버전
+? show install all status :: 성공
+? show vpc brief :: vPC 가 정상
+~ install all nxos bootflash:nxos.9.3.13.bin
+* vPC 한 쌍이면 한 대를 끝내고 vPC 가 정상으로 돌아온 뒤 다른 대를 합니다. 보통 secondary 먼저입니다.
+@ iosxr
+show install active summary
+install add source scp://backup@10.1.100.9/ xr-7.9.2.iso
+install activate id <번호>
+install commit
+? show version :: 새 버전
+? show install active summary :: 새 패키지
+~ install rollback to committed
+* 플랫폼(ASR9K, NCS5500)마다 순서가 다릅니다. 해당 버전의 업그레이드 문서를 먼저 보세요.
+@ junos
+request system storage cleanup
+file copy scp://backup@10.1.100.9/junos-ex-22.4R3.tgz /var/tmp/
+file checksum sha-256 /var/tmp/junos-ex-22.4R3.tgz
+request system snapshot
+request system software add /var/tmp/junos-ex-22.4R3.tgz validate
+request system reboot
+? show version :: 새 버전
+? show system alarms :: 새 경고가 없음
+~ request system software rollback
+~ request system reboot
+* 한 번에 건너뛸 수 있는 버전 폭이 정해져 있습니다. 버전 차이가 크면 중간 버전을 거칩니다.
+@ eos
+copy scp://backup@10.1.100.9/EOS-4.32.2F.swi flash:
+verify /sha512 flash:EOS-4.32.2F.swi
+configure
+boot system flash:EOS-4.32.2F.swi
+end
+write memory
+reload
+? show version | include image :: 새 버전
+~ configure
+~ boot system flash:EOS-4.30.1F.swi
+~ end
+~ reload
+@ aoscx
+copy scp://backup@10.1.100.9/ArubaOS-CX_6300_10_13_1000.swi secondary vrf mgmt
+write memory
+boot system secondary
+? show images :: 두 자리(Primary, Secondary)의 버전과 쓰는 자리
+? show version :: 새 버전
+~ boot system primary
+* 늘 쓰지 않는 자리에 넣어 두면 되돌리기가 쉽습니다. VSX 한 쌍은 vsx update-software 로 한 대씩 올립니다.
+@ aoss
+copy tftp flash 10.1.100.9 YA_16_11_0020.swi secondary
+write memory
+boot system flash secondary
+? show flash :: 두 자리의 버전
+~ boot system flash primary
+@ huawei
+sftp client-transfile get host-ip 10.1.100.9 username backup password <비밀번호> sourcefile s5700.cc
+startup system-software s5700.cc
+save
+reboot
+? display startup :: 다음에 켤 파일
+? display version :: 새 버전
+~ startup system-software old.cc
+~ reboot
+* 파일 받는 명령은 버전마다 다릅니다(tftp 10.1.100.9 get s5700.cc).
+@ fortios
+execute backup config tftp before.conf 10.1.100.9
+execute restore image tftp FGT_100F-v7.4.5.F.out 10.1.100.9
+? get system status | grep Version :: 새 버전
+? diagnose debug config-error-log read :: 옮겨지지 않은 설정이 있는지
+~ diagnose sys flash list
+~ execute set-next-reboot secondary
+~ execute reboot
+* Fortinet 의 Upgrade Path 도구에서 거쳐야 하는 버전을 꼭 확인하세요. 건너뛰면 설정이 사라질 수 있습니다.
+* HA 는 주 장비에서 한 번만 하면 예비부터 차례로 올라갑니다.
+@ panos
+request system software check
+request system software download version 10.2.0
+request system software download version 10.2.10
+request system software install version 10.2.10
+request restart system
+? show system info | match sw-version :: 새 버전
+? show jobs all :: 작업이 FIN OK
+~ debug swm revert
+* 큰 버전을 올릴 때는 기본 이미지(10.2.0)를 먼저 받아 두어야 합니다. 큰 버전은 하나씩만 건너뜁니다.
+* HA 는 예비(passive)부터 올리고 넘긴 뒤 다른 쪽을 합니다.
+@ asa
+copy scp://backup@10.1.100.9/asa9-18-4-lfbff-k8.SPA disk0:
+verify /sha-512 disk0:/asa9-18-4-lfbff-k8.SPA
+configure terminal
+no boot system disk0:/asa9-16-4-lfbff-k8.SPA
+boot system disk0:/asa9-18-4-lfbff-k8.SPA
+boot system disk0:/asa9-16-4-lfbff-k8.SPA
+end
+write memory
+reload
+? show version | include Version :: 새 버전
+~ configure terminal
+~ no boot system disk0:/asa9-18-4-lfbff-k8.SPA
+~ end
+~ reload
+* 이중화면 예비부터: failover reload-standby 뒤에 failover active 로 넘기고 나머지를 합니다.
+
+= pwrecovery | 비밀번호 분실 복구 | 비밀번호 복구, 비밀번호 분실, 비밀번호 잊어버림, 패스워드 복구, password recovery, 비번 분실, 비번 까먹음, confreg | 콘솔을 꽂고 재부팅해 설정을 건너뛰고 들어감 | | s-noaccess
+@ iosxe
+! 스위치(Catalyst 9000): 전원을 켜면서 앞의 Mode 버튼을 길게 누름 → switch: 화면
+SWITCH_IGNORE_STARTUP_CFG=1
+boot
+! 라우터: 켤 때 Break 키(Ctrl+Break) → rommon 화면
+!  confreg 0x2142
+!  reset
+! 켜지면 '처음 설정하겠느냐'에 no
+enable
+copy startup-config running-config
+configure terminal
+enable algorithm-type scrypt secret <새 비밀번호>
+username admin privilege 15 algorithm-type scrypt secret <새 비밀번호>
+! 스위치
+no system ignore startupconfig switch all
+! 라우터는 이 줄: config-register 0x2102
+ end
+write memory
+reload
+? show version | include register|ignore :: 0x2102 또는 건너뛰기 해제
+~ show running-config | include username
+* copy startup-config running-config 를 빼먹고 저장하면 원래 설정이 모두 사라집니다.
+* no service password-recovery 가 들어 있는 장비는 설정을 지워야만 들어갈 수 있습니다.
+@ nxos
+! 콘솔 연결 후 재부팅, loader> 화면에서
+cmdline recoverymode=1
+boot nxos64-cs.10.3.5.M.bin
+! switch(boot)# 에서
+configure terminal
+admin-password <새 비밀번호>
+exit
+load-nxos
+? show user-account :: admin
+~ copy running-config startup-config
+* 다른 관리자 계정으로 들어갈 수 있으면 username admin password 로 바꾸면 됩니다.
+@ junos
+! 재부팅 중 스페이스바 → loader> 에서
+boot -s
+! 셸을 물으면
+recovery
+! 켜진 뒤 cli
+configure
+set system root-authentication plain-text-password
+commit
+exit
+request system reboot
+? show configuration system root-authentication :: 바뀐 값
+~ rollback 1
+* 새 버전(Junos 15.1 이후 x86)은 켤 때 나오는 메뉴에서 CLI Recovery 를 고릅니다.
+@ fortios
+! 콘솔로 연결하고 전원을 껐다 켠 뒤 60초 안에
+! login: maintainer  /  Password: bcpb시리얼번호(대문자)
+config system admin
+    edit admin
+        set password <새 비밀번호>
+    next
+end
+? get system status :: 정상
+~ execute factoryreset
+* 7.2.4 부터는 maintainer 계정이 없어졌습니다. 그 뒤 버전은 켤 때 메뉴에서 공장 초기화하고 백업을 다시 올려야 합니다.
+@ aoss
+! 앞면 Clear 버튼을 1초쯤 누르면 비밀번호만 지워짐
+password manager user-name admin plaintext <새 비밀번호>
+write memory
+? show front-panel-security :: Clear 버튼을 쓸 수 있는지
+~ no password manager
+* front-panel-security 로 막아 둔 장비는 Reset 과 Clear 를 함께 눌러 공장 초기화해야 합니다.
+@ aoscx
+! 켤 때 콘솔에서 0. Service OS Console 을 고르고 admin 으로 로그인
+password
+boot
+? show user-list :: admin
+~ erase startup-config
+@ huawei
+! 켤 때 Ctrl+B(또는 Ctrl+E) → BootLoad 메뉴 → Clear password for console user
+! 켜진 뒤 콘솔로 들어가 새로 정함
+system-view
+user-interface console 0
+ authentication-mode aaa
+ quit
+aaa
+ local-user admin password irreversible-cipher <새 비밀번호>
+ quit
+return
+save
+? display local-user :: admin
+~ reset saved-configuration
+* 콘솔 비밀번호만 건너뛰게 되므로 켜진 뒤 바로 새로 정하세요.
+@ asa
+! 켤 때 ESC → rommon 화면
+confreg 0x41
+boot
+! 켜진 뒤
+enable
+copy startup-config running-config
+configure terminal
+enable password <새 비밀번호>
+username admin password <새 비밀번호> privilege 15
+no config-register
+end
+write memory
+reload
+? show version | include register :: 0x1
+~ configure factory-default
+@ panos
+! 켤 때 maint 를 입력 → Maintenance Mode → Factory Reset (설정이 지워짐)
+! 켜진 뒤 백업을 올림
+configure
+load config from backup.xml
+commit
+? show system info :: 정상
+~ load config last-saved
+* Palo Alto 는 비밀번호만 푸는 방법이 없습니다. 다른 관리자 계정이 있으면 set mgt-config users admin password 로 바꾸세요.
+
+= factory | 공장 초기화 | 공장 초기화, 초기화, factory reset, 설정 삭제, 설정 지우기, write erase, 장비 초기화, 설정 초기화 | 설정을 모두 지우고 처음 상태로 | backup |
+@ iosxe
+write erase
+delete /force flash:vlan.dat
+reload
+! 저장된 인증서와 기록까지 모두 지울 때(폐기, 반납)
+!  factory-reset all secure
+? show startup-config :: startup-config is not present
+~ copy scp://backup@10.1.100.9/F3-SW1.cfg startup-config
+* 재부팅할 때 '저장할까요'를 물으면 no 입니다. yes 면 지운 설정이 다시 저장됩니다.
+* VLAN 은 vlan.dat 에 따로 있어 지우지 않으면 남습니다.
+@ nxos
+write erase
+write erase boot
+reload
+? show startup-config :: 비어 있음
+~ copy scp://backup@10.1.100.9/DC-LEAF1.cfg startup-config vrf management
+@ junos
+request system zeroize
+? show configuration :: 처음 상태
+~ load override /var/tmp/backup.conf
+* 설정과 로그를 모두 지우고 재부팅합니다. 설정만 처음으로 되돌리려면 load factory-default 입니다.
+@ eos
+write erase
+reload
+? show startup-config :: 비어 있음
+~ copy scp://backup@10.1.100.9/LEAF1.cfg startup-config
+@ aoscx
+erase all zeroize
+? show running-config :: 처음 상태
+~ copy scp://backup@10.1.100.9/CX-SW1.cfg startup-config cli vrf mgmt
+* 설정만 지우려면 erase startup-config 뒤에 boot system 입니다.
+@ aoss
+erase startup-config
+? show running-config :: 처음 상태
+~ copy tftp startup-config 10.1.100.9 ARUBA-SW1.cfg
+@ huawei
+reset saved-configuration
+reboot
+? display saved-configuration :: 비어 있음
+~ startup saved-configuration backup.cfg
+* 재부팅할 때 저장하겠느냐고 물으면 n 입니다. CloudEngine 은 reset saved-configuration 뒤 reboot fast 를 씁니다.
+@ h3c
+reset saved-configuration
+reboot
+? display saved-configuration :: 비어 있음
+~ startup saved-configuration backup.cfg
+@ exos
+unconfigure switch all
+? show configuration :: 처음 상태
+~ use configuration backup
+@ fortios
+execute factoryreset
+? get system status :: 처음 상태
+~ execute restore config tftp FG-HQ.conf 10.1.100.9
+@ panos
+request system private-data-reset
+? show system info :: 처음 상태
+~ load config from backup.xml
+@ asa
+configure terminal
+configure factory-default
+end
+write memory
+? show running-config :: 처음 상태
+~ copy scp://backup@10.1.100.9/ASA-HQ.cfg startup-config
+
+= capture | 장비에서 패킷 캡처 | 패킷 캡처, 패킷캡처, packet capture, 캡처, monitor capture, ethanalyzer, tcpdump, sniffer, 스니퍼, epc, 패킷 덤프 | 장비에서 실제 오가는 패킷을 봄 | |
+@ iosxe
+monitor capture CAP interface GigabitEthernet1/0/5 both
+monitor capture CAP match ipv4 host 10.1.10.5 any
+monitor capture CAP buffer size 10 circular
+monitor capture CAP limit duration 60
+monitor capture CAP start
+monitor capture CAP stop
+monitor capture CAP export flash:cap.pcap
+copy flash:cap.pcap scp://backup@10.1.100.9/cap.pcap
+? show monitor capture CAP buffer brief :: 잡은 패킷 목록
+~ no monitor capture CAP
+* 스위치에서는 하드웨어로 지나가는 패킷 양이 많으면 다 못 잡습니다. 많으면 포트 미러링(SPAN)을 쓰세요.
+@ nxos
+ethanalyzer local interface inband display-filter "ip.addr==10.1.10.5" limit-captured-frames 100
+ethanalyzer local interface mgmt limit-captured-frames 100 write bootflash:mgmt.pcap
+? dir bootflash: | include pcap :: 저장된 파일
+~ delete bootflash:mgmt.pcap
+* CPU 로 오가는 패킷만 보입니다. 지나가는 통신은 SPAN 으로 보세요.
+@ junos
+monitor traffic interface ge-0/0/5 matching "host 10.1.10.5" no-resolve count 100
+monitor traffic interface ge-0/0/5 write-file /var/tmp/cap.pcap count 100
+? file list /var/tmp/cap.pcap :: 저장된 파일
+~ file delete /var/tmp/cap.pcap
+* 장비로 들어오고 나가는 패킷만 보입니다(지나가는 통신은 안 보임). SRX 의 지나가는 통신은 forwarding-options packet-capture 를 씁니다.
+@ eos
+bash tcpdump -nni et5 host 10.1.10.5 -c 100
+bash tcpdump -nni et5 host 10.1.10.5 -c 100 -w /mnt/flash/cap.pcap
+? dir flash:cap.pcap :: 저장된 파일
+~ delete flash:cap.pcap
+* CPU 로 오는 패킷만 보입니다. 지나가는 통신은 monitor session 1 destination cpu 로 복사한 뒤 mirror0 에서 봅니다.
+@ aoscx
+diag utilities tshark
+? show mirror :: 지나가는 통신은 mirror 의 destination cpu 를 쓴 뒤 tshark 로 봄
+~ no mirror session 1
+@ fortios
+diagnose sniffer packet any 'host 10.1.10.5 and port 443' 4 100 l
+diagnose sniffer packet wan1 'icmp' 4 10
+? diagnose sniffer packet any 'host 10.1.10.5' 4 20 :: in 과 out 이 모두 보이면 지나간 것, in 만 있으면 막힌 것
+~ diagnose debug reset
+* 숫자 4 는 인터페이스 이름까지, 6 은 내용까지 보여 줍니다. 끝낼 때 Ctrl+C.
+* NPU 로 빨리 넘기는 세션은 첫 패킷만 보입니다. 정책에서 set auto-asic-offload disable 을 잠깐 넣고 보세요.
+@ panos
+debug dataplane packet-diag clear all
+debug dataplane packet-diag set filter match source 10.1.10.5 destination 8.8.8.8
+debug dataplane packet-diag set filter on
+debug dataplane packet-diag set capture stage receive file rx.pcap
+debug dataplane packet-diag set capture stage transmit file tx.pcap
+debug dataplane packet-diag set capture stage drop file drop.pcap
+debug dataplane packet-diag set capture on
+debug dataplane packet-diag set capture off
+? view-pcap filter-pcap drop.pcap :: 버린 패킷
+? show counter global filter packet-filter yes delta yes :: 왜 버렸는지
+~ debug dataplane packet-diag clear all
+* 필터 없이 켜면 장비가 느려집니다. 끝나면 반드시 끄세요.
+@ asa
+capture CAPIN interface inside match ip host 10.1.10.5 any
+capture CAPOUT interface outside match ip any host 8.8.8.8
+capture DROP type asp-drop all match ip host 10.1.10.5 any
+? show capture CAPIN :: 들어온 패킷
+? show capture DROP :: 버린 패킷과 이유
+~ no capture CAPIN
+~ no capture CAPOUT
+~ no capture DROP
+* 파일로 받기: copy /pcap capture:CAPIN scp://backup@10.1.100.9/capin.pcap
+@ linux
+tcpdump -nni any host 10.1.10.5 and port 443 -c 100
+tcpdump -nni eth0 host 10.1.10.5 -w /tmp/cap.pcap
+? ls -lh /tmp/cap.pcap :: 저장된 파일. Wireshark 로 엶
+~ rm /tmp/cap.pcap
+@ windows
+pktmon filter add -p 443
+pktmon start --capture --pkt-size 0
+pktmon stop
+pktmon etl2pcap PktMon.etl
+? pktmon counters :: 어디서 버려지는지
+~ pktmon filter remove
+* 따로 설치할 것이 없습니다. PktMon.pcapng 를 Wireshark 로 엽니다.
+
+= eem | 자동 실행(EEM, 스케줄) | eem, event manager, 이벤트 매니저, 스케줄러, 자동 실행, kron, 예약 재부팅, event-handler, 이벤트 스크립트, 예약 작업 | 정한 일이 생기거나 시간이 되면 명령을 저절로 실행 | |
+@ iosxe
+configure terminal
+! 포트가 내려가면 기록을 모음
+event manager applet UPLINK-DOWN
+ event syslog pattern "Interface TenGigabitEthernet1/1/1, changed state to down"
+ action 1.0 cli command "enable"
+ action 2.0 cli command "show interfaces te1/1/1 | append flash:uplink.txt"
+ action 3.0 cli command "show logging | append flash:uplink.txt"
+ action 4.0 syslog msg "uplink down, saved flash:uplink.txt"
+! 매일 새벽 2시에 저장
+event manager applet NIGHT-SAVE
+ event timer cron cron-entry "0 2 * * *"
+ action 1.0 cli command "enable"
+ action 2.0 cli command "write memory"
+ end
+write memory
+? show event manager policy registered :: 등록한 것
+? show event manager history events :: 실행된 기록
+~ no event manager applet UPLINK-DOWN
+* 예약 재부팅: reload at 02:00 15 March 또는 reload in 60. 취소는 reload cancel.
+@ nxos
+configure terminal
+event manager applet UPLINK-DOWN
+  event syslog pattern "Ethernet1/49 is down"
+  action 1 cli show interface ethernet1/49 >> bootflash:uplink.txt
+  action 2 event-default
+feature scheduler
+scheduler job name NIGHT-SAVE
+  copy running-config startup-config
+exit
+scheduler schedule name DAILY
+  job name NIGHT-SAVE
+  time daily 02:00
+end
+? show event manager history events :: 실행 기록
+? show scheduler logfile :: 예약 결과
+~ no event manager applet UPLINK-DOWN
+* show 명령을 규칙에 걸 때 action 2 event-default 를 빼면 원래 명령이 실행되지 않습니다.
+@ junos
+configure
+set event-options policy UPLINK-DOWN events snmp_trap_link_down
+set event-options policy UPLINK-DOWN attributes-match snmp_trap_link_down.interface-name matches "xe-0/1/0"
+set event-options policy UPLINK-DOWN then execute-commands commands "show interfaces xe-0/1/0 extensive"
+set event-options policy UPLINK-DOWN then execute-commands output-filename uplink
+set event-options policy UPLINK-DOWN then execute-commands destination LOCAL
+set event-options destinations LOCAL archive-sites /var/tmp
+commit
+? file list /var/tmp :: 저장된 파일
+~ delete event-options policy UPLINK-DOWN
+~ commit
+* 예약 재부팅: request system reboot at 02:00
+@ eos
+configure
+event-handler UPLINK-DOWN
+   trigger on-intf Ethernet49 operstatus
+   action bash FastCli -p 15 -c "show interfaces Ethernet49" >> /mnt/flash/uplink.txt
+schedule NIGHT-SAVE at 02:00:00 interval 1440 max-log-files 5 command copy running-config startup-config
+end
+? show event-handler UPLINK-DOWN :: 실행 횟수
+? show schedule summary :: 예약 목록
+~ no event-handler UPLINK-DOWN
+@ aoscx
+configure terminal
+job NIGHT-SAVE
+    10 cli copy running-config startup-config
+schedule DAILY
+    trigger every days 1
+    job NIGHT-SAVE
+end
+? show schedule DAILY :: 다음 실행 시각
+~ no schedule DAILY
+* 상태 감시와 자동 조치는 NAE(Network Analytics Engine) 스크립트로 합니다.
+@ linux
+( crontab -l 2>/dev/null; echo '0 2 * * * /root/backup.sh >> /var/log/backup.log 2>&1' ) | crontab -
+? crontab -l :: 등록한 것
+? journalctl -u crond -n 20 :: 실행 기록
+~ crontab -e
+@ windows
+schtasks /create /tn NightBackup /tr "powershell -File C:\scripts\backup.ps1" /sc daily /st 02:00 /ru SYSTEM
+? schtasks /query /tn NightBackup /v /fo list :: 마지막 결과
+~ schtasks /delete /tn NightBackup /f
+
+= netconf | 자동화 접속(NETCONF, RESTCONF, API) | netconf, 넷콘프, restconf, 레스트콘프, nxapi, nx-api, eapi, rest api, api 켜기, 자동화 접속, telemetry, 텔레메트리, grpc, gnmi | 프로그램이나 Ansible 로 장비를 다루게 문을 엶 | ssh |
+@ iosxe
+configure terminal
+aaa new-model
+aaa authentication login default local
+aaa authorization exec default local
+netconf-yang
+ip http secure-server
+ip http authentication local
+restconf
+ end
+write memory
+? show platform software yang-management process :: 모두 Running
+? show netconf-yang sessions :: 접속한 프로그램
+~ no netconf-yang
+~ no restconf
+* NETCONF 는 TCP 830, RESTCONF 는 443 을 씁니다. 시험: ssh -p 830 admin@장비IP -s netconf
+@ nxos
+configure terminal
+feature nxapi
+nxapi https port 443
+feature netconf
+feature restconf
+feature grpc
+end
+? show nxapi :: 포트와 상태
+~ no feature nxapi
+@ iosxr
+configure
+ssh server v2
+ssh server netconf vrf default
+netconf-yang agent ssh
+grpc port 57400
+commit
+? show netconf-yang status :: 상태
+~ no netconf-yang agent ssh
+~ commit
+@ junos
+configure
+set system services netconf ssh
+set system services rest https port 3443
+commit
+? show system connections | match .830 :: LISTEN
+~ delete system services netconf
+~ commit
+@ eos
+configure
+management api http-commands
+   protocol https
+   no shutdown
+   vrf MGMT
+      no shutdown
+management api gnmi
+   transport grpc default
+end
+? show management api http-commands :: Enabled Yes, HTTPS running
+~ management api http-commands
+~    shutdown
+@ aoscx
+configure terminal
+https-server vrf mgmt
+https-server rest access-mode read-write
+end
+? show https-server :: VRF 와 상태
+~ no https-server vrf mgmt
+@ huawei
+system-view
+snetconf server enable
+netconf
+ protocol inbound ssh port 830
+ quit
+commit
+? display netconf capability :: 지원 목록
+~ undo snetconf server enable
+~ commit
+@ fortios
+config system accprofile
+    edit "api-read"
+        set netgrp read
+        set fwgrp read
+        set sysgrp read
+    next
+end
+config system api-user
+    edit "nms-api"
+        set accprofile "api-read"
+        set vdom "root"
+        config trusthost
+            edit 1
+                set ipv4-trusthost 10.1.100.7 255.255.255.255
+            next
+        end
+    next
+end
+execute api-user generate-key nms-api
+? show system api-user :: 계정
+~ config system api-user
+~     delete "nms-api"
+~ end
+@ panos
+configure
+set deviceconfig system service disable-https no
+commit
+? show system info :: 웹에서 https://장비IP/api/?type=keygen&user=계정&password=비밀번호 로 키를 받음
+~ delete deviceconfig system service disable-https
+~ commit

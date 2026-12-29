@@ -1,0 +1,105 @@
+# 4번째 묶음. 규칙을 보지 않고 새로 쓴 질문으로, 처음 한 번 잰 점수는 66 / 103. 그 뒤로는 놓친 것을 보고 고치는 데 썼으므로 지금 점수는 '처음 보는 말' 의 점수가 아님
+# 질문 | 맞는 답(여럿이면 빈칸으로, '-' 는 설정서나 대응서가 아니어야 함) | 장비
+시스코 l3스위치에 vlan 별로 게이트웨이 ip 만들어주는 설정 | recipe:svi | iosxe
+주니퍼 스위치 트렁크 포트 잡는거 어떻게 하나요 | recipe:trunk | junos
+업링크 10기가 두가닥 합쳐서 20기가로 쓰려고요 | recipe:lag |
+화웨이 장비 eth-trunk 구성 예시 | recipe:lag | huawei
+사무실에 새 스위치 추가하는데 루트브릿지 안뺏기게 하려면 | recipe:stp recipe:portfast |
+네트워크 장비들 로그를 한 서버에 모으고 싶은데 시스코 설정 | recipe:syslog | iosxe
+아루바 cx 스위치 snmpv3 설정 | recipe:snmp | aoscx
+넥서스 인터페이스 mtu 9216 적용 방법 | recipe:mtu | nxos
+라우터 ospf 비밀번호 인증 걸기 | recipe:ospfauth |
+본사 라우터에서 지사로 가는 고정경로 추가 | recipe:static |
+kt 회선 끊어지면 sk 회선으로 자동으로 바뀌게 라우터 설정 | recipe:ipsla recipe:bgppath |
+isp 에서 받은 공인 대역 bgp 로 광고하는 설정 | recipe:bgp |
+아리스타 스위치 두대로 서버 이중 연결 mlag | recipe:mlag | eos
+넥서스 vpc 도메인 keepalive 피어링크까지 전체 설정 | recipe:mlag | nxos
+evpn vxlan 리프 설정 주니퍼 qfx | recipe:vxlan | junos
+cctv 망에서 업무망 접근 못하게 acl 짜는 법 | recipe:acl |
+스위치 텔넷 막고 ssh 만 되게 | recipe:ssh recipe:vtyacl recipe:harden |
+신입 관리자한테 조회만 되는 계정 만들어주기 | recipe:user |
+ise 연동해서 스위치 로그인 tacacs 로 | recipe:tacacs |
+유선 랜 802.1x 인증 구성 프린터는 mab | recipe:dot1x |
+포트에 mac 두개까지만 허용 | recipe:portsec |
+스위치 새로 사서 콘솔 꽂았는데 기본 셋팅 뭐해야해 | recipe:init |
+한국 표준시로 시간 서버 맞추는 설정 주니퍼 | recipe:ntp | junos
+l3 스위치에서 dhcp 풀 만드는 명령어 | recipe:dhcp |
+dhcp 서버가 본사에 있는데 지점 스위치 설정은 | recipe:dhcprelay |
+작업 망치면 자동으로 되돌아가게 하는 설정 | recipe:backup |
+catalyst 9300 install 모드 업그레이드 절차 | recipe:upgrade | iosxe
+팔로알토 관리자 비번 분실 | recipe:pwrecovery | panos
+포티게이트 공장초기화 방법 | recipe:factory | fortios
+포티게이트에서 패킷 떠보는 법 | recipe:capture | fortios
+매주 일요일 새벽 설정 자동 백업하게 | recipe:eem recipe:backup |
+방화벽에 dmz 존 새로 만드는 설정 팔로 | recipe:fwif | panos
+포티게이트 정책에 특정 서버만 443 허용 추가 | recipe:fwpolicy | fortios
+사무실 직원들 공인 ip 하나로 인터넷 쓰게 srx | recipe:snat | srx
+외부에서 회사 nas 접속하게 포트포워딩 포티 | recipe:dnat | fortios
+본사 포티 지사 포티 ipsec 연결 | recipe:s2svpn | fortios
+노트북으로 회사 밖에서 접속하는 vpn 만들기 asa | recipe:ravpn | asa
+팔로알토 두대 ha 액티브 패시브 | recipe:fwha | panos
+회선 두개 품질 보고 좋은쪽으로 보내는 포티 설정 | recipe:sdwan | fortios
+도박사이트 접속 막기 포티 | recipe:utm | fortios
+라우터 사이 gre 터널 뚫는 설정 | recipe:gre |
+지점 50개 vpn 한번에 관리 dmvpn | recipe:dmvpn |
+kt 인터넷 아이디 비번 넣는 pppoe 라우터 설정 | recipe:pppoe |
+xr l3vpn 고객 vrf 추가하는 설정 | recipe:l3vpn recipe:vrf | iosxr
+두 건물 같은 대역 쓰게 l2 로 이어주는 설정 | recipe:l2vpn recipe:vxlan recipe:qinq |
+iptv 멀티캐스트 라우팅 켜기 | recipe:mcast |
+인터페이스에 100메가만 쓰게 셰이핑 | recipe:ratelimit |
+9800 컨트롤러 사내 ssid wpa2 엔터프라이즈 | recipe:wlan | wlc
+방문객 와이파이 웹인증 | recipe:guestwifi |
+netscaler 말고 f5 에서 vip 만드는 법 | recipe:lb | f5
+브로케이드 san 스위치 존 추가 절차 | recipe:fczone | fos
+bgp 이웃에서 특정 대역만 받게 prefix-list | recipe:routefilter |
+출발지 대역별로 다른 게이트웨이로 보내기 | recipe:pbr |
+ospf 랑 bgp 재분배 설정 예시 | recipe:redist |
+스위치 poe 전력 제한하는 설정 | recipe:poe |
+디도스 막으려고 포티게이트 dos policy | recipe:dosprotect | fortios
+포티게이트에 ldap 서버 등록 | recipe:userauth | fortios
+무선 ap 채널 수동으로 바꾸는 명령 | recipe:wifirf |
+rapid pvst 랑 mst 차이 | - |
+access 포트랑 trunk 포트 뭐가 달라 | - |
+vxlan 쓰면 뭐가 좋아요 | - |
+arp 가 무슨 역할이야 | - |
+nat 종류 뭐가 있어 | - |
+전산실 옮기고 나서 스위치 포트 하나가 계속 죽어있어요 | scene:s-portdown |
+백본 스위치 연결 광케이블 불이 안켜짐 | scene:s-fiber scene:s-portdown |
+포트가 err-disable 로 빠졌어요 | scene:s-errdisable |
+인터페이스에 crc 가 계속 쌓이는데 | scene:s-crc |
+vlan 새로 팠는데 인터넷이 안됩니다 | scene:s-newvlan |
+트렁크에서 vlan 30 만 통신 안됨 | scene:s-trunkvlan |
+누가 허브를 잘못 꽂았는지 전체가 느려지고 멈춰 | scene:s-loop |
+mac address flapping 로그가 떠요 | scene:s-macflap |
+lacp 가 suspended 로 나옵니다 넥서스 | scene:s-lacp | nxos
+대용량 파일만 전송 실패해요 vpn 구간 | scene:s-mtu scene:s-vpn2 |
+cctv 카메라 전원이 자꾸 나가요 | scene:s-poe scene:s-env |
+스택 멤버 2번이 안보여요 | scene:s-stack |
+아침마다 몇명이 ip 를 못받습니다 | scene:s-dhcp |
+누가 공유기를 꽂았는지 이상한 ip 가 나눠져요 | scene:s-roguedhcp |
+유선 인증이 갑자기 전부 실패해요 | scene:s-dot1x |
+스위치 로그인이 tacacs 때문에 안돼요 | scene:s-tacacs |
+통화할때 소리가 뚝뚝 끊겨요 | scene:s-voip scene:s-qos |
+어제 재부팅 했더니 vlan 설정이 다 없어짐 | scene:s-cfglost |
+패치하고 나서부터 bgp 가 이상해요 | scene:s-upgrade scene:s-bgpdown |
+방화벽이 저절로 꺼졌다 켜졌어 | scene:s-reboot |
+포티게이트 메모리 90프로 넘었어요 | scene:s-memory | fortios
+방화벽 전원 이중화 중 하나 빨간불 | scene:s-env |
+도메인 주소로 접속이 안되고 dns 에러 떠요 | scene:s-dns |
+acl 적용하자마자 다 끊겼어 | scene:s-acl |
+회의실에서만 무선이 느려요 | scene:s-wifislow |
+ap 몇대가 컨트롤러에서 빠졌어요 | scene:s-apjoin |
+스위치가 rommon 에서 안넘어가요 | scene:s-noboot |
+인터넷 회선 죽은거 같은데 통신사 부르기 전에 뭐 확인해 | scene:s-wandown |
+traceroute 하면 같은 장비 두개가 계속 나와 | scene:s-routeloop |
+ospf 네이버가 exchange 에서 멈춤 | scene:s-ospfdown |
+bgp 세션이 계속 idle 이에요 주니퍼 | scene:s-bgpdown | junos
+vxlan 다른 리프에 있는 서버랑 통신 안됨 | scene:s-vxlan |
+포티게이트 정책 허용했는데 deny 로그 찍힘 | scene:s-fwdeny | fortios
+공인아이피로 접속하면 웹서버가 안떠요 nat 문제인듯 | scene:s-nat |
+지점 vpn 이 하루에 몇번씩 끊깁니다 | scene:s-vpn1 |
+방화벽 ha 가 out of sync 래요 | scene:s-fwha |
+피시방처럼 인터넷이 너무 느리다고 민원 들어와요 | scene:s-slow |
+서버 iscsi 디스크가 자꾸 끊겨 | scene:s-iscsi |
+aci 에서 epg 두개가 통신이 안돼요 | scene:s-aci |
+sdwan 지점이 매니저에서 빨간색이야 | scene:s-sdwan |

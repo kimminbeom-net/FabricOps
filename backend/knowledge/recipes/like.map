@@ -1,0 +1,104 @@
+# 지식 카드와 같은 것을 다루는 설정서, 대응서. asks.txt 에 적어 둔 그 카드의 예시 질문을 여기서도 닮은 말로 씀
+# 설정서나 대응서의 id: 카드 id 들
+s-aci: aci-trouble
+s-acl: acl-order
+s-bgpdown: bgp-flap bgp-idle
+s-bgppath: bgp-noroute bgp-notadv r-bgpin
+s-errdisable: bpduguard
+s-cpu: cpu-high
+s-dhcp: dhcp-fail
+s-dot1x: dot1x ise-fail
+s-eigrpdown: eigrp-nei
+s-lacp: etherchannel
+s-first: f-internet
+s-ipdup: f-ipconflict log-dupip
+s-roguedhcp: f-roguedhcp
+s-voip: f-voip
+s-ravpn: fgt-sslvpn globalprotect
+s-vpn1: fgt-vpn ipsec-p1 ipsec-mmwait ipsec-drop pan-vpn
+s-nat: fw-hairpin nat-fail
+s-gre: gre-tunnel
+s-hsrp: hsrp-dual
+s-mcast: igmp-snoop
+s-newvlan: svi-down ts-newvlan inter-vlan
+s-vpn2: ipsec-p2 ts-vpnnoin
+s-lb: lb-down
+s-reboot: log-crash
+s-crc: log-duplex ts-errcount
+s-memory: fgt-load log-malloc nxos-memory
+s-mpls: mpls-ldp
+s-ntp: ntp
+s-ospfdown: ospf-2way ospf-none ospf-exstart
+s-poe: poe
+s-ddos: s-ddos
+s-slow: slow-net
+s-snmp: snmp ts-snmpnms
+s-noaccess: ssh-fail
+s-iscsi: stor-iscsi
+s-san: storage-san
+s-cert: tls-error
+s-trunkvlan: trunk-vlan
+s-cfglost: ts-cfglost
+s-fwdeny: ts-fwpolicy
+s-noboot: ts-noboot
+s-onesite: ts-onesite
+s-ospfflap: ts-ospfflap
+s-portdown: ts-portdown
+s-routeloop: ts-routeloop
+s-session: ts-tablefull
+s-vpc: vpc-consist
+s-vxlan: vxlan-trouble
+s-apjoin: wlc-apjoin
+s-wifi: wlc-client
+mlag: arista-mlag vpc-setup c-nxbase
+ravpn: c-asavpn c-fgtdial
+s2svpn: c-asas2s c-fgtvpn c-panvpn c-s2s c-srxvpn
+bgp: c-bgp
+bgppath: c-bgp2 r-bgpout
+dhcp: c-dhcp
+dmvpn: c-dmvpn
+dot1x: c-dot1x
+eigrp: c-eigrp
+fwha: c-fgtha
+ipsla: c-float fw-sla
+gre: c-gre
+hsrp: c-hsrp
+ibgp: c-ibgp
+l3vpn: c-l3vpn
+linuxbr: c-linuxnet lin-net
+mcast: c-mcast
+ecmp: c-mpath
+mst: c-mst
+init: c-mgmt ios-init c-nxl3 c-fgtbase c-panbase c-asabase
+ospf: c-ospf
+ospfarea: c-ospfarea r-ospfsum
+pbr: c-pbr
+qos: c-qos
+redist: c-redist
+roas: c-routerbr
+snmp: c-snmp3 snmp-v3
+stack: c-stack
+stp: c-stp
+svi: c-svi
+svl: c-svl
+tacacs: c-tacacs
+ipv6: c-v6
+vlan: c-vlan
+vrf: c-vrf
+vrrp: c-vrrp
+vxlan: c-vxlan
+wlan: c-wlc
+backup: fgt-backup junos-commit nxos-checkpoint
+syslog: fw-syslog
+upgrade: install-mode nxos-install q-nxup
+harden: ios-harden
+factory: ios-factory
+pwrecovery: pw-recovery fw-pwrecovery nxos-pw
+capture: nxos-ethanalyzer epc
+mtu: mtu-jumbo
+lag: lin-bond
+voicevlan: voice-vlan
+guestwifi: wlc-guest
+pppoe: r-pppoe
+span: q-span
+license: q-license
