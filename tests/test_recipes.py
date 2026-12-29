@@ -176,6 +176,18 @@ async def talk():
         check("애니캐스트 게이트웨이: 물을 때마다 설정 전체", i == i2 == "recipe:anycastgw" and "fabric forwarding mode anycast-gateway" in a and "fabric forwarding mode anycast-gateway" in a2, (i, i2))
 
 
+# 같은 말을 길게 되풀이한 글에도 시간이 확 늘지 않아야 함 (CodeQL py/polynomial-redos)
+for seg in ("붙은데", "1", "요", "했는데 ", "게하", "켜", "안되", "문제나면 ", "끊김", "우리", "면무슨", "설정 말고", "가 말고 "):
+    long_ = seg * (3000 // len(seg)) + "\n!"
+    t0 = time.perf_counter()
+    for rx in (R.LIVE, R.NOTFAIL, R.WANT, R._WHAT, R.OURS, R._SETW, R._UNDO, R._SET, R.LIT):
+        rx.search(long_)
+    R.kind(long_)
+    R._left(long_)
+    R._but(K.flat(long_))
+    sec = time.perf_counter() - t0
+    check(f"긴 글: '{seg.strip()}' 3,000자", sec < 1, f"{sec:.2f}초")
+
 asyncio.run(talk())
 print("실패", fails)
 sys.exit(1 if fails else 0)
