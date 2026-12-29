@@ -1,0 +1,70 @@
+# 5번째 묶음. 더 많은 기술을 골고루. 처음 한 번 잰 점수는 45 / 68. 그 뒤로는 놓친 것을 보고 고치는 데 썼으므로 지금 점수는 '처음 보는 말' 의 점수가 아님
+# 질문 | 맞는 답(여럿이면 빈칸으로, '-' 는 설정서나 대응서가 아니어야 함) | 장비
+시스코 라우터에서 zone 기반 방화벽 설정 예시 | recipe:zbf | iosxe
+사내 웹서버 하나에 공인아이피 하나 통째로 매핑하는 설정 srx | recipe:staticnat | srx
+포티게이트 헤어핀 nat 어떻게 해 | recipe:hairpin | fortios
+화웨이 snmp v2c 커뮤니티 설정 | recipe:snmp2c recipe:snmp | huawei
+넥서스 ospf cost 바꾸고 passive 거는 설정 | recipe:ospftune | nxos
+주니퍼 ospf virtual link 설정 | recipe:ospfvlink | junos
+bgp aggregate 로 묶어서 광고하는 설정 아리스타 | recipe:bgpagg | eos
+rpki 검증 켜는 설정 xr | recipe:bgpsec | iosxr
+넥서스 maintenance mode 로 트래픽 빼는 명령어 | recipe:bgpgr | nxos
+mpls te 터널 만드는 설정 | recipe:mplste |
+ipv6 단말이 ipv4 서버로 접속하게 nat64 설정 | recipe:tunnel6 |
+스위치에 usb 로 ios 이미지 넣는 방법 | recipe:filecopy recipe:upgrade |
+포티게이트 debug flow 켜고 끄는 명령어 순서 | recipe:debug | fortios
+aruba cx loop-protect 설정 | recipe:loopprotect | aoscx
+화웨이 포트 격리 설정 | recipe:isolate | huawei
+aws 랑 포티게이트 vpn bgp 로 연결하는 설정 | recipe:cloudvpn | fortios
+리눅스 wireguard 서버 설정 | recipe:wireguard | linux
+아리스타 gnmi 켜는 설정 | recipe:telemetry | eos
+ntp 인증 거는 방법 시스코 | recipe:ntpauth | iosxe
+고장난 스택 스위치 한대 새걸로 바꾸는 절차 | recipe:swreplace |
+9800 에서 802.1x 와이파이 설정 | recipe:wlan1x | wlc
+근무시간에만 sns 막는 정책 포티 | recipe:timepolicy | fortios
+루프백 인터페이스 만들고 router-id 고정 | recipe:loopback |
+인터페이스에 secondary ip 넣기 넥서스 | recipe:secondaryip | nxos
+팔로알토 관리포트 ip 설정 | recipe:oob | panos
+터널에 tcp mss 1360 거는 명령어 | recipe:mss |
+프린터 mac 으로 ip 예약하는 dhcp 설정 포티 | recipe:dhcpres | fortios
+nxos l3vni 랑 border leaf 외부 연결 설정 | recipe:evpnl3 | nxos
+h3c 스위치 vlan 트렁크 설정 | recipe:trunk recipe:vlan | h3c
+h3c dot1x 설정 | recipe:dot1x | h3c
+ios-xr qos 음성 우선 설정 | recipe:qos | iosxr
+ios xr acl 로 ssh 접속 제한 | recipe:vtyacl | iosxr
+extreme 스위치 poe 켜기 설정 | recipe:poe | exos
+아리스타 스위치 보안 강화 설정 | recipe:harden | eos
+팔로알토 보안 강화 기본 설정 | recipe:harden | panos
+미크로틱 vlan 라우팅 설정 | recipe:roas recipe:vlan | mikrotik
+h3c bgp 특정 대역만 보내는 prefix 설정 | recipe:routefilter | h3c
+asa ospf 재분배 설정 | recipe:redist | asa
+팔로 tacacs 관리자 인증 설정 | recipe:tacacs | panos
+주니퍼 private vlan 설정 | recipe:pvlan | junos
+mss 가 뭐야 | - |
+zbf 랑 acl 차이 | - |
+rpki 가 왜 필요해 | - |
+secondary ip 쓰면 안좋은 점이 뭐야 | - |
+사원 계정으로 와이파이 로그인하는데 계속 실패해 | scene:s-wifiauth |
+본사 vpn 연결은 되는데 파일 복사가 너무 느립니다 | scene:s-vpnslow |
+포트가 1기가인데 100m 로 붙어요 | scene:s-link100 |
+백본 스위치 교체한 다음부터 특정 서버만 통신 안돼 | scene:s-afterswap |
+통신사 bgp 가 10분마다 끊겼다 붙어요 | scene:s-bgpflap |
+새로 만든 vlan 에서 dhcp 릴레이가 안되는 거 같아 | scene:s-dhcprelay |
+다른 사람은 다 되는데 저만 인터넷이 안돼요 | scene:s-onepc |
+집 공유기 대역이랑 회사 대역이 같아서 vpn 접속해도 서버가 안보여 | scene:s-overlap |
+지점 ipsec 이 8시간마다 끊겨요 | scene:s-ipsecdrop |
+콘솔 케이블 꽂고 putty 켰는데 아무것도 안떠요 | scene:s-console |
+방화벽 웹 관리화면이 안열려요 ssh 는 됨 | scene:s-webgui |
+점심시간만 되면 새로운 사이트가 안열려요 nat 포트 부족인가 | scene:s-snatpool |
+사내 dns 서버가 응답을 안해요 | scene:s-dnsserver |
+시스코랑 아루바 연결했더니 stp 때문에 포트가 막혔어 | scene:s-mstp |
+업링크 포트에 output drop 이 계속 늘어 | scene:s-qosdrop |
+스위치에 모르는 계정이 생겨있어요 | scene:s-hacker |
+포트 여러개가 갑자기 다 내려갔어 | scene:s-first scene:s-portdown |
+전화기는 되는데 전화기 뒤에 pc 가 안돼 | scene:s-onepc scene:s-voip scene:s-newvlan |
+서버실 온도 경보 떴어 장비 꺼야하나 | scene:s-env |
+vpn 붙으면 인터넷이 안돼요 | scene:s-ravpn |
+와이파이 신호는 센데 인터넷이 안돼 | scene:s-wifi scene:s-wifislow |
+ospf 이웃은 full 인데 경로가 안보여 | scene:s-ospfdown scene:s-noroute |
+라우터에 접속하려는데 비밀번호 틀렸대요 | scene:s-noaccess scene:s-tacacs recipe:pwrecovery |
+방화벽 로그에 아무것도 안남아 | scene:s-syslog |

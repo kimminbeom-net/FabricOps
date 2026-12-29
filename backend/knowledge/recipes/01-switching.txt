@@ -359,6 +359,22 @@ lldp enable
 ? display voice-vlan status :: 포트의 음성 VLAN 이 20
 ~ interface GigabitEthernet0/0/1
 ~  undo voice-vlan enable
+@ h3c
+system-view
+vlan 20
+ quit
+lldp global enable
+voice-vlan mac-address 0011-2200-0000 mask ffff-ff00-0000 description IPPHONE
+interface GigabitEthernet1/0/1
+ port link-type hybrid
+ port hybrid vlan 10 untagged
+ port hybrid pvid vlan 10
+ port hybrid vlan 20 tagged
+ voice-vlan 20 enable
+ quit
+? display voice-vlan state :: 포트마다 Voice VLAN
+~ interface GigabitEthernet1/0/1
+~  undo voice-vlan enable
 
 = svi | VLAN 사이 라우팅(SVI) | svi, vlan 인터페이스, interface vlan, 인터브이랜 라우팅, inter vlan 라우팅, inter-vlan routing, vlan 간 라우팅, vlan 라우팅, vlan 게이트웨이, irb, vlanif, l3 스위치 라우팅, vlan 게이트웨이 설정, 게이트웨이 인터페이스 | 스위치가 VLAN 마다 게이트웨이 IP 를 가지고 서로 통하게 함 | vlan | s-newvlan
 @ iosxe
@@ -484,6 +500,16 @@ enable ipforwarding vlan VOICE
 save configuration
 ? show ipconfig :: VLAN 마다 IP 와 forwarding
 ~ unconfigure vlan VOICE ipaddress
+@ mikrotik
+/interface vlan add name=vlan10 vlan-id=10 interface=bridge1
+/interface vlan add name=vlan20 vlan-id=20 interface=bridge1
+/ip address add address=10.1.10.1/24 interface=vlan10
+/ip address add address=10.1.20.1/24 interface=vlan20
+/interface bridge vlan add bridge=bridge1 vlan-ids=10,20 tagged=bridge1,ether1
+? /ip address print :: vlan10, vlan20 의 주소
+? /interface bridge vlan print :: tagged 에 bridge1 이 들어 있음
+~ /interface vlan remove vlan20
+* tagged 에 bridge1 자신을 넣지 않으면 게이트웨이로 통신이 안 됩니다. 라우팅은 처음부터 켜져 있습니다.
 
 = roas | 라우터 한 포트로 VLAN 라우팅(서브 인터페이스) | 라우터 온 어 스틱, router on a stick, 서브인터페이스, 서브 인터페이스, sub interface, subinterface, encapsulation dot1q | 라우터 포트 하나를 VLAN 마다 나눠 게이트웨이로 씀 | trunk | s-newvlan
 @ iosxe
@@ -564,6 +590,56 @@ end
 ~     delete "VLAN10"
 ~ end
 * 정책과 주소 객체가 그 인터페이스를 쓰고 있으면 지워지지 않습니다.
+@ iosxr
+configure
+interface GigabitEthernet0/0/0/1.10
+ encapsulation dot1q 10
+ ipv4 address 10.1.10.1 255.255.255.0
+interface GigabitEthernet0/0/0/1.20
+ encapsulation dot1q 20
+ ipv4 address 10.1.20.1 255.255.255.0
+interface GigabitEthernet0/0/0/1
+ no shutdown
+commit
+? show ipv4 interface brief :: 서브 인터페이스가 Up
+~ no interface GigabitEthernet0/0/0/1.20
+~ commit
+@ panos
+configure
+set network interface ethernet ethernet1/2 layer3 units ethernet1/2.10 tag 10 ip 10.1.10.1/24
+set network interface ethernet ethernet1/2 layer3 units ethernet1/2.20 tag 20 ip 10.1.20.1/24
+set network virtual-router default interface [ ethernet1/2.10 ethernet1/2.20 ]
+set zone TRUST network layer3 [ ethernet1/2.10 ethernet1/2.20 ]
+commit
+? show interface logical :: 태그와 존, 주소
+~ delete network interface ethernet ethernet1/2 layer3 units ethernet1/2.20
+~ commit
+* 존과 가상 라우터에 넣지 않으면 통신이 안 됩니다. 지우기 전에 그 두 곳에서 먼저 빼야 합니다.
+@ asa
+configure terminal
+interface GigabitEthernet0/1
+ no shutdown
+interface GigabitEthernet0/1.10
+ vlan 10
+ nameif SALES
+ security-level 80
+ ip address 10.1.10.1 255.255.255.0
+interface GigabitEthernet0/1.20
+ vlan 20
+ nameif HR
+ security-level 80
+ ip address 10.1.20.1 255.255.255.0
+same-security-traffic permit inter-interface
+end
+? show interface ip brief :: 서브 인터페이스 up
+~ no interface GigabitEthernet0/1.20
+@ mikrotik
+/interface vlan add name=vlan10 vlan-id=10 interface=ether2
+/interface vlan add name=vlan20 vlan-id=20 interface=ether2
+/ip address add address=10.1.10.1/24 interface=vlan10
+/ip address add address=10.1.20.1/24 interface=vlan20
+? /ip address print :: 주소와 인터페이스
+~ /interface vlan remove vlan20
 
 = lag | 링크 묶기(LACP, EtherChannel) | lacp, 이더채널, etherchannel, ether-channel, 포트채널, 포트 채널, port-channel, port channel, 링크 어그리게이션, link aggregation, lag, 본딩, 채널 그룹, channel-group, eth-trunk, 이스트렁크, ae 인터페이스, 회선 묶기, 포트 묶기, 티밍 | 선 여러 개를 하나처럼 묶어 속도와 안정성을 늘림 | | s-lacp
 @ iosxe
@@ -886,6 +962,29 @@ save
 ? display stp brief :: 포트마다 역할과 FORWARDING, DISCARDING
 ? display stp :: CIST Bridge 와 CIST Root 가 같으면 자기가 루트
 ~ undo stp root
+@ h3c
+system-view
+stp mode rstp
+stp root primary
+stp bpdu-protection
+interface range GigabitEthernet1/0/1 to GigabitEthernet1/0/48
+ stp edged-port
+ quit
+interface Ten-GigabitEthernet1/0/49
+ stp root-protection
+ quit
+stp global enable
+? display stp root :: 루트가 자기 자신
+? display stp brief :: 포트마다 DESI, ROOT, ALTE
+~ undo stp root
+@ exos
+configure stpd s0 mode dot1w
+configure stpd s0 priority 4096
+configure stpd s0 add vlan SALES ports 1-48 dot1d
+configure stpd s0 ports link-type edge 1-48
+enable stpd s0
+? show stpd s0 :: Root 와 우선순위
+~ disable stpd s0
 
 = mst | MST | mst, mstp, 멀티플 스패닝 트리, 802.1s, mst 리전, mst 인스턴스 | VLAN 여러 개를 묶음(인스턴스)으로 나눠 STP 를 돌림. 다른 회사 스위치와 섞을 때 표준 | stp | s-loop
 @ iosxe
@@ -975,6 +1074,21 @@ stp enable
 ? display stp region-configuration :: Region name, 묶음
 ~ undo stp region-configuration
 * active region-configuration 을 쳐야 적용됩니다.
+@ h3c
+system-view
+stp mode mstp
+stp region-configuration
+ region-name HQ
+ revision-level 1
+ instance 1 vlan 10 20
+ instance 2 vlan 30 40
+ active region-configuration
+ quit
+stp instance 1 root primary
+stp instance 2 root secondary
+stp global enable
+? display stp region-configuration :: 이름, 번호, 짝이 모든 장비에서 같음
+~ undo stp region-configuration
 
 = portfast | PortFast 와 BPDU Guard | portfast, 포트패스트, 포트 패스트, bpdu guard, bpduguard, bpdu 가드, edge port, 엣지 포트 | PC 포트는 바로 열리게 하고, 스위치가 꽂히면 닫음 | | s-errdisable
 @ iosxe
@@ -1044,6 +1158,24 @@ stp bpdu-protection
 error-down auto-recovery cause bpdu-protection interval 300
 ? display error-down recovery :: 닫힌 포트와 남은 시간
 ~ undo stp bpdu-protection
+@ h3c
+system-view
+stp bpdu-protection
+interface GigabitEthernet1/0/1
+ stp edged-port
+ quit
+? display stp interface GigabitEthernet1/0/1 brief :: EDGE
+~ interface GigabitEthernet1/0/1
+~  undo stp edged-port
+@ aoss
+configure
+spanning-tree
+spanning-tree 1-48 admin-edge-port
+spanning-tree 1-48 bpdu-protection
+spanning-tree bpdu-protection-timeout 300
+write memory
+? show spanning-tree bpdu-protection :: 켜진 포트
+~ no spanning-tree 1-48 bpdu-protection
 
 = storm | 스톰 컨트롤 | 스톰 컨트롤, 스톰컨트롤, storm control, storm-control, 브로드캐스트 제한, 브로드캐스트 스톰 방지 | 방송 패킷이 정한 양을 넘으면 버리거나 포트를 닫음 | | s-loop
 @ iosxe
@@ -1106,6 +1238,23 @@ interface GigabitEthernet0/0/1
 ? display storm-control interface GigabitEthernet0/0/1 :: 지금 상태
 ~ interface GigabitEthernet0/0/1
 ~  undo storm-control broadcast
+@ h3c
+system-view
+interface GigabitEthernet1/0/1
+ broadcast-suppression 5
+ multicast-suppression 5
+ quit
+? display interface GigabitEthernet1/0/1 | include suppression :: 5%
+~ interface GigabitEthernet1/0/1
+~  undo broadcast-suppression
+@ aoss
+configure
+interface 1-48
+   rate-limit bcast in percent 5
+   exit
+write memory
+? show rate-limit bcast :: 포트마다 5
+~ no interface 1-48 rate-limit bcast in
 
 = errdisable | err-disabled 자동 복구 | errdisable, err-disabled, 에러 디세이블, errdisable recovery, err-disable 복구, 에러로 꺼진 포트 | 보호 기능이 닫은 포트를 정한 시간 뒤 다시 열어 봄 | | s-errdisable
 @ iosxe
@@ -1137,6 +1286,37 @@ errdisable recovery interval 300
 end
 ? show errdisable recovery :: 켜진 이유
 ~ no errdisable recovery cause bpduguard
+@ aoscx
+configure terminal
+interface 1/1/1
+    spanning-tree bpdu-guard timeout 300
+end
+? show spanning-tree detail :: 닫힌 포트
+? show interface brief :: 포트가 down 인 이유
+~ interface 1/1/1
+~     no spanning-tree bpdu-guard timeout
+* 손으로 열기: 그 포트에서 shutdown 다음 no shutdown
+@ junos
+configure
+set protocols layer2-control bpdu-block disable-timeout 300
+set interfaces ge-0/0/1 unit 0 family ethernet-switching recovery-timeout 300
+commit
+run clear error bpdu interface ge-0/0/1
+? show interfaces ge-0/0/1 extensive | match error :: 닫힌 이유
+~ delete protocols layer2-control bpdu-block disable-timeout
+~ commit
+* recovery-timeout 은 모델과 버전에 따라 위치가 다릅니다. 손으로 여는 명령은 clear error bpdu interface, clear ethernet-switching recovery-timeout 입니다.
+@ huawei
+system-view
+error-down auto-recovery cause bpdu-protection interval 300
+error-down auto-recovery cause port-security interval 300
+? display error-down recovery :: 닫힌 포트와 남은 시간
+~ undo error-down auto-recovery cause bpdu-protection
+@ h3c
+system-view
+shutdown-interval 300
+? display stp down-port :: BPDU 때문에 닫힌 포트
+~ undo shutdown-interval
 
 = udld | UDLD | udld, 단방향 링크, 한쪽만 되는 광 | 광케이블 한 가닥만 끊겨 한쪽 방향만 되는 상태를 찾아 닫음 | | s-fiber
 @ iosxe
@@ -1170,6 +1350,37 @@ interface XGigabitEthernet0/0/1
 ? display dldp interface XGigabitEthernet0/0/1 :: Advertisement 상태면 정상
 ~ undo dldp enable
 * 화웨이는 이름이 DLDP 라 시스코 UDLD 와는 통하지 않습니다.
+@ junos
+configure
+set protocols oam ethernet link-fault-management interface xe-0/1/0 link-discovery active
+set protocols oam ethernet link-fault-management interface xe-0/1/0 pdu-interval 1000
+commit
+? show oam ethernet link-fault-management xe-0/1/0 :: Discovery state: Send Any
+~ delete protocols oam ethernet link-fault-management
+~ commit
+* Junos 에는 UDLD 가 없어 LFM 이나 LACP 를 씁니다.
+@ aoss
+configure
+interface 49-50 link-keepalive
+write memory
+? show link-keepalive :: up
+~ no interface 49-50 link-keepalive
+@ aoscx
+configure terminal
+interface 1/1/49
+    udld
+end
+? show udld :: Bidirectional
+~ interface 1/1/49
+~     no udld
+@ h3c
+system-view
+dldp global enable
+interface Ten-GigabitEthernet1/0/49
+ dldp enable
+ quit
+? display dldp :: Bidirectional
+~ undo dldp global enable
 
 = mtu | MTU 와 점보 프레임 | mtu, 점보 프레임, 점보프레임, jumbo frame, jumbo, 점보 mtu, mtu 9000, mtu 9216 | 한 번에 보내는 크기를 늘림. 저장소와 VXLAN 에 필요 | | s-mtu
 @ iosxe
@@ -1253,6 +1464,37 @@ nmcli con mod ens1f0 802-3-ethernet.mtu 9000
 nmcli con up ens1f0
 ? ping -M do -s 8972 10.1.30.1 :: 답이 와야 함. 28바이트는 IP 와 ICMP 머리말
 ~ nmcli con mod ens1f0 802-3-ethernet.mtu 1500
+@ iosxr
+configure
+interface GigabitEthernet0/0/0/1
+ mtu 9216
+commit
+? show interfaces GigabitEthernet0/0/0/1 | include MTU :: MTU 9216
+~ interface GigabitEthernet0/0/0/1
+~  no mtu
+~ commit
+* XR 의 mtu 는 이더넷 머리글 14바이트까지 셉니다. 상대가 IP MTU 9000 이면 여기는 9014 이상입니다.
+@ h3c
+system-view
+interface Ten-GigabitEthernet1/0/1
+ jumboframe enable 9216
+ quit
+? display interface Ten-GigabitEthernet1/0/1 | include frame :: 9216
+~ interface Ten-GigabitEthernet1/0/1
+~  undo jumboframe enable
+@ fortios
+config system interface
+    edit "port1"
+        set mtu-override enable
+        set mtu 9000
+    next
+end
+? fnsysctl ifconfig port1 :: MTU:9000
+~ config system interface
+~     edit "port1"
+~         unset mtu-override
+~     next
+~ end
 
 = lldp | LLDP, CDP | lldp, cdp, 엘엘디피, 씨디피, 옆 장비 찾기 기능, 이웃 장비 프로토콜 | 옆에 붙은 장비의 이름과 포트를 서로 알려 줌 | |
 @ iosxe
@@ -1338,6 +1580,16 @@ end
 ~         set lldp-transmission disable
 ~     next
 ~ end
+@ iosxr
+configure
+lldp
+cdp
+interface GigabitEthernet0/0/0/1
+ cdp
+commit
+? show lldp neighbors :: 옆 장비와 포트
+~ no lldp
+~ commit
 
 = portcfg | 포트 기본 설정(설명, 속도, 켜기) | 포트 설정, 인터페이스 설정, interface 설정, 포트 속도, 속도 고정, duplex, 포트 설명, description, 포트 켜기, 인터페이스 켜기 | 포트에 설명을 적고 속도를 맞추고 켜고 끔 | | s-portdown
 @ iosxe
@@ -1420,6 +1672,43 @@ interface GigabitEthernet0/0/5
 ? display interface brief :: PHY up, Protocol up
 ~ interface GigabitEthernet0/0/5
 ~  negotiation auto
+@ iosxr
+configure
+interface GigabitEthernet0/0/0/1
+ description TO-CORE1
+ ipv4 address 10.0.0.1 255.255.255.252
+ speed 1000
+ no shutdown
+commit
+? show ipv4 interface brief :: Up, Up
+~ interface GigabitEthernet0/0/0/1
+~  shutdown
+~ commit
+@ h3c
+system-view
+interface GigabitEthernet1/0/1
+ description PC-SALES
+ speed auto
+ duplex auto
+ undo shutdown
+ quit
+? display interface brief :: 포트마다 UP, DOWN
+~ interface GigabitEthernet1/0/1
+~  shutdown
+@ fortios
+config system interface
+    edit "port1"
+        set alias "TO-CORE"
+        set speed auto
+        set status up
+    next
+end
+? get system interface physical :: 포트마다 up, 속도
+~ config system interface
+~     edit "port1"
+~         set status down
+~     next
+~ end
 
 = breakout | 포트 나눠 쓰기(브레이크아웃) | 브레이크아웃, breakout, 포트 분할, 40g 를 10g 4개, 100g 를 25g 4개, split port, 포트 쪼개기 | 100G 포트 하나를 25G 네 개처럼 나눔 | | s-portdown
 @ iosxe
@@ -1462,6 +1751,22 @@ end
 ? show interface brief :: 1/1/49:1 부터 1/1/49:4
 ~ interface 1/1/49
 ~     no split
+@ huawei
+system-view
+port split dimension interface 40GE1/0/1 split-type 4*10GE
+commit
+? display interface brief :: 40GE1/0/1:1 부터 :4
+~ undo port split dimension interface 40GE1/0/1
+~ commit
+* CloudEngine 기준입니다. 카드나 장비를 재부팅해야 적용되는 모델이 있습니다.
+@ h3c
+system-view
+interface FortyGigE1/0/49
+ using tengige
+ quit
+? display interface brief :: Ten-GigabitEthernet1/0/49:1 부터 :4
+~ interface Ten-GigabitEthernet1/0/49:1
+~  using fortygige
 
 = span | 포트 미러링(SPAN) | span, 포트 미러링, 포트미러링, port mirroring, 미러 포트, 패킷 복사, monitor session, 미러링 | 한 포트의 패킷을 복사해 분석 PC 로 보냄 | |
 @ iosxe
@@ -1529,6 +1834,29 @@ interface GigabitEthernet0/0/5
 ~  undo port-mirroring to observe-port 1 both
 ~  quit
 ~ undo observe-port 1
+@ h3c
+system-view
+mirroring-group 1 local
+mirroring-group 1 mirroring-port GigabitEthernet1/0/1 both
+mirroring-group 1 monitor-port GigabitEthernet1/0/24
+? display mirroring-group 1 :: Status: Active
+~ undo mirroring-group 1
+@ iosxr
+configure
+monitor-session S1
+ destination interface GigabitEthernet0/0/0/5
+interface GigabitEthernet0/0/0/1
+ monitor-session S1 ethernet
+commit
+? show monitor-session status :: Operational
+~ interface GigabitEthernet0/0/0/1
+~  no monitor-session S1 ethernet
+~ commit
+@ exos
+enable mirroring to port 24
+configure mirroring add port 1
+? show mirroring :: 원본과 받는 포트
+~ disable mirroring
 
 = erspan | 원격 미러링(RSPAN, ERSPAN) | rspan, erspan, 원격 미러링, 원격 span | 다른 스위치나 멀리 있는 분석 서버로 패킷을 복사 | span |
 @ iosxe
@@ -1559,6 +1887,42 @@ monitor session 2 type erspan-source
 end
 ? show monitor session 2 :: state: up
 ~ no monitor session 2
+@ junos
+configure
+set forwarding-options analyzer REMOTE input ingress interface ge-0/0/1.0
+set forwarding-options analyzer REMOTE input egress interface ge-0/0/1.0
+set vlans RSPAN vlan-id 999
+set forwarding-options analyzer REMOTE output vlan RSPAN
+commit
+? show forwarding-options analyzer :: State up
+~ delete forwarding-options analyzer REMOTE
+~ commit
+* L3 로 넘기려면 output ip-address 10.1.100.50 을 씁니다(지원 모델만).
+@ eos
+configure
+monitor session E1 source Ethernet1 both
+monitor session E1 destination tunnel mode gre source 10.255.0.11 destination 10.1.100.50
+end
+? show monitor session :: GRE 목적지와 상태
+~ no monitor session E1
+@ aoscx
+configure terminal
+mirror session 1
+    source interface 1/1/1 both
+    destination tunnel 10.1.100.50 source 10.255.0.11 vrf default
+    enable
+end
+? show mirror 1 :: Admin Status: enable
+~ no mirror session 1
+@ huawei
+system-view
+observe-port 1 destination-ip 10.1.100.50 source-ip 10.255.0.11
+interface GigabitEthernet0/0/1
+ port-mirroring to observe-port 1 both
+ quit
+? display port-mirroring :: 원본과 받는 곳
+~ interface GigabitEthernet0/0/1
+~  undo port-mirroring to observe-port 1 both
 
 = vtp | VTP | vtp, 브이티피, vtp transparent, vtp 모드 | 시스코 스위치끼리 VLAN 목록을 맞춤. 요즘은 끄는 것을 권함 | |
 @ iosxe
@@ -1627,8 +1991,28 @@ interface GigabitEthernet0/0/10
 ? display port vlan GigabitEthernet0/0/10 :: dot1q-tunnel, 100
 ~ interface GigabitEthernet0/0/10
 ~  undo port default vlan
-
-= pvlan | 프라이빗 VLAN | private vlan, private-vlan, 프라이빗 vlan, 프라이빗 브이랜, pvlan, isolated vlan, 포트 격리, 서버끼리 막기, protected port | 같은 대역 안에서 서버끼리는 막고 게이트웨이하고만 통하게 함 | vlan |
+@ eos
+configure
+vlan 100
+interface Ethernet1
+   switchport mode dot1q-tunnel
+   switchport access vlan 100
+end
+? show interfaces Ethernet1 switchport :: dot1q-tunnel
+~ interface Ethernet1
+~    no switchport mode
+@ h3c
+system-view
+vlan 100
+ quit
+interface GigabitEthernet1/0/1
+ port access vlan 100
+ qinq enable
+ quit
+? display qinq interface GigabitEthernet1/0/1 :: enabled
+~ interface GigabitEthernet1/0/1
+~  undo qinq enable
+= pvlan | 프라이빗 VLAN | private vlan, private-vlan, 프라이빗 vlan, 프라이빗 브이랜, pvlan, isolated vlan, 서버끼리 막기 | 같은 대역 안에서 서버끼리는 막고 게이트웨이하고만 통하게 함 | vlan |
 @ iosxe
 configure terminal
 vtp mode transparent
@@ -1697,6 +2081,59 @@ end
 ~ vlan 201
 ~     no private-vlan isolated
 * 모델과 버전에 따라 지원하지 않습니다. private-vlan 뒤에 ? 를 쳐서 먼저 확인하세요.
+@ junos
+configure
+set vlans ISO101 vlan-id 101
+set vlans ISO101 private-vlan isolated
+set vlans COM102 vlan-id 102
+set vlans COM102 private-vlan community
+set vlans PRI vlan-id 100
+set vlans PRI isolated-vlan ISO101
+set vlans PRI community-vlans COM102
+set interfaces ge-0/0/1 unit 0 family ethernet-switching interface-mode access
+set interfaces ge-0/0/1 unit 0 family ethernet-switching vlan members ISO101
+commit
+? show vlans extensive | match private :: isolated, community
+~ delete vlans PRI isolated-vlan
+~ commit
+* 위로 가는 트렁크에는 PRI, ISO101, COM102 를 모두 넣습니다.
+@ eos
+configure
+vlan 100
+vlan 101
+   private-vlan isolated primary vlan 100
+vlan 102
+   private-vlan community primary vlan 100
+interface Ethernet1
+   switchport access vlan 101
+interface Ethernet48
+   switchport mode trunk
+interface Vlan100
+   private-vlan mapping 101,102
+end
+? show vlan private-vlan :: Primary 와 Secondary
+~ no vlan 101-102
+@ h3c
+system-view
+vlan 100
+ private-vlan primary
+ quit
+vlan 101
+ private-vlan isolated
+ quit
+vlan 100
+ private-vlan secondary 101
+ quit
+interface GigabitEthernet1/0/1
+ port access vlan 101
+ port private-vlan host
+ quit
+interface GigabitEthernet1/0/48
+ port private-vlan 100 promiscuous
+ quit
+? display private-vlan :: 짝
+~ vlan 100
+~  undo private-vlan secondary 101
 
 = poe | PoE 전원 | poe, 피오이, poe 켜기, poe 재시작, power inline, 이더넷 전원, poe 우선순위 | 랜선으로 AP, 전화기, 카메라에 전기를 보냄 | | s-poe
 @ iosxe
@@ -1756,6 +2193,23 @@ end
 ? show poe :: 포트마다 Power, Class
 ~ interface Ethernet10
 ~    poe disabled
+@ h3c
+system-view
+interface GigabitEthernet1/0/1
+ poe enable
+ poe max-power 30000
+ poe priority high
+ quit
+? display poe interface :: 포트마다 상태와 전력
+~ interface GigabitEthernet1/0/1
+~  undo poe enable
+* 다시 켜기: undo poe enable 다음 poe enable
+@ exos
+enable inline-power ports 1-24
+configure inline-power operator-limit 30000 ports 1
+? show inline-power info ports 1-24 :: delivering
+~ disable inline-power ports 1
+* 다시 켜기: reset inline-power ports 1
 
 = stack | 스위치 스택 | 스택, 스위치 스택, stackwise, 스택와이즈, 스택 구성, 스택 우선순위, 스택 번호, virtual chassis, 버추얼 섀시, irf, istack, vsf | 스위치 여러 대를 하나처럼 묶어 관리 | | s-stack
 @ iosxe
@@ -1836,3 +2290,21 @@ irf-port-configuration active
 ? display irf link :: UP
 ~ undo irf-port 1/1
 * 케이블은 1/1 과 2/2 처럼 서로 다른 번호끼리 연결합니다.
+@ aoss
+configure
+stacking
+stacking member 1 type "JL321A"
+stacking member 1 priority 200
+stacking member 2 type "JL321A"
+stacking member 2 priority 150
+write memory
+? show stacking :: Commander, Standby
+~ stacking member 2 remove
+* 스택 모듈을 꽂고 케이블을 이은 뒤 1번을 먼저 켭니다.
+@ exos
+enable stacking
+configure stacking easy-setup
+configure stacking slot 1 priority 100
+reboot stack-topology
+? show stacking :: Active, Backup, Standby
+~ disable stacking

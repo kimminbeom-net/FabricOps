@@ -42,6 +42,20 @@ copy running-config startup-config
 ~ interface Vlan10
 ~   no hsrp 10
 * vPC 한 쌍에서는 Standby 도 직접 전달하므로 타이머를 줄일 필요가 없습니다.
+@ iosxr
+configure
+router hsrp
+ interface GigabitEthernet0/0/0/1
+  address-family ipv4
+   hsrp 10
+    address 10.1.10.1
+    priority 110
+    preempt
+commit
+? show hsrp brief :: Active 한 대, Standby 한 대
+~ router hsrp
+~  no interface GigabitEthernet0/0/0/1
+~ commit
 
 = vrrp | VRRP | vrrp, 브이알알피, keepalived, 서버 vip, 가상 라우터, 표준 게이트웨이 이중화 | HSRP 와 같은 일을 하는 표준. 다른 회사 장비끼리도 됨 | svi | s-hsrp
 @ iosxe
@@ -199,6 +213,20 @@ systemctl enable --now keepalived
 ? ip -4 addr show eth0 :: 주 서버에 10.1.10.1 이 보임
 ~ systemctl disable --now keepalived
 * 방화벽에서 VRRP(프로토콜 112)를 허용해야 합니다: firewall-cmd --add-rich-rule='rule protocol value="vrrp" accept' --permanent
+@ iosxr
+configure
+router vrrp
+ interface GigabitEthernet0/0/0/1
+  address-family ipv4
+   vrrp 10
+    address 10.1.10.1
+    priority 110
+    preempt
+commit
+? show vrrp brief :: Master, Backup
+~ router vrrp
+~  no interface GigabitEthernet0/0/0/1
+~ commit
 
 = mlag | 스위치 두 대로 묶기(vPC, MLAG, VSX, MC-LAG) | vpc, 브이피씨, mlag, 엠랙, mc-lag, mclag, vsx, m-lag, 버추얼 포트채널, virtual port channel, peer link, peer-link, 피어링크, 피어 링크, keepalive, vpc 도메인, vpc domain | 스위치 두 대를 아래 장비에게 한 대처럼 보이게 해서 선을 모두 씀 | lag | s-vpc
 @ nxos
@@ -404,6 +432,46 @@ write memory
 ? show vlt 1 vlt-port-detail :: 포트채널 상태 up
 ~ interface port-channel20
 ~  no vlt-port-channel
+@ h3c
+system-view
+m-lag system-mac 1-1-1
+m-lag system-number 1
+m-lag system-priority 123
+m-lag keepalive ip destination 10.9.9.2 source 10.9.9.1
+interface Bridge-Aggregation1
+ link-aggregation mode dynamic
+ port m-lag peer-link 1
+ quit
+interface Bridge-Aggregation10
+ link-aggregation mode dynamic
+ port m-lag group 10
+ port link-type trunk
+ port trunk permit vlan 10 20
+ quit
+? display m-lag summary :: Peer-link UP, Keepalive UP
+~ interface Bridge-Aggregation10
+~  undo port m-lag group
+* 두 번째 장비는 system-number 2 이고 keepalive 의 두 주소를 바꿉니다. 옛 버전은 m-lag 대신 drni 라고 씁니다.
+@ iosxr
+configure
+redundancy
+ iccp
+  group 1
+   mlacp node 1
+   mlacp system mac 0011.2233.4455
+   mlacp system priority 1
+   member
+    neighbor 10.255.0.2
+   backbone
+    interface GigabitEthernet0/0/0/0
+interface Bundle-Ether10
+ mlacp iccp-group 1
+commit
+? show iccp group 1 :: Up
+~ interface Bundle-Ether10
+~  no mlacp iccp-group 1
+~ commit
+* mpls ldp 를 켜야 iccp 가 붙습니다. 새로 만드는 곳은 EVPN 멀티호밍을 권합니다.
 
 = svl | StackWise Virtual | stackwise virtual, 스택와이즈 버추얼, svl, vss, 버추얼 스위칭, catalyst 9500 이중화 | Catalyst 9400, 9500, 9600 두 대를 한 대처럼 묶음 | | s-stack
 @ iosxe
@@ -439,7 +507,7 @@ reload
 * 모델에 따라 쓸 수 있는 포트와 필요한 라이선스(Network Advantage)가 정해져 있습니다.
 * 아래 스위치는 두 대에 하나씩 꽂아 보통의 포트채널로 묶으면 됩니다.
 
-= vxlan | VXLAN EVPN | vxlan, 브이엑스랜, evpn, vxlan evpn, vxlan 설정, nve, vtep, vni, l2vni, 오버레이, 데이터센터 패브릭, leaf spine, 리프 스파인, l3vni, symmetric irb | IP 망 위에 VLAN 을 늘려 보냄. EVPN 은 어느 서버가 어느 스위치에 있는지 BGP 로 알려 줌 | ospf, ibgp, mtu | s-vxlan
+= vxlan | VXLAN EVPN | vxlan, 브이엑스랜, evpn, vxlan evpn, vxlan 설정, nve, vtep, vni, l2vni, 오버레이, 데이터센터 패브릭, leaf spine, 리프 스파인 | IP 망 위에 VLAN 을 늘려 보냄. EVPN 은 어느 서버가 어느 스위치에 있는지 BGP 로 알려 줌 | ospf, ibgp, mtu | s-vxlan
 @ nxos
 ! ===== Leaf(VTEP) =====
 configure terminal

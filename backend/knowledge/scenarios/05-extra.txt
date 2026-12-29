@@ -1,0 +1,676 @@
+= s-wifiauth | 회사 계정 와이파이(802.1X) 로그인이 안 됨 | 와이파이 인증 안됨, 무선 인증 실패, 와이파이 로그인 안됨, 와이파이 계정 로그인 실패, 와이파이 802.1x 안됨, 엔터프라이즈 와이파이 안됨, eap 실패, 무선 radius timeout | wlan1x, radius
+. 한 사람만인지 모두인지부터 봅니다. 모두면 컨트롤러와 인증 서버 사이, 한 사람이면 계정, 인증서, 단말입니다.
+# 1. 어디서 멈췄는지
+$ wlc show wireless client mac-address 0011.2233.4455 detail
+$ wlc show wireless client summary
+$ aireos show client detail 00:11:22:33:44:55
+$ arubaos show auth-tracebuf mac 00:11:22:33:44:55
+$ fortios diagnose wireless-controller wlac -c sta
+> Authenticating 에서 멈춤 => 서버 답을 못 받거나 거부 => 2번
+> IP Learn 에서 멈춤 => 인증은 됨. IP 를 못 받음 => VLAN 과 DHCP
+> 아예 안 보임 => 단말이 시도하지 않음 => SSID, 저장된 프로필 지우고 다시
+# 2. 인증 서버
+$ wlc show aaa servers
+$ wlc test aaa group ISE 사용자 비밀번호 new-code
+$ aireos show radius auth statistics
+$ fortios diagnose test authserver radius ISE mschap2 사용자 비밀번호
+> 서버 상태 DEAD, timeout 이 늘음 => 길, 방화벽 UDP 1812, 서버 멈춤 => 서버 ping, 서버의 서비스
+> 답이 아예 없음 => 서버에 이 컨트롤러 IP 가 등록 안 됨, 공유 키가 다름 => 서버의 장비 등록
+> Access-Reject => 계정, 규칙 => 3번
+# 3. 서버 기록의 이유(ISE 의 Live Logs, NPS 의 이벤트 6273)
+> 계정 잠김, 비밀번호 만료 => 사용자 => AD 에서 풀기
+> 12514, 12321 인증서 거부 => 단말이 서버 인증서를 못 믿음, 만료 => 서버 인증서 교체, CA 배포
+> 맞는 규칙 없음 => 정책 순서, 그룹 => 규칙에 그룹 넣기
+> 5440 Endpoint abandoned => 단말이 중간에 그만둠 => 프로필, 드라이버
+# 4. 고치기
+% wlc
+configure terminal
+radius server ISE1
+ key <비밀번호>
+ end
+clear wireless client mac-address 0011.2233.4455
++ 다른 단말 두 대(윈도우, 휴대폰)로 붙어 보고 서버 기록에 성공이 남는지 봅니다.
+* 인증 서버 인증서 만료 60일 전에 알림. 서버는 두 대로. 시간(NTP)이 다르면 인증서가 모두 거부됩니다.
+& 단말 MAC, 사용자, 시각, 서버 기록의 이유 번호
+
+= s-vpnslow | VPN 은 되는데 느림 | vpn 느려, vpn 속도 느려, vpn 속도 안 나와, 지점 vpn 느려, 재택 vpn 느려, 터널 느려, vpn 으로 파일 복사 느려 | mss, s2svpn, ravpn
+. 회선 자체 → 큰 패킷이 쪼개지는지 → 장비의 암호화 성능 순서입니다.
+# 1. 회선과 VPN 을 나눠 보기
+$ windows ping -n 50 10.2.1.10
+$ linux iperf3 -c 10.2.1.10 -P 4 -t 20
+$ linux mtr -rwc 100 198.51.100.2
+> 상대 공인 IP 까지도 느리거나 손실 => 회선 => 통신사
+> 공인 IP 까지는 빠르고 안쪽만 느림 => VPN => 2번
+> ping 은 빠른데 파일 복사만 느림 => 거리(지연)와 창 크기, 큰 패킷 => 2번
+# 2. 쪼개짐
+$ windows ping -f -l 1372 10.2.1.10
+$ iosxe show interfaces tunnel1 | include MTU|drops
+$ fortios diagnose vpn tunnel list name BRANCH
+$ asa show crypto ipsec sa | include frag|PMTU
+> 1372 는 안 되고 1200 은 됨 => 터널 안에서 쪼개짐 => MSS 줄이기
+# 3. 장비
+$ iosxe show processes cpu sorted | exclude 0.00
+$ iosxe show platform hardware throughput level
+$ fortios get system performance status
+$ fortios get vpn ipsec stats crypto
+$ panos show running resource-monitor minute last 5
+> CPU 가 80% 이상 => 암호화 한계 => 하드웨어 처리, 큰 장비
+> npu_flag=00 => 하드웨어 처리가 안 됨 => 알고리즘, 디버그나 캡처를 켰는지
+> throughput level 이 낮음 => 라이선스가 속도를 묶음 => 라이선스
+# 4. 고치기
+% iosxe
+configure terminal
+interface Tunnel1
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ end
+% fortios
+config system interface
+    edit "BRANCH"
+        set tcp-mss 1350
+    next
+end
+% asa
+configure terminal
+sysopt connection tcpmss 1350
+end
++ 고치기 전과 같은 파일로 속도를 다시 재서 숫자로 비교합니다.
+* 재택 VPN 은 회사로 갈 대역만 넣고(split tunnel), SSL 대신 IPsec 이나 DTLS(UDP)를 씁니다.
+& 양쪽 회선 속도, 지연, 전과 후의 iperf 결과
+
+= s-link100 | 1G 포트가 100M 로 잡힘 | 100메가로 잡힘, 100m 로 잡힘, 기가인데 100메가, 속도가 100으로 나와, 링크 속도 낮음, a-100, 1g 안됨 100m, 기가 안 나와 | portcfg
+. 100M 는 8가닥 가운데 4가닥만 살아 있을 때의 속도입니다. 거의 케이블입니다.
+# 1. 확인
+$ iosxe show interfaces status | include a-100
+$ iosxe show interfaces gi1/0/12 | include duplex|errors
+$ nxos show interface status | include 100
+$ junos show interfaces ge-0/0/12 extensive | match "speed|duplex"
+$ aoscx show interface 1/1/12
+$ windows Get-NetAdapter
+> a-100 => 자동으로 맞췄는데 100M => 케이블 가닥
+> 100 (a- 없음) => 손으로 고정됨 => 설정
+> half 도 함께 => 한쪽이 고정 => 양쪽 auto
+# 2. 케이블 재기
+$ iosxe test cable-diagnostics tdr interface gi1/0/12
+$ iosxe show cable-diagnostics tdr interface gi1/0/12
+$ aoscx diag cable-diagnostic 1/1/12
+> Pair 가 Open, Short => 그 가닥이 끊김 => 케이블, 패치 패널, 벽면 단자
+# 3. 고치기
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/12
+ speed auto
+ duplex auto
+ end
+% junos
+configure
+delete interfaces ge-0/0/12 speed
+delete interfaces ge-0/0/12 link-mode
+commit
++ 케이블을 바꾼 뒤 1000 으로 잡히고 오류가 안 늘어납니다.
+* 전화기 뒤에 PC 를 꽂은 자리는 전화기가 100M 인 경우가 많습니다. 새 케이블은 Cat5e 이상, 시험기로 재고 받습니다.
+& 포트, 케이블 길이와 종류, tdr 결과
+
+= s-afterswap | 장비를 바꾼 뒤 일부가 안 됨 | 장비 교체 후 안됨, 스위치 바꾸고 안됨, 교체 후 통신 안됨, 스위치 갈았더니 안됨, 방화벽 바꾸고 안됨, 장비 바꾼 뒤 안됨, 교체 작업 후 안됨 | swreplace, portcfg
+. 되는 것과 안 되는 것을 나눠 적습니다. 옛 설정과 새 설정을 한 줄씩 비교하면 대부분 나옵니다.
+# 1. 무엇이 안 되는지
+> 게이트웨이 안쪽 전부 => 옆 장비에 옛 MAC 이 남음 => ARP 지우기
+> 프린터, 전화기, 카메라만 => 인증 예외, 음성 VLAN, PoE => 그 포트 설정 비교
+> 특정 VLAN 만 => 트렁크 허용 목록 => show interfaces trunk
+> 통신사 회선만 => 통신사가 옛 MAC 을 기억 => 모뎀 재시작, 통신사에 해제 요청
+> 감시, 로그, 로그인 => SNMP, TACACS 의 출발지 IP, 키 => 서버에 등록된 IP
+# 2. 설정과 상태 비교
+$ iosxe show running-config
+$ iosxe show vlan brief
+$ iosxe show interfaces trunk
+$ iosxe show power inline
+$ iosxe show ip arp
+$ nxos show running-config diff
+$ fortios show full-configuration
+$ linux diff -u old.cfg new.cfg
+> vlan 번호가 목록에 없음 => VLAN 은 설정 파일에 안 나오는 경우가 있음(VTP) => vlan 다시 만들기
+> 포트 이름이 다름 => 모델이 달라 Gi, Te 번호가 바뀜 => 포트마다 다시
+> 기능이 빠짐 => 라이선스 단계 => license
+# 3. 고치기
+% iosxe
+clear ip arp
+configure terminal
+vlan 10
+ name SALES
+ end
+clear mac address-table dynamic
+% nxos
+clear ip arp force-delete
+% fortios
+execute clear system arp table
++ 작업 전에 적어 둔 목록(포트, 이웃, 경로 수, 서비스)을 하나씩 대조합니다.
+* 바꾸기 전에 show 결과를 파일로 남기고 선에 번호를 붙입니다. 옛 장비는 일주일 뒤에 치웁니다.
+& 전과 후의 show 결과, 안 되는 것의 목록, 바꾼 시각
+
+= s-bgpflap | BGP 이웃이 자꾸 끊겼다 붙음 | bgp 자꾸 끊겨, bgp flapping, bgp 플래핑, bgp 이웃 왔다갔다, bgp 하루에 몇번 끊겨, hold timer expired, bgp 세션 재시작, bgp 끊겼다 붙었다 | bgp, bfd
+. 끊긴 이유가 로그에 그대로 남습니다. Notification 의 이유부터 읽습니다.
+# 1. 이유
+$ iosxe show logging | include BGP
+$ iosxe show ip bgp neighbors 198.51.100.1 | include reset|Last|hold
+$ nxos show ip bgp neighbors 198.51.100.1 | include reset|Last
+$ junos show bgp neighbor 198.51.100.1 | match "Last|Error|Flap"
+$ iosxr show bgp neighbors 198.51.100.1 | include reset|due
+$ fortios get router info bgp neighbors 198.51.100.1
+<   Last reset 00:03:12, due to BGP Notification sent of session 1, hold time expired
+<   Connections established 48; dropped 47
+> hold time expired => 살아 있다는 신호를 못 받음 => 회선 손실, CPU, MTU
+> peer closed, interface flap => 회선이나 상대가 끊음 => 회선 상태, 통신사
+> maximum prefix reached => 받은 경로가 너무 많음 => 개수 제한, 왜 늘었는지
+> UPDATE malformed => 이상한 경로 => OS 버전, 상대에게 알림
+> BFD down => 회선이 잠깐씩 끊김 => BFD 간격, 회선 품질
+# 2. 회선과 MTU
+$ iosxe ping 198.51.100.1 size 1500 df-bit repeat 500
+$ iosxe show interfaces gi0/0/0 | include error|drops|rate
+$ iosxe show processes cpu history
+> 맺어지자마자 경로를 받다가 끊김 => 큰 패킷이 못 지나감 => 양쪽 MTU
+> 정해진 간격으로 끊김 => hold 시간과 같음(180초) => 방화벽이 TCP 179 를 막음
+# 3. 고치기
+% iosxe
+configure terminal
+router bgp 65001
+ neighbor 198.51.100.1 transport path-mtu-discovery
+ neighbor 198.51.100.1 timers 20 60
+ address-family ipv4 unicast
+  neighbor 198.51.100.1 maximum-prefix 5000 80 warning-only
+ end
+% junos
+configure
+set protocols bgp group ISP neighbor 198.51.100.1 hold-time 90
+set protocols bgp group ISP mtu-discovery
+commit
+% fortios
+config router bgp
+    config neighbor
+        edit "198.51.100.1"
+            set holdtime-timer 90
+            set keep-alive-timer 30
+        next
+    end
+end
++ Up/Down 시간이 하루를 넘고 dropped 수가 그대로면 됩니다.
+* 끊기면 바로 알림. 회선 손실을 감시합니다. 자꾸 끊기는 회선은 우선순위를 낮춰 두고 고칩니다.
+& Last reset 문장, 끊긴 시각들, 회선 오류 수
+
+= s-dhcprelay | 다른 대역의 DHCP 서버에서 IP 를 못 받음 | dhcp 릴레이 안됨, ip helper 안됨, dhcp relay 안됨, helper-address 안됨, 특정 vlan 만 ip 안됨, 지점만 ip 못 받아, 새 vlan 만 ip 안됨 | dhcprelay, dhcpsnoop
+. 같은 VLAN 에 고정 IP 를 넣어 게이트웨이와 DHCP 서버까지 가는지부터 봅니다.
+# 1. 길과 릴레이
+$ iosxe show running-config interface vlan 20
+$ iosxe show ip interface vlan 20 | include elper
+$ iosxe ping 10.1.100.20 source vlan 20
+$ nxos show ip dhcp relay
+$ aoscx show dhcp-relay
+$ junos show dhcp relay statistics
+$ huawei display dhcp relay all
+> helper 가 없음 => 그 VLAN 만 빠짐 => 넣기
+> source vlan 20 으로 ping 이 안 됨 => 서버가 이 대역으로 돌아오는 길을 모름 => 서버의 게이트웨이, 방화벽
+# 2. 어디까지 갔는지
+$ iosxe show ip dhcp snooping statistics
+$ iosxe debug ip dhcp server packet
+$ windows Get-DhcpServerv4ScopeStatistics
+$ fortios diagnose sniffer packet any 'udp port 67 or udp port 68' 4 20
+> 서버까지 요청이 옴. 답이 없음 => 그 대역의 범위(scope)가 없거나 가득 => 서버에 범위 추가
+> 답이 오는데 PC 가 못 받음 => 스누핑이 막음 => 서버 쪽 포트를 trust 로
+> 방화벽을 지남 => UDP 67, 68 정책 => 양쪽 허용
+# 3. 고치기
+% iosxe
+configure terminal
+interface Vlan20
+ ip helper-address 10.1.100.20
+interface TenGigabitEthernet1/1/1
+ ip dhcp snooping trust
+ end
+% nxos
+configure terminal
+feature dhcp
+service dhcp
+ip dhcp relay
+interface Vlan20
+  ip dhcp relay address 10.1.100.20
+end
+% fortios
+config system interface
+    edit "VLAN20"
+        set dhcp-relay-service enable
+        set dhcp-relay-ip "10.1.100.20"
+    next
+end
++ PC 에서 ipconfig /release, /renew 뒤 서버의 임대 목록에 보이면 됩니다.
+* 새 VLAN 을 만드는 순서표에 helper 와 서버 범위를 넣습니다. 이중화면 두 게이트웨이 모두에 helper 를 넣습니다.
+& VLAN, helper 설정, 서버의 범위, 캡처
+
+= s-onepc | PC 한 대만 안 됨 | pc 한대만 안됨, 한 사람만 안됨, 내 자리만 안됨, 한 명만 인터넷 안됨, 특정 pc 만 안됨, 한 대만 접속 안됨, 내 컴퓨터만 안됨, 자리 하나만 안됨 | portcfg, vlan
+. 옆자리는 되는데 한 대만 안 되면 네트워크 전체 문제가 아닙니다. 선, IP, PC 순서로 봅니다.
+# 1. PC 에서
+$ windows ipconfig /all
+$ windows ping 127.0.0.1
+$ windows ping 게이트웨이
+$ windows ping 8.8.8.8
+$ windows nslookup www.google.com
+$ windows netsh winhttp show proxy
+> 미디어 연결 끊김 => 선, 포트 => 옆자리 선과 바꿔 꽂기
+> 169.254 => IP 를 못 받음 => 포트의 VLAN, DHCP
+> 게이트웨이 안 됨 => VLAN, 고정 IP 잘못 => 자동으로 바꿔 보기
+> 8.8.8.8 되고 이름이 안 됨 => DNS => 자동으로, ipconfig /flushdns
+> 모두 되는데 브라우저만 안 됨 => 프록시, 보안 프로그램 => 프록시 끄기, 다른 브라우저
+# 2. 스위치에서 그 포트
+$ iosxe show mac address-table interface gi1/0/12
+$ iosxe show interfaces gi1/0/12 status
+$ iosxe show running-config interface gi1/0/12
+$ iosxe show authentication sessions interface gi1/0/12 details
+$ aoscx show interface 1/1/12
+$ fortios diagnose sys session filter src 10.1.10.77
+> notconnect => 선, 랜카드 => 케이블
+> err-disabled => 포트가 보호로 닫힘 => 이유 확인
+> VLAN 이 옆자리와 다름 => 자리를 옮긴 뒤 안 바꿈 => VLAN 맞추기
+> Unauthorized => 인증 실패 => 계정, 인증서
+> 방화벽에 차단 기록 => 그 IP 만 막는 정책 => 정책
+# 3. 고치기
+% iosxe
+configure terminal
+interface GigabitEthernet1/0/12
+ switchport access vlan 10
+ shutdown
+ no shutdown
+ end
+% windows
+ipconfig /release
+ipconfig /renew
+ipconfig /flushdns
+netsh winsock reset
++ 재부팅한 뒤에도 되는지 봅니다. winsock reset 은 재부팅해야 적용됩니다.
+* 자리를 옮길 때 쓰는 신청서에 포트 번호를 적게 합니다.
+& PC 이름과 IP, 포트 번호, ipconfig /all
+
+= s-overlap | 양쪽 대역이 겹쳐 VPN 이 안 됨 | 대역 겹침, ip 대역 중복, 서브넷 겹침, vpn 대역 겹침, 같은 대역 vpn, 192.168.0 겹침, 재택 집 공유기 대역 겹침, overlapping subnet | s2svpn, staticnat
+. 집 공유기와 회사가 둘 다 192.168.0.0 이거나, 합친 회사와 대역이 같은 경우입니다. PC 는 가까운 쪽으로만 보냅니다.
+# 1. 확인
+$ windows ipconfig
+$ windows route print -4
+$ windows tracert -d 192.168.0.10
+$ fortios get router info routing-table details 10.1.10.0
+$ asa packet-tracer input inside icmp 10.1.10.5 8 0 10.1.10.10
+> 집의 대역과 회사 대역이 같음 => PC 가 집 안에서 찾음 => 집 공유기 대역 바꾸기
+> 양쪽 사무실의 대역이 같음 => 라우터가 자기 것으로 봄 => 서로 다른 대역으로 보이게 NAT
+# 2. 고치기. 우리 10.1.10.0/24 를 상대에게 172.31.10.0/24 로 보이게
+% asa
+configure terminal
+object network LAN-REAL
+ subnet 10.1.10.0 255.255.255.0
+object network LAN-MAPPED
+ subnet 172.31.10.0 255.255.255.0
+object network PEER-MAPPED
+ subnet 172.31.20.0 255.255.255.0
+nat (inside,outside) source static LAN-REAL LAN-MAPPED destination static PEER-MAPPED PEER-MAPPED
+end
+% fortios
+config firewall ippool
+    edit "MAP-OUT"
+        set type fixed-port-range
+        set startip 172.31.10.0
+        set endip 172.31.10.255
+        set source-startip 10.1.10.0
+        set source-endip 10.1.10.255
+    next
+end
+config firewall vip
+    edit "MAP-IN"
+        set extip 172.31.10.1-172.31.10.254
+        set mappedip "10.1.10.1-10.1.10.254"
+        set extintf "BRANCH"
+    next
+end
+% iosxe
+configure terminal
+ip nat inside source static network 10.1.10.0 172.31.10.0 /24
+ end
++ 양쪽에서 바뀐 주소(172.31.20.10)로 ping 과 실제 업무가 되는지 봅니다.
+* 회사 대역은 192.168.0, 192.168.1 을 피하고 전체 대역표를 관리합니다. 상대도 반대로 같은 설정이 필요합니다.
+& 양쪽 대역, 바꿔 쓸 대역, NAT 규칙
+
+= s-ipsecdrop | IPsec VPN 이 가끔 끊김 | vpn 가끔 끊김, vpn 하루에 한번 끊겨, vpn 주기적으로 끊김, ipsec 끊겼다 붙었다, 지점 vpn 자꾸 끊겨, 터널 플래핑, vpn 한시간마다 끊김, dpd 실패 | s2svpn
+. 끊기는 간격이 답입니다. 일정하면 키를 바꾸는 시간(lifetime), 불규칙하면 회선이나 DPD 입니다.
+# 1. 언제 끊기는지
+$ iosxe show logging | include CRYPTO|IKEV2|Tunnel
+$ iosxe show crypto ikev2 sa detailed
+$ fortios diagnose vpn ike gateway list name BRANCH
+$ fortios diagnose vpn tunnel list name BRANCH
+$ panos show log system direction equal backward subtype equal vpn
+$ asa show vpn-sessiondb detail l2l
+$ srx show security ipsec statistics
+> 정확히 1시간, 8시간, 24시간마다 => 양쪽 lifetime 이 다름 => 같은 값으로
+> 통신이 없을 때만 => 쉬는 시간이 지나 끊음 => idle-timeout 끄기, 감시 ping
+> DPD failure, 불규칙 => 회선 손실 => 회선, DPD 횟수
+> 끊긴 뒤 한쪽에서만 다시 붙음 => 한쪽이 옛 SA 를 기억 => 양쪽 지우기, DPD 켜기
+# 2. 고치기
+% fortios
+config vpn ipsec phase1-interface
+    edit "BRANCH"
+        set keylife 28800
+        set dpd on-idle
+        set dpd-retrycount 3
+        set dpd-retryinterval 10
+    next
+end
+config vpn ipsec phase2-interface
+    edit "BRANCH"
+        set keylifeseconds 3600
+        set auto-negotiate enable
+        set keepalive enable
+    next
+end
+% iosxe
+configure terminal
+crypto ikev2 profile BR
+ lifetime 28800
+ dpd 10 3 periodic
+crypto ipsec security-association lifetime seconds 3600
+crypto ipsec security-association lifetime kilobytes disable
+ end
+% asa
+configure terminal
+group-policy GP-L2L attributes
+ vpn-idle-timeout none
+ vpn-session-timeout none
+end
++ 전에 끊기던 시간을 두 번 넘길 때까지 지켜봅니다.
+* 양쪽 값을 한 장에 적어 둡니다. 터널을 지나는 ping 을 감시에 넣습니다.
+& 끊긴 시각 목록, 양쪽 lifetime 과 DPD, 회선 손실
+
+= s-console | 콘솔 케이블을 꽂았는데 아무것도 안 나옴 | 콘솔 안됨, 콘솔 접속 안됨, 콘솔 안 나와, 콘솔 글자 깨짐, 콘솔 화면 안 나와, 시리얼 접속 안됨, putty 콘솔 안됨, 콘솔 먹통 | init
+. 포트 번호, 속도, 케이블 순서입니다. 글자가 깨지면 속도, 아무것도 없으면 포트나 케이블입니다.
+# 1. PC 쪽
+$ windows Get-PnpDevice -Class Ports
+$ windows mode
+$ linux ls /dev/ttyUSB*
+$ linux screen /dev/ttyUSB0 9600
+> COM 포트가 없음 => 드라이버(FTDI, Prolific, CP210x) => 드라이버 설치, 다른 USB
+> 글자가 깨짐 => 속도 => 9600 이 아니면 115200, 38400
+> 화면은 뜨는데 글자가 안 쳐짐 => 흐름 제어 => PuTTY 의 Flow control 을 None
+> 아무것도 없음 => 케이블, 장비 전원 => 엔터를 여러 번, 다른 케이블
+# 2. 제조사마다 기본 속도
+> Cisco, Juniper, Fortinet, Palo Alto, H3C, Huawei, Arista => 9600, 8N1, 흐름 제어 없음 => 먼저 9600
+> Aruba CX, Dell, Extreme 일부 => 115200 => 다음으로 115200
+> 새 스위치의 USB-C, Micro-USB 포트 => 그쪽이 우선이면 RJ45 콘솔이 죽음 => USB 를 빼거나 그쪽으로
+# 3. 그래도 안 나오면
+> 전원 불이 꺼짐, 주황 => 장비 고장, 부팅 중 => 10분 기다림, 전원 교체
+> 부팅 글자만 나오고 멈춤 => OS 문제 => 부팅 안 됨 대응으로
+> 누가 콘솔 속도를 바꿈 => 설정 => 전원을 껐다 켜며 9600, 115200 으로 부팅 글자 확인
++ 로그인 글자가 나오고 명령이 쳐지면 됩니다.
+* 가방에 USB 콘솔 케이블 두 종류(RJ45, USB-C)와 드라이버 파일을 넣어 둡니다.
+& 모델, 케이블 종류, 써 본 속도, 전원 불 상태
+
+= s-webgui | 장비 웹 화면이 안 열림 | 장비 웹 안 열림, 방화벽 웹 화면 안됨, gui 안됨, 관리 화면 안 열림, 포티게이트 웹 안됨, 팔로알토 웹 안됨, asdm 안됨, https 관리 안됨, 관리자 페이지 안 열림 | oob, vtyacl
+. ping 과 SSH 가 되는지부터 봅니다. SSH 로 들어가지면 장비는 살아 있고 웹 서비스나 허용 목록 문제입니다.
+# 1. 밖에서
+$ windows Test-NetConnection 10.1.99.1 -Port 443
+$ linux curl -vk https://10.1.99.1/
+> 포트가 닫힘 => 서비스 꺼짐, 포트를 바꿈, 허용 목록 => 2번
+> 연결은 되는데 안전하지 않음 => 장비의 기본 인증서 => 주소를 확인하고 계속
+> ERR_SSL_VERSION, cipher => 옛 장비의 TLS 가 낮음 => OS 올리기, 옛 브라우저로 임시
+> 로그인 화면만 되풀이 => 쿠키, 시간 => 다른 브라우저, 시크릿 창
+# 2. 장비에서(SSH 나 콘솔)
+$ fortios show system interface port1
+$ fortios get system global | grep admin-sport
+$ fortios show system admin
+$ panos show system services
+$ panos show system resources | match mgmtsrvr
+$ iosxe show ip http server status
+$ asa show running-config http
+$ aoscx show https-server
+> allowaccess 에 https 가 없음 => 그 포트에서 막힘 => 넣기
+> trusthost 에 내 IP 가 없음 => 관리자마다 허용 대역 => 넣기
+> 정책 라우팅이나 VIP 가 443 을 가로챔 => 관리 포트가 겹침 => 관리 포트 바꾸기
+> 웹 프로그램이 멈춤 => 다시 시작 => 3번
+# 3. 고치기
+% fortios
+config system interface
+    edit "port1"
+        append allowaccess https ssh ping
+    next
+end
+fnsysctl killall httpsd
+% panos
+debug software restart process management-server
+% iosxe
+configure terminal
+ip http secure-server
+ip http authentication local
+ end
+% asa
+configure terminal
+http server enable
+http 10.1.99.0 255.255.255.0 inside
+end
++ 관리 PC 에서 로그인까지 되고, 바깥 인터페이스에서는 안 열리는지 함께 봅니다.
+* 관리 화면은 바깥에 열지 않습니다. 허용 대역에 예비 관리 PC 도 넣어 둡니다.
+& 장비 버전, 내 IP, 허용 목록, 브라우저 오류 글자
+
+= s-snatpool | 인터넷이 됐다 안 됐다 함(NAT 포트 부족) | nat 포트 부족, nat 포트 고갈, port exhaustion, nat pool 부족, pat 포트 부족, 인터넷 됐다 안됐다, 점심시간에 인터넷 끊김, snat 고갈, 공인 ip 부족 | snat
+. 공인 IP 하나로 동시에 만들 수 있는 접속은 6만 개쯤입니다. 사람이 많을 때만 새 접속이 안 되면 의심합니다.
+# 1. 쓰는 양
+$ fortios diagnose sys session stat
+$ fortios diagnose firewall ippool-all stats
+$ iosxe show ip nat statistics
+$ iosxe show platform hardware qfp active feature nat datapath stats
+$ asa show nat pool
+$ asa show conn count
+$ panos show running nat-rule-ippool rule SNAT-OUT
+$ srx show security nat source summary
+> 쓰는 포트가 5만 이상 => 거의 참 => 공인 IP 더하기
+> 한 PC 가 수천 개 => 감염, 토렌트, 잘못된 프로그램 => 그 PC 막기
+> 세션 수가 장비 한계의 90% => 장비 한계 => 세션 시간 줄이기, 장비
+# 2. 많이 쓰는 곳
+$ fortios diagnose sys session filter src 10.1.10.77
+$ iosxe show ip nat translations | include 10.1.10.77
+$ asa show local-host 10.1.10.77
+$ panos show session all filter count yes source 10.1.10.77
+# 3. 고치기
+% fortios
+config firewall ippool
+    edit "POOL-OUT"
+        set startip 203.0.113.20
+        set endip 203.0.113.23
+    next
+end
+config firewall policy
+    edit 1
+        set ippool enable
+        set poolname "POOL-OUT"
+    next
+end
+% iosxe
+configure terminal
+ip nat pool OUT 203.0.113.20 203.0.113.23 prefix-length 28
+ip nat inside source list NAT-ACL pool OUT overload
+ip nat translation max-entries all-host 2000
+ip nat translation timeout 600
+ end
+% asa
+configure terminal
+object network POOL
+ range 203.0.113.20 203.0.113.23
+nat (inside,outside) after-auto source dynamic any pat-pool POOL extended
+end
++ 가장 붐비는 시간에 쓰는 양이 70% 아래고, 새 접속 실패 기록이 없으면 됩니다.
+* 공인 IP 하나에 사용자 500명 정도로 셈합니다. 한 PC 의 세션 수 제한을 겁니다.
+& 시간대별 세션 수, 많이 쓰는 PC, 공인 IP 수
+
+= s-dnsserver | 사내 DNS 서버가 죽거나 답이 느림 | dns 서버 죽음, dns 서버 다운, dns 서버 안됨, dns 응답 없음, dns 느려, dns timeout, servfail, dns 서버 장애, 이름 풀이 느려 | dnssrv, dhcp
+. DNS 가 죽으면 모든 것이 안 되는 것처럼 보입니다. 급하면 PC 가 쓰는 DNS 를 예비로 바꾸고 나서 고칩니다.
+# 1. 서버인지 길인지
+$ windows nslookup www.google.com 10.1.100.10
+$ windows nslookup www.google.com 8.8.8.8
+$ windows nslookup web.corp.local 10.1.100.10
+$ linux dig @10.1.100.10 www.google.com +time=2
+> 사내 서버만 답이 없음 => 서버 => 2번
+> 사내 이름은 되고 바깥 이름만 안 됨 => 전달(forwarder), 바깥 53 막힘 => 2번
+> SERVFAIL => 전달 서버나 DNSSEC => 전달 주소 바꾸기
+> REFUSED => 허용 목록에 없음 => 서버의 허용 대역
+# 2. 서버에서
+$ windows Get-Service DNS
+$ windows Get-DnsServerForwarder
+$ windows Get-WinEvent -LogName "DNS Server" -MaxEvents 20
+$ linux systemctl status named
+$ linux journalctl -u named -n 50
+$ linux named-checkconf
+$ linux ss -lunp
+> 서비스가 멈춤 => 다시 시작, 이유는 로그 => 디스크 가득, 설정 오류
+> 53 을 안 듣고 있음 => 설정, 방화벽 => listen-on
+> 존 파일 오류 => 방금 고친 줄 => 일련번호, 마침표
+# 3. 고치기
+% windows
+Restart-Service DNS
+Set-DnsServerForwarder -IPAddress 8.8.8.8,1.1.1.1
+Clear-DnsServerCache -Force
+% linux
+systemctl restart named
+rndc flush
++ PC 두 대에서 사내 이름과 바깥 이름이 모두 1초 안에 풀리면 됩니다.
+* DHCP 가 나눠 주는 DNS 를 두 개로. DNS 서버 두 대는 다른 장비에 둡니다. 이름 풀이를 감시에 넣습니다.
+& nslookup 결과, 서버 로그, 마지막으로 고친 것
+
+= s-mstp | STP 종류나 영역이 달라 포트가 막힘 | mst region 다름, mst 안 맞음, stp 종류 다름, pvst inconsistent, pvst simulation, 다른 회사 스위치 연결 후 막힘, stp 모드 안 맞음, root inconsistent, type inconsistent, 포트가 broken, bkn | mst, stp
+. 시스코의 PVST 와 다른 회사의 RSTP, MSTP 를 섞을 때 납니다. 막힌 이유 글자부터 봅니다.
+# 1. 이유
+$ iosxe show spanning-tree inconsistentports
+$ iosxe show spanning-tree mst configuration
+$ iosxe show spanning-tree summary
+$ nxos show spanning-tree inconsistentports
+$ nxos show spanning-tree mst configuration
+$ junos show spanning-tree mstp configuration
+$ aoscx show spanning-tree mst-config
+$ huawei display stp region-configuration
+< Name                 Interface              Inconsistency
+< VLAN0010             TenGig1/1/2            PVST Sim. Inconsistent
+< VLAN0020             TenGig1/1/3            Root Inconsistent
+> Root Inconsistent => root guard 를 건 포트로 더 좋은 루트가 옴 => 저쪽 우선순위
+> PVST Sim. Inconsistent => MST 와 PVST 의 루트가 서로 다른 쪽 => 루트를 한쪽(MST)으로
+> Type Inconsistent => 한쪽은 트렁크, 한쪽은 액세스 => 포트 종류 맞추기
+> Bridge Assurance Inconsistent => 상대가 BPDU 를 안 보냄 => 상대 설정, network 포트 빼기
+> MST 의 이름, 번호, 짝이 하나라도 다름 => 다른 영역으로 취급 => 똑같이 맞추기
+# 2. 고치기
+% iosxe
+configure terminal
+spanning-tree mode mst
+spanning-tree mst configuration
+ name HQ
+ revision 1
+ instance 1 vlan 10, 20
+ instance 2 vlan 30, 40
+ exit
+spanning-tree mst 0-2 priority 4096
+ end
+% nxos
+configure terminal
+spanning-tree mst configuration
+  name HQ
+  revision 1
+  instance 1 vlan 10,20
+  instance 2 vlan 30,40
+interface Ethernet1/49
+  no spanning-tree port type
+end
+% aoscx
+configure terminal
+spanning-tree mode mstp
+spanning-tree config-name HQ
+spanning-tree config-revision 1
+spanning-tree instance 1 vlan 10,20
+spanning-tree instance 2 vlan 30,40
+end
++ inconsistentports 가 비고 루트가 정한 장비 한 대로 모이면 됩니다.
+* 여러 회사 장비를 섞는 곳은 처음부터 MST 로 통일합니다. 바꾸는 동안 잠깐 끊기니 작업 시간에 합니다.
+& inconsistentports 출력, 양쪽 mst configuration
+
+= s-qosdrop | 포트에서 패킷을 버림(output drops) | output drops, output drop, 출력 드롭, 패킷 드롭, 버퍼 부족, buffer drop, discards 증가, 포트에서 버려, microburst, 마이크로버스트 | qos, lagtune
+. 회선이 비어 보여도 짧은 순간 몰리면 버립니다. 어느 등급에서 버리는지 먼저 봅니다.
+# 1. 어디서
+$ iosxe show interfaces te1/1/1 | include drops|rate
+$ iosxe show platform hardware fed switch active qos queue stats interface te1/1/1
+$ iosxe show policy-map interface te1/1/1 output
+$ nxos show queuing interface ethernet1/1
+$ nxos show interface ethernet1/1 counters errors
+$ junos show interfaces queue xe-0/1/0
+$ eos show interfaces ethernet 1 counters queue drop-precedence
+> 평균은 낮은데 drops 가 늘음 => 짧은 몰림 => 버퍼 늘리기, 회선 묶기
+> 음성 등급에서 버림 => 너무 많이 넣음 => priority 비율
+> 10G 에서 1G 로 내려가는 포트 => 속도 차이 => 셰이핑, 서버 속도
+> 묶은 선 가운데 하나만 => 한쪽으로 몰림 => 나누는 방식
+# 2. 고치기
+% iosxe
+configure terminal
+qos queue-softmax-multiplier 1200
+ end
+% nxos
+configure terminal
+interface port-channel10
+  no shutdown
+port-channel load-balance src-dst ip-l4port-vlan
+end
+% junos
+configure
+set class-of-service shared-buffer percent 100
+commit
++ 붐비는 시간에 drops 가 안 늘거나 크게 줄면 됩니다. clear counters 로 0 부터 셉니다.
+* 평균(5분)이 아니라 1초 단위로 보는 감시를 씁니다. 업링크는 가장 붐빌 때 50% 아래로 설계합니다.
+& drops 가 느는 속도, 등급별 출력, 시각
+
+= s-hacker | 장비에 모르는 로그인이나 설정 변경이 있음 | 모르는 로그인, 장비 해킹, 설정이 바뀌어 있음, 누가 설정 바꿨어, 로그인 시도 폭주, 무차별 대입, brute force, 관리자 계정 추가됨, 이상한 계정, 장비 침해 | harden, vtyacl, user
+. 증거를 먼저 남깁니다. 재부팅하면 기록이 사라집니다. 바깥에서 들어오는 관리 접속부터 막습니다.
+# 1. 누가, 언제
+$ iosxe show users
+$ iosxe show logging | include LOGIN|CONFIG_I|SSH
+$ iosxe show running-config | section username|line vty
+$ iosxe show archive log config all
+$ nxos show accounting log last-index 50
+$ junos show system commit
+$ junos show log interactive-commands | last 50
+$ fortios execute log filter category 1
+$ fortios show system admin
+$ panos show config audit info
+$ panos show admins
+> 모르는 IP 에서 성공 => 침해로 봄 => 2번, 보안 담당자
+> 실패만 수천 번 => 무차별 시도 => 바깥 관리 접속 막기
+> 모르는 계정, 스크립트, 터널 => 남겨 둔 뒷문 => 백업과 비교해 지우기
+> 우리 사람이 바꿈 => 작업 기록 누락 => 본인 확인
+# 2. 막고 바꾸기
+% iosxe
+show tech-support | redirect flash:evidence.txt
+configure terminal
+ip access-list standard MGMT-ONLY
+ permit 10.1.99.0 0.0.0.255
+line vty 0 15
+ access-class MGMT-ONLY in vrf-also
+login block-for 300 attempts 5 within 60
+no username hacker
+no ip http server
+no ip http secure-server
+ end
+write memory
+% fortios
+config system interface
+    edit "wan1"
+        set allowaccess ping
+    next
+end
+config system admin
+    delete "hacker"
+end
+execute disconnect-admin-session 0
+% junos
+configure
+delete system login user hacker
+set system login retry-options tries-before-disconnect 3
+commit
+# 3. 뒤처리
+> OS 에 알려진 취약점 => 그 버전 => 패치. 제조사 공지의 확인 절차를 따름
+> 비밀번호, 키, SNMP, VPN 키 => 모두 새어 나갔다고 봄 => 전부 바꾸기
+> 뒷문이 의심됨 => 설정만 지워서는 모자람 => 새 OS 로 다시 설치하고 깨끗한 설정 넣기
++ 모르는 계정과 접속이 없고, 바깥에서 관리 포트가 안 열리는 것을 직접 확인합니다.
+* 로그를 서버로 보내 두고, 로그인 성공과 설정 변경을 알림으로 받습니다. 개인정보가 있으면 신고 기한이 있으니 바로 보안, 법무에 알립니다.
+& 로그 전부, 접속한 IP 와 시각, 바뀐 줄, 증거 파일

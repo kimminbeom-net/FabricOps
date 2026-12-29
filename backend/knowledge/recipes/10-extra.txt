@@ -1,0 +1,2080 @@
+= zbf | 라우터 방화벽(ZBF) | zbf, zone based firewall, zone-based firewall, 존 기반 방화벽, 라우터 방화벽, ios 방화벽, 시스코 라우터 방화벽 | 시스코 라우터에서 안쪽에서 시작한 통신만 돌아오게 함 | snat, acl | s-fwdeny
+@ iosxe
+configure terminal
+zone security INSIDE
+zone security OUTSIDE
+ip access-list extended PERMIT-VPN
+ permit udp any any eq isakmp
+ permit udp any any eq non500-isakmp
+ permit esp any any
+class-map type inspect match-any CM-OUT
+ match protocol tcp
+ match protocol udp
+ match protocol icmp
+class-map type inspect match-all CM-SELF-VPN
+ match access-group name PERMIT-VPN
+policy-map type inspect PM-IN-OUT
+ class type inspect CM-OUT
+  inspect
+ class class-default
+  drop log
+policy-map type inspect PM-OUT-SELF
+ class type inspect CM-SELF-VPN
+  pass
+ class class-default
+  drop log
+zone-pair security IN-OUT source INSIDE destination OUTSIDE
+ service-policy type inspect PM-IN-OUT
+zone-pair security OUT-SELF source OUTSIDE destination self
+ service-policy type inspect PM-OUT-SELF
+interface GigabitEthernet0/0/1
+ zone-member security INSIDE
+interface GigabitEthernet0/0/0
+ zone-member security OUTSIDE
+ end
+? show zone-pair security :: 방향마다 정책
+? show policy-map type inspect zone-pair sessions :: 지금 열린 세션
+? show logging | include FW-6-DROP :: 버린 통신
+~ interface GigabitEthernet0/0/0
+~  no zone-member security OUTSIDE
+* 존에 넣은 포트와 안 넣은 포트는 서로 통신이 안 됩니다. 모든 포트를 어느 존에 넣을지 먼저 정하세요.
+* 바깥에서 라우터 자신으로 오는 통신(self)을 막으면 DHCP 로 받는 회선, BGP, 원격 관리도 막힙니다. 쓰는 것은 class 에 더하세요.
+
+= staticnat | 1대1 NAT 와 NAT 예외 | static nat, 스태틱 nat, 1:1 nat, 1대1 nat, 일대일 nat, nat 예외, nat exempt, identity nat, no nat, vpn nat 제외 | 서버 하나에 공인 IP 하나를 통째로 주거나, VPN 통신은 NAT 를 하지 않게 함 | snat | s-nat
+@ iosxe
+configure terminal
+interface GigabitEthernet0/0/1
+ ip nat inside
+interface GigabitEthernet0/0/0
+ ip nat outside
+ip nat inside source static 10.1.50.10 203.0.113.10
+! VPN 으로 가는 통신은 NAT 에서 뺌
+ip access-list extended NAT-ACL
+ deny ip 10.1.0.0 0.0.255.255 10.2.0.0 0.0.255.255
+ permit ip 10.1.0.0 0.0.255.255 any
+ip nat inside source list NAT-ACL interface GigabitEthernet0/0/0 overload
+ end
+? show ip nat translations :: 10.1.50.10 과 203.0.113.10 의 짝
+~ no ip nat inside source static 10.1.50.10 203.0.113.10
+* 1대1 은 모든 포트가 열립니다. 바깥 인터페이스 ACL 이나 ZBF 로 필요한 포트만 허용하세요.
+@ asa
+configure terminal
+object network SRV-WEB1
+ host 10.1.50.10
+ nat (inside,outside) static 203.0.113.10
+object network LAN
+ subnet 10.1.0.0 255.255.0.0
+object network BRANCH
+ subnet 10.2.0.0 255.255.0.0
+nat (inside,outside) source static LAN LAN destination static BRANCH BRANCH no-proxy-arp route-lookup
+access-list OUTSIDE-IN extended permit tcp any host 10.1.50.10 eq 443
+access-group OUTSIDE-IN in interface outside
+end
+? show nat detail :: 규칙마다 translate_hits
+? packet-tracer input outside tcp 8.8.8.8 12345 203.0.113.10 443 :: 마지막 줄이 allow
+~ object network SRV-WEB1
+~  no nat (inside,outside) static 203.0.113.10
+* 정책의 목적지는 공인 IP 가 아니라 진짜 IP(10.1.50.10)로 적습니다.
+@ fortios
+config firewall vip
+    edit "VIP-WEB1-ALL"
+        set extip 203.0.113.10
+        set mappedip "10.1.50.10"
+        set extintf "wan1"
+    next
+end
+config firewall policy
+    edit 0
+        set name "IN-WEB1"
+        set srcintf "wan1"
+        set dstintf "dmz"
+        set srcaddr "all"
+        set dstaddr "VIP-WEB1-ALL"
+        set action accept
+        set schedule "always"
+        set service "HTTPS"
+        set logtraffic all
+    next
+end
+? diagnose firewall iprope lookup 8.8.8.8 12345 203.0.113.10 443 tcp wan1 :: 맞는 정책 번호
+~ config firewall vip
+~     delete "VIP-WEB1-ALL"
+~ end
+* 정책을 먼저 지워야 vip 가 지워집니다. VPN 정책에는 nat 를 켜지 않으면 그것으로 예외입니다.
+@ panos
+configure
+set address SRV-WEB1 ip-netmask 10.1.50.10/32
+set address PUB-WEB1 ip-netmask 203.0.113.10/32
+set rulebase nat rules WEB1-OUT from DMZ to UNTRUST source SRV-WEB1 destination any service any source-translation static-ip translated-address PUB-WEB1 bi-directional yes
+set rulebase nat rules NO-NAT-VPN from TRUST to VPN source 10.1.0.0/16 destination 10.2.0.0/16 service any
+move rulebase nat rules NO-NAT-VPN top
+set rulebase security rules IN-WEB1 from UNTRUST to DMZ source any destination PUB-WEB1 application ssl service application-default action allow
+commit
+? show running nat-policy :: 규칙과 순서
+? test nat-policy-match from UNTRUST to UNTRUST source 8.8.8.8 destination 203.0.113.10 protocol 6 destination-port 443 :: 맞는 규칙
+~ delete rulebase nat rules WEB1-OUT
+~ commit
+* 보안 정책은 목적지 주소가 공인 IP, 존은 바뀐 뒤의 존(DMZ)입니다.
+@ srx
+configure
+set security nat static rule-set FROM-OUT from zone UNTRUST
+set security nat static rule-set FROM-OUT rule WEB1 match destination-address 203.0.113.10/32
+set security nat static rule-set FROM-OUT rule WEB1 then static-nat prefix 10.1.50.10/32
+set security nat proxy-arp interface ge-0/0/0.0 address 203.0.113.10/32
+set security address-book global address SRV-WEB1 10.1.50.10/32
+set security policies from-zone UNTRUST to-zone DMZ policy IN-WEB1 match source-address any destination-address SRV-WEB1 application junos-https
+set security policies from-zone UNTRUST to-zone DMZ policy IN-WEB1 then permit
+commit
+? show security nat static rule all :: Translation hits
+~ delete security nat static rule-set FROM-OUT rule WEB1
+~ commit
+
+= hairpin | 안에서 공인 IP 로 접속(헤어핀 NAT) | hairpin, 헤어핀, 헤어핀 nat, nat loopback, 루프백 nat, u-turn nat, 유턴 nat, 내부에서 공인 ip 로 접속 | 사무실 안에서도 공인 IP 나 바깥 도메인으로 사내 서버에 들어가게 함 | dnat | s-nat
+@ fortios
+config firewall vip
+    edit "VIP-WEB1"
+        set extip 203.0.113.10
+        set mappedip "10.1.50.10"
+        set extintf "any"
+        set portforward enable
+        set extport 443
+        set mappedport 443
+    next
+end
+config firewall policy
+    edit 0
+        set name "HAIRPIN-WEB1"
+        set srcintf "internal"
+        set dstintf "dmz"
+        set srcaddr "all"
+        set dstaddr "VIP-WEB1"
+        set action accept
+        set schedule "always"
+        set service "HTTPS"
+        set nat enable
+    next
+end
+? diagnose sys session filter dport 443 :: 이어서 diagnose sys session list 로 바뀐 주소
+~ config firewall vip
+~     edit "VIP-WEB1"
+~         set extintf "wan1"
+~     next
+~ end
+* extintf 가 wan1 이면 안쪽에서 온 접속에는 안 맞습니다. any 로 두세요. 서버와 PC 가 같은 대역이면 nat enable 이 꼭 필요합니다.
+@ panos
+configure
+set rulebase nat rules UTURN-WEB1 from TRUST to UNTRUST source any destination 203.0.113.10 service service-https source-translation dynamic-ip-and-port interface-address interface ethernet1/3
+set rulebase nat rules UTURN-WEB1 destination-translation translated-address 10.1.50.10
+move rulebase nat rules UTURN-WEB1 top
+set rulebase security rules UTURN-WEB1 from TRUST to DMZ source any destination 203.0.113.10 application ssl service application-default action allow
+commit
+? show session all filter destination 203.0.113.10 :: 바뀐 주소와 ACTIVE
+~ delete rulebase nat rules UTURN-WEB1
+~ delete rulebase security rules UTURN-WEB1
+~ commit
+@ asa
+configure terminal
+object network SRV-WEB1-REAL
+ host 10.1.50.10
+object network PUB-WEB1
+ host 203.0.113.10
+same-security-traffic permit intra-interface
+nat (inside,inside) source dynamic any interface destination static PUB-WEB1 SRV-WEB1-REAL
+end
+? show xlate :: 바뀐 짝
+~ no nat (inside,inside) source dynamic any interface destination static PUB-WEB1 SRV-WEB1-REAL
+* 더 쉬운 방법은 사내 DNS 에서 그 이름을 10.1.50.10 으로 알려 주는 것입니다.
+@ srx
+configure
+set security nat destination pool WEB1 address 10.1.50.10/32
+set security nat destination rule-set FROM-IN from zone TRUST
+set security nat destination rule-set FROM-IN rule H1 match destination-address 203.0.113.10/32
+set security nat destination rule-set FROM-IN rule H1 match destination-port 443
+set security nat destination rule-set FROM-IN rule H1 then destination-nat pool WEB1
+set security nat source rule-set HAIRPIN from zone TRUST
+set security nat source rule-set HAIRPIN to zone TRUST
+set security nat source rule-set HAIRPIN rule S1 match source-address 10.1.0.0/16 destination-address 10.1.50.10/32
+set security nat source rule-set HAIRPIN rule S1 then source-nat interface
+commit
+? show security flow session destination-port 443 :: In, Out 의 주소가 바뀜
+~ delete security nat destination rule-set FROM-IN
+~ delete security nat source rule-set HAIRPIN
+~ commit
+* TRUST 에서 TRUST 로 가는 정책도 있어야 합니다.
+
+= snmp2c | SNMP v2c(커뮤니티) | snmp v2, snmp v2c, snmpv2, snmpv2c, snmp 커뮤니티, snmp community, snmp-server community | 암호화가 없는 옛 방식. 감시 서버가 v3 를 못 쓸 때만 | acl | s-snmp
+@ iosxe
+configure terminal
+ip access-list standard NMS
+ permit 10.1.100.7
+snmp-server community <문자열> RO NMS
+snmp-server location HQ-3F
+snmp-server enable traps
+snmp-server host 10.1.100.7 version 2c <문자열>
+snmp-server trap-source Vlan99
+ end
+? show snmp community :: 이름과 ACL
+~ no snmp-server community <문자열>
+* 내용이 그대로 보이니 관리망 안에서만 쓰고, public, private 은 쓰지 마세요.
+@ nxos
+configure terminal
+ip access-list NMS
+  10 permit ip 10.1.100.7/32 any
+snmp-server community <문자열> group network-operator
+snmp-server community <문자열> use-ipv4acl NMS
+snmp-server host 10.1.100.7 traps version 2c <문자열>
+snmp-server host 10.1.100.7 use-vrf management
+end
+? show snmp community :: 그룹과 ACL
+~ no snmp-server community <문자열>
+@ junos
+configure
+set snmp community <문자열> authorization read-only
+set snmp community <문자열> clients 10.1.100.7/32
+set snmp trap-group NMS version v2
+set snmp trap-group NMS targets 10.1.100.7
+commit
+? show snmp statistics :: Bad community names 가 안 늘어남
+~ delete snmp community <문자열>
+~ commit
+@ eos
+configure
+ip access-list standard NMS
+   10 permit 10.1.100.7/32
+snmp-server community <문자열> ro NMS
+snmp-server host 10.1.100.7 version 2c <문자열>
+end
+? show snmp community :: 이름과 권한
+~ no snmp-server community <문자열>
+@ aoscx
+configure terminal
+snmp-server vrf mgmt
+snmp-server community <문자열>
+snmp-server host 10.1.100.7 trap version v2c community <문자열> vrf mgmt
+end
+? show snmp community :: 이름
+~ no snmp-server community <문자열>
+@ huawei
+system-view
+acl 2001
+ rule 5 permit source 10.1.100.7 0
+ quit
+snmp-agent sys-info version v2c
+snmp-agent community read cipher <문자열> acl 2001
+snmp-agent target-host trap address udp-domain 10.1.100.7 params securityname cipher <문자열> v2c
+snmp-agent trap enable
+? display snmp-agent community read :: 등록된 것
+~ undo snmp-agent community read cipher <문자열>
+@ h3c
+system-view
+acl basic 2001
+ rule 5 permit source 10.1.100.7 0
+ quit
+snmp-agent
+snmp-agent sys-info version v2c
+snmp-agent community read simple <문자열> acl 2001
+snmp-agent target-host trap address udp-domain 10.1.100.7 params securityname <문자열> v2c
+? display snmp-agent community read :: 등록된 것
+~ undo snmp-agent community simple <문자열>
+@ fortios
+config system snmp sysinfo
+    set status enable
+end
+config system snmp community
+    edit 1
+        set name "<문자열>"
+        config hosts
+            edit 1
+                set ip 10.1.100.7 255.255.255.255
+            next
+        end
+    next
+end
+config system interface
+    edit "mgmt"
+        append allowaccess snmp
+    next
+end
+? diagnose debug application snmpd -1 :: 이어서 diagnose debug enable. 서버의 요청이 보임
+~ config system snmp community
+~     delete 1
+~ end
+@ panos
+configure
+set deviceconfig system snmp-setting access-setting version v2c snmp-community-string <문자열>
+set deviceconfig system service disable-snmp no
+set deviceconfig system permitted-ip 10.1.100.7
+commit
+? show system services :: SNMP 켜짐
+~ delete deviceconfig system snmp-setting access-setting
+~ commit
+@ asa
+configure terminal
+snmp-server community <문자열>
+snmp-server host inside 10.1.100.7 community <문자열> version 2c
+snmp-server enable traps
+end
+? show snmp-server statistics :: 받은 수
+~ no snmp-server host inside 10.1.100.7
+
+= ospftune | OSPF 세부 조절(비용, passive, 네트워크 종류) | ospf cost, ospf 비용, passive interface, passive-interface, 패시브 인터페이스, ospf network type, ospf point-to-point, ospf timer, ospf 타이머, hello interval, dr 우선순위, ospf priority, reference bandwidth | 길의 우선순위를 바꾸고, 이웃이 필요 없는 쪽은 조용하게 | ospf | s-ospfdown
+@ iosxe
+configure terminal
+router ospf 1
+ auto-cost reference-bandwidth 100000
+ passive-interface default
+ no passive-interface TenGigabitEthernet1/1/1
+interface TenGigabitEthernet1/1/1
+ ip ospf network point-to-point
+ ip ospf cost 10
+ ip ospf hello-interval 3
+ ip ospf dead-interval 12
+interface Vlan100
+ ip ospf priority 200
+ end
+? show ip ospf interface brief :: Cost 와 상태(P2P, DR, BDR)
+? show ip ospf interface te1/1/1 | include Timer|Cost|Network :: 바꾼 값
+~ interface TenGigabitEthernet1/1/1
+~  no ip ospf cost
+* reference-bandwidth 는 모든 라우터에 똑같이 넣으세요. 타이머와 network 종류는 양쪽이 같아야 이웃이 맺어집니다.
+* passive-interface default 를 넣는 순간 모든 이웃이 끊깁니다. no passive 줄까지 한꺼번에 붙여 넣으세요.
+@ nxos
+configure terminal
+router ospf 1
+  auto-cost reference-bandwidth 100 Gbps
+  passive-interface default
+interface Ethernet1/49
+  ip ospf network point-to-point
+  no ip ospf passive-interface
+  ip ospf cost 10
+  ip ospf hello-interval 3
+  ip ospf dead-interval 12
+end
+? show ip ospf interface brief :: Cost, State
+~ interface Ethernet1/49
+~   no ip ospf cost
+@ junos
+configure
+set protocols ospf reference-bandwidth 100g
+set protocols ospf area 0 interface xe-0/1/0.0 interface-type p2p
+set protocols ospf area 0 interface xe-0/1/0.0 metric 10
+set protocols ospf area 0 interface xe-0/1/0.0 hello-interval 3
+set protocols ospf area 0 interface xe-0/1/0.0 dead-interval 12
+set protocols ospf area 0 interface irb.10 passive
+commit
+? show ospf interface detail :: Type P2P, Cost 10
+~ delete protocols ospf area 0 interface xe-0/1/0.0 metric
+~ commit
+@ eos
+configure
+router ospf 1
+   auto-cost reference-bandwidth 100000
+   passive-interface default
+   no passive-interface Ethernet49
+interface Ethernet49
+   ip ospf network point-to-point
+   ip ospf cost 10
+end
+? show ip ospf interface brief :: Cost, State
+~ interface Ethernet49
+~    no ip ospf cost
+@ aoscx
+configure terminal
+router ospf 1
+    reference-bandwidth 100000
+    passive-interface default
+interface 1/1/49
+    ip ospf network point-to-point
+    no ip ospf passive
+    ip ospf cost 10
+end
+? show ip ospf interface brief :: Cost, State
+~ interface 1/1/49
+~     no ip ospf cost
+@ huawei
+system-view
+ospf 1
+ bandwidth-reference 100000
+ silent-interface all
+ undo silent-interface XGigabitEthernet0/0/1
+ quit
+interface XGigabitEthernet0/0/1
+ ospf network-type p2p
+ ospf cost 10
+ ospf timer hello 3
+ quit
+? display ospf interface :: Cost, State
+~ interface XGigabitEthernet0/0/1
+~  undo ospf cost
+@ fortios
+config router ospf
+    set auto-cost-ref-bandwidth 100000
+    set passive-interface "internal"
+    config ospf-interface
+        edit "TO-CORE"
+            set interface "port1"
+            set network-type point-to-point
+            set cost 10
+        next
+    end
+end
+? get router info ospf interface :: Cost, Network Type
+~ config router ospf
+~     config ospf-interface
+~         delete "TO-CORE"
+~     end
+~ end
+
+= ospfvlink | OSPF 가상 링크(Virtual Link) | virtual link, virtual-link, 버추얼 링크, 가상 링크, ospf virtual-link | 백본(area 0)에 직접 붙지 못한 영역을 임시로 이음 | ospf, ospfarea | s-ospfdown
+@ iosxe
+configure terminal
+! area 1 을 지나서. 두 ABR 의 router-id 를 서로 적음
+router ospf 1
+ area 1 virtual-link 10.255.0.2
+ end
+? show ip ospf virtual-links :: State POINT_TO_POINT, FULL
+~ router ospf 1
+~  no area 1 virtual-link 10.255.0.2
+* 지나가는 영역은 stub 이면 안 됩니다. 오래 쓰지 말고 선을 새로 이어 구조를 바로잡으세요.
+@ nxos
+configure terminal
+router ospf 1
+  area 1 virtual-link 10.255.0.2
+end
+? show ip ospf virtual-links :: up, FULL
+~ router ospf 1
+~   no area 1 virtual-link 10.255.0.2
+@ junos
+configure
+set protocols ospf area 0 virtual-link neighbor-id 10.255.0.2 transit-area 0.0.0.1
+commit
+? show ospf interface :: vl-10.255.0.2
+~ delete protocols ospf area 0 virtual-link
+~ commit
+@ eos
+configure
+router ospf 1
+   area 1 virtual-link 10.255.0.2
+end
+? show ip ospf neighbor :: 상대가 FULL
+~ router ospf 1
+~    no area 1 virtual-link 10.255.0.2
+@ huawei
+system-view
+ospf 1
+ area 1
+  vlink-peer 10.255.0.2
+  quit
+ quit
+? display ospf vlink :: State: P-2-P, Full
+~ ospf 1
+~  area 1
+~   undo vlink-peer 10.255.0.2
+
+= bgpagg | BGP 경로 요약(aggregate) | bgp aggregate, aggregate-address, bgp 요약, bgp 경로 요약, bgp 집약, summary-only | 잘게 나뉜 대역을 하나로 묶어 광고 | bgp | s-bgppath
+@ iosxe
+configure terminal
+router bgp 65001
+ address-family ipv4 unicast
+  aggregate-address 203.0.112.0 255.255.252.0 summary-only
+ end
+clear ip bgp * soft out
+? show ip bgp 203.0.112.0/22 :: aggregated by, atomic-aggregate
+~ router bgp 65001
+~  address-family ipv4 unicast
+~   no aggregate-address 203.0.112.0 255.255.252.0 summary-only
+* 속한 작은 경로가 BGP 표에 하나라도 있어야 만들어집니다. summary-only 를 빼면 작은 것도 함께 나갑니다.
+@ nxos
+configure terminal
+router bgp 65001
+  address-family ipv4 unicast
+    aggregate-address 203.0.112.0/22 summary-only
+end
+? show ip bgp 203.0.112.0/22 :: aggregated
+~ router bgp 65001
+~   address-family ipv4 unicast
+~     no aggregate-address 203.0.112.0/22 summary-only
+@ junos
+configure
+set routing-options aggregate route 203.0.112.0/22 discard
+set policy-options policy-statement ISP-OUT term AGG from protocol aggregate
+set policy-options policy-statement ISP-OUT term AGG from route-filter 203.0.112.0/22 exact
+set policy-options policy-statement ISP-OUT term AGG then accept
+set policy-options policy-statement ISP-OUT term LAST then reject
+set protocols bgp group ISP export ISP-OUT
+commit
+? show route 203.0.112.0/22 exact :: Aggregate/130
+~ delete routing-options aggregate route 203.0.112.0/22
+~ commit
+@ eos
+configure
+router bgp 65001
+   aggregate-address 203.0.112.0/22 summary-only
+end
+? show ip bgp 203.0.112.0/22 :: 묶인 경로
+~ router bgp 65001
+~    no aggregate-address 203.0.112.0/22
+@ iosxr
+configure
+router bgp 65001
+ address-family ipv4 unicast
+  aggregate-address 203.0.112.0/22 summary-only
+commit
+? show bgp 203.0.112.0/22 :: aggregated
+~ router bgp 65001
+~  address-family ipv4 unicast
+~   no aggregate-address 203.0.112.0/22
+~ commit
+@ huawei
+system-view
+bgp 65001
+ ipv4-family unicast
+  aggregate 203.0.112.0 255.255.252.0 detail-suppressed
+  quit
+ quit
+? display bgp routing-table 203.0.112.0 :: Aggregator
+~ bgp 65001
+~  ipv4-family unicast
+~   undo aggregate 203.0.112.0 255.255.252.0
+@ fortios
+config router bgp
+    config aggregate-address
+        edit 1
+            set prefix 203.0.112.0 255.255.252.0
+            set summary-only enable
+        next
+    end
+end
+? get router info bgp network 203.0.112.0/22 :: 묶인 경로
+~ config router bgp
+~     config aggregate-address
+~         delete 1
+~     end
+~ end
+
+= bgpsec | BGP 보호(RPKI, TTL, 개수 제한) | bgp 보안, bgp security, rpki, rov, roa, ttl-security, gtsm, maximum-prefix, max prefix, bgp 개수 제한 | 가짜 경로와 너무 많은 경로, 먼 곳에서 오는 공격을 막음 | bgp, routefilter | s-routeleak
+@ iosxe
+configure terminal
+router bgp 65001
+ bgp rpki server tcp 10.1.100.30 port 3323 refresh 600
+ neighbor 198.51.100.1 ttl-security hops 1
+ neighbor 198.51.100.1 password <비밀번호>
+ address-family ipv4 unicast
+  neighbor 198.51.100.1 maximum-prefix 1000 80 restart 30
+ end
+? show ip bgp rpki servers :: ESTAB
+? show ip bgp rpki table :: 받은 ROA
+? show ip bgp 203.0.113.0/24 :: RPKI validation state valid
+~ router bgp 65001
+~  no bgp rpki server tcp 10.1.100.30 port 3323 refresh 600
+* Invalid 는 기본으로 쓰지 않습니다. ttl-security 와 ebgp-multihop 은 함께 쓸 수 없습니다.
+* maximum-prefix 를 넘으면 이웃이 끊깁니다. 처음에는 warning-only 로 보세요.
+@ iosxr
+configure
+router bgp 65001
+ rpki server 10.1.100.30
+  transport tcp port 3323
+  refresh-time 600
+ address-family ipv4 unicast
+  bgp origin-as validation enable
+ neighbor 198.51.100.1
+  ttl-security
+  address-family ipv4 unicast
+   maximum-prefix 1000 80 restart 30
+commit
+? show bgp rpki server summary :: ESTAB
+~ router bgp 65001
+~  no rpki server 10.1.100.30
+~ commit
+* 버리려면 route-policy 에 if validation-state is invalid then drop endif 를 넣습니다.
+@ junos
+configure
+set routing-options validation group RPKI session 10.1.100.30 port 3323
+set policy-options policy-statement ISP-IN term INV from protocol bgp validation-database invalid
+set policy-options policy-statement ISP-IN term INV then validation-state invalid
+set policy-options policy-statement ISP-IN term INV then reject
+set policy-options policy-statement ISP-IN term VAL from protocol bgp validation-database valid
+set policy-options policy-statement ISP-IN term VAL then validation-state valid
+set policy-options policy-statement ISP-IN term VAL then accept
+set protocols bgp group ISP import ISP-IN
+set protocols bgp group ISP family inet unicast prefix-limit maximum 1000 teardown 80 idle-timeout 30
+commit
+? show validation session :: Up
+? show route validation-state invalid :: 버린 경로
+~ delete routing-options validation
+~ commit
+* 마지막 term 이 없으면 나머지(unknown)는 기본 동작(받음)입니다.
+@ eos
+configure
+router bgp 65001
+   rpki cache RPKI1
+      host 10.1.100.30 port 3323
+      local-interface Loopback0
+   rpki origin-validation
+      ebgp local
+   neighbor 198.51.100.1 ttl maximum-hops 1
+   neighbor 198.51.100.1 maximum-routes 1000 warning-limit 80 percent
+end
+? show bgp rpki cache :: State: synced
+~ router bgp 65001
+~    no rpki cache RPKI1
+@ nxos
+configure terminal
+router bgp 65001
+  rpki server 10.1.100.30
+    transport tcp port 3323
+    refresh-interval 600
+  neighbor 198.51.100.1
+    ttl-security hops 1
+    address-family ipv4 unicast
+      maximum-prefix 1000 80 restart 30
+end
+? show bgp rpki servers :: ESTAB
+~ router bgp 65001
+~   no rpki server 10.1.100.30
+* RPKI 는 비교적 새 버전에만 있습니다.
+
+= bgpgr | 무중단 라우팅(Graceful Restart, NSF) | graceful restart, 그레이스풀 리스타트, nsf, nsr, bgp graceful-restart, ospf nsf, 무중단 라우팅, bgp graceful shutdown, 점검 전 트래픽 빼기 | 장비의 두뇌가 바뀌는 동안에도 통신을 이어 가고, 점검 전에 통신을 미리 옮김 | bgp, ospf |
+@ iosxe
+configure terminal
+router bgp 65001
+ bgp graceful-restart
+router ospf 1
+ nsf ietf
+ end
+! 점검 전에 이웃 하나의 통신을 미리 빼기
+configure terminal
+router bgp 65001
+ neighbor 198.51.100.1 graceful-shutdown 600 local-preference 10
+ end
+clear ip bgp 198.51.100.1 graceful-shutdown
+? show ip bgp neighbors 198.51.100.1 | include raceful :: advertised and received
+~ router bgp 65001
+~  no neighbor 198.51.100.1 graceful-shutdown
+* 이웃도 이 기능을 지원해야 합니다.
+@ nxos
+configure terminal
+router bgp 65001
+  graceful-restart
+  graceful-restart restart-time 120
+end
+! 점검 전에 통신을 모두 빼기
+configure terminal
+system mode maintenance
+? show system mode :: System Mode: Maintenance
+? show ip bgp neighbors 198.51.100.1 | include raceful :: 켜짐
+~ no system mode maintenance
+* system mode maintenance 를 치면 라우팅 이웃과 vPC 를 차례로 내려 통신을 옮깁니다. 끝나면 꼭 no 로 되돌리세요.
+@ junos
+configure
+set routing-options graceful-restart
+set protocols bgp group ISP graceful-shutdown sender local-preference 0
+commit
+? show bgp neighbor 198.51.100.1 | match Restart :: 이웃도 지원
+~ delete protocols bgp group ISP graceful-shutdown
+~ commit
+@ eos
+configure
+maintenance
+   unit System
+      quiesce
+end
+? show maintenance :: Under Maintenance
+~ configure
+~ maintenance
+~    unit System
+~       no quiesce
+* graceful-restart 는 router bgp 아래 graceful-restart restart-time 300 입니다.
+
+= mplste | MPLS TE 와 RSVP | mpls te, mpls-te, rsvp, rsvp-te, traffic engineering, 트래픽 엔지니어링, te 터널, fast reroute, frr | 길을 직접 정한 터널을 만들고 끊기면 바로 우회 | mpls, ospf | s-mpls
+@ iosxe
+configure terminal
+mpls traffic-eng tunnels
+interface GigabitEthernet0/0/1
+ mpls traffic-eng tunnels
+ ip rsvp bandwidth 500000
+router ospf 1
+ mpls traffic-eng router-id Loopback0
+ mpls traffic-eng area 0
+ip explicit-path name VIA-R3 enable
+ next-address 10.0.13.3
+ next-address 10.0.34.4
+interface Tunnel1
+ ip unnumbered Loopback0
+ tunnel mode mpls traffic-eng
+ tunnel destination 10.255.0.4
+ tunnel mpls traffic-eng bandwidth 100000
+ tunnel mpls traffic-eng path-option 1 explicit name VIA-R3
+ tunnel mpls traffic-eng path-option 2 dynamic
+ tunnel mpls traffic-eng fast-reroute
+ tunnel mpls traffic-eng autoroute announce
+ end
+? show mpls traffic-eng tunnels brief :: UP/UP
+? show ip rsvp interface :: 잡아 둔 대역폭
+~ no interface Tunnel1
+@ iosxr
+configure
+rsvp
+ interface GigabitEthernet0/0/0/1
+  bandwidth 500000
+mpls traffic-eng
+ interface GigabitEthernet0/0/0/1
+router ospf 1
+ mpls traffic-eng router-id Loopback0
+ area 0
+  mpls traffic-eng
+interface tunnel-te1
+ ipv4 unnumbered Loopback0
+ autoroute announce
+ signalled-bandwidth 100000
+ destination 10.255.0.4
+ path-option 1 dynamic
+ fast-reroute
+commit
+? show mpls traffic-eng tunnels brief :: up up
+~ no interface tunnel-te1
+~ commit
+@ junos
+configure
+set protocols rsvp interface ge-0/0/1.0 bandwidth 500m
+set protocols mpls interface ge-0/0/1.0
+set interfaces ge-0/0/1 unit 0 family mpls
+set protocols ospf traffic-engineering
+set protocols mpls label-switched-path TO-R4 to 10.255.0.4
+set protocols mpls label-switched-path TO-R4 bandwidth 100m
+set protocols mpls label-switched-path TO-R4 fast-reroute
+commit
+? show mpls lsp :: State Up
+? show rsvp session :: Up
+~ delete protocols mpls label-switched-path TO-R4
+~ commit
+
+= tunnel6 | IPv6 를 IPv4 위로(6in4, NAT64) | 6in4, 6to4, ipv6 터널, ipv6ip, nat64, dns64, ipv6 전환 | IPv6 가 안 되는 구간을 지나거나 IPv6 단말이 IPv4 서버에 가게 함 | ipv6 | s-ipv6
+@ iosxe
+configure terminal
+ipv6 unicast-routing
+! IPv4 구간을 지나는 IPv6 터널
+interface Tunnel6
+ ipv6 address 2001:DB8:FFFF::1/64
+ tunnel source GigabitEthernet0/0/0
+ tunnel destination 198.51.100.2
+ tunnel mode ipv6ip
+ipv6 route 2001:DB8:20::/48 Tunnel6
+! NAT64: IPv6 단말이 IPv4 서버로
+interface GigabitEthernet0/0/1
+ nat64 enable
+interface GigabitEthernet0/0/0
+ nat64 enable
+ipv6 access-list V6-IN
+ permit ipv6 2001:DB8:10::/64 any
+nat64 prefix stateful 64:FF9B::/96
+nat64 v4 pool P64 203.0.113.20 203.0.113.20
+nat64 v6v4 list V6-IN pool P64 overload
+ end
+? show interfaces Tunnel6 :: up/up
+? show nat64 translations :: 바뀐 짝
+~ no interface Tunnel6
+~ no nat64 v6v4 list V6-IN pool P64 overload
+* NAT64 는 DNS64(IPv4 주소를 64:FF9B:: 로 바꿔 알려 주는 DNS)가 있어야 이름으로 접속됩니다.
+@ linux
+ip tunnel add he6 mode sit remote 198.51.100.2 local 198.51.100.1 ttl 255
+ip link set he6 up
+ip -6 addr add 2001:db8:ffff::1/64 dev he6
+ip -6 route add 2001:db8:20::/48 dev he6
+? ping -6 2001:db8:ffff::2 :: 터널 반대쪽
+~ ip tunnel del he6
+
+= filecopy | 장비로 파일 옮기기 | 파일 전송, 파일 옮기기, tftp 전송, scp 전송, ftp 전송, usb 복사, 이미지 올리기, 장비에 파일 넣기, copy tftp flash, copy scp | OS 파일이나 설정 파일을 장비에 넣고 빼기 | ssh | 
+@ iosxe
+! 서버에서 받기
+copy scp://admin@10.1.100.9/cat9k_iosxe.17.12.04.SPA.bin flash: vrf Mgmt-vrf
+copy tftp://10.1.100.9/cat9k_iosxe.17.12.04.SPA.bin flash:
+copy usbflash0:cat9k_iosxe.17.12.04.SPA.bin flash:
+! 서버로 보내기
+copy running-config tftp://10.1.100.9/SW1.cfg
+! 내 PC 에서 장비로 밀어 넣으려면 장비에서 먼저
+configure terminal
+ip scp server enable
+ip ssh window-size 131072
+ end
+? dir flash: | include bin :: 파일 크기가 원본과 같음
+? verify /md5 flash:cat9k_iosxe.17.12.04.SPA.bin :: 내려받은 곳의 MD5 와 같음
+~ delete flash:cat9k_iosxe.17.12.04.SPA.bin
+* TFTP 는 큰 파일에서 느리고 자주 끊깁니다. SCP 나 USB 를 쓰세요. 빈 용량은 dir flash: 의 마지막 줄입니다.
+@ nxos
+copy scp://admin@10.1.100.9/nxos64-cs.10.3.5.M.bin bootflash: vrf management
+copy usb1:nxos64-cs.10.3.5.M.bin bootflash:
+copy running-config scp://admin@10.1.100.9/N9K1.cfg vrf management
+? dir bootflash: | include nxos :: 크기
+? show file bootflash:nxos64-cs.10.3.5.M.bin sha512sum :: 내려받은 곳의 값과 같음
+~ delete bootflash:nxos64-cs.10.3.5.M.bin
+* 내 PC 에서 밀어 넣으려면 feature scp-server 를 켭니다.
+@ junos
+file copy scp://admin@10.1.100.9/junos-install.tgz /var/tmp/
+file copy /config/juniper.conf.gz scp://admin@10.1.100.9/
+? file list /var/tmp/ detail :: 크기
+? file checksum md5 /var/tmp/junos-install.tgz :: 원본과 같음
+~ file delete /var/tmp/junos-install.tgz
+@ eos
+copy scp:admin@10.1.100.9/EOS-4.32.2F.swi flash:
+copy running-config scp:admin@10.1.100.9/SW1.cfg
+? dir flash: :: 크기
+? verify /sha512 flash:EOS-4.32.2F.swi :: 원본과 같음
+~ delete flash:EOS-4.32.2F.swi
+@ fortios
+execute restore image tftp FGT.out 10.1.100.9
+execute backup config tftp FGT1.conf 10.1.100.9
+execute restore config tftp FGT1.conf 10.1.100.9
+? get system status | grep Version :: 올린 뒤 버전
+~ execute backup config tftp BEFORE.conf 10.1.100.9
+* restore 는 바로 적용하고 재부팅합니다. 작업 시간에 하고, 먼저 백업하세요.
+@ panos
+scp import software from admin@10.1.100.9:/PanOS_3400-11.1.4
+scp export configuration from running-config.xml to admin@10.1.100.9:/
+tftp import configuration from 10.1.100.9 file FW1.xml
+? request system software info :: 올린 파일이 Downloaded yes
+~ delete software version 11.1.4
+@ asa
+copy scp://admin@10.1.100.9/asa9-18-4-smp-k8.bin disk0:
+copy running-config tftp://10.1.100.9/ASA1.cfg
+? dir disk0: :: 크기
+? verify /md5 disk0:asa9-18-4-smp-k8.bin :: 원본과 같음
+~ delete disk0:asa9-18-4-smp-k8.bin
+@ huawei
+tftp 10.1.100.9 get S5735-V200R021C00SPC100.cc
+tftp 10.1.100.9 put vrpcfg.zip SW1.zip
+? dir flash: :: 크기
+~ delete /unreserved S5735-V200R021C00SPC100.cc
+* 내 PC 에서 SFTP 로 넣으려면 sftp server enable 과 그 계정의 service-type ssh, ftp-directory flash: 가 필요합니다.
+
+= debug | 디버그 켜고 끄기 | debug, 디버그, 디버깅, debug flow, 디버그 끄기, undebug all, 실시간 로그 보기, terminal monitor | 지금 일어나는 일을 자세히 봄. 양이 많으면 장비가 멈출 수 있어 조건을 걸고 짧게 | |
+@ iosxe
+terminal monitor
+configure terminal
+logging buffered 1000000 debugging
+no logging console
+ end
+debug condition interface GigabitEthernet0/0/0
+debug ip ospf adj
+! 다 봤으면
+undebug all
+terminal no monitor
+? show debugging :: 켜져 있는 것
+? show logging :: 모인 내용
+~ undebug all
+~ no debug condition all
+* debug ip packet, debug all 은 치지 마세요. CPU 가 먼저 50% 아래인지 보고, 콘솔 로그는 끕니다.
+@ nxos
+debug logfile OSPF size 1000000
+debug ip ospf adjacency
+undebug all
+? show debug logfile OSPF :: 모인 내용
+~ undebug all
+~ clear debug logfile OSPF
+@ junos
+configure
+set protocols ospf traceoptions file OSPF-TRACE size 1m files 3
+set protocols ospf traceoptions flag error detail
+set protocols ospf traceoptions flag hello detail
+commit
+? monitor start OSPF-TRACE :: 바로 보임. 끄기는 monitor stop
+? show log OSPF-TRACE :: 모인 내용
+~ delete protocols ospf traceoptions
+~ commit
+@ fortios
+diagnose debug reset
+diagnose debug flow filter addr 10.1.10.5
+diagnose debug flow filter port 443
+diagnose debug flow show function-name enable
+diagnose debug flow trace start 20
+diagnose debug enable
+? diagnose debug info :: 켜져 있는 것
+~ diagnose debug disable
+~ diagnose debug flow trace stop
+~ diagnose debug reset
+* 'Denied by forward policy check' 는 정책, 'reverse path check fail' 은 돌아오는 경로 문제입니다.
+@ panos
+debug dataplane packet-diag clear all
+debug dataplane packet-diag set filter match source 10.1.10.5 destination 10.1.50.10
+debug dataplane packet-diag set filter on
+debug dataplane packet-diag set log feature flow basic
+debug dataplane packet-diag set log on
+debug dataplane packet-diag set log off
+debug dataplane packet-diag aggregate-logs
+? less mp-log pan_packet_diag.log :: 모인 내용
+? show counter global filter packet-filter yes delta yes :: 버린 이유와 수
+~ debug dataplane packet-diag clear all
+* 필터를 켜지 않고 log on 을 하면 방화벽이 느려집니다.
+@ asa
+logging monitor debugging
+terminal monitor
+debug crypto condition peer 198.51.100.2
+debug crypto ikev2 protocol 127
+undebug all
+? show debug :: 켜져 있는 것
+~ undebug all
+~ debug crypto condition reset
+@ huawei
+terminal monitor
+terminal debugging
+debugging ospf 1 event
+undo debugging all
+? display debugging :: 켜져 있는 것
+~ undo debugging all
+~ undo terminal debugging
+
+= loopprotect | 루프 찾아 막기(Loop Guard, loop-protect) | loop guard, loopguard, 루프 가드, loop protect, loop-protect, 루프 감지, 루프 탐지, loopback-detection, loopback detection, elrp | STP 가 못 잡는 루프(아래에 싼 허브를 꽂은 경우)까지 포트를 닫아 막음 | stp | s-loop
+@ iosxe
+configure terminal
+spanning-tree loopguard default
+interface GigabitEthernet1/0/1
+ keepalive
+ storm-control broadcast level 5.00
+ storm-control action shutdown
+errdisable detect cause loopback
+errdisable recovery cause loopback
+ end
+? show spanning-tree summary | include Loopguard :: is enabled
+? show errdisable recovery | include loopback :: Enabled
+~ no spanning-tree loopguard default
+@ aoscx
+configure terminal
+interface 1/1/1-1/1/48
+    loop-protect
+    loop-protect action tx-disable
+    exit
+loop-protect transmit-interval 5
+loop-protect re-enable-timer 300
+end
+? show loop-protect :: 포트마다 감지 횟수와 닫힘
+~ interface 1/1/1-1/1/48
+~     no loop-protect
+@ aoss
+configure
+loop-protect 1-48
+loop-protect transmit-interval 5
+loop-protect disable-timer 300
+write memory
+? show loop-protect 1-48 :: Loop Detected
+~ no loop-protect 1-48
+@ huawei
+system-view
+interface GigabitEthernet0/0/1
+ loopback-detect enable
+ loopback-detect action shutdown
+ quit
+loopback-detect recovery-time 300
+? display loopback-detect :: 포트마다 상태
+~ interface GigabitEthernet0/0/1
+~  undo loopback-detect enable
+@ h3c
+system-view
+loopback-detection global enable vlan 1 to 4094
+loopback-detection global action shutdown
+loopback-detection interval-time 30
+? display loopback-detection :: 감지된 포트
+~ undo loopback-detection global enable vlan 1 to 4094
+@ exos
+enable elrp-client
+configure elrp-client periodic SALES ports all interval 5 log disable-port ingress duration 300
+? show elrp :: 감지된 VLAN 과 포트
+~ disable elrp-client
+~ unconfigure elrp-client SALES
+@ junos
+configure
+! BPDU 가 끊겼을 때 포트를 막음(위로 가는 포트에)
+set protocols rstp interface xe-0/1/0 bpdu-timeout-action block
+! 아래에 생긴 루프를 찾아 닫음(지원하는 모델만)
+set protocols loop-detect enhanced interface ge-0/0/1.0 vlan-id 10
+set protocols loop-detect enhanced interface ge-0/0/1.0 loop-detect-action interface-down
+set protocols loop-detect enhanced interface ge-0/0/1.0 revert-interval 300
+commit
+? show spanning-tree interface :: 포트 상태
+? show loop-detect enhanced interface :: 포트마다 상태
+~ delete protocols loop-detect
+~ delete protocols rstp interface xe-0/1/0 bpdu-timeout-action
+~ commit
+* loop-detect 는 EVPN-VXLAN 을 지원하는 비교적 새 장비에 있습니다. 손으로 풀기: clear loop-detect enhanced interface ge-0/0/1.0
+@ eos
+configure
+monitor loop-protection
+   protect vlan 1-4094
+   transmit-interval 5
+   disabled-time 300
+   no shutdown
+interface Ethernet1-48
+   loop-protection
+end
+? show loop-protection :: 켜짐과 막은 포트
+~ monitor loop-protection
+~    shutdown
+
+= isolate | 같은 스위치 포트끼리 막기(포트 격리) | port isolation, port isolate, 포트 격리, 포트 분리, protected port, switchport protected, port-isolate | 같은 VLAN 이어도 표시한 포트끼리는 통신하지 않게 | vlan |
+@ iosxe
+configure terminal
+interface range GigabitEthernet1/0/1 - 24
+ switchport protected
+ switchport block unicast
+ switchport block multicast
+ end
+? show interfaces gi1/0/1 switchport | include Protected :: Protected: true
+~ interface range GigabitEthernet1/0/1 - 24
+~  no switchport protected
+* 같은 스위치 안에서만 막힙니다. 다른 스위치까지 막으려면 프라이빗 VLAN 을 쓰세요.
+@ huawei
+system-view
+port-isolate mode l2
+interface GigabitEthernet0/0/1
+ port-isolate enable group 1
+ quit
+interface GigabitEthernet0/0/2
+ port-isolate enable group 1
+ quit
+? display port-isolate group 1 :: 묶인 포트
+~ interface GigabitEthernet0/0/1
+~  undo port-isolate enable group 1
+@ h3c
+system-view
+port-isolate group 1
+interface GigabitEthernet1/0/1
+ port-isolate enable group 1
+ quit
+interface GigabitEthernet1/0/2
+ port-isolate enable group 1
+ quit
+? display port-isolate group 1 :: 묶인 포트
+~ interface GigabitEthernet1/0/1
+~  undo port-isolate enable
+@ aoss
+configure
+protected-ports 1-24
+write memory
+? show protected-ports :: 1-24
+~ no protected-ports 1-24
+* 표시한 포트끼리 막히고, 업링크 포트는 넣지 않습니다.
+@ exos
+configure ports 1-24 isolation on
+? show ports 1 information detail | include solation :: On
+~ configure ports 1-24 isolation off
+
+= cloudvpn | AWS, Azure 와 VPN | aws vpn, azure vpn, 클라우드 vpn, aws site-to-site, aws 연동, azure 연동, 클라우드 연결, vpn gateway, bgp over ipsec, vti | 클라우드의 VPN 게이트웨이와 터널 두 개를 맺고 BGP 로 경로를 주고받음 | s2svpn, bgp | s-vpn1
+@ iosxe
+configure terminal
+! 클라우드 콘솔에서 내려받은 설정 파일의 주소와 키로 바꿈. 터널 2 도 똑같이
+crypto ikev2 proposal CLOUD
+ encryption aes-cbc-256
+ integrity sha256
+ group 14
+crypto ikev2 policy CLOUD
+ proposal CLOUD
+crypto ikev2 keyring CLOUD
+ peer TUN1
+  address 203.0.113.101
+  pre-shared-key <비밀번호>
+crypto ikev2 profile CLOUD
+ match identity remote address 203.0.113.101 255.255.255.255
+ authentication remote pre-share
+ authentication local pre-share
+ keyring local CLOUD
+ lifetime 28800
+ dpd 10 3 periodic
+crypto ipsec transform-set CLOUD esp-aes 256 esp-sha256-hmac
+ mode tunnel
+crypto ipsec profile CLOUD
+ set transform-set CLOUD
+ set pfs group14
+ set ikev2-profile CLOUD
+interface Tunnel1
+ ip address 169.254.10.2 255.255.255.252
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ tunnel source GigabitEthernet0/0/0
+ tunnel destination 203.0.113.101
+ tunnel mode ipsec ipv4
+ tunnel protection ipsec profile CLOUD
+router bgp 65001
+ neighbor 169.254.10.1 remote-as 64512
+ neighbor 169.254.10.1 timers 10 30 30
+ address-family ipv4 unicast
+  network 10.1.0.0 mask 255.255.0.0
+  neighbor 169.254.10.1 activate
+ end
+? show crypto ikev2 sa :: READY
+? show interfaces tunnel1 :: up/up
+? show ip bgp summary :: 169.254.10.1 이 숫자
+~ no interface Tunnel1
+* AWS 는 터널마다 주소와 키가 다릅니다. 두 개를 모두 맺어야 점검 때 안 끊깁니다. 클라우드 쪽 라우팅 표와 보안 그룹도 열어야 합니다.
+@ fortios
+config vpn ipsec phase1-interface
+    edit "AWS1"
+        set interface "wan1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set remote-gw 203.0.113.101
+        set psksecret <비밀번호>
+        set dpd-retryinterval 10
+    next
+end
+config vpn ipsec phase2-interface
+    edit "AWS1"
+        set phase1name "AWS1"
+        set proposal aes256-sha256
+        set dhgrp 14
+        set auto-negotiate enable
+        set keylifeseconds 3600
+    next
+end
+config system interface
+    edit "AWS1"
+        set ip 169.254.10.2 255.255.255.255
+        set remote-ip 169.254.10.1 255.255.255.252
+        set tcp-mss 1379
+    next
+end
+config router bgp
+    set as 65001
+    config neighbor
+        edit "169.254.10.1"
+            set remote-as 64512
+            set timers 10 30
+        next
+    end
+    config network
+        edit 1
+            set prefix 10.1.0.0 255.255.0.0
+        next
+    end
+end
+? diagnose vpn tunnel list name AWS1 :: sa=1
+? get router info bgp summary :: 숫자
+~ config vpn ipsec phase2-interface
+~     delete "AWS1"
+~ end
+* 안쪽에서 AWS1, AWS1 에서 안쪽으로 가는 정책을 두 개 만들어야 통신이 됩니다.
+@ panos
+configure
+set network ike crypto-profiles ike-crypto-profiles CLOUD encryption aes-256-cbc hash sha256 dh-group group14 lifetime hours 8
+set network ike crypto-profiles ipsec-crypto-profiles CLOUD esp encryption aes-256-cbc authentication sha256
+set network ike crypto-profiles ipsec-crypto-profiles CLOUD dh-group group14 lifetime hours 1
+set network ike gateway AWS1 protocol version ikev2
+set network ike gateway AWS1 protocol ikev2 ike-crypto-profile CLOUD
+set network ike gateway AWS1 local-address interface ethernet1/1
+set network ike gateway AWS1 peer-address ip 203.0.113.101
+set network ike gateway AWS1 authentication pre-shared-key key <비밀번호>
+set network interface tunnel units tunnel.101 ip 169.254.10.2/30
+set network interface tunnel units tunnel.101 mtu 1427
+set network virtual-router default interface tunnel.101
+set zone VPN network layer3 tunnel.101
+set network tunnel ipsec AWS1 tunnel-interface tunnel.101
+set network tunnel ipsec AWS1 auto-key ike-gateway AWS1
+set network tunnel ipsec AWS1 auto-key ipsec-crypto-profile CLOUD
+commit
+? show vpn ike-sa gateway AWS1 :: 있음
+? show vpn ipsec-sa tunnel AWS1 :: 있음
+~ delete network tunnel ipsec AWS1
+~ commit
+
+= wireguard | WireGuard VPN | wireguard, 와이어가드, wg, wg-quick | 설정이 짧고 빠른 VPN. 리눅스와 미크로틱에 들어 있음 | |
+@ linux
+dnf install -y wireguard-tools
+umask 077
+wg genkey | tee /etc/wireguard/server.key | wg pubkey > /etc/wireguard/server.pub
+cat > /etc/wireguard/wg0.conf <<'EOF'
+[Interface]
+Address = 10.99.0.1/24
+ListenPort = 51820
+PrivateKey = <서버 개인 키>
+
+[Peer]
+PublicKey = <PC 공개 키>
+AllowedIPs = 10.99.0.2/32
+EOF
+sysctl -w net.ipv4.ip_forward=1
+firewall-cmd --permanent --add-port=51820/udp
+firewall-cmd --reload
+systemctl enable --now wg-quick@wg0
+? wg show :: latest handshake 가 2분 안
+~ systemctl disable --now wg-quick@wg0
+* PC 쪽 설정의 AllowedIPs 에는 회사 대역(10.1.0.0/16)을 적습니다. 회사 라우터에 10.99.0.0/24 는 이 서버로 가는 경로가 있어야 합니다.
+@ mikrotik
+/interface wireguard add name=wg0 listen-port=51820
+/ip address add address=10.99.0.1/24 interface=wg0
+/interface wireguard peers add interface=wg0 public-key="<상대 공개 키>" allowed-address=10.99.0.2/32
+/ip firewall filter add chain=input protocol=udp dst-port=51820 action=accept place-before=0
+? /interface wireguard peers print detail :: last-handshake
+~ /interface wireguard remove wg0
+
+= telemetry | 스트리밍 텔레메트리(gNMI, gRPC) | telemetry, 텔레메트리, 스트리밍 텔레메트리, gnmi, grpc, model-driven telemetry, mdt | 장비가 상태를 몇 초마다 스스로 보내 줌 | netconf |
+@ iosxe
+configure terminal
+netconf-yang
+telemetry ietf subscription 101
+ encoding encode-kvgpb
+ filter xpath /process-cpu-ios-xe-oper:cpu-usage/cpu-utilization/five-seconds
+ stream yang-push
+ update-policy periodic 1000
+ source-address 10.1.99.11
+ receiver ip address 10.1.100.8 57000 protocol grpc-tcp
+ end
+? show telemetry ietf subscription 101 receiver :: State: Connected
+~ no telemetry ietf subscription 101
+* periodic 의 단위는 1/100초입니다. 1000 은 10초.
+@ nxos
+configure terminal
+feature telemetry
+telemetry
+  destination-group 1
+    ip address 10.1.100.8 port 57000 protocol gRPC encoding GPB
+  sensor-group 1
+    data-source DME
+    path sys/intf depth unbounded
+  subscription 1
+    dst-grp 1
+    snsr-grp 1 sample-interval 10000
+end
+? show telemetry transport :: Connected
+~ no feature telemetry
+@ junos
+configure
+set services analytics streaming-server COL remote-address 10.1.100.8 remote-port 57000
+set services analytics export-profile EXP local-address 10.1.99.11 local-port 21111 reporting-rate 10 format gpb transport udp
+set services analytics sensor IFS server-name COL export-name EXP resource /junos/system/linecard/interface/
+commit
+? show agent sensors :: 보내는 항목과 간격
+~ delete services analytics
+~ commit
+@ eos
+configure
+management api gnmi
+   transport grpc default
+      port 6030
+end
+? show management api gnmi :: Enabled: yes
+~ configure
+~ no management api gnmi
+@ iosxr
+configure
+telemetry model-driven
+ destination-group DG
+  address-family ipv4 10.1.100.8 port 57000
+   encoding self-describing-gpb
+   protocol grpc no-tls
+ sensor-group SG
+  sensor-path Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/generic-counters
+ subscription SUB
+  sensor-group-id SG sample-interval 10000
+  destination-id DG
+commit
+? show telemetry model-driven subscription SUB :: State: ACTIVE
+~ no telemetry model-driven
+~ commit
+
+= ntpauth | NTP 인증과 서버 역할 | ntp 인증, ntp authentication, ntp 암호, ntp master, ntp 서버로 쓰기, ntp access-group, 장비를 시간 서버로 | 가짜 시간 서버를 막고, 장비를 사내 시간 서버로 씀 | ntp | s-ntp
+@ iosxe
+configure terminal
+ntp authenticate
+ntp authentication-key 1 md5 <비밀번호>
+ntp trusted-key 1
+ntp server 10.1.100.5 key 1 prefer
+ntp source Vlan99
+! 다른 장비에게 시간을 나눠 줄 때
+ip access-list standard NTP-CLIENTS
+ permit 10.1.0.0 0.0.255.255
+ntp access-group serve-only NTP-CLIENTS
+ntp master 8
+ end
+? show ntp associations detail | include auth|10.1.100.5 :: authenticated
+? show ntp status :: Clock is synchronized
+~ no ntp authenticate
+~ no ntp master
+* ntp master 는 바깥 서버가 모두 끊겼을 때 쓰는 자기 시계입니다. 숫자를 크게(8 이상) 두세요.
+@ nxos
+configure terminal
+ntp authenticate
+ntp authentication-key 1 md5 <비밀번호>
+ntp trusted-key 1
+ntp server 10.1.100.5 key 1 use-vrf management
+ntp master 8
+end
+? show ntp authentication-status :: Authentication enabled
+~ no ntp authenticate
+@ junos
+configure
+set system ntp authentication-key 1 type md5 value <비밀번호>
+set system ntp trusted-key 1
+set system ntp server 10.1.100.5 key 1 prefer
+commit
+? show ntp associations :: * 표시
+~ delete system ntp authentication-key 1
+~ commit
+@ eos
+configure
+ntp authentication-key 1 sha1 <비밀번호>
+ntp trusted-key 1
+ntp authenticate
+ntp server vrf MGMT 10.1.100.5 key 1 prefer
+end
+? show ntp associations :: * 표시
+~ no ntp authenticate
+
+= swreplace | 장비 교체 작업 | 장비 교체, 스위치 교체, 스위치 교체 작업, rma, 스택 멤버 교체, 스택 스위치 교체, 방화벽 교체, 장비 바꾸기 | 새 장비에 같은 OS 와 설정을 넣고 선을 옮긴 뒤 확인 | backup, upgrade, filecopy | s-afterswap
+@ iosxe
+! 1. 옛 장비에서(살아 있으면) 뽑아 둠
+show version
+show switch
+show running-config
+show interfaces status
+show cdp neighbors
+show vlan brief
+show license summary
+! 2. 새 장비를 따로 켜서 같은 OS 로 맞춤
+install add file flash:cat9k_iosxe.17.12.04.SPA.bin activate commit
+! 3. 설정을 넣고 저장. 인증서와 SSH 키는 새로 만듦
+copy tftp://10.1.100.9/SW1.cfg running-config
+configure terminal
+crypto key generate rsa modulus 3072 label SSHKEY
+ end
+write memory
+! 4. 스택의 한 대라면 번호를 맞춰 끈 채로 꽂고 켬
+switch 1 renumber 2
+reload
+? show switch :: 모두 Ready 이고 버전이 같음
+? show interfaces status | include connected :: 옮기기 전과 같은 포트
+? show logging | include ^%|DOWN :: 새 오류가 없음
+~ show running-config
+* 선에 포트 번호를 적고 사진을 찍은 뒤 뽑으세요. 비밀번호 줄(type 8, 9)은 그대로 옮겨지지만, SNMPv3 사용자와 키는 옮겨지지 않아 다시 만들어야 합니다.
+* 게이트웨이 장비를 바꿨으면 옆 장비의 ARP 를 지우세요.
+@ nxos
+show version
+show running-config
+show vpc brief
+show license usage
+install all nxos bootflash:nxos64-cs.10.3.5.M.bin
+copy scp://admin@10.1.100.9/N9K1.cfg running-config vrf management
+copy running-config startup-config
+? show vpc brief :: peer is alive, 포트마다 up
+? show interface status | include connected :: 전과 같음
+~ show running-config
+* vPC 는 피어 링크와 keepalive 를 먼저 잇고 붙은 것을 본 뒤 서버 선을 꽂습니다. role priority 가 옛 장비와 같으면 됩니다.
+@ fortios
+! 이중화 한 대를 바꿀 때. 새 장비는 같은 모델, 같은 버전으로 먼저 맞춤
+get system status
+execute factoryreset
+config system ha
+    set group-id 10
+    set group-name "HQ"
+    set mode a-p
+    set password <비밀번호>
+    set hbdev "ha1" 50 "ha2" 50
+    set priority 50
+    set override disable
+end
+! heartbeat 선만 먼저 꽂고 동기화가 끝나면 나머지 선
+? get system ha status :: 두 대, in-sync
+? diagnose sys ha checksum cluster :: 값이 같음
+~ config system ha
+~     set mode standalone
+~ end
+* 새 장비의 우선순위를 낮게 두세요. 빈 설정이 살아 있는 장비를 덮어쓰지 않게 하려는 것입니다. 라이선스는 지원 사이트에서 옮깁니다.
+@ panos
+show system info
+scp import configuration from admin@10.1.100.9:/FW1.xml
+configure
+load config from FW1.xml
+set deviceconfig high-availability group election-option device-priority 200
+commit
+? show high-availability state :: passive, Synchronized
+? show system info | match version :: 두 대가 같음
+~ load config last-saved
+* 버전, 콘텐츠, GlobalProtect 버전을 먼저 맞춥니다. 라이선스는 지원 사이트에서 RMA 로 옮긴 뒤 request license fetch
+
+= wlan1x | 사내 와이파이(802.1X, 회사 계정으로) | 802.1x 와이파이, 와이파이 802.1x, wpa2 enterprise, wpa3 enterprise, wpa2 엔터프라이즈, 무선 802.1x, 무선 인증, 와이파이 계정 로그인, eap, peap, eap-tls | 공용 비밀번호 대신 회사 계정이나 인증서로 붙음 | wlan, radius | s-wifiauth
+@ wlc
+configure terminal
+aaa new-model
+radius server ISE1
+ address ipv4 10.1.100.20 auth-port 1812 acct-port 1813
+ key <비밀번호>
+aaa group server radius ISE
+ server name ISE1
+aaa authentication dot1x WIFI-1X group ISE
+aaa authorization network default group ISE
+aaa accounting identity WIFI-ACCT start-stop group ISE
+aaa server radius dynamic-author
+ client 10.1.100.20 server-key <비밀번호>
+wlan CORP-1X 5 CORP
+ security dot1x authentication-list WIFI-1X
+ no shutdown
+wireless profile policy PP-CORP
+ aaa-override
+ nac
+ vlan USER
+ accounting-list WIFI-ACCT
+ no shutdown
+wireless tag policy TAG-HQ
+ wlan CORP-1X policy PP-CORP
+ end
+write memory
+? show wlan id 5 | include 802.1x|Auth :: 802.1x Enabled, 인증 목록 WIFI-1X
+? show wireless client summary :: 붙은 단말이 Run
+? test aaa group ISE 사용자 비밀번호 new-code :: User successfully authenticated
+~ configure terminal
+~ wireless tag policy TAG-HQ
+~  no wlan CORP-1X
+~ no wlan CORP-1X
+* 새 WLAN 은 처음부터 WPA2 와 802.1X 가 켜져 있습니다. 태그가 AP 에 적용되어야 방송됩니다. 태그를 바꾸면 AP 가 잠깐 끊깁니다.
+* 단말에 인증서(ISE 를 만든 CA)를 미리 깔아야 '신뢰할 수 없는 서버' 창이 안 뜹니다.
+@ aireos
+config radius auth add 1 10.1.100.20 1812 ascii <비밀번호>
+config radius acct add 1 10.1.100.20 1813 ascii <비밀번호>
+config wlan create 5 CORP-1X CORP
+config wlan security wpa akm 802.1x enable 5
+config wlan security wpa wpa2 ciphers aes enable 5
+config wlan radius_server auth add 5 1
+config wlan radius_server acct add 5 1
+config wlan aaa-override enable 5
+config wlan interface 5 user-vlan10
+config wlan enable 5
+save config
+? show wlan 5 :: 802.1x Enabled
+? show radius summary :: 서버 Enabled
+~ config wlan delete 5
+@ fortios
+config user radius
+    edit "ISE"
+        set server "10.1.100.20"
+        set secret <비밀번호>
+        set nas-ip 10.1.99.1
+    next
+end
+config wireless-controller vap
+    edit "CORP-1X"
+        set ssid "CORP"
+        set security wpa2-only-enterprise
+        set auth radius
+        set radius-server "ISE"
+        set dynamic-vlan enable
+    next
+end
+? diagnose test authserver radius ISE mschap2 사용자 비밀번호 :: succeeded
+? diagnose wireless-controller wlac -c sta :: 붙은 단말과 사용자
+~ config wireless-controller vap
+~     delete "CORP-1X"
+~ end
+@ arubaos
+configure terminal
+aaa authentication-server radius ISE1
+ host 10.1.100.20
+ key <비밀번호>
+aaa server-group ISE
+ auth-server ISE1
+aaa authentication dot1x CORP-1X
+aaa profile CORP-1X
+ authentication-dot1x CORP-1X
+ dot1x-server-group ISE
+ dot1x-default-role authenticated
+wlan ssid-profile CORP-1X
+ essid CORP
+ opmode wpa2-aes
+wlan virtual-ap CORP-1X
+ aaa-profile CORP-1X
+ ssid-profile CORP-1X
+ vlan 10
+ap-group HQ
+ virtual-ap CORP-1X
+write memory
+? show user-table :: 사용자 이름과 역할
+? aaa test-server mschapv2 ISE1 사용자 비밀번호 :: Authentication Successful
+~ ap-group HQ
+~  no virtual-ap CORP-1X
+
+= timepolicy | 시간 정해 막기(스케줄 정책) | 시간대별 정책, 시간 제한 정책, time-range, 타임 레인지, 스케줄 정책, 근무 시간만, 점심시간만 허용, 야간 차단, 예약 정책 | 정한 요일과 시간에만 정책이 살아 있음 | fwpolicy, acl |
+@ fortios
+config firewall schedule recurring
+    edit "WORK-HOURS"
+        set day monday tuesday wednesday thursday friday
+        set start 09:00
+        set end 18:00
+    next
+end
+config firewall policy
+    edit 0
+        set name "SNS-BLOCK-WORK"
+        set srcintf "internal"
+        set dstintf "wan1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+        set schedule "WORK-HOURS"
+        set service "HTTPS" "HTTP"
+        set utm-status enable
+        set ssl-ssh-profile "certificate-inspection"
+        set webfilter-profile "BLOCK-SNS"
+        set nat enable
+    next
+end
+? show firewall schedule recurring WORK-HOURS :: 요일과 시간
+~ config firewall schedule recurring
+~     delete "WORK-HOURS"
+~ end
+* 이미 열린 세션은 시간이 끝나도 이어집니다. 바로 끊으려면 정책에 set schedule-timeout enable 을 넣으세요.
+@ panos
+configure
+set schedule WORK-HOURS schedule-type recurring weekly monday 09:00-18:00
+set schedule WORK-HOURS schedule-type recurring weekly tuesday 09:00-18:00
+set schedule WORK-HOURS schedule-type recurring weekly wednesday 09:00-18:00
+set schedule WORK-HOURS schedule-type recurring weekly thursday 09:00-18:00
+set schedule WORK-HOURS schedule-type recurring weekly friday 09:00-18:00
+set rulebase security rules SNS-BLOCK schedule WORK-HOURS
+commit
+? show running security-policy :: 규칙에 schedule
+~ delete rulebase security rules SNS-BLOCK schedule
+~ commit
+@ iosxe
+configure terminal
+time-range WORK
+ periodic weekdays 9:00 to 18:00
+ip access-list extended VLAN20-IN
+ 5 deny tcp any host 10.1.50.30 eq 443 time-range WORK
+ end
+? show time-range :: active 또는 inactive
+? show ip access-lists VLAN20-IN :: 줄 끝에 (active)
+~ ip access-list extended VLAN20-IN
+~  no 5
+* 장비 시간이 틀리면 엉뚱한 때 막힙니다. NTP 부터 확인하세요.
+@ asa
+configure terminal
+time-range WORK
+ periodic weekdays 9:00 to 18:00
+access-list INSIDE-IN line 1 extended deny tcp any host 10.1.50.30 eq 443 time-range WORK
+end
+? show access-list INSIDE-IN | include WORK :: hitcnt
+~ no access-list INSIDE-IN line 1 extended deny tcp any host 10.1.50.30 eq 443 time-range WORK
+@ srx
+configure
+set schedulers scheduler WORK daily start-time 09:00 stop-time 18:00
+set schedulers scheduler WORK sunday exclude
+set schedulers scheduler WORK saturday exclude
+set security policies from-zone TRUST to-zone UNTRUST policy SNS-BLOCK scheduler-name WORK
+commit
+? show schedulers :: State: active
+~ delete security policies from-zone TRUST to-zone UNTRUST policy SNS-BLOCK scheduler-name
+~ commit
+
+= loopback | 루프백과 router-id | loopback, 루프백, loopback 인터페이스, 루프백 인터페이스, router-id, 라우터 아이디, router id | 꺼지지 않는 가짜 인터페이스. 이웃 맺기와 관리 주소로 씀 | |
+@ iosxe
+configure terminal
+interface Loopback0
+ description ROUTER-ID
+ ip address 10.255.0.1 255.255.255.255
+router ospf 1
+ router-id 10.255.0.1
+ network 10.255.0.1 0.0.0.0 area 0
+ end
+clear ip ospf process
+? show ip interface brief | include Loopback :: up up
+? show ip ospf | include ID :: 10.255.0.1
+~ no interface Loopback0
+* clear ip ospf process 는 이웃을 모두 끊습니다. 작업 시간에 하세요.
+@ nxos
+configure terminal
+interface loopback0
+  description ROUTER-ID
+  ip address 10.255.0.11/32
+  ip router ospf 1 area 0.0.0.0
+router ospf 1
+  router-id 10.255.0.11
+end
+? show ip interface brief :: Lo0 up
+~ no interface loopback0
+@ junos
+configure
+set interfaces lo0 unit 0 family inet address 10.255.0.21/32
+set routing-options router-id 10.255.0.21
+set protocols ospf area 0 interface lo0.0 passive
+commit
+? show interfaces lo0 terse :: up
+~ delete interfaces lo0 unit 0 family inet address 10.255.0.21/32
+~ commit
+@ eos
+configure
+interface Loopback0
+   ip address 10.255.0.31/32
+   ip ospf area 0.0.0.0
+router ospf 1
+   router-id 10.255.0.31
+end
+? show ip interface brief :: Loopback0 up
+~ no interface Loopback0
+@ aoscx
+configure terminal
+interface loopback 0
+    ip address 10.255.0.41/32
+    ip ospf 1 area 0
+router ospf 1
+    router-id 10.255.0.41
+end
+? show ip interface brief :: loopback0 up
+~ no interface loopback 0
+@ huawei
+system-view
+interface LoopBack0
+ ip address 10.255.0.51 32
+ quit
+router id 10.255.0.51
+ospf 1 router-id 10.255.0.51
+ area 0
+  network 10.255.0.51 0.0.0.0
+  quit
+ quit
+? display ip interface brief :: LoopBack0 up
+~ undo interface LoopBack0
+@ iosxr
+configure
+interface Loopback0
+ ipv4 address 10.255.0.61 255.255.255.255
+router ospf 1
+ router-id 10.255.0.61
+ area 0
+  interface Loopback0
+   passive enable
+commit
+? show ipv4 interface brief :: Loopback0 Up
+~ no interface Loopback0
+~ commit
+@ fortios
+config system interface
+    edit "LO0"
+        set vdom "root"
+        set type loopback
+        set ip 10.255.0.71 255.255.255.255
+        set allowaccess ping
+    next
+end
+? get system interface | grep LO0 :: up
+~ config system interface
+~     delete "LO0"
+~ end
+
+= secondaryip | IP 두 개 넣기(보조 주소) | secondary ip, 보조 ip, 보조 주소, ip 두 개, secondary address, 세컨더리 ip, 인터페이스에 ip 여러 개 | 한 인터페이스에 대역 두 개. IP 가 모자라거나 대역을 옮기는 동안 씀 | svi |
+@ iosxe
+configure terminal
+interface Vlan10
+ ip address 10.1.10.1 255.255.255.0
+ ip address 10.1.110.1 255.255.255.0 secondary
+ end
+? show ip interface vlan 10 | include ddress :: Secondary address
+~ interface Vlan10
+~  no ip address 10.1.110.1 255.255.255.0 secondary
+* DHCP 는 보통 첫 주소의 대역만 나눠 줍니다. 오래 쓸 것이면 VLAN 을 나누세요.
+@ nxos
+configure terminal
+interface Vlan10
+  ip address 10.1.10.1/24
+  ip address 10.1.110.1/24 secondary
+end
+? show ip interface vlan 10 :: secondary
+~ interface Vlan10
+~   no ip address 10.1.110.1/24 secondary
+@ junos
+configure
+set interfaces irb unit 10 family inet address 10.1.10.1/24 primary
+set interfaces irb unit 10 family inet address 10.1.110.1/24
+commit
+? show interfaces irb.10 terse :: 두 주소
+~ delete interfaces irb unit 10 family inet address 10.1.110.1/24
+~ commit
+@ eos
+configure
+interface Vlan10
+   ip address 10.1.110.1/24 secondary
+end
+? show ip interface vlan 10 :: Secondary address
+~ interface Vlan10
+~    no ip address 10.1.110.1/24 secondary
+@ aoscx
+configure terminal
+interface vlan 10
+    ip address 10.1.110.1/24 secondary
+end
+? show ip interface vlan10 :: secondary
+~ interface vlan 10
+~     no ip address 10.1.110.1/24 secondary
+@ huawei
+system-view
+interface Vlanif10
+ ip address 10.1.110.1 24 sub
+ quit
+? display ip interface Vlanif10 :: Sub 주소
+~ interface Vlanif10
+~  undo ip address 10.1.110.1 24 sub
+@ h3c
+system-view
+interface Vlan-interface10
+ ip address 10.1.110.1 24 sub
+ quit
+? display ip interface Vlan-interface10 :: Sub
+~ interface Vlan-interface10
+~  undo ip address 10.1.110.1 24 sub
+@ fortios
+config system interface
+    edit "internal"
+        set secondary-IP enable
+        config secondaryip
+            edit 1
+                set ip 10.1.110.1 255.255.255.0
+                set allowaccess ping
+            next
+        end
+    next
+end
+? get system interface | grep internal :: 이어서 show system interface internal
+~ config system interface
+~     edit "internal"
+~         config secondaryip
+~             delete 1
+~         end
+~     next
+~ end
+@ panos
+configure
+set network interface ethernet ethernet1/2 layer3 ip 10.1.110.1/24
+commit
+? show interface ethernet1/2 :: 두 주소
+~ delete network interface ethernet ethernet1/2 layer3 ip 10.1.110.1/24
+~ commit
+@ windows
+New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 10.1.110.25 -PrefixLength 24 -SkipAsSource $true
+? Get-NetIPAddress -InterfaceAlias "Ethernet" -AddressFamily IPv4 :: 두 주소
+~ Remove-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 10.1.110.25 -Confirm:$false
+
+= oob | 관리 전용 포트(OOB, 관리 VRF) | oob, out-of-band, 관리 포트, 관리포트, mgmt port, mgmt0, management 포트, 관리 전용 포트, 관리 vrf, mgmt vrf | 업무 통신과 나눈 관리용 길. 장애 때도 장비에 들어감 | ssh, vtyacl | s-noaccess
+@ iosxe
+configure terminal
+interface GigabitEthernet0/0
+ vrf forwarding Mgmt-vrf
+ ip address 10.1.99.11 255.255.255.0
+ no shutdown
+ip route vrf Mgmt-vrf 0.0.0.0 0.0.0.0 10.1.99.1
+line vty 0 15
+ access-class MGMT-ONLY in vrf-also
+ntp server vrf Mgmt-vrf 10.1.100.5
+logging host 10.1.100.9 vrf Mgmt-vrf
+ end
+? ping vrf Mgmt-vrf 10.1.99.1 :: 관리 게이트웨이까지
+~ no ip route vrf Mgmt-vrf 0.0.0.0 0.0.0.0 10.1.99.1
+* vrf-also 를 빼면 관리 VRF 로 오는 접속이 막힙니다.
+@ nxos
+configure terminal
+interface mgmt0
+  ip address 10.1.99.11/24
+vrf context management
+  ip route 0.0.0.0/0 10.1.99.1
+end
+? ping 10.1.99.1 vrf management :: 관리 게이트웨이까지
+? show ip interface brief vrf management :: mgmt0 up
+~ vrf context management
+~   no ip route 0.0.0.0/0 10.1.99.1
+@ junos
+configure
+set system management-instance
+set interfaces em0 unit 0 family inet address 10.1.99.21/24
+set routing-instances mgmt_junos routing-options static route 0.0.0.0/0 next-hop 10.1.99.1
+commit
+? show route table mgmt_junos.inet.0 :: 기본 경로
+~ delete system management-instance
+~ commit
+* 포트 이름은 모델마다 다릅니다(fxp0, em0, me0, vme). 원격으로 할 때는 commit confirmed 를 쓰세요.
+@ eos
+configure
+vrf instance MGMT
+interface Management1
+   vrf MGMT
+   ip address 10.1.99.31/24
+ip route vrf MGMT 0.0.0.0/0 10.1.99.1
+management ssh
+   vrf MGMT
+      no shutdown
+end
+? ping vrf MGMT 10.1.99.1 :: 관리 게이트웨이까지
+~ no ip route vrf MGMT 0.0.0.0/0 10.1.99.1
+@ aoscx
+configure terminal
+interface mgmt
+    no shutdown
+    ip static 10.1.99.41/24
+    default-gateway 10.1.99.1
+    exit
+ssh server vrf mgmt
+https-server vrf mgmt
+end
+? show interface mgmt :: Admin State: up
+? ping 10.1.99.1 vrf mgmt :: 관리 게이트웨이까지
+~ interface mgmt
+~     no ip static 10.1.99.41/24
+@ fortios
+config system interface
+    edit "mgmt"
+        set dedicated-to management
+        set ip 10.1.99.1 255.255.255.0
+        set allowaccess ping https ssh snmp
+        set trust-ip-1 10.1.99.0 255.255.255.0
+    next
+end
+? get system interface | grep mgmt :: up
+~ config system interface
+~     edit "mgmt"
+~         unset dedicated-to
+~     next
+~ end
+@ panos
+configure
+set deviceconfig system ip-address 10.1.99.5 netmask 255.255.255.0 default-gateway 10.1.99.1
+set deviceconfig system permitted-ip 10.1.99.0/24
+commit
+? show interface management :: 주소와 up
+~ delete deviceconfig system permitted-ip 10.1.99.0/24
+~ commit
+@ iosxr
+configure
+interface MgmtEth0/RP0/CPU0/0
+ ipv4 address 10.1.99.61 255.255.255.0
+ no shutdown
+router static
+ address-family ipv4 unicast
+  10.1.100.0/24 10.1.99.1
+commit
+? show ipv4 interface brief | include Mgmt :: Up Up
+~ interface MgmtEth0/RP0/CPU0/0
+~  shutdown
+~ commit
+
+= mss | TCP MSS 줄이기 | tcp mss, mss, adjust-mss, mss 조정, mss clamp, mss clamping, tcpmss | VPN, PPPoE 처럼 큰 패킷이 못 지나가는 길에서 처음부터 작게 보내게 함 | mtu | s-mtu
+@ iosxe
+configure terminal
+interface Tunnel1
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+interface Dialer1
+ ip mtu 1492
+ ip tcp adjust-mss 1452
+ end
+? show ip interface Tunnel1 | include MTU|adjust :: 바뀐 값
+~ interface Tunnel1
+~  no ip tcp adjust-mss 1360
+* MSS 는 MTU 에서 40을 뺀 값입니다. IPsec 은 1360 안팎, PPPoE 는 1452.
+@ asa
+configure terminal
+sysopt connection tcpmss 1350
+end
+? show running-config sysopt :: 1350
+~ sysopt connection tcpmss 1380
+@ fortios
+config system interface
+    edit "BRANCH"
+        set tcp-mss 1350
+    next
+end
+config firewall policy
+    edit 1
+        set tcp-mss-sender 1350
+        set tcp-mss-receiver 1350
+    next
+end
+? diagnose sniffer packet any 'tcp[13] & 2 != 0' 6 5 :: mss 값
+~ config system interface
+~     edit "BRANCH"
+~         unset tcp-mss
+~     next
+~ end
+@ panos
+configure
+set network interface tunnel units tunnel.1 mtu 1400
+set network interface ethernet ethernet1/1 layer3 adjust-tcp-mss enable yes ipv4-mss-adjustment 100
+commit
+? show interface tunnel.1 | match mtu :: 1400
+~ delete network interface ethernet ethernet1/1 layer3 adjust-tcp-mss
+~ commit
+@ srx
+configure
+set security flow tcp-mss ipsec-vpn mss 1350
+set security flow tcp-mss all-tcp mss 1400
+commit
+? show configuration security flow :: 바꾼 값
+~ delete security flow tcp-mss
+~ commit
+@ junos
+configure
+set interfaces gr-0/0/0 unit 0 family inet mtu 1400
+set interfaces gr-0/0/0 unit 0 family inet tcp-mss 1360
+commit
+? show configuration interfaces gr-0/0/0 :: 바꾼 값
+~ delete interfaces gr-0/0/0 unit 0 family inet tcp-mss
+~ commit
+* 지원하는 모델(MX 등)과 버전이 정해져 있습니다.
+@ linux
+iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+? iptables -t mangle -L FORWARD -v -n :: 맞은 수
+~ iptables -t mangle -D FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+@ mikrotik
+/ip firewall mangle add chain=forward protocol=tcp tcp-flags=syn action=change-mss new-mss=clamp-to-pmtu passthrough=yes
+? /ip firewall mangle print stats :: 맞은 수
+~ /ip firewall mangle remove [find action=change-mss]
+
+= dhcpres | DHCP 고정 할당과 옵션 | dhcp 예약, ip 예약, dhcp 고정, dhcp reservation, mac 으로 ip 고정, dhcp 옵션, option 66, option 150, option 82, dhcp option | 특정 기기에 늘 같은 IP 를 주고, 전화기나 AP 에 서버 주소를 알려 줌 | dhcp | s-dhcp
+@ iosxe
+configure terminal
+ip dhcp pool PRINTER-3F
+ host 10.1.10.50 255.255.255.0
+ client-identifier 0100.1122.3344.55
+ default-router 10.1.10.1
+ip dhcp pool PHONES
+ network 10.1.20.0 255.255.255.0
+ default-router 10.1.20.1
+ option 150 ip 10.1.100.30
+ip dhcp pool AP
+ network 10.1.98.0 255.255.255.0
+ default-router 10.1.98.1
+ option 43 hex f104.0a01.6306
+ end
+? show ip dhcp binding :: Manual 로 표시
+~ no ip dhcp pool PRINTER-3F
+* 윈도우 PC 는 client-identifier(01 + MAC), 리눅스나 프린터 일부는 hardware-address 로 적어야 맞습니다.
+* option 43 은 f1, 길이(IP 하나면 04), 컨트롤러 IP 의 16진수 순서입니다. 10.1.99.6 은 0a016306.
+@ junos
+configure
+set access address-assignment pool SALES family inet host PRINTER hardware-address 00:11:22:33:44:55
+set access address-assignment pool SALES family inet host PRINTER ip-address 10.1.10.50
+set access address-assignment pool SALES family inet dhcp-attributes option 150 ip-address 10.1.100.30
+commit
+? show dhcp server binding :: 그 MAC 의 주소
+~ delete access address-assignment pool SALES family inet host PRINTER
+~ commit
+@ huawei
+system-view
+ip pool SALES
+ static-bind ip-address 10.1.10.50 mac-address 0011-2233-4455
+ option 43 sub-option 3 ascii 10.1.99.6
+ quit
+? display ip pool name SALES used :: Static-bind
+~ ip pool SALES
+~  undo static-bind ip-address 10.1.10.50
+* option 43 sub-option 3 은 화웨이 AP 용입니다.
+@ fortios
+config system dhcp server
+    edit 1
+        config reserved-address
+            edit 1
+                set ip 10.1.10.50
+                set mac 00:11:22:33:44:55
+                set description "PRINTER-3F"
+            next
+        end
+        config options
+            edit 1
+                set code 150
+                set type ip
+                set ip "10.1.100.30"
+            next
+        end
+    next
+end
+? execute dhcp lease-list internal :: 그 MAC 의 주소
+~ config system dhcp server
+~     edit 1
+~         config reserved-address
+~             delete 1
+~         end
+~     next
+~ end
+@ panos
+configure
+set network dhcp interface ethernet1/2 server reserved 10.1.10.50 mac 00:11:22:33:44:55
+commit
+? show dhcp server lease interface ethernet1/2 :: reserved
+~ delete network dhcp interface ethernet1/2 server reserved 10.1.10.50
+~ commit
+@ mikrotik
+/ip dhcp-server lease add address=10.1.10.50 mac-address=00:11:22:33:44:55 server=dhcp1 comment=PRINTER-3F
+? /ip dhcp-server lease print :: 고정된 것은 D 표시가 없음
+~ /ip dhcp-server lease remove [find mac-address=00:11:22:33:44:55]
+@ windows
+Add-DhcpServerv4Reservation -ScopeId 10.1.10.0 -IPAddress 10.1.10.50 -ClientId "00-11-22-33-44-55" -Name PRINTER-3F
+Set-DhcpServerv4OptionValue -ScopeId 10.1.20.0 -OptionId 66 -Value "10.1.100.30"
+? Get-DhcpServerv4Reservation -ScopeId 10.1.10.0 :: 등록한 것
+~ Remove-DhcpServerv4Reservation -ScopeId 10.1.10.0 -ClientId "00-11-22-33-44-55"
+
+= evpnl3 | VXLAN 대역 사이 통신(L3VNI)과 바깥 연결 | l3vni, l3 vni, symmetric irb, 대칭 irb, border leaf, 보더 리프, 테넌트 vrf vxlan, vxlan 외부 연결, evpn type 5, type-5 | 다른 대역끼리, 그리고 패브릭 밖과 통신하게 함 | vxlan, anycastgw | s-vxlan
+@ nxos
+configure terminal
+vlan 999
+  vn-segment 50999
+vrf context TENANT-A
+  vni 50999
+  rd auto
+  address-family ipv4 unicast
+    route-target both auto
+    route-target both auto evpn
+interface Vlan999
+  no shutdown
+  vrf member TENANT-A
+  ip forward
+interface nve1
+  member vni 50999 associate-vrf
+! 보더 리프에서 바깥 라우터와
+interface Ethernet1/48.10
+  encapsulation dot1q 10
+  vrf member TENANT-A
+  ip address 10.9.1.1/30
+  no shutdown
+route-map CONN permit 10
+router bgp 65001
+  vrf TENANT-A
+    address-family ipv4 unicast
+      advertise l2vpn evpn
+      redistribute direct route-map CONN
+    neighbor 10.9.1.2
+      remote-as 65100
+      address-family ipv4 unicast
+end
+? show nve vni :: 50999 가 L3 [TENANT-A] Up
+? show bgp l2vpn evpn route-type 5 :: 바깥 경로
+? show ip route vrf TENANT-A :: 바깥 경로가 다른 리프에도 보임
+~ interface nve1
+~   no member vni 50999 associate-vrf
+@ junos
+configure
+set routing-instances TENANT-A instance-type vrf
+set routing-instances TENANT-A interface irb.10
+set routing-instances TENANT-A interface irb.20
+set routing-instances TENANT-A interface lo0.1
+set routing-instances TENANT-A route-distinguisher 10.255.0.21:999
+set routing-instances TENANT-A vrf-target target:65001:999
+set routing-instances TENANT-A protocols evpn ip-prefix-routes advertise direct-nexthop
+set routing-instances TENANT-A protocols evpn ip-prefix-routes encapsulation vxlan
+set routing-instances TENANT-A protocols evpn ip-prefix-routes vni 50999
+commit
+? show evpn ip-prefix-database :: 주고받은 경로
+? show route table TENANT-A.inet.0 :: 다른 리프의 대역
+~ delete routing-instances TENANT-A protocols evpn ip-prefix-routes
+~ commit
+@ eos
+configure
+vrf instance TENANT-A
+ip routing vrf TENANT-A
+interface Vxlan1
+   vxlan vrf TENANT-A vni 50999
+router bgp 65001
+   vrf TENANT-A
+      rd 10.255.0.31:999
+      route-target import evpn 65001:999
+      route-target export evpn 65001:999
+      redistribute connected
+end
+? show vxlan vni :: 50999 가 TENANT-A
+? show bgp evpn route-type ip-prefix ipv4 :: Type 5
+~ interface Vxlan1
+~    no vxlan vrf TENANT-A vni 50999

@@ -274,6 +274,53 @@ no telnet 0.0.0.0 0.0.0.0 inside
 end
 ? show running-config ssh :: 허용한 대역
 ~ no ssh 10.1.99.0 255.255.255.0 inside
+@ iosxr
+configure
+ipv4 access-list MGMT-ONLY
+ 10 permit ipv4 10.1.99.0 0.0.0.255 any
+line default
+ access-class ingress MGMT-ONLY
+ssh server vrf default ipv4 access-list MGMT-ONLY
+control-plane
+ management-plane
+  inband
+   interface GigabitEthernet0/0/0/0
+    allow SSH peer
+     address ipv4 10.1.99.0/24
+commit confirmed 300
+commit
+? show ssh session details :: 접속한 사람
+? show mgmt-plane :: 허용된 곳
+~ no control-plane
+~ commit
+* commit confirmed 300 을 먼저 하면 5분 안에 확인하지 않았을 때 되돌아옵니다.
+@ h3c
+system-view
+acl basic 2000
+ rule 10 permit source 10.1.99.0 0.0.0.255
+ quit
+ssh server acl 2000
+ssh server acl-deny-log enable
+? display ssh server status :: SSH 상태
+? display acl 2000 :: 맞은 수
+~ undo ssh server acl
+@ srx
+configure
+set security zones security-zone UNTRUST host-inbound-traffic system-services ike
+delete security zones security-zone UNTRUST host-inbound-traffic system-services ssh
+set security zones security-zone MGMT host-inbound-traffic system-services ssh
+set firewall family inet filter MGMT-ONLY term A from source-address 10.1.99.0/24
+set firewall family inet filter MGMT-ONLY term A then accept
+set firewall family inet filter MGMT-ONLY term B from protocol tcp
+set firewall family inet filter MGMT-ONLY term B from destination-port [ ssh https ]
+set firewall family inet filter MGMT-ONLY term B then discard
+set firewall family inet filter MGMT-ONLY term C then accept
+set interfaces lo0 unit 0 family inet filter input MGMT-ONLY
+commit confirmed 5
+commit
+? show security zones UNTRUST | match "ssh|ike" :: 그 존에서 열린 서비스
+~ delete interfaces lo0 unit 0 family inet filter
+~ commit
 
 = ssh | SSH 접속 | ssh, 에스에스에이치, ssh 켜기, ssh 접속, ssh 활성화, 원격 접속, crypto key, ssh 키 생성 | 암호화된 원격 접속을 켬 | | s-noaccess
 @ iosxe
@@ -533,6 +580,46 @@ aaa authentication enable console LOCAL
 end
 ? show running-config username :: 계정
 ~ no username viewer
+@ iosxr
+configure
+username netadmin
+ group root-lr
+ group cisco-support
+ secret <비밀번호>
+username viewer
+ group operator
+ secret <비밀번호>
+commit
+? show running-config username :: 계정과 그룹
+~ no username viewer
+~ commit
+* 권한은 그룹으로 나눕니다. root-lr 은 모두, operator 는 보기 위주입니다.
+@ h3c
+system-view
+local-user netadmin class manage
+ password simple <비밀번호>
+ service-type ssh terminal
+ authorization-attribute user-role network-admin
+ quit
+local-user viewer class manage
+ password simple <비밀번호>
+ service-type ssh
+ authorization-attribute user-role network-operator
+ quit
+line vty 0 63
+ authentication-mode scheme
+ quit
+? display local-user :: 계정과 역할
+~ undo local-user viewer class manage
+@ srx
+configure
+set system root-authentication plain-text-password
+set system login user netadmin class super-user authentication plain-text-password
+set system login user viewer class read-only authentication plain-text-password
+commit
+? show configuration system login :: 계정과 등급
+~ delete system login user viewer
+~ commit
 
 = tacacs | TACACS+ 로그인 인증 | tacacs, 타카스, 타각스, tacacs+, aaa, aaa 설정, 장비 로그인 인증 서버, tacacs 서버 | 장비 로그인을 인증 서버(ISE, ClearPass)로 모으고 친 명령까지 기록 | user | s-tacacs
 @ iosxe
@@ -703,6 +790,38 @@ end
 ? test aaa-server authentication TAC host 10.1.100.20 username 사용자 password 비밀번호 :: Authentication Successful
 ~ no aaa authentication ssh console TAC LOCAL
 ~ aaa authentication ssh console LOCAL
+@ h3c
+system-view
+hwtacacs scheme TAC
+ primary authentication 10.1.100.21 key simple <비밀번호>
+ primary authorization 10.1.100.21 key simple <비밀번호>
+ primary accounting 10.1.100.21 key simple <비밀번호>
+ nas-ip 10.1.99.11
+ user-name-format without-domain
+ quit
+domain MGMT
+ authentication login hwtacacs-scheme TAC local
+ authorization login hwtacacs-scheme TAC local
+ accounting login hwtacacs-scheme TAC local
+ quit
+domain default enable MGMT
+line vty 0 63
+ authentication-mode scheme
+ quit
+? display hwtacacs scheme TAC :: State: Active
+~ undo hwtacacs scheme TAC
+* 끝의 local 이 있어야 서버가 죽었을 때 장비 계정으로 들어갈 수 있습니다.
+@ panos
+configure
+set shared server-profile tacplus TAC server T1 address 10.1.100.21 port 49 secret <비밀번호>
+set shared authentication-profile AUTH-TAC method tacplus server-profile TAC
+set shared authentication-profile AUTH-TAC allow-list all
+set deviceconfig system authentication-profile AUTH-TAC
+commit
+? test authentication authentication-profile AUTH-TAC username 사용자 password :: Authentication succeeded
+~ delete deviceconfig system authentication-profile
+~ commit
+* 역할은 TACACS 서버가 PaloAlto-Admin-Role 값으로 내려 줍니다.
 
 = radius | RADIUS 서버 등록 | radius, 라디우스, 레이디어스, radius 서버, radius server, aaa radius | 사용자 인증(802.1X, 무선, VPN)을 맡길 서버를 등록 | | s-dot1x
 @ iosxe
@@ -803,6 +922,38 @@ set shared authentication-profile AUTH-RAD allow-list all
 commit
 ? test authentication authentication-profile AUTH-RAD username 사용자 password :: Authentication succeeded
 ~ delete shared authentication-profile AUTH-RAD
+~ commit
+@ h3c
+system-view
+radius scheme ISE
+ primary authentication 10.1.100.20 key simple <비밀번호>
+ primary accounting 10.1.100.20 key simple <비밀번호>
+ nas-ip 10.1.99.11
+ user-name-format without-domain
+ quit
+? display radius scheme ISE :: State: Active
+~ undo radius scheme ISE
+@ asa
+configure terminal
+aaa-server ISE protocol radius
+aaa-server ISE (inside) host 10.1.100.20
+ key <비밀번호>
+ authentication-port 1812
+ accounting-port 1813
+aaa authentication ssh console ISE LOCAL
+end
+? test aaa-server authentication ISE host 10.1.100.20 username 사용자 password 비밀번호 :: Authentication Successful
+~ no aaa-server ISE (inside) host 10.1.100.20
+@ iosxr
+configure
+radius-server host 10.1.100.20 auth-port 1812 acct-port 1813
+ key <비밀번호>
+aaa group server radius ISE
+ server 10.1.100.20 auth-port 1812 acct-port 1813
+aaa authentication login default group ISE local
+commit
+? show radius :: 보내고 받은 수
+~ no aaa authentication login default
 ~ commit
 
 = dot1x | 802.1X 와 MAB | dot1x, 802.1x, 닷원엑스, 유선 인증, 포트 인증, mab, mac 인증, mac authentication bypass, 유선 802.1x | PC 가 로그인해야 포트가 열림. 프린터처럼 못 하는 기기는 MAC 으로 인증(MAB) | radius, vlan | s-dot1x
@@ -933,6 +1084,47 @@ net start dot3svc
 ? netsh lan show interfaces :: State 와 인증 결과
 ~ net stop dot3svc
 * 랜카드 속성 → 인증 탭에서 'IEEE 802.1X 인증 사용'과 EAP 종류를 고릅니다. 여러 대면 그룹 정책으로 배포하세요.
+@ h3c
+system-view
+radius scheme ISE
+ primary authentication 10.1.100.20 key simple <비밀번호>
+ primary accounting 10.1.100.20 key simple <비밀번호>
+ user-name-format without-domain
+ quit
+domain CORP
+ authentication lan-access radius-scheme ISE
+ authorization lan-access radius-scheme ISE
+ accounting lan-access radius-scheme ISE
+ quit
+domain default enable CORP
+dot1x
+mac-authentication
+interface GigabitEthernet1/0/1
+ port link-type hybrid
+ undo dot1x multicast-trigger
+ dot1x unicast-trigger
+ dot1x
+ mac-authentication
+ dot1x guest-vlan 90
+ quit
+? display dot1x connection :: 인증된 사용자와 VLAN
+~ interface GigabitEthernet1/0/1
+~  undo dot1x
+@ nxos
+configure terminal
+feature dot1x
+radius-server host 10.1.100.20 key <비밀번호>
+aaa group server radius ISE
+  server 10.1.100.20
+aaa authentication dot1x default group ISE
+interface Ethernet1/1
+  switchport
+  switchport access vlan 10
+  dot1x port-control auto
+  dot1x mac-auth-bypass
+end
+? show dot1x interface ethernet1/1 :: Authorized
+~ no feature dot1x
 
 = portsec | 포트 보안(Port Security) | 포트 보안, 포트 시큐리티, port security, port-security, mac 제한, mac 주소 고정, sticky mac, sticky | 한 포트에 정해진 MAC, 정해진 대수만 허용 | vlan | s-errdisable
 @ iosxe
@@ -1013,6 +1205,18 @@ interface GigabitEthernet0/0/1
 ? display mac-address sticky :: 고정된 MAC
 ~ interface GigabitEthernet0/0/1
 ~  undo port-security enable
+@ h3c
+system-view
+interface GigabitEthernet1/0/1
+ port-security max-mac-count 2
+ port-security port-mode autolearn
+ port-security intrusion-mode disableport-temporarily
+ quit
+port-security enable
+port-security timer disableport 300
+? display port-security interface GigabitEthernet1/0/1 :: 배운 MAC 과 막은 방식
+~ interface GigabitEthernet1/0/1
+~  undo port-security port-mode
 
 = dhcpsnoop | DHCP 스누핑, DAI, IP Source Guard | dhcp snooping, dhcp 스누핑, 스누핑, dai, dynamic arp inspection, arp inspection, arp 스푸핑 방지, ip source guard, 아이피 소스 가드, 가짜 dhcp 막기 | 가짜 DHCP 서버와 ARP 속이기를 막음 | vlan | s-dhcp
 @ iosxe
@@ -1174,7 +1378,28 @@ interface XGigabitEthernet0/0/1
 ? display nd raguard interface GigabitEthernet0/0/1 :: 역할
 ~ interface GigabitEthernet0/0/1
 ~  undo nd raguard role
-
+@ nxos
+configure terminal
+feature dhcp
+ipv6 nd raguard policy HOST
+  device-role host
+interface Ethernet1/1
+  ipv6 nd raguard attach-policy HOST
+end
+? show ipv6 nd raguard policy HOST :: 적용한 포트
+~ interface Ethernet1/1
+~   no ipv6 nd raguard attach-policy HOST
+@ junos
+configure
+set policy-options prefix-list TRUST-RA fe80::1/128
+set forwarding-options access-security router-advertisement-guard policy RA-OK accept match-list source-ip-address-list TRUST-RA
+set forwarding-options access-security router-advertisement-guard vlans v10 policy RA-OK stateless
+set forwarding-options access-security router-advertisement-guard interface ge-0/0/23.0 mark-interface trusted
+commit
+? show access-security router-advertisement-guard statistics :: 버린 수
+~ delete forwarding-options access-security router-advertisement-guard
+~ commit
+* ELS 방식의 EX 기준입니다. 라우터로 가는 포트만 trusted 로 둡니다.
 = copp | 장비 CPU 보호(CoPP) | copp, 콥, control plane policing, cpu 보호, 컨트롤 플레인 보호, control-plane | 장비 CPU 로 오는 패킷 양을 제한해 공격이나 루프에도 장비가 살아 있게 함 | | s-cpu
 @ iosxe
 configure terminal
@@ -1232,6 +1457,27 @@ apply copp-policy CUSTOM
 end
 ? show copp-policy statistics :: 등급별 버린 수
 ~ apply copp-policy default
+@ eos
+configure
+policy-map type copp copp-system-policy
+   class copp-system-lldp
+      shape pps 1000
+end
+? show policy-map interface control-plane copp-system-policy :: 등급마다 버린 수
+~ configure
+~ default policy-map type copp copp-system-policy
+* 처음부터 켜져 있습니다. 버리는 등급이 있을 때만 조금씩 올리세요.
+@ huawei
+system-view
+cpu-defend policy CP
+ car packet-type arp-request cir 128
+ auto-defend enable
+ auto-defend threshold 60
+ quit
+cpu-defend-policy CP global
+? display cpu-defend statistics :: 종류마다 버린 수
+? display auto-defend attack-source :: 많이 보내는 곳
+~ undo cpu-defend-policy global
 
 = macsec | MACsec | macsec, 맥섹, 802.1ae, mka, 링크 암호화, 구간 암호화 | 스위치 사이 선을 통째로 암호화 | |
 @ iosxe
@@ -1279,7 +1525,18 @@ commit
 ? show security macsec connections :: 상태 inuse
 ~ delete security macsec interfaces xe-0/1/0
 ~ commit
-
+@ eos
+configure
+mac security
+   profile MS
+      key <CKN> 0 <CAK>
+      cipher aes256-gcm-xpn
+interface Ethernet49
+   mac security profile MS
+end
+? show mac security interface :: Secured: True
+~ interface Ethernet49
+~    no mac security profile MS
 = harden | 장비 보안 기본 설정 | 보안 설정, 하드닝, hardening, 보안 기본 설정, 장비 보안, 보안 강화, 취약점 조치, 불필요한 서비스 끄기 | 안 쓰는 서비스를 끄고 접속을 좁힘 | ssh, vtyacl |
 @ iosxe
 configure terminal
@@ -1351,3 +1608,96 @@ undo ip icmp redirect send
 header login information "Authorized access only"
 ? display telnet server status :: Disable
 ~ telnet server enable
+@ eos
+configure
+management telnet
+   shutdown
+management ssh
+   idle-timeout 10
+   authentication mode keyboard-interactive
+   ip access-group MGMT-ONLY in
+management console
+   idle-timeout 10
+aaa authentication policy lockout failure 5 window 300 duration 900
+no management api http-commands
+logging host 10.1.100.9
+end
+? show management ssh :: 켜짐과 시간 제한
+? show running-config section telnet :: 비어 있음
+~ no aaa authentication policy lockout failure
+@ aoscx
+configure terminal
+no telnet server vrf mgmt
+no https-server vrf default
+cli-session
+    timeout 10
+    exit
+password complexity
+    enable
+    minimum-length 12
+    exit
+aaa authentication limit-login-attempts 5 lockout-time 900
+logging 10.1.100.9
+end
+? show https-server :: default 가 꺼짐
+? show aaa authentication :: 로그인 제한
+~ no aaa authentication limit-login-attempts
+@ fortios
+config system global
+    set admin-https-ssl-versions tlsv1-2 tlsv1-3
+    set admin-lockout-threshold 5
+    set admin-lockout-duration 900
+    set admintimeout 10
+    set strong-crypto enable
+end
+config system password-policy
+    set status enable
+    set min-number 1
+    set minimum-length 12
+end
+config system admin
+    edit "admin"
+        set trusthost1 10.1.99.0 255.255.255.0
+        set two-factor fortitoken
+    next
+end
+config system interface
+    edit "wan1"
+        set allowaccess ping
+    next
+end
+? get system global | grep admin :: 바꾼 값
+? show system interface wan1 | grep allowaccess :: ssh, https 가 없음
+~ config system password-policy
+~     set status disable
+~ end
+* wan1 의 관리 접속을 끄기 전에 안쪽이나 콘솔로 들어가지는지 확인하세요. trusthost 는 관리자 모두에게 넣어야 효과가 있습니다.
+@ panos
+configure
+set deviceconfig setting management idle-timeout 10
+set deviceconfig setting management admin-lockout failed-attempts 5 lockout-time 15
+set mgt-config password-complexity enabled yes minimum-length 12
+set deviceconfig system permitted-ip 10.1.99.0/24
+set deviceconfig system service disable-telnet yes
+set deviceconfig system service disable-http yes
+commit
+? show system services :: SSH, HTTPS 만
+~ delete deviceconfig system permitted-ip 10.1.99.0/24
+~ commit
+@ asa
+configure terminal
+ssh version 2
+ssh timeout 10
+no telnet 0.0.0.0 0.0.0.0 inside
+ssh 10.1.99.0 255.255.255.0 inside
+http 10.1.99.0 255.255.255.0 inside
+aaa local authentication attempts max-fail 5
+password-policy minimum-length 12
+no service password-recovery
+ssl server-version tlsv1.2
+logging enable
+logging host inside 10.1.100.9
+end
+? show running-config ssh :: 허용한 대역
+~ service password-recovery
+* no service password-recovery 를 넣으면 비밀번호를 잊었을 때 설정을 살릴 수 없습니다. 꼭 필요할 때만 넣으세요.

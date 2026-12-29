@@ -788,7 +788,7 @@ end
 * 서버 두 대, 서버가 죽었을 때 열어 줄 VLAN(server dead action), 인증서 만료 90일 전 알림을 둡니다.
 & 세션 상세, 서버의 인증 로그, PC 의 이벤트 기록(Wired-AutoConfig)
 
-= s-noaccess | 장비에 접속이 안 됨 | 스위치 접속 안됨, 장비 접속 안됨, ssh 안됨, ssh 접속 안됨, 텔넷 안됨, 콘솔 안됨, 장비 로그인 안됨, 원격 접속 안됨, connection refused, no matching key exchange, 장비 관리 접속 안됨 | ssh, vtyacl, user
+= s-noaccess | 장비에 접속이 안 됨 | 스위치 접속 안됨, 장비 접속 안됨, ssh 안됨, ssh 접속 안됨, 텔넷 안됨, 장비 로그인 안됨, 원격 접속 안됨, connection refused, no matching key exchange, 장비 관리 접속 안됨 | ssh, vtyacl, user
 . ping 이 되는지, 접속 창이 뜨는지, 로그인이 안 되는지 어디서 막히는지로 나눕니다.
 # 1. 내 PC 에서
 $ windows ping 10.1.99.11

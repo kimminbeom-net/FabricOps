@@ -7,3 +7,4 @@ acl-order wlc-apjoin bgp-flap bgp-idle bgp-noroute bgp-notadv tls-error ts-cfglo
 f-ipconflict etherchannel lb-down igmp-snoop pim-basic fgt-load log-malloc nxos-memory mpls-ldp nat-fail fw-hairpin inter-vlan svi-down ts-newvlan ssh-fail ts-noboot ntp ts-onesite ospf-2way ospf-none ospf-route ospf-exstart
 ospf-loading ts-ospfflap poe ts-portdown fgt-sslvpn globalprotect vpn-remote log-crash f-roguedhcp ts-routeloop storage-san ts-tablefull slow-net snmp ts-snmpnms native-vlan trunk-vlan f-voip vpc-consist fgt-vpn ipsec-drop
 ipsec-mmwait ipsec-p1 pan-vpn ipsec-p2 ts-vpnnoin vxlan-trouble wlc-client wlc-slow f-wifidrop s-ddos so-ddos ts-bgppath
+ts-link100 ts-afterswap ts-webgui ts-vpnslow f-onepc ez-overlap nxos-drops t-console f-swreplace stack-replace fw-static-nat r-ospfvlink t-copy zbf aws-vpn azure-vpn

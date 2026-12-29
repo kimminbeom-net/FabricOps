@@ -289,7 +289,7 @@ router eigrp CORP
 * 지점 라우터는 모두 stub 으로 둡니다.
 & DUAL 로그, topology active
 
-= s-bgpdown | BGP 이웃이 안 맺어짐 | bgp 안됨, bgp 이웃 안됨, bgp 안 올라와, bgp idle, bgp active, bgp 끊김, bgp down, bgp neighbor down, bgp 장애, bgp established 안됨, bgp 플랩, bgp 세션 끊김, hold timer expired | bgp, ibgp
+= s-bgpdown | BGP 이웃이 안 맺어짐 | bgp 안됨, bgp 이웃 안됨, bgp 안 올라와, bgp idle, bgp active, bgp down, bgp neighbor down, bgp 장애, bgp established 안됨 | bgp, ibgp
 . Active 는 '연결을 시도하는 중'이라는 뜻이지 정상이 아닙니다. TCP 179 가 서로 닿는지부터 봅니다.
 # 1. 상태와 마지막으로 끊긴 이유
 $ iosxe show ip bgp summary
@@ -714,7 +714,7 @@ end
 * 멀티캐스트 VLAN 마다 쿼리어를 두고 RP 주소를 문서에 적습니다.
 & 그룹 주소, 보내는 서버 IP, show ip mroute
 
-= s-qos | 특정 앱이나 통화만 느리고 끊김 | qos 안됨, 우선순위 안됨, qos 안 먹어, output drops, 큐 드롭 | qos, ratelimit
+= s-qos | 특정 앱이나 통화만 느리고 끊김 | qos 안됨, 우선순위 안됨, qos 안 먹어, 큐 드롭 | qos, ratelimit
 . 회선이 찼을 때만 그런지부터 봅니다. 회선이 비어 있는데도 끊기면 QoS 가 아니라 손실이나 와이파이입니다.
 # 1. 회선 사용량과 버린 수
 $ iosxe show interfaces gi0/0/0 | include rate|drops

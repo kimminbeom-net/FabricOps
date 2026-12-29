@@ -2,7 +2,7 @@
 # 설정서나 대응서의 id: 카드 id 들
 s-aci: aci-trouble
 s-acl: acl-order
-s-bgpdown: bgp-flap bgp-idle
+s-bgpdown: bgp-idle
 s-bgppath: bgp-noroute bgp-notadv r-bgpin
 s-errdisable: bpduguard
 s-cpu: cpu-high
@@ -15,8 +15,8 @@ s-ipdup: f-ipconflict log-dupip
 s-roguedhcp: f-roguedhcp
 s-voip: f-voip
 s-ravpn: fgt-sslvpn globalprotect
-s-vpn1: fgt-vpn ipsec-p1 ipsec-mmwait ipsec-drop pan-vpn
-s-nat: fw-hairpin nat-fail
+s-vpn1: fgt-vpn ipsec-p1 ipsec-mmwait pan-vpn
+s-nat: nat-fail
 s-gre: gre-tunnel
 s-hsrp: hsrp-dual
 s-mcast: igmp-snoop
@@ -59,14 +59,14 @@ dhcp: c-dhcp
 dmvpn: c-dmvpn
 dot1x: c-dot1x
 eigrp: c-eigrp
-fwha: c-fgtha
+fwha: c-fgtha pan-ha
 ipsla: c-float fw-sla
 gre: c-gre
 hsrp: c-hsrp
 ibgp: c-ibgp
 l3vpn: c-l3vpn
 linuxbr: c-linuxnet lin-net
-mcast: c-mcast
+mcast: c-mcast pim-basic
 ecmp: c-mpath
 mst: c-mst
 init: c-mgmt ios-init c-nxl3 c-fgtbase c-panbase c-asabase
@@ -102,3 +102,27 @@ guestwifi: wlc-guest
 pppoe: r-pppoe
 span: q-span
 license: q-license
+s-bgpflap: bgp-flap
+s-ipsecdrop: ipsec-drop
+s-link100: ts-link100
+s-afterswap: ts-afterswap
+s-webgui: ts-webgui
+s-vpnslow: ts-vpnslow
+s-onepc: f-onepc
+s-overlap: ez-overlap
+s-qosdrop: nxos-drops
+s-console: t-console
+swreplace: f-swreplace stack-replace
+hairpin: fw-hairpin
+dnat: fw-static-nat
+ospfvlink: r-ospfvlink
+filecopy: t-copy
+oob: ios-mgmtport
+zbf: c-zbf zbf
+bgpsec: r-rpki
+cloudvpn: aws-vpn azure-vpn
+wlan1x: w-auth
+ospfauth: ospf-auth
+debug: fgt-flow q-debug
+fczone: mds-zone
+utm: fgt-webfilter

@@ -715,6 +715,24 @@ end
 ~     set multicast-routing disable
 ~ end
 * 멀티캐스트는 일반 정책이 아니라 multicast-policy 로 허용합니다.
+@ iosxr
+configure
+multicast-routing
+ address-family ipv4
+  interface all enable
+router pim
+ address-family ipv4
+  rp-address 10.255.0.9
+  interface GigabitEthernet0/0/0/1
+   enable
+router igmp
+ interface GigabitEthernet0/0/0/2
+  version 3
+commit
+? show pim neighbor :: 이웃
+? show mrib route :: 그룹마다 나가는 곳
+~ no multicast-routing
+~ commit
 
 = igmpsnoop | IGMP 스누핑 | igmp snooping, igmp 스누핑, igmp querier, 쿼리어, 멀티캐스트 플러딩, igmp | 영상이 받겠다고 한 포트로만 나가게 함 | vlan | s-mcast
 @ iosxe
@@ -783,6 +801,18 @@ vlan 30
  igmp-snooping querier enable
  quit
 ? display igmp-snooping port-info vlan 30 :: 그룹과 포트
+~ vlan 30
+~  undo igmp-snooping enable
+@ h3c
+system-view
+igmp-snooping
+ quit
+vlan 30
+ igmp-snooping enable
+ igmp-snooping querier
+ igmp-snooping version 3
+ quit
+? display igmp-snooping group vlan 30 :: 그룹마다 받는 포트
 ~ vlan 30
 ~  undo igmp-snooping enable
 
@@ -968,6 +998,50 @@ commit
 ? show qos interface ethernet1/1 counter :: 등급마다 양
 ~ delete network qos interface ethernet1/1
 ~ commit
+@ iosxr
+configure
+class-map match-any VOICE
+ match dscp ef
+end-class-map
+class-map match-any VIDEO
+ match dscp af41
+end-class-map
+policy-map WAN-OUT
+ class VOICE
+  priority level 1
+  police rate percent 20
+ class VIDEO
+  bandwidth remaining percent 40
+ class class-default
+end-policy-map
+interface GigabitEthernet0/0/0/0
+ service-policy output WAN-OUT
+commit
+? show policy-map interface GigabitEthernet0/0/0/0 output :: 등급마다 수와 버림
+~ interface GigabitEthernet0/0/0/0
+~  no service-policy output WAN-OUT
+~ commit
+@ h3c
+system-view
+traffic classifier VOICE operator or
+ if-match dscp ef
+ quit
+traffic behavior VOICE
+ remark dot1p 5
+ quit
+qos policy VOICE-IN
+ classifier VOICE behavior VOICE
+ quit
+interface GigabitEthernet1/0/1
+ qos trust dscp
+ qos sp
+ quit
+interface Ten-GigabitEthernet1/0/49
+ qos apply policy VOICE-IN inbound
+ quit
+? display qos policy interface Ten-GigabitEthernet1/0/49 :: 맞은 수
+~ interface Ten-GigabitEthernet1/0/49
+~  undo qos apply policy VOICE-IN inbound
 
 = ratelimit | 속도 제한(폴리싱, 셰이핑) | 속도 제한, 대역폭 제한, rate limit, rate-limit, policing, police, 폴리싱, shaping, 셰이핑, shape, 트래픽 제한, 손님 망 속도 제한 | 한 포트나 한 망이 쓰는 속도를 묶음 | | s-slow
 @ iosxe
@@ -1069,3 +1143,32 @@ end
 tc qdisc add dev eth0 root tbf rate 20mbit burst 32kbit latency 400ms
 ? tc -s qdisc show dev eth0 :: 버린 수
 ~ tc qdisc del dev eth0 root
+@ iosxr
+configure
+policy-map LIMIT-100M
+ class class-default
+  police rate 100 mbps
+end-policy-map
+policy-map SHAPE-100M
+ class class-default
+  shape average 100 mbps
+end-policy-map
+interface GigabitEthernet0/0/0/1
+ service-policy input LIMIT-100M
+ service-policy output SHAPE-100M
+commit
+? show policy-map interface GigabitEthernet0/0/0/1 :: 버린 수
+~ interface GigabitEthernet0/0/0/1
+~  no service-policy input LIMIT-100M
+~  no service-policy output SHAPE-100M
+~ commit
+@ h3c
+system-view
+interface GigabitEthernet1/0/1
+ qos lr outbound cir 102400
+ qos car inbound any cir 102400
+ quit
+? display qos lr interface GigabitEthernet1/0/1 :: CIR 102400
+~ interface GigabitEthernet1/0/1
+~  undo qos lr outbound
+* 단위는 kbps 입니다. 102400 은 100Mbps. qos car 는 모델에 따라 정책(qos policy)으로 해야 합니다.

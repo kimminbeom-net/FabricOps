@@ -865,6 +865,10 @@ async def api_chat(req: Request):
                     yield _line({"type": "tok", "t": ("둘을 나란히 비교한 카드는 아직 없어 하나씩 보여 드립니다.\n" if duo else "") + "\n".join(f"## {x['title']}\n{x['md']}" for x in sh[:n])})
                 yield _line({"type": "done", "stat": NOSTAT, "used": list(range(1, n + 1)), "bad": [], "ips": [], "direct": True, "choose": choose, "note": note, "long": long, "opts": [*(may_be if choose else []), *RC.side(q)] if rule else []})
             wk = rcp["weak"]
+            if ask1 and cards and not duo and not (cm and cm["sure"]) and sure(cards, q) and (g3 := await run_in_threadpool(RC.same, cards[0]["id"], q, hint)):      # 짧은 카드보다 같은 것을 처음부터 끝까지 다룬 것
+                for x in direct(await run_in_threadpool(QK.recipe, g3, q)):
+                    yield x
+                return
             if ask1 and cards and not duo and cards[0]["id"].startswith(("base:c-", "base:q-")) and RC.wants(q):      # 설정을 물었는데 명령어 모음이나 옛 설정 예시 카드가 맞았으면, 같은 것을 처음부터 끝까지 다룬 설정서로
                 g2 = {"r": wk} if wk else await run_in_threadpool(RC.guess, q, hint, True)
                 if g2["r"] and g2["r"]["k"] == "set":

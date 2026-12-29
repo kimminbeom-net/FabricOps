@@ -1012,7 +1012,7 @@ mgmt_cli logout -s id.txt
 ? mgmt_cli show host name SRV-WEB1 -r true :: 내용
 ~ mgmt_cli delete host name SRV-WEB1 -r true
 
-= ssldecrypt | SSL 복호화 검사 | ssl 복호화, ssl decryption, ssl inspection, deep inspection, 딥 인스펙션, https 검사, ssl 검사, 암호화 트래픽 검사 | 암호화된 통신을 풀어 악성 코드를 찾음 | utm | s-cert
+= ssldecrypt | SSL 복호화 검사 | ssl 복호화, ssl decryption, ssl inspection, deep inspection, 딥 인스펙션, https 검사, ssl 검사, 암호화 트래픽 검사, https 복호화, 복호화 정책 | 암호화된 통신을 풀어 악성 코드를 찾음 | utm | s-cert
 @ fortios
 config firewall ssl-ssh-profile
     edit "DEEP-OFFICE"

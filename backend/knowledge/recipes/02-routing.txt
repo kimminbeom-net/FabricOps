@@ -589,7 +589,7 @@ write memory
 ~ no router ospf
 * FRR 기준입니다. /etc/frr/daemons 에서 ospfd=yes 로 바꾸고 systemctl restart frr 를 먼저 하세요. net.ipv4.ip_forward=1 도 필요합니다.
 
-= ospfarea | OSPF 영역(Stub, NSSA)과 요약 | ospf area, ospf 영역, stub area, 스텁, stub, totally stub, nssa, ospf 요약, ospf summary, area range, abr, 가상 링크, virtual link, virtual-link | 지점 영역에 들어가는 경로를 줄이고 묶어서 알림 | ospf | s-ospfdown
+= ospfarea | OSPF 영역(Stub, NSSA)과 요약 | ospf area, ospf 영역, stub area, 스텁, stub, totally stub, nssa, ospf 요약, ospf summary, area range, abr | 지점 영역에 들어가는 경로를 줄이고 묶어서 알림 | ospf | s-ospfdown
 @ iosxe
 configure terminal
 router ospf 1
@@ -683,6 +683,43 @@ commit
 ~  area 10
 ~   no stub
 ~ commit
+@ h3c
+system-view
+ospf 1
+ area 1
+  stub
+  abr-summary 10.2.0.0 255.255.0.0
+  quit
+ area 2
+  nssa default-route-advertise
+  quit
+ quit
+? display ospf abr-asbr :: ABR, ASBR
+~ ospf 1
+~  area 1
+~   undo stub
+* 같은 영역의 모든 장비에 똑같이 stub 을 넣어야 이웃이 맺어집니다.
+@ fortios
+config router ospf
+    config area
+        edit 0.0.0.1
+            set type stub
+            config range
+                edit 1
+                    set prefix 10.2.0.0 255.255.0.0
+                next
+            end
+        next
+    end
+end
+? get router info ospf status :: Area 1 stub
+~ config router ospf
+~     config area
+~         edit 0.0.0.1
+~             set type regular
+~         next
+~     end
+~ end
 
 = ospfauth | OSPF 인증 | ospf 인증, ospf authentication, ospf md5, ospf 비밀번호, ospf sha | 허락한 라우터만 이웃이 되게 함 | ospf | s-ospfdown
 @ iosxe
@@ -769,6 +806,37 @@ end
 ~         next
 ~     end
 ~ end
+@ iosxr
+configure
+router ospf 1
+ area 0
+  interface GigabitEthernet0/0/0/0
+   authentication message-digest
+   message-digest-key 1 md5 <비밀번호>
+commit
+? show ospf interface GigabitEthernet0/0/0/0 | include auth :: Message digest authentication enabled
+~ router ospf 1
+~  area 0
+~   interface GigabitEthernet0/0/0/0
+~    no authentication
+~ commit
+@ h3c
+system-view
+interface Vlan-interface100
+ ospf authentication-mode md5 1 plain <비밀번호>
+ quit
+? display ospf interface Vlan-interface100 verbose :: Cryptographic authentication
+~ interface Vlan-interface100
+~  undo ospf authentication-mode md5 1
+@ asa
+configure terminal
+interface GigabitEthernet0/1
+ ospf authentication message-digest
+ ospf message-digest-key 1 md5 <비밀번호>
+end
+? show ospf interface inside :: Message digest authentication enabled
+~ interface GigabitEthernet0/1
+~  no ospf authentication message-digest
 
 = eigrp | EIGRP | eigrp, 이아이지알피, eigrp named mode, eigrp 네임드 | 시스코가 만든 라우팅. 예비 길을 미리 계산해 둬서 빨리 바뀜 | svi | s-eigrpdown
 @ iosxe
@@ -970,6 +1038,19 @@ interface GigabitEthernet0/0/1
  quit
 interface LoopBack0
  isis enable 1
+ quit
+? display isis peer :: State Up
+~ undo isis 1
+@ h3c
+system-view
+isis 1
+ is-level level-2
+ cost-style wide
+ network-entity 49.0001.0102.5500.0001.00
+ quit
+interface Vlan-interface100
+ isis enable 1
+ isis circuit-type p2p
  quit
 ? display isis peer :: State Up
 ~ undo isis 1
@@ -1508,6 +1589,37 @@ execute router clear bgp all soft
 ~     end
 ~ end
 * FortiOS 의 match-ip-address 는 access-list 나 prefix-list 이름을 넣습니다.
+@ h3c
+system-view
+ip as-path 1 permit ^65010$
+route-policy FROM-ISP1 permit node 10
+ apply local-preference 200
+ quit
+route-policy TO-ISP2 permit node 10
+ apply as-path 65001 65001 65001
+ quit
+bgp 65001
+ address-family ipv4 unicast
+  peer 198.51.100.1 route-policy FROM-ISP1 import
+  peer 192.0.2.1 route-policy TO-ISP2 export
+  quit
+ quit
+? display bgp routing-table ipv4 0.0.0.0 :: LocPrf 200 이 최적
+~ bgp 65001
+~  address-family ipv4 unicast
+~   undo peer 198.51.100.1 route-policy FROM-ISP1 import
+@ panos
+configure
+set network virtual-router default protocol bgp policy import rules PREF-ISP1 action allow update local-preference 200
+set network virtual-router default protocol bgp policy import rules PREF-ISP1 used-by ISP1
+set network virtual-router default protocol bgp policy import rules PREF-ISP1 enable yes
+set network virtual-router default protocol bgp policy export rules PREPEND-ISP2 action allow update as-path prepend 3
+set network virtual-router default protocol bgp policy export rules PREPEND-ISP2 used-by ISP2
+set network virtual-router default protocol bgp policy export rules PREPEND-ISP2 enable yes
+commit
+? show routing protocol bgp loc-rib :: Local Pref 200
+~ delete network virtual-router default protocol bgp policy import rules PREF-ISP1
+~ commit
 
 = redist | 경로 재분배 | 재분배, 경로 재분배, 리디스트리뷰트, redistribute, redistribution, 라우트 재분배, ospf bgp 재분배 | 한 라우팅이 배운 경로를 다른 라우팅에 넘김 | ospf, bgp | s-routeloop
 @ iosxe
@@ -1627,6 +1739,35 @@ end
 ~         set status disable
 ~     end
 ~ end
+@ h3c
+system-view
+ospf 1
+ import-route static type 2 cost 20
+ import-route bgp
+ default-route-advertise
+ quit
+? display ospf lsdb ase :: 넘어온 경로
+~ ospf 1
+~  undo import-route bgp
+@ asa
+configure terminal
+router ospf 1
+ redistribute static subnets
+ redistribute connected subnets
+ default-information originate
+end
+? show ospf database external :: 넘어온 경로
+~ router ospf 1
+~  no redistribute static subnets
+@ panos
+configure
+set network virtual-router default protocol redist-profile STATIC priority 1 action redist
+set network virtual-router default protocol redist-profile STATIC filter type static
+set network virtual-router default protocol ospf export-rules STATIC new-path-type ext-2
+commit
+? show routing protocol ospf lsdb :: ext-2
+~ delete network virtual-router default protocol ospf export-rules STATIC
+~ commit
 
 = routefilter | 경로 필터(prefix-list, route-map) | prefix-list, 프리픽스 리스트, prefix list, route-map, 라우트맵, 루트맵, route map, 경로 필터, 라우트 필터, distribute-list, 라우트 폴리시 | 어떤 대역의 경로를 받고 보낼지 고름 | bgp |
 @ iosxe
@@ -1726,6 +1867,70 @@ bgp 65001
 ~ bgp 65001
 ~  ipv4-family unicast
 ~   undo peer 198.51.100.1 route-policy FILTER import
+@ aoscx
+configure terminal
+ip prefix-list OUR-NET seq 10 permit 203.0.113.0/24
+route-map TO-ISP permit seq 10
+    match ip address prefix-list OUR-NET
+    exit
+router bgp 65001
+    address-family ipv4 unicast
+        neighbor 198.51.100.1 route-map TO-ISP out
+end
+? show bgp ipv4 unicast neighbors 198.51.100.1 advertised-routes :: 보내는 경로
+~ router bgp 65001
+~     address-family ipv4 unicast
+~         no neighbor 198.51.100.1 route-map TO-ISP out
+@ fortios
+config router prefix-list
+    edit "OUR-NET"
+        config rule
+            edit 1
+                set prefix 203.0.113.0 255.255.255.0
+                unset ge
+                unset le
+            next
+        end
+    next
+end
+config router bgp
+    config neighbor
+        edit "198.51.100.1"
+            set prefix-list-out "OUR-NET"
+        next
+    end
+end
+execute router clear bgp ip 198.51.100.1 soft
+? get router info bgp neighbors 198.51.100.1 advertised-routes :: 보내는 경로
+~ config router bgp
+~     config neighbor
+~         edit "198.51.100.1"
+~             unset prefix-list-out
+~         next
+~     end
+~ end
+@ h3c
+system-view
+ip prefix-list OUR-NET index 10 permit 203.0.113.0 24
+bgp 65001
+ address-family ipv4 unicast
+  peer 198.51.100.1 prefix-list OUR-NET export
+  quit
+ quit
+? display bgp routing-table ipv4 peer 198.51.100.1 advertised-routes :: 보내는 경로
+~ bgp 65001
+~  address-family ipv4 unicast
+~   undo peer 198.51.100.1 prefix-list export
+@ panos
+configure
+set network virtual-router default protocol bgp policy export rules TO-ISP action allow
+set network virtual-router default protocol bgp policy export rules TO-ISP match address-prefix 203.0.113.0/24 exact yes
+set network virtual-router default protocol bgp policy export rules TO-ISP used-by ISP
+set network virtual-router default protocol bgp policy export rules TO-ISP enable yes
+commit
+? show routing protocol bgp rib-out :: 보내는 경로
+~ delete network virtual-router default protocol bgp policy export rules TO-ISP
+~ commit
 
 = pbr | 정책 기반 라우팅(PBR) | pbr, 정책 기반 라우팅, 정책 라우팅, policy based routing, policy-based routing, policy routing, 폴리시 라우팅, policy route, 출발지 라우팅, 특정 대역만 다른 회선 | 목적지가 아니라 출발지나 앱으로 길을 정함 | static | s-asym
 @ iosxe
@@ -1875,6 +2080,34 @@ end
 /ip firewall mangle add chain=prerouting src-address=10.1.30.0/24 dst-address=!10.0.0.0/8 action=mark-routing new-routing-mark=ISP2 passthrough=no
 ? /ip firewall mangle print stats :: 맞은 양
 ~ /ip firewall mangle remove [find new-routing-mark=ISP2]
+@ iosxr
+configure
+ipv4 access-list PBR-GUEST
+ 10 permit ipv4 10.1.30.0/24 any nexthop1 ipv4 198.51.100.1
+ 20 permit ipv4 any any
+interface GigabitEthernet0/0/0/1
+ ipv4 access-group PBR-GUEST ingress
+commit
+? show access-lists ipv4 PBR-GUEST hardware ingress location 0/0/CPU0 :: 맞은 수
+~ interface GigabitEthernet0/0/0/1
+~  no ipv4 access-group PBR-GUEST ingress
+~ commit
+* XR 은 ACL 줄에 다음 홉을 붙이는 방식(ABF)입니다.
+@ h3c
+system-view
+acl advanced 3000
+ rule 10 permit ip source 10.1.30.0 0.0.0.255
+ quit
+policy-based-route GUEST permit node 10
+ if-match acl 3000
+ apply next-hop 198.51.100.1
+ quit
+interface Vlan-interface30
+ ip policy-based-route GUEST
+ quit
+? display ip policy-based-route interface Vlan-interface30 :: 맞은 수
+~ interface Vlan-interface30
+~  undo ip policy-based-route
 
 = vrf | VRF | vrf, 브이알에프, vrf lite, vrf-lite, 가상 라우팅, 라우팅 분리, routing-instance, vpn-instance | 장비 한 대 안에 라우팅 표를 여러 개 둬서 망을 완전히 나눔 | svi | s-vrf
 @ iosxe
@@ -2016,6 +2249,24 @@ end
 ~     next
 ~ end
 * 완전히 나누려면 VDOM 을 쓰는 방법도 있습니다.
+@ panos
+configure
+set network virtual-router GUEST interface ethernet1/3
+set network virtual-router GUEST routing-table ip static-route DEF destination 0.0.0.0/0 nexthop ip-address 198.51.100.1
+commit
+? show routing route virtual-router GUEST :: 그 라우터의 경로
+~ delete network virtual-router GUEST
+~ commit
+* 팔로알토에서는 가상 라우터(Virtual Router, 새 버전은 Logical Router)가 VRF 입니다.
+@ linux
+ip link add GUEST type vrf table 100
+ip link set GUEST up
+ip link set eth1 master GUEST
+ip route add table 100 default via 198.51.100.1
+? ip vrf show :: GUEST 100
+? ip route show vrf GUEST :: 그 표의 경로
+~ ip link del GUEST
+* 재부팅하면 사라집니다. 계속 쓰려면 nmcli 나 netplan 에 적으세요.
 
 = bfd | BFD | bfd, 비에프디, 빠른 장애 감지, bidirectional forwarding detection | 이웃이 죽은 것을 1초 안에 알아채 라우팅을 바로 바꿈 | ospf, bgp | s-bfd
 @ iosxe
@@ -2127,6 +2378,26 @@ end
 ~ config router ospf
 ~     set bfd disable
 ~ end
+@ h3c
+system-view
+bfd session init-mode active
+interface Vlan-interface100
+ bfd min-transmit-interval 300
+ bfd min-receive-interval 300
+ bfd detect-multiplier 3
+ ospf bfd enable
+ quit
+? display bfd session :: Up
+~ interface Vlan-interface100
+~  undo ospf bfd enable
+@ panos
+configure
+set network profiles bfd-profile FAST min-tx-interval 300 min-rx-interval 300 detection-multiplier 3
+set network virtual-router default protocol bgp peer-group ISP peer P1 bfd profile FAST
+commit
+? show routing bfd summary :: 상태 up
+~ delete network virtual-router default protocol bgp peer-group ISP peer P1 bfd
+~ commit
 
 = ecmp | 경로 여러 개로 나눠 보내기(ECMP) | ecmp, 이씨엠피, equal cost, maximum-paths, bgp multipath, 회선 부하분산, 경로 부하 분산 | 값이 같은 길 여러 개를 동시에 씀 | ospf, bgp | s-asym
 @ iosxe
@@ -2326,6 +2597,48 @@ end
 ~ config router static6
 ~     delete 1
 ~ end
+@ iosxr
+configure
+interface GigabitEthernet0/0/0/1
+ ipv6 address 2001:db8:10::1/64
+router static
+ address-family ipv6 unicast
+  ::/0 2001:db8:ffff::1
+commit
+? show ipv6 interface brief :: 주소와 Up
+? show route ipv6 :: S* ::/0
+~ interface GigabitEthernet0/0/0/1
+~  no ipv6 address 2001:db8:10::1/64
+~ commit
+@ h3c
+system-view
+interface Vlan-interface10
+ ipv6 address 2001:db8:10::1 64
+ undo ipv6 nd ra halt
+ quit
+ipv6 route-static :: 0 2001:db8:ffff::1
+? display ipv6 interface brief :: 주소와 UP
+~ interface Vlan-interface10
+~  undo ipv6 address 2001:db8:10::1 64
+@ panos
+configure
+set deviceconfig setting session ipv6-firewalling yes
+set network interface ethernet ethernet1/2 layer3 ipv6 enabled yes
+set network interface ethernet ethernet1/2 layer3 ipv6 address 2001:db8:10::1/64
+set network virtual-router default routing-table ipv6 static-route DEF6 destination ::/0 interface ethernet1/1 nexthop ipv6-address 2001:db8:ffff::1
+commit
+? show routing route afi ipv6 :: ::/0
+~ delete network interface ethernet ethernet1/2 layer3 ipv6
+~ commit
+@ asa
+configure terminal
+interface GigabitEthernet0/1
+ ipv6 address 2001:db8:10::1/64
+ ipv6 enable
+ipv6 route outside ::/0 2001:db8:ffff::1
+end
+? show ipv6 interface brief :: 주소
+~ no ipv6 route outside ::/0 2001:db8:ffff::1
 
 = ospfv3 | OSPFv3 | ospfv3, ospf v3, ipv6 ospf, ospf6 | IPv6 용 OSPF | ipv6 | s-ospfdown
 @ iosxe

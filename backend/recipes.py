@@ -18,8 +18,8 @@ import cmds as C
 import kb as K
 
 RDIR, SDIR = K.KDIR / "recipes", K.KDIR / "scenarios"
-GROUP = {"01-switching": "스위칭", "02-routing": "라우팅", "03-dc": "이중화와 데이터센터", "04-access": "접속과 보안", "05-manage": "장비 관리", "06-firewall": "방화벽과 VPN", "07-wan": "회선, MPLS, 멀티캐스트, QoS", "08-wireless": "무선과 부하분산", "09-more": "더 많은 기술",
-         "01-lan": "내부망과 무선", "02-wan": "회선과 라우팅", "03-sec": "방화벽, VPN, 보안", "04-more": "그 밖의 상황"}
+GROUP = {"01-switching": "스위칭", "02-routing": "라우팅", "03-dc": "이중화와 데이터센터", "04-access": "접속과 보안", "05-manage": "장비 관리", "06-firewall": "방화벽과 VPN", "07-wan": "회선, MPLS, 멀티캐스트, QoS", "08-wireless": "무선과 부하분산", "09-more": "더 많은 기술", "10-extra": "세부 조절과 작업",
+         "01-lan": "내부망과 무선", "02-wan": "회선과 라우팅", "03-sec": "방화벽, VPN, 보안", "04-more": "그 밖의 상황", "05-extra": "더 자주 묻는 상황"}
 HASH = {"junos", "srx", "fortios", "panos", "huawei", "h3c", "linux", "windows", "checkpoint", "f5", "exos", "fos", "mikrotik", "aoss"}      # 설명 줄을 # 로 적는 장비
 SHOWN = {"set": "설정", "chk": "확인 명령", "undo": "되돌리기", "fail": "장애 대응"}
 WORD = {"init": "", "portcfg": "", "harden": "", "backup": "명령", "upgrade": "명령", "factory": "명령", "capture": "명령", "pwrecovery": "순서"}      # 제목에 '설정' 이 어울리지 않는 것
@@ -75,6 +75,7 @@ class Book:
         say = [(i.strip(), a.strip()) for ln in (p.read_text(encoding="utf-8").splitlines() if p.exists() else []) if ":" in ln and not ln.startswith("#") for i, _, r in [ln.partition(":")] for a in r.split("|")]
         q = RDIR / "like.map"
         like = {c: i.strip() for ln in (q.read_text(encoding="utf-8").splitlines() if q.exists() else []) if ":" in ln and not ln.startswith("#") for i, _, r in [ln.partition(":")] for c in r.split()}
+        self.like = {"base:" + c: i for c, i in like.items() if i in self.r or i in self.s}      # 카드 → 같은 것을 다루는 설정서나 대응서
         ask = K.KDIR / "asks.txt"
         for ln in ask.read_text(encoding="utf-8").splitlines() if like and ask.exists() else []:
             a, _, c = ln.partition("|")
@@ -82,7 +83,7 @@ class Book:
             if not ln.startswith("#") and c:      # 짝이 없는 카드의 예시 질문도 함께. 설정서보다 그 카드가 더 가까우면 카드에 양보
                 say += [(like.get(c[0]) or "base:" + c[0], x.strip()) for x in a.split(" / ") if x.strip()]
         docs = [(i, a) for i, a in say if i in self.r or i in self.s or i.startswith("base:")] + [(i, a) for D in (self.r, self.s) for i, x in D.items() for a in (x["name"], *x["al"])]
-        docs = [(i, a, g) for i, a in docs for g in [_grams(_plain(a) or a)] if g]
+        docs = [(i, a, g) for i, a in docs for g in [_grams(_plain(a))] if g]
         G = [(i, g) for i, _, g in docs]
         n: dict = {}
         for _, g in G:
@@ -183,7 +184,7 @@ _ADV = re.compile(r"(?<![가-힣])(?:자꾸|자주|계속|갑자기|또|전혀|�
 _CHK = re.compile(r"확인|조회|점검|검증|상태|보는|보려|볼 ?때|봐야|보고 ?싶|verify|check|\bshow\b|디스플레이|잘 ?됐는지|됐는지|되는지", re.I)
 _UNDO = re.compile(r"삭제|지우|지울|제거|되돌|해제|없애|원복|롤백|취소|끄는|끄려|remove|delete|undo|rollback", re.I)
 _SET = re.compile(r"설정|구성|셋팅|세팅|컨피그|config|만드는|만들|생성|추가|켜는|켜려|켜기|활성|적용|넣는|넣으|넣기|거는|걸기|걸려|잡는 ?법|구축|묶기|나누기|맞추기|보내기|막기|고정|등록|연동|절차|순서|처음부터|뭐 ?(?:쳐|치|입력)|(?:하는|거는) ?(?:법|거)|[가-힣](?:는|은|을)? ?법(?:$| )|방법|예시|예제|템플릿|어떻게 ?(?:해|하|넣|만들|켜|걸|짜|추가|잡|열|묶|나눠)|하는 ?(?:법|방법)|하는거|setup|enable|example", re.I)
-_WHAT = re.compile(r"뭐야|뭐뭐|뭐지|뭔지|뭔가|뭐임|뭐예요|뭐에요|무엇|무슨|뜻|의미|차이|비교|개념|원리|이란|장단점|언제 ?(?:써|쓰)|왜 ?(?:써|쓰|필요|나누기|묶기|막기|두|해야|하는)|어떻게 ?(?:돼|되(?!돌|게))|(?<![안됨])(?<!되)면(?: ?(?:어떻게|뭐가|무슨).*)?$|하는 ?일|종류|vs|뭐가 ?(?:좋|나)|기본값|(?:개수|길이|크기|최대) ?제한|제한이? ?(?:있|몇|얼마)|한계|공부|자격증")
+_WHAT = re.compile(r"뭐야|선택 ?순서|뭐뭐|뭐지|뭔지|뭔가|뭐임|뭐예요|뭐에요|무엇|무슨|뜻|의미|차이|비교|개념|원리|이란|장단점|언제 ?(?:써|쓰)|왜 ?(?:써|쓰|필요|나누기|묶기|막기|두|해야|하는)|어떻게 ?(?:돼|되(?!돌|게))|(?<![안됨])(?<!되)면(?: ?(?:어떻게|뭐가|무슨).*)?$|하는 ?일|종류|vs|뭐가 ?(?:좋|나)|기본값|(?:개수|길이|크기|최대) ?제한|제한이? ?(?:있|몇|얼마)|한계|공부|자격증")
 # 남아도 되는 말
 _FILL = re.compile(r"^(?:잘|나서|등록\S*|뭘\S*|그래서|끝나고|나중에|됐\S*|자체\S*|제대로|알려\S*|가르쳐\S*|보여\S*|써\S*|적어\S*|짜\S*|줘\S*|주세요|달라\S*|부탁\S*|전체\S*|전부\S*|모두\S*|모든|다|싹|좀|꼼꼼\S*|자세\S*|정확\S*|순서\S*|절차\S*|방법\S*|법\S*|하는\S*|하려\S*|하고|싶\S*|해\S*|해줘\S*|할|한|했\S*|하\S{0,3}|하기|하면|기본\S*|간단\S*|예\S{0,2}|명령\S*|커맨드\S*|커멘드\S*|설정\S*|구성\S*|세팅\S*|셋팅\S*|컨피그\S*|장비\S*|스위치\S*|라우터\S*|방화벽\S*|에서\S*|로|용\S{0,2}|버전\S*|어떻게\S*|어케\S*|뭐\S{0,3}|뭔\S*|있\S{0,4}|되\S{0,4}|됨|돼\S*|된\S{0,2}|것\S*|거\S{0,3}|걸\S{0,2}|말\S{0,4}|이\S?|그\S?|저\S?|요|네\S*|는데\S*|인데\S*|cli|commands?|cmd|config\S*|configure|setup|set|example\S*|how|to|the|for|on|in|of|please|"
                    r"확인\S*|상태\S*|조회\S*|점검\S*|검증\S*|보는\S*|보려\S*|볼|때\S*|show|verify|check|삭제\S*|지우\S*|제거\S*|되돌\S*|해제\S*|원복\S*|취소\S*|끄\S*|켜\S*|만드\S*|만들\S*|생성\S*|추가\S*|활성\S*|적용\S*|넣\S*|거는\S*|걸\S*|구축\S*|템플릿\S*|처음\S*|부터|끝까지|시작\S*|enable|remove|delete|"
@@ -256,7 +257,7 @@ def _grams(q: str) -> dict:
 def _plain(a: str) -> str:
     """장비 이름을 뺀 말. '주니퍼 vpn 구성' 이 주니퍼를 묻는 모든 말과 닮아 보이지 않게"""
     os_, rest = C.which(_flat(a))
-    return K.flat(rest) if os_ and os_[0] not in HOST else a
+    return a if not os_ or os_[0] in HOST else K.flat(rest) or " "
 
 
 W3 = [0.4, 0.2, 0.4, 0.2]      # 닮은 정도(코사인), 그 말이 질문에 다 들어 있는 정도, 질문이 그 기술의 말로 설명되는 정도, 묻는 뜻이 맞을 때
@@ -287,9 +288,11 @@ def nearest(q: str, f0: dict | None = None, n: int = 4) -> list[tuple[float, str
         if not g:
             continue
         got: dict = {}
+        cnt: dict = {}
         for t in g:
             for j in B.at.get(t, ()):
                 got[j] = got.get(j, 0.0) + B.idf[t] ** 2
+                cnt[j] = cnt.get(j, 0) + 1
         size = sum(B.idf.get(t, lost) ** 2 for t in g)
         part = {i: sum(B.idf[t] ** 2 for t in g if t in B.all[i]) / size for i in {B.vec[j][0] for j in got}}
         for j, v in got.items():
@@ -297,6 +300,8 @@ def nearest(q: str, f0: dict | None = None, n: int = 4) -> list[tuple[float, str
             x = W3[0] * v / math.sqrt(m * size) + W3[1] * v / m * min(1, v / B.enough) + W3[2] * part[i] + (0 if not k or i[:5] == "base:" else W3[3] if (k == "fail") == (i in B.s) else -0.1)
             x += 0.25 * (1 if i in B.s or re.search(r"[a-z]{3}", f0["name"]) and f0["name"] != "vlan" else part[i]) if i == f0["t"] and k != "fail" or i == f0["s"] else 0.12 if i in B.s and f0["t"] and i == B.r[f0["t"]]["fail"] and k == "fail" else 0      # 이름을 그대로 말한 기술
             x -= 0.15 if i in B.r and f0["os"] and not _of(B.r[i]["v"], f0["os"]) else 0
+            if cnt[j] == 1 and v < m * 0.95 and not any(t.isascii() and len(t) > 2 for t in g if t in B.all[i]):      # '설정 모드' 의 '모드' 한 낱말만 겹친 것
+                x = min(x, 0.4)
             if x > best.get(i, (0,))[0]:
                 best[i] = (x, a)
     return [(round(x, 3), i, a) for i, (x, a) in sorted(best.items(), key=lambda y: -y[1][0])[:n]]
@@ -316,7 +321,7 @@ def _canon(q: str) -> str:
     q = re.sub(r"(?:되|올라오|맺어지|붙|보이|나오)지\s?(?:않\S*|를 ?않\S*)|안됩니다|안되요|못 ?(?:해|함|하\S*|받\S*|붙\S*)", "안됨", q)
     q = _NO.sub("안됨", q)
     q = re.sub(r"끊(?:겨|김|어지|어져|어짐|긴|겼)[가-힣]*|끊기[가-힣]+", "끊김", q)
-    q = re.sub(r"느(?:려|리|린|림)[가-힣]*", "느려", q)
+    q = re.sub(r"느(?:려|리|린|림|립|릴)[가-힣]*", "느려", q)
     q = re.sub(r"높(?:아|은|음|습)[가-힣]*", "높음", q)
     return K.flat(q)
 
@@ -339,8 +344,8 @@ def _left(q: str, more: list = ()) -> list[str]:
 
 
 _CMD = re.compile(r"명령|커맨드|커멘드|(?<![a-z])cli(?![a-z])")
-NOTFAIL = re.compile(r"(?:문제|장애|이상)(?:가|이)? ?(?:생기|나|있으)면 .*(?:하는 ?법|방법|롤백|되돌)[가-힣]*|(?:죽|끊|꺼|다운|안됨)[가-힣]{0,3} ?(?:때|경우)?.{0,20}(?:넘어가게|넘기|전환되게|자동 ?(?:전환|절체)|바뀌게|이어받게)|(?:하|고정|바꾸|끄|지우|쓰|넣|켜|섞|꽂|빼)[가-힣]{0,2}면 ?안됨|(?:죽|끊|꺼)[가-힣]{0,2}(?:어도|겨도|져도|김도)|끊김 ?(?:없|않)[가-힣]*|끊김[가-힣]* ?않게|안됨 ?(?:하|되)게|못 ?(?:하|쓰|들어오|나가|보)게|안 ?(?:끊기|되)게|막는|막기|차단하는|차단하기")
-WANT = re.compile(r"고 ?싶|려고|려면|려는데|게 ?(?:하|해)[가-힣]*$|(?:못|안|다르|따로|같이|되|가|쓰|보|나가|들어오)[가-힣]{0,2}게$|하자$|해야 ?(?:하|되|돼|함)")      # 하고 싶은 일을 말한 것
+NOTFAIL = re.compile(r"안 ?(?:되|됨|돼)[가-힣]*면 ?(?:로컬|다른|예비|백업|자동)[가-힣]*(?:로| )|(?:문제|장애|이상)(?:가|이)? ?(?:생기|나|있으)면 .*(?:하는 ?법|방법|롤백|되돌)[가-힣]*|(?:죽|끊|꺼|다운|안됨)[가-힣]{0,3} ?(?:때|경우)?.{0,20}(?:넘어가게|넘기|전환되게|자동 ?(?:전환|절체)|바뀌게|이어받게)|(?:하|고정|바꾸|끄|지우|쓰|넣|켜|섞|꽂|빼)[가-힣]{0,2}면 ?안됨|(?:죽|끊|꺼)[가-힣]{0,2}(?:어도|겨도|져도|김도)|끊김 ?(?:없|않)[가-힣]*|끊김[가-힣]* ?않게|안됨 ?(?:하|되)게|못 ?(?:하|쓰|들어오|나가|보)게|안 ?(?:끊기|되)게|막는|막기|차단하는|차단하기")
+WANT = re.compile(r"고 ?싶|[가-힣]게 ?제한|려고|려면|려는데|게 ?(?:하|해)[가-힣]*$|(?:못|안|다르|따로|같이|되|가|쓰|보|나가|들어오)[가-힣]{0,2}게$|하자$|해야 ?(?:하|되|돼|함)")      # 하고 싶은 일을 말한 것
 ONE = re.compile(r"(?:(?:켜|끄|넣|거|적용하|바꾸|지우|삭제하|올리|내리|추가하|보|등록하)는|추가|등록|삭제) ?(?:명령|커맨드|커멘드|cli)")      # 명령 한 줄을 묻는 말. 명령 사전이 더 맞음
 LIT = re.compile(r"(?<![a-z0-9-])(?:show|sh|display|dis|get|diagnose|diag|set|debug|undo|clear) [a-z][a-z-]+|(?<![a-z0-9-])config (?:system|firewall|router|vpn|user|log|global|vdom|wireless)")
 
@@ -359,23 +364,27 @@ def kind(q: str) -> str:
     c = _canon(q)
     if NOTFAIL.search(_flat(q)) or NOTFAIL.search(c):
         c = _canon(NOTFAIL.sub(" ", _flat(q)))
+        if not _SET.search(c) and not _CHK.search(c) and not _UNDO.search(c) and not _WHAT.search(c):
+            return "set"
     elif _CMD.search(c) and (re.search(r"보는|보기|확인|조회|어떤|찾는", c) and not re.search(r"안됨 ?(?:때|원인|이유)", c)):
         pass
     elif re.search(r"원인|(?:했|었|넣|꿨|렸)는데도? .*(?:차단|계속|여전|로그)", c) and not re.search(r"명령|설정(?:법| ?방법)", c):
         return "fail"
     elif re.search(r"안됨|안켜짐|안먹힘|안열림|끊김|막힘|멈춤|실패|고장|다운|초기화됨|(?<![가-힣])죽", c) or re.search(r"장애 ?(?:대응|나면|시|상황|일 ?때|발생)|(?:장애|(?<![\d% ] )이상)$|문제 ?(?:생기|있|나|해결)|트러블|troubleshoot", c):
         return "fail"
+    if "느려" in c and not re.search(r"명령|설정|구성", c) and not _WHAT.search(c):
+        return "fail"
     if _WHAT.search(c) and not re.search(r"명령|설정|구성|config", c) and (not WANT.search(c) or re.search(r"(?:뭐야|뭐지|뭔지|뭐예요|뭐에요)$", c)):
         return ""
     if re.search(r"[됐됬되]는지$", c):      # '라이선스 만료됐는지' 는 고장이 아니라 확인
         return "chk"
-    if _UNDO.search(c):
+    if _UNDO.search(c) and not re.search(r"켜[가-힣]* ?끄", c):
         return "undo"
     if _CHK.search(c):
         return "chk"
     if re.search(r"차이|비교|(?<![a-z])vs(?![a-z])|개념|원리|뜻", c):
         return ""
-    if _SET.search(c) or WANT.search(c) and not re.search(r"알고 ?싶|궁금|보고 ?싶", c):
+    if _SET.search(c) or WANT.search(c) and not re.search(r"알고 ?싶|궁금|보고 ?싶|이유|왜 ", c):
         return "set"
     if not _CMD.search(c) and not _WHAT.search(c) and BROKE.search(c) and re.search(r"(?:나와|나옴|떠|뜸|떴|찍|감|해|요|다|음|안됨|느려|down|다운|마비|오류|에러)[요다어네]*$", c):      # '한 포트가 (I) 로 나와', '터널이 down 이에요'
         return "fail"
@@ -397,6 +406,7 @@ def find(q: str) -> dict:
         os_ = []
     out = {"t": "", "os": os_, "k": kind(rest if os_ and os_[0] not in HOST and rest else q), "s": "", "left": [], "sleft": [], "rest": rest, "sure": False, "name": ""}
     out = _read(out, B, f, rest, os_)
+    out["s"] = _finer(out["s"], _canon(f))
     out["left"] += extra
     out["sleft"] += extra
     return out
@@ -445,6 +455,15 @@ def _read(out: dict, B, f: str, rest: str, os_: list) -> dict:
     return out
 
 
+def _finer(s: str, c: str) -> str:
+    """안 붙는 것과 붙었다 끊기는 것, 느린 것은 볼 곳이 다름"""
+    if not s or "안됨" in c:
+        return s
+    if "끊김" in c:
+        return {"s-bgpdown": "s-bgpflap", "s-vpn1": "s-ipsecdrop", "s-ospfdown": "s-ospfflap"}.get(s, s)
+    return "s-vpnslow" if "느려" in c and s in ("s-vpn1", "s-vpn2") else s
+
+
 def _have(s: str) -> set:
     return {o for st in BOOK.s[s]["steps"] for o, _ in [*st["cmd"], *st["fix"]]}
 
@@ -461,10 +480,11 @@ def _name(rest: str, f: str):
             if m := rx.search(src):
                 best = (w, i, a, src, src[:m.start()] + " " + src[m.end():])
                 break
-    if best and re.fullmatch(r"[^a-z]+", best[2]):      # '게이트웨이 이중화 vrrp 로', 'ospf 인터페이스 넣기' 는 우리말 이름보다 콕 집은 영문 이름
+    named = False
+    if best and best[1] in ("portcfg", "svi", "static", "hsrp", "init", "user") and re.fullmatch(r"[^a-z]+", best[2]):      # '게이트웨이 이중화 vrrp 로', 'ospf 인터페이스 넣기' 는 우리말 이름보다 콕 집은 영문 이름
         for rx, a, i in B.names:
             if len(a) >= 3 and re.fullmatch(r"[a-z0-9]+", a) and a not in ("vlan", "dhcp", "dns", "ssh", "acl", "nat", "trunk") and i != best[1] and (m := rx.search(best[3])):
-                best = (len(a), i, a, best[3], best[3][:m.start()] + " " + best[3][m.end():])
+                best, named = (len(a), i, a, best[3], best[3][:m.start()] + " " + best[3][m.end():]), True
                 break
     src = best[3] if best else rest
     W = src.split()
@@ -472,7 +492,7 @@ def _name(rest: str, f: str):
     have = {b for x in S for b in x}
     for bits, a, i in B.loose:
         w = len(_SETW.sub("", a))
-        if w < 5 or best and w <= best[0]:
+        if named or w < 5 or best and w <= best[0]:
             break
         if all(b in have for b in bits) and (w > 5 or "ip" not in bits):
             need = set(bits)
@@ -697,7 +717,8 @@ def answer(q: str, hist: list[dict] | None = None, hint: str = "") -> dict:
         return a | {"r": None, "weak": None, "q": q}
     if not a["r"] and not OURS.search(q) and len(q) <= 200 and "\n" not in q and not LIT.search(_flat(q)) and not ONE.search(_flat(q)):      # 이름 말고 다른 낱말이 더 있어도, 견주어 보니 하나만 뚜렷하게 가까우면 그것이 답
         f = find(fixed(q)[0] or q)
-        L = nearest(fixed(q)[0] or q, f) if f["k"] in ("set", "fail") else []
+        q1 = fixed(q)[0] or q
+        L = nearest(q1, f) if f["k"] in ("set", "fail") else []
         if L and L[0][0] >= 0.85 and L[0][0] - (L[1][0] if len(L) > 1 else 0) >= 0.2 and (L[0][1] in BOOK.s if f["k"] == "fail" else L[0][1] in BOOK.r):
             os_ = f["os"] or [i for i in C.which(_flat(hint))[0] if hint]
             r = scene(L[0][1], os_) if f["k"] == "fail" else recipe(L[0][1], os_)
@@ -716,7 +737,7 @@ def _bare(ws: list[str]) -> list[str]:
 def _answer(q: str, hist: list[dict] | None, hint: str) -> dict:
     """{r: 답 또는 None, weak: 마땅한 카드가 없을 때 쓸 답, q: 앞말을 이어 붙인 질문, corr: 고쳐 묻는 말인가, last: 방금 보여 준 답의 제목}"""
     out = {"r": None, "weak": None, "q": q, "corr": False, "last": ""}
-    if len(q) > 200 or "\n" in q or LIT.search(_flat(q)):      # 명령을 그대로 적은 질문은 명령 사전으로
+    if len(q) > 200 or "\n" in q or LIT.search(_flat(q)) and not re.search(r"(?:설정|확인) ?명령|순서|하는 ?법|방법", q):      # 명령을 그대로 적은 질문은 명령 사전으로
         return out
     BOOK.load()
     q1, corr = fixed(q)
@@ -824,12 +845,25 @@ def guess(q: str, hint: str = "", said: bool = False) -> dict:
     r = None
     if L and L[0][1] == i and (v >= 0.55 or v >= 0.42 and v - v2 >= 0.03):
         r = scene(i, os_) if i in BOOK.s else recipe(i, os_, k)
-        if not r["sure"] or f["k"] == "fail" and i in BOOK.r:      # 안 된다는 말에 설정하는 법을 답이라고 하지 않음
+        if not r["sure"] or f["k"] == "fail" and i in BOOK.r or f["k"] == "set" and i in BOOK.s:      # 안 된다는 말에 설정하는 법을 답이라고 하지 않음
             r = None
     opts = [{"t": x["name"] + ("" if i in BOOK.s else " " + SHOWN[k]), "q": x["name"] + (" 장애 대응" if i in BOOK.s else {"set": " 설정 명령어", "chk": " 확인 명령어", "undo": " 설정 되돌리는 명령어"}[k])} for w, i, _ in L if w >= max(0.25, v - 0.3) for x in [BOOK.s.get(i) or BOOK.r[i]]]
     if r:
         r = r | {"md": "말씀하신 것과 가장 가까운 것으로 골랐습니다. 다른 뜻이면 아래에서 고르세요.\n" + r["md"], "opts": [*opts[1:], *r["opts"]]}
     return out | {"r": r, "opts": opts}
+
+
+def same(card: str, q: str, hint: str = "") -> dict | None:
+    """확실한 카드와 같은 것을 다루는 설정서(설정을 물었을 때)나 대응서(고장을 물었을 때)"""
+    i = BOOK.load().like.get(card, "")
+    if not i or len(q) > 200:
+        return None
+    f = find(q)
+    os_ = f["os"] or [x for x in C.which(_flat(hint))[0] if hint]
+    if i in BOOK.s:
+        return scene(i, os_) if f["k"] == "fail" else None
+    r = recipe(i, os_, f["k"]) if f["k"] == "set" and not ONE.search(_flat(q)) else None
+    return r if r and r["sure"] else None
 
 
 def _make(t: str, s: str, os_: list, k: str) -> dict | None:

@@ -34,7 +34,7 @@ B = R.BOOK.load()
 C.BOOK.load()
 st = R.stats()
 print(st)
-check("가짓수가 줄지 않음", st["recipes"] >= 133 and st["blocks"] >= 830 and st["scenes"] >= 83, st)
+check("가짓수가 줄지 않음", st["recipes"] >= 161 and st["blocks"] >= 1090 and st["scenes"] >= 99, st)
 
 # ---- 1. 파일
 bad = []
@@ -121,7 +121,7 @@ for b in ("안 ", "끊김 ", "아니 그게 아니라 ", "말고 ", "는데 안"
 check("되풀이되는 글에도 1초 안", not slow, slow)
 
 # ---- 3. 사람 말투. 숫자는 지금 맞히는 수보다 조금 낮게 잡음. 처음 잰 점수는 docs/VERIFICATION.md
-MIN = {"ask_recipe.txt": 86, "ask_recipe2.txt": 84, "ask_recipe3.txt": 75, "ask_recipe4.txt": 71, "talk_recipe.txt": 52, "talk_recipe2.txt": 25, "talk_recipe3.txt": 27, "talk_recipe4.txt": 21}
+MIN = {"ask_recipe.txt": 86, "ask_recipe2.txt": 84, "ask_recipe3.txt": 75, "ask_recipe4.txt": 73, "ask_recipe5.txt": 48, "talk_recipe.txt": 52, "talk_recipe2.txt": 25, "talk_recipe3.txt": 27, "talk_recipe4.txt": 21}
 
 
 def osof(ans: str) -> str:

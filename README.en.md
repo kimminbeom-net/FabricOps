@@ -122,7 +122,7 @@ This screen shows what material the AI would read for a question. It understands
 
 There is also a command dictionary: 6,586 commands for 46 kinds of devices and systems, each with what it does, where to type it and what it affects. "NX-OS commands" opens a list by topic, abbreviations such as `sh ip int br` are understood, and it translates between vendors ("show vlan brief on Juniper"). Commands that can cut traffic are marked. Questions and answers are in Korean.
 
-Often one command isn't enough. Asking for "Nexus anycast gateway config" returns the whole configuration in the order you would type it, with check commands, what they should show, and how to undo it. There are 133 technologies with 835 vendor-specific versions. Describing a symptom, such as "OSPF neighbors won't come up", returns a step-by-step playbook (83 of them): what to look at first, what each state in the output means, and how to fix it. Follow-ups like "and on Juniper?", "how do I check it?" or "what if it fails?" keep the context.
+Often one command isn't enough. Asking for "Nexus anycast gateway config" returns the whole configuration in the order you would type it, with check commands, what they should show, and how to undo it. There are 161 technologies with 1,096 vendor-specific versions. Describing a symptom, such as "OSPF neighbors won't come up", returns a step-by-step playbook (99 of them): what to look at first, what each state in the output means, and how to fix it. Follow-ups like "and on Juniper?", "how do I check it?" or "what if it fails?" keep the context.
 
 Trouble reports usually arrive as "only the third floor has no internet". For those it asks one thing at a time (did the PC get an IP, does the gateway answer) and narrows down where to look. Paste the output of a show command and it points out the odd lines and what to run next. It also does subnet math and drafts simple configs. Small models often get these wrong, so fixed rules answer them instead of the model. Typos are understood too.
 
@@ -262,7 +262,7 @@ Not checked yet:
 - 1,676 of the 2,046 knowledge cards have not been compared with vendor documentation page by page.
 - The command dictionary was written from known syntax and checked against whatever material I had. 1,034 of 1,138 IOS-XE commands and 570 of 719 NX-OS commands were found in vendor documents or public sources; for other vendors it is around half or less. Check with `?` before using a command for the first time.
 - The configurations and playbooks have not been run on real devices either. I looked up the doubtful parts in vendor documents but did not compare every line. Addresses and names are examples; test in a lab first.
-- On the last set of 103 questions written fresh, 66 went straight to the right configuration or playbook. The rest gave a related card, a list of candidates, or a wrong answer.
+- On the last set of 68 questions written fresh, 45 went straight to the right configuration or playbook. The rest gave a related card, a list of candidates, or a wrong answer.
 
 ## Next
 

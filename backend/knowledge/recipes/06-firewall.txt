@@ -382,7 +382,7 @@ firewall-cmd --reload
 ? /ip firewall connection print where src-address~"10.1.10.5" :: 바뀐 주소
 ~ /ip firewall nat remove [find action=masquerade]
 
-= dnat | 서버를 바깥에 여는 NAT(DNAT, 포트포워딩) | dnat, 포트포워딩, 포트 포워딩, port forwarding, port-forward, vip 설정, 방화벽 vip, vip 객체, 포트포워딩 vip, 버추얼 ip 객체, 서버 공개, 서버 외부 오픈, static nat, 스태틱 nat, 1:1 nat, destination nat, 공인 ip 매핑, 외부에서 서버 접속 | 공인 주소로 온 접속을 안쪽 서버로 보냄 | snat, fwpolicy | s-nat
+= dnat | 서버를 바깥에 여는 NAT(DNAT, 포트포워딩) | dnat, 포트포워딩, 포트 포워딩, port forwarding, port-forward, vip 설정, 방화벽 vip, vip 객체, 포트포워딩 vip, 버추얼 ip 객체, 서버 공개, 서버 외부 오픈, destination nat, 공인 ip 매핑, 외부에서 서버 접속 | 공인 주소로 온 접속을 안쪽 서버로 보냄 | snat, fwpolicy | s-nat
 @ iosxe
 configure terminal
 ! 포트 하나만
@@ -506,7 +506,7 @@ firewall-cmd --reload
 ? /ip firewall nat print stats :: 맞은 양
 ~ /ip firewall nat remove [find to-addresses=10.1.50.10]
 
-= s2svpn | 본사와 지점 VPN(IPsec) | ipsec, 아이피섹, ipsec vpn, 사이트투사이트, site-to-site, site to site vpn, s2s vpn, 본사 지점 vpn, 지점 vpn, vpn 터널, ikev2, 아이케이이, vti, vpn, crypto map | 인터넷 위에 암호화된 통로를 만들어 두 회사망을 이음 | static | s-vpn1
+= s2svpn | 본사와 지점 VPN(IPsec) | ipsec, 아이피섹, ipsec vpn, 사이트투사이트, site-to-site, site to site vpn, s2s vpn, 본사 지점 vpn, 지점 vpn, vpn 터널, ikev2, 아이케이이, vpn, crypto map | 인터넷 위에 암호화된 통로를 만들어 두 회사망을 이음 | static | s-vpn1
 @ iosxe
 ! 본사 쪽(지점은 주소를 서로 바꿔서). 터널 인터페이스(VTI) 방식
 configure terminal
@@ -1230,7 +1230,6 @@ commit
 ~ set network virtual-router default ecmp enable no
 ~ commit
 * Palo Alto 의 SD-WAN 은 라이선스가 있어야 하고 Panorama 의 SD-WAN 플러그인으로 구성합니다. 위는 라이선스 없이 회선 두 개를 함께 쓰는 방법입니다.
-
 = utm | 보안 프로필(백신, IPS, 웹 필터) | utm, 보안 프로필, ips, 웹 필터, web filter, 안티바이러스, antivirus, 앱 제어, application control, 유해 사이트 차단, 사이트 차단, url 필터, url filtering | 허용한 통신 안에서 악성 코드, 공격, 유해 사이트를 거름 | fwpolicy |
 @ fortios
 config webfilter profile

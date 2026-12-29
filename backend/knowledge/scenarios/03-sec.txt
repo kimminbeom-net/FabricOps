@@ -99,7 +99,7 @@ commit
 * 공인 IP 사용표를 두고, 서버 공개는 필요한 포트만 엽니다.
 & 공인과 사설 주소 짝, 바깥 출발지 IP 와 시각, 캡처 두 개(바깥, 안쪽)
 
-= s-session | 방화벽 세션 표가 가득 참 | 세션 가득, 세션 풀, session table full, 세션 많음, 세션 초과, 방화벽 세션 폭주, conn limit, nat pool 고갈, 포트 고갈, nat 포트 부족 | fwpolicy, snat
+= s-session | 방화벽 세션 표가 가득 참 | 세션 가득, 세션 풀, session table full, 세션 많음, 세션 초과, 방화벽 세션 폭주, conn limit, nat pool 고갈, 포트 고갈 | fwpolicy, snat
 . 새 접속만 안 되고 기존 것은 되면 세션이나 NAT 포트가 바닥난 것입니다. 한 PC 가 다 쓰는 경우가 많습니다.
 # 1. 몇 개인지
 $ fortios get system performance status
@@ -142,7 +142,7 @@ end
 * 세션 수를 감시하고, 사용자마다 상한을 둡니다. 공인 IP 하나에 사용자 1,500명을 넘기지 않게 합니다.
 & 세션 수, 상위 IP, 시작 시각
 
-= s-vpn1 | IPsec VPN 이 안 붙음 | vpn 안됨, ipsec 안됨, vpn 터널 안됨, vpn 안 붙어, 지점 vpn 안됨, vpn 끊김, ike 실패, phase 1 실패, 1단계 실패, vpn 터널 다운, vpn down, mm_wait_msg2, no proposal chosen, vpn 자꾸 끊김 | s2svpn
+= s-vpn1 | IPsec VPN 이 안 붙음 | vpn 안됨, ipsec 안됨, vpn 터널 안됨, vpn 안 붙어, 지점 vpn 안됨, ike 실패, phase 1 실패, 1단계 실패, vpn 터널 다운, vpn down, mm_wait_msg2, no proposal chosen | s2svpn
 . 1단계(IKE)가 안 되는지, 2단계(IPsec)가 안 되는지부터 나눕니다. 이유는 '요청을 받는 쪽' 로그에 자세히 나옵니다.
 # 1. 몇 단계까지 됐는지
 $ iosxe show crypto ikev2 sa
