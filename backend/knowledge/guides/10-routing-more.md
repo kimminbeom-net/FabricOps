@@ -276,7 +276,7 @@ BGP 경로 요약은 작은 대역 여러 개를 큰 대역 하나로 묶어 이
 | aggregate-address | 안에 드는 대역이 BGP 에 하나라도 있을 때 |
 | network + Null0 정적 경로 | 늘. 안쪽 상태와 상관없음 |
 
-@ rpki | BGP 보호와 RPKI | BGP 보호, BGP 보안, RPKI, ROA, 경로 하이재킹, BGP 하이재킹, GTSM, TTL security, max-prefix, maximum-prefix |  |  | 
+@ rpki | BGP 보호와 RPKI | BGP 보호, BGP 보안, RPKI, ROA, 경로 하이재킹, BGP 하이재킹, max-prefix, maximum-prefix |  |  | 
 = 한마디로
 BGP 는 상대가 알려 주는 대로 믿는 프로토콜이라 지키는 장치를 따로 겁니다. RPKI 는 "이 대역은 이 AS 만 알릴 수 있다"는 공인된 표로 가짜 경로를 걸러 냅니다.
 = 왜 필요한가
@@ -464,7 +464,7 @@ RA Guard 는 PC 포트에서 나오는 가짜 IPv6 라우터 광고를 스위치
 | 없음 | RA Guard |
 | IP Source Guard | IPv6 Source Guard |
 
-@ dhcpv6 | DHCPv6 와 SLAAC | DHCPv6, SLAAC, 슬락, stateless DHCPv6, stateful DHCPv6, IPv6 주소 자동 할당, prefix delegation |  |  | gd-ipv6
+@ dhcpv6 | DHCPv6 와 SLAAC | DHCPv6, SLAAC, 슬락, stateless DHCPv6, stateful DHCPv6, IPv6 주소 자동 할당 |  |  | gd-ipv6
 = 한마디로
 IPv6 단말이 주소를 얻는 방법은 둘입니다. SLAAC 는 라우터가 알려 준 대역에 단말이 뒷자리를 스스로 만들고, DHCPv6 는 서버가 주소를 나눠 줍니다.
 = 비교

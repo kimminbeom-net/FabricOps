@@ -302,6 +302,8 @@ def about(title: str) -> frozenset:
 
 def _want(i: str, ask: str) -> float:
     c = i[:2] if i[1:2] == "-" else ""
+    if re.match(r"o[cdfiknpsw]-", i):      # 공식 문서에서 뽑은 제품별 세부 카드: 고장이나 뜻을 물으면 두루 다룬 카드가 먼저
+        return {"sym": 0.65, "cfg": 1.1, "cmd": 0.9, "what": 0.85}.get(ask, 0.9)
     if ask == "cmd":
         return 1.45 if c == "q-" else 1.15 if c in ("c-", "a-") else 0.8 if c == "b-" else 1.0
     if ask == "sym":
@@ -580,8 +582,8 @@ def _deep() -> dict:
         for ln in f.read_text(encoding="utf-8").splitlines():
             if ln.strip() and ln[0] != "#":
                 c = [x.strip() for x in re.split(r" \|(?: |$)", ln)]
-                if ln[0] == "+":      # 새 용어: 이름들 | 제목 | 한마디로 | 나머지는 같음
-                    NEW.append((c[0][1:].strip(), c[1], c[2], (c[3:] + [""] * 5)[:5]))
+                if ln[0] == "+":      # 새 용어: 이름들 | 제목 | 한마디로 | 나머지는 같음 | 근거(문서:쪽)
+                    NEW.append((c[0][1:].strip(), c[1], c[2], (c[3:] + [""] * 5)[:5], "".join(c[8:9])))
                     continue
                 out[c[0]] = (c[1:] + [""] * 5)[:5]
     return out
@@ -666,9 +668,9 @@ def _guides() -> list[dict]:
             # 찾는 데 쓰는 text 는 짧게 둠. 길면 엉뚱한 질문의 낱말까지 품어 '모르는 질문' 을 못 가림
             sec = _wide([("한마디로", a), ("실무에서", b)], deep.pop(k.split(",")[0].strip(), None))
             out.append({"id": "base:wd-" + re.sub(r"[^a-z0-9가-힣]+", "-", t.lower()).strip("-"), "kind": "base", "title": t, "keys": k, "text": f"{a}\n{b}", "ref": {}, "mk": makers(t), "sec": sec, "conf": "", "cmd": "", "more": more.split()})
-    for k, t, a, d in NEW:
+    for k, t, a, d, src in NEW:
         sec = _wide([("한마디로", a)], d)
-        out.append({"id": "base:wd-" + re.sub(r"[^a-z0-9가-힣]+", "-", t.lower()).strip("-"), "kind": "base", "title": t, "keys": k, "text": f"{a}\n{d[0]}", "ref": {}, "mk": makers(t), "sec": sec, "conf": "", "cmd": "", "more": []})
+        out.append({"id": "base:wd-" + re.sub(r"[^a-z0-9가-힣]+", "-", t.lower()).strip("-"), "kind": "base", "title": t, "keys": k, "text": f"{a}\n{d[0]}", "ref": _ref(src) if src else {}, "mk": makers(t), "sec": sec, "conf": "", "cmd": "", "more": []})
     have |= {_squash(n) for x in out if x["id"].startswith("base:wd-") for n in x["keys"].split(",")}
     for x in out:      # 다른 설명서나 용어의 이름과 겹치는 것은 그쪽이 먼저
         x["also"] = [n for n in x.get("also", []) if _squash(n) not in have]
@@ -754,7 +756,7 @@ def article(text: str) -> str:
                 out += ["```cfg" if ann else "```", *(f"{m[1].rstrip()}\t{m[2]}" if (m := _ROWS.match(x)) else x.rstrip() for x in g), "```"]
             continue
         nx = L[i + 1] if i + 1 < len(L) else ""
-        if nx and len(ln) <= 46 and not lst(ln) and not re.search(r"[.다요]$", ln) and " :: " not in ln and (_code(nx) or lst(nx)) and ": " not in ln:
+        if nx and len(ln) <= 46 and not lst(ln) and not re.search(r"[.다요]$", ln) and " :: " not in ln and (_code(nx) or lst(nx) or nx[0] == "|") and ": " not in ln:
             out.append("### " + ln.rstrip(":"))
         elif m := _ROWS.match(ln):
             out.append(f"- {_say(m[1])}: {m[2]}")
@@ -1030,7 +1032,7 @@ class Index:
         for w in dtoks(extra):                      # 용어 사전에서 온 말
             qt[w] = max(qt[w], 0.9)
         gd, first = guide(q, self.items) if whole and (not kinds or "base" in kinds) and not versus(q, self.items) else ("", [])
-        if gd and any(i.startswith("base:qa-") for i in (self.same.get(_same(raw)) or self.same.get(_same(q)) or ())):      # 사람이 정해 둔 짧은 질문과 똑같음
+        if gd and any(re.match(r"base:(?:qa|wx|o[cdfiknpsw])-", i) for i in (self.same.get(_same(raw)) or self.same.get(_same(q)) or ())):      # 사람이 정해 둔 짧은 질문과 똑같음
             gd, first = "", []
         if not (qt or gd) or not self.items:
             return []

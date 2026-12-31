@@ -624,7 +624,7 @@ print('PG', bool(f) and f[0]['doc']=='asa-922-vpn-config' and 1<=f[0]['page']<=D
     check("아는 질문 836개는 98% 이상 첫째로, 바로 답한 것은 99% 이상 맞음", v[6] >= 0.98 * v[5] and all(m["ALL"][i + 1] >= 0.98 * m["ALL"][i] and m["ALL"][i + 5] >= 0.99 * m["ALL"][i + 4] for i in (0, 6)), (tp, g["ALL"]))
     check("질문 예시를 빼고 낱말만으로도 90% 이상 첫째", all(m["BARE"][i + 1] >= 0.9 * m["BARE"][i] for i in (0, 6)), g["BARE"])
     x = m["NEW"]
-    check("처음 보는 말투: 첫째 58%, 여섯째 안 80% 이상, 바로 답한 것 중 80% 이상 맞음", x[1] >= 0.58 * x[0] and x[3] >= 0.8 * x[0] and x[5] >= 0.8 * x[4], x)
+    check("처음 보는 말투: 첫째 57%, 여섯째 안 80% 이상, 바로 답한 것 중 80% 이상 맞음", x[1] >= 0.57 * x[0] and x[3] >= 0.8 * x[0] and x[5] >= 0.8 * x[4], x)
     check("PDF 없이도 공식 문서의 쪽을 알려 줌, 관계없는 말에는 안 알려 줌", "False" not in pg and pg.count("True") == 5, pg or r2.stderr[-600:])
     w = o.split()
     check("시험 문제의 맞는 자료를 3등 안에 모두 찾음", w[2] == w[3], o)

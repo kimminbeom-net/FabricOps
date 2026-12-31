@@ -47,8 +47,8 @@ print("-- 카드")
 ids = {x["id"][5:]: x for x in K._base()}
 L = load("ask_infra.txt")
 t0 = time.time()
-bad = [(q, w, r[0]["title"] if r else "-", s) for q, w in L for r, s in [go(q)] if not (s and r[0]["id"][5:] == w)]
-check(f"질문 {len(L)}개에 정해 둔 카드가 바로 나옴 (99% 이상, {len(L) - len(bad)}개)", len(bad) <= len(L) * 0.01, bad[:6])
+bad = [(q, w, r[0]["title"] if r else "-", s) for q, w in L for r, s in [go(q)] if not (s and r[0]["id"][5:] in w.split())]
+check(f"질문 {len(L)}개에 정해 둔 카드가 바로 나옴 (99% 이상, {len(L) - len(bad)}개)", len(bad) <= len(L) * 0.01, bad)
 print(f"    질문 하나에 {1000 * (time.time() - t0) / len(L):.0f}ms")
 N = [(q, w.split()) for q, w in load("ask_infra_new.txt")]
 R = [(q, w, *go(q)) for q, w in N]

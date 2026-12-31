@@ -28,7 +28,7 @@ dhcp 범위에서 앞쪽 ip 빼두기 | q-dhcp c-dhcp
 지금 디버그 켜진 거 있나 확인 | q-debug
 두 설정 파일 비교 | q-archive
 스택 연결선 정상인지 | q-stack
-통신 내용 떠서 와이어샤크로 보려면 스위치에서 | q-span epc span
+통신 내용 떠서 와이어샤크로 보려면 스위치에서 | q-span epc span ok-epc
 전화기 poe 등급이랑 와트 | q-poe h-poe
 포트 끝에 뭐가 달려있는지 모르겠어 | q-cdp q-mac
 무선 단말 하나 신호 세기 보기 | q-wlc

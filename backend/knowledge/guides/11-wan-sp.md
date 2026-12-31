@@ -65,7 +65,7 @@ LDP 는 라우터들이 "이 목적지로 보낼 때는 이 번호(라벨)를 �
 | 이웃이 안 됨 | 인터페이스에 mpls ip 누락, Loopback 끼리 안 통함 |
 | 라벨이 없음 | OSPF 가 Loopback 을 /32 로 알리지 않음 |
 
-@ mplste | MPLS TE | MPLS TE, 트래픽 엔지니어링 터널, RSVP-TE, RSVP, fast reroute, FRR |  |  | gd-mpls
+@ mplste | MPLS TE | MPLS TE, 트래픽 엔지니어링 터널, RSVP-TE, RSVP, MPLS traffic engineering, TE 터널 |  |  | gd-mpls
 = 한마디로
 MPLS TE 는 가장 짧은 길이 아니라 우리가 정한 길이나 대역폭이 남는 길로 트래픽을 보내는 기술입니다. RSVP 로 지나갈 장비마다 자리를 예약합니다.
 = 왜 쓰나

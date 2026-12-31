@@ -288,12 +288,18 @@ def _nameless(q: str, nodes: list[dict]) -> str:
     return q
 
 
+_WORDY = re.compile(r"[a-z]{2,6}|[가-힣]{2,5}")      # 숫자도 줄표도 없는 이름: AP, FMC, ISE, WLC, 사용자
+_NOW = re.compile(r"지금|현재|상태|죽었|죽은|죽어|살아|다운|응답|알람|언제부터|이\s?장비|가동|\bdown\b|\bcpu\b", re.I)
+_HOW = re.compile(r"뭐야|뭔데|무엇|방법|명령|설정|종류|차이|어떻게|뭐가\s?있|개념|설명|죽으면")
+
+
 def _named(t: dict, q: str) -> list[dict]:
-    """질문에 이름이 나온 장비 (긴 이름부터 · 단어 경계 확인)"""
+    """질문에 이름이 나온 장비 (긴 이름부터 · 단어 경계 확인). 지도에 'AP' 나 'FMC' 라고만 적은 장비는 기술 이름과 같아서, 지금 상태를 물을 때만 그 장비로 봄"""
     low, out = q.lower(), []
+    now = bool(_NOW.search(q)) and not _HOW.search(q)
     for n in sorted(t.get("nodes", []), key=lambda n: -len(n.get("name", ""))):
         nm = str(n.get("name", "")).lower()
-        if len(nm) < 2:
+        if len(nm) < 2 or not now and _WORDY.fullmatch(nm):
             continue
         m = re.search(r"(?<![a-z0-9\-_])" + re.escape(nm) + r"(?![a-z0-9\-_])", low)
         if m:

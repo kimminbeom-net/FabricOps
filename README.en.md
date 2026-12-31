@@ -118,7 +118,7 @@ Device status and impact range are computed by the server and handed to the mode
 
 This screen shows what material the AI would read for a question. It understands Korean field slang too.
 
-2,411 knowledge cards are built in, so it works without adding manuals. They cover command sheets by vendor, sample configs, what to check for each symptom, basic concepts, and running a server room or an air-gapped network. Topics next to networking are covered too: servers, AD, virtualization, cloud, databases, mail, security, power and cabling, carrier lines, quotes and proposals. When a card clearly matches the question, as with "show me the BGP commands", the card itself is the answer and the model doesn't rewrite it. Asking about a technology, as in "what is IPsec VTI?", gives a full write-up: what it is, why it is used, how it works, strengths and limits, a sample config and common problems. Questions such as "GRE over IPsec or VTI?" get a side-by-side table and how to choose. That is faster, and a small model gets no chance to change the facts. Where no model is allowed, the cards work on their own.
+2,912 knowledge cards are built in, so it works without adding manuals. They cover command sheets by vendor, sample configs, what to check for each symptom, basic concepts, and running a server room or an air-gapped network. Topics next to networking are covered too: servers, AD, virtualization, cloud, databases, mail, security, power and cabling, carrier lines, quotes and proposals. When a card clearly matches the question, as with "show me the BGP commands", the card itself is the answer and the model doesn't rewrite it. Asking about a technology, as in "what is IPsec VTI?", gives a full write-up: what it is, why it is used, how it works, strengths and limits, a sample config and common problems. Questions such as "GRE over IPsec or VTI?" get a side-by-side table and how to choose. That is faster, and a small model gets no chance to change the facts. Where no model is allowed, the cards work on their own.
 
 There is also a command dictionary: 6,586 commands for 46 kinds of devices and systems, each with what it does, where to type it and what it affects. "NX-OS commands" opens a list by topic, abbreviations such as `sh ip int br` are understood, and it translates between vendors ("show vlan brief on Juniper"). Commands that can cut traffic are marked. Questions and answers are in Korean.
 
@@ -126,7 +126,7 @@ Often one command isn't enough. Asking for "Nexus anycast gateway config" return
 
 Trouble reports usually arrive as "only the third floor has no internet". For those it asks one thing at a time (did the PC get an IP, does the gateway answer) and narrows down where to look. Paste the output of a show command and it points out the odd lines and what to run next. It also does subnet math and drafts simple configs. Small models often get these wrong, so fixed rules answer them instead of the model. Typos are understood too.
 
-The cards are summaries rather than copied text, and 364 of them carry a source page or address.
+The cards are summaries rather than copied text, and 870 of them carry a source page or address. The Cisco and VMware part was written by picking the useful chapters out of 54 official guides and regrouping them by technology; products missing from those guides, such as Catalyst Center, Intersight, Meraki, Duo and Brocade, were filled in from vendor web pages. It is far from complete, since vendors publish a guide per product and version.
 
 There is also a page index of 54 Cisco and VMware documents, so it can tell you which page to read. If you add the PDFs yourself, it finds the English source for a Korean question. The PDFs aren't in the repository for copyright reasons.
 
@@ -259,7 +259,7 @@ Not checked yet:
 - Config drafts from the in-house AI have not been tried on real devices. Read them and test in a lab first.
 - The in-house AI's accuracy has not been measured with a real model. A 4B model can get facts wrong while rewording them, which is why matching cards are shown as they are.
 - The in-house AI is slow. Two runs on a PC with 4 GB of graphics memory took 97 and 157 seconds. I worked on speed after that but haven't measured again.
-- 2,041 of the 2,411 knowledge cards have not been compared with vendor documentation page by page.
+- 2,042 of the 2,912 knowledge cards have not been compared with vendor documentation page by page.
 - The command dictionary was written from known syntax and checked against whatever material I had. 1,034 of 1,138 IOS-XE commands and 570 of 719 NX-OS commands were found in vendor documents or public sources; for other vendors it is around half or less. Check with `?` before using a command for the first time.
 - The configurations and playbooks have not been run on real devices either. I looked up the doubtful parts in vendor documents but did not compare every line. Addresses and names are examples; test in a lab first.
 - On the last set of 68 questions written fresh, 45 went straight to the right configuration or playbook. The rest gave a related card, a list of candidates, or a wrong answer.
