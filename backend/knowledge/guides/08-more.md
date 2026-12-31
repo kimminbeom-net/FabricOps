@@ -1,4 +1,4 @@
-@ adist | AD 값(관리 거리) | 관리 거리, 관리거리, AD 값, AD값, administrative distance, 어드민 디스턴스, 라우팅 우선순위 | | q-route | b-ad read-route
+@ adist | AD 값(관리 거리) | 관리 거리, 관리거리, AD 값, AD값, administrative distance, 어드민 디스턴스, 라우팅 우선순위 |  | q-route | b-ad read-route
 = 한마디로
 AD 는 같은 대역을 여러 방법으로 배웠을 때 어느 출처를 더 믿을지 정한 숫자입니다. 작을수록 이깁니다. 윈도우의 Active Directory 와는 다른 말입니다.
 = Cisco 기본값
@@ -25,7 +25,7 @@ AD 는 같은 대역을 여러 방법으로 배웠을 때 어느 출처를 더 �
 = 다른 제조사
 Juniper 는 preference 라 부르고 값이 다릅니다: 정적 5, OSPF 내부 10, OSPF 외부 150, BGP 170. FortiGate 는 정적 10, eBGP 20, OSPF 110 입니다. 섞어 쓸 때 어느 경로가 이길지 장비마다 확인합니다.
 
-@ routemap | route-map 과 prefix-list | route-map, 라우트맵, 루트맵, route map, prefix-list, 프리픽스 리스트, prefix list, 경로 필터 | | q-bgp | r-prefixlist bgp-filter v-prefix-acl
+@ routemap | route-map 과 prefix-list | route-map, 라우트맵, 루트맵, route map, prefix-list, 프리픽스 리스트, prefix list, 경로 필터 |  | q-bgp | r-prefixlist bgp-filter v-prefix-acl
 = 한마디로
 prefix-list 는 어떤 대역인지 고르는 체이고, route-map 은 "이 조건이면 이렇게 하라"를 순서대로 적은 규칙표입니다. BGP 정책, 재분배, PBR 에 씁니다.
 = prefix-list 읽는 법
@@ -58,7 +58,7 @@ router bgp 65010
 show route-map IN-ISP :: 규칙과 맞은 횟수
 show ip prefix-list NET10
 
-@ loopback | Loopback 인터페이스 | Loopback, 루프백, 루프백 인터페이스, loopback interface | | q-intf | b-loopback
+@ loopback | Loopback 인터페이스 | Loopback, 루프백, 루프백 인터페이스, loopback interface |  | q-intf | b-loopback
 = 한마디로
 Loopback 은 장비 안에 만드는 가상 인터페이스입니다. 케이블이 없어 장비가 켜져 있는 한 절대 내려가지 않습니다.
 = 왜 쓰나
@@ -86,7 +86,7 @@ ip tacacs source-interface Loopback0
 - iBGP 는 update-source Loopback0, eBGP 를 Loopback 으로 맺으면 ebgp-multihop 도 필요합니다.
 - 용도를 나누면 편합니다: Loopback0 은 관리와 ID, Loopback1 은 VTEP
 
-@ sr | 세그먼트 라우팅 | 세그먼트 라우팅, segment routing, SR-MPLS, SRv6, SR | | q-iosxr | b-mpls r-isis
+@ sr | 세그먼트 라우팅 | 세그먼트 라우팅, segment routing, SR-MPLS, SR |  | q-iosxr | b-mpls r-isis
 = 한마디로
 세그먼트 라우팅은 출발하는 라우터가 지나갈 길을 패킷에 적어 보내는 방식입니다. 중간 라우터는 상태를 기억하지 않고 적힌 대로 넘깁니다. MPLS 의 LDP 와 RSVP-TE 를 대신합니다.
 = 왜 나왔나
@@ -110,7 +110,7 @@ ip tacacs source-interface Loopback0
 3. Node SID 를 겹치지 않게 나눠 줍니다(Loopback 번호와 맞추면 쉬움).
 4. SR 을 우선으로 바꾸고 확인한 뒤 LDP 를 끕니다.
 
-@ pppoe | PPPoE | PPPoE, 피피피오이, PPP | | q-intf | r-pppoe mtu-jumbo
+@ pppoe | PPPoE | PPPoE, 피피피오이 |  | q-intf | r-pppoe mtu-jumbo
 = 한마디로
 PPPoE 는 이더넷 위에서 아이디와 비밀번호로 로그인해 인터넷 IP 를 받는 방식입니다. 일부 인터넷 상품과 해외 지점에서 씁니다.
 = 동작 방식
@@ -144,7 +144,7 @@ ip route 0.0.0.0 0.0.0.0 Dialer1
 show pppoe session
 debug ppp authentication
 
-@ wireguard | WireGuard | WireGuard, 와이어가드 | | | b-vpnkind
+@ wireguard | WireGuard | WireGuard, 와이어가드 |  |  | b-vpnkind
 = 한마디로
 WireGuard 는 설정이 아주 짧고 빠른 최신 VPN 입니다. 리눅스 커널에 들어 있고 UDP 하나만 씁니다.
 = 특징
@@ -172,7 +172,7 @@ wg show :: 마지막으로 주고받은 시각(latest handshake)과 양
 | handshake 는 있는데 통신 안 됨 | AllowedIPs, ip_forward, 돌아오는 경로 |
 | 한참 뒤 밖에서 못 붙음 | NAT 뒤 단말. PersistentKeepalive = 25 |
 
-@ telemetry | 스트리밍 텔레메트리 | 텔레메트리, 스트리밍 텔레메트리, telemetry, gNMI, 모델 기반 텔레메트리 | | | a-restconf m-tools v-snmp-netflow
+@ telemetry | 스트리밍 텔레메트리 | 텔레메트리, 스트리밍 텔레메트리, telemetry, 모델 기반 텔레메트리 |  |  | a-restconf m-tools v-snmp-netflow
 = 한마디로
 텔레메트리는 감시 서버가 물어보는 대신 장비가 정한 값을 계속 흘려보내는 감시 방식입니다. SNMP 폴링보다 촘촘하고 장비 부담이 적습니다.
 = SNMP 와 비교
@@ -203,7 +203,7 @@ show telemetry ietf subscription 101 receiver :: Connected 가 정상
 - 회선의 순간 폭주를 봐야 하거나 장비가 수백 대면 효과가 큽니다.
 - 둘을 함께 쓰는 것이 현실적입니다: 상태와 알림은 SNMP, 중요한 회선만 텔레메트리.
 
-@ roce | RoCE 와 무손실 이더넷 | RoCE, RoCEv2, 로키, 로시, RDMA, 무손실 이더넷, lossless, PFC, AI 데이터센터 네트워크, 인피니밴드, InfiniBand | | | d-spine nxos-drops b-ecmp
+@ roce | RoCE 와 무손실 이더넷 | RoCE, RoCEv2, 로키, 로시, RDMA, 무손실 이더넷, lossless, AI 데이터센터 네트워크, 인피니밴드, InfiniBand |  |  | d-spine nxos-drops b-ecmp
 = 한마디로
 RDMA 는 CPU 를 거치지 않고 상대 서버의 메모리에 바로 쓰는 기술이고, RoCEv2 는 그것을 이더넷(UDP 4791)으로 하는 방법입니다. AI 학습용 GPU 서버와 고속 스토리지에 씁니다.
 = 왜 네트워크가 까다로운가
@@ -228,7 +228,7 @@ ECN 이 먼저 움직이고 PFC 는 마지막 안전장치가 되도록 문턱�
 = 확인할 것
 스위치의 PFC 송수신 수, ECN 표시 수, 대기열 드롭. 서버 랜카드의 재전송(out of sequence) 수. 드롭이 0 인데 느리면 PFC 가 얼마나 자주 나오는지 봅니다.
 
-@ ipam | IP 관리(IPAM) | IPAM, IP 관리, IP 주소 관리, IP 대장, IP 관리대장 | | | dc-ipam f-ipplan f-ipconflict m-doc
+@ ipam | IP 관리(IPAM) | IPAM, IP 관리, IP 주소 관리, IP 대장, IP 관리대장 |  |  | dc-ipam f-ipplan f-ipconflict m-doc
 = 한마디로
 IPAM 은 어느 대역을 어디에 쓰고, 어느 IP 가 누구 것인지 기록하고 나눠 주는 일 또는 그 도구입니다.
 = 왜 필요한가
@@ -257,7 +257,7 @@ IP 충돌, "이 IP 가 뭐지?", 새 지점에 줄 대역을 못 찾는 일이 �
 - 90일 동안 안 보인 IP 는 회수 후보로 표시합니다.
 - IP 를 줄 때는 핑만 보지 않습니다. PC 방화벽이 핑을 막을 수 있어 ARP 까지 봅니다.
 
-@ vdi | VDI | VDI, 가상 데스크톱, 가상데스크톱, 가상 PC, 데스크톱 가상화, Horizon, Citrix | | | v-netsep vs-esxtop
+@ vdi | VDI | VDI, 가상 데스크톱, 가상데스크톱, 가상 PC, 데스크톱 가상화, Horizon, Citrix |  |  | v-netsep vs-esxtop
 = 한마디로
 VDI 는 직원의 윈도우 화면을 서버에서 돌리고, 직원은 화면만 받아 쓰는 방식입니다. 자료가 PC 에 남지 않습니다.
 = 왜 쓰나

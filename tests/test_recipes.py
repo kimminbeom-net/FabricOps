@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 import app as A  # noqa: E402
 import assist as S  # noqa: E402,F401
 import cmds as C  # noqa: E402
+import gloss as G  # noqa: E402
 import httpx  # noqa: E402
 import kb as K  # noqa: E402
 import recipes as R  # noqa: E402
@@ -34,7 +35,7 @@ B = R.BOOK.load()
 C.BOOK.load()
 st = R.stats()
 print(st)
-check("가짓수가 줄지 않음", st["recipes"] >= 161 and st["blocks"] >= 1090 and st["scenes"] >= 99, st)
+check("가짓수가 줄지 않음", st["recipes"] >= 177 and st["blocks"] >= 1300 and st["scenes"] >= 99, st)
 
 # ---- 1. 파일
 bad = []
@@ -120,6 +121,37 @@ for b in ("안 ", "끊김 ", "아니 그게 아니라 ", "말고 ", "는데 안"
         slow.append((b, round(time.time() - t0, 2)))
 check("되풀이되는 글에도 1초 안", not slow, slow)
 
+# ---- 2-1. 명령 한 줄 한 줄의 설명
+none, vague, lines = [], [], 0
+for i, x in B.r.items():
+    for o, v in x["v"].items():
+        for L in (v["cfg"], v["undo"]):
+            for ln, ctx in zip(L, G._parents(o, L)):
+                w = ln.strip()
+                if not w or w[0] in "!#":
+                    continue
+                lines += 1
+                d = G.line(o, ln, ctx)
+                none += [(i, o, w)] if not d else []
+                vague += [(o, w, d)] if d in ("상태를 확인", "이 설정을 지움") or "{" in re.sub(r"\{ .* \}|\{$", "", d) and "{" not in w else []
+check(f"설정 명령 {lines:,}줄에 모두 설명이 있음", lines >= 14800 and not none, none[:5])
+check(f"뜻이 뭉뚱그려진 설명은 100줄에 하나 아래 ({len(vague)}줄)", len(vague) < lines / 100, vague[:6])
+none = [(i, o, c) for i, x in B.s.items() for st_ in x["steps"] for o, c in st_["cmd"] if not C.see(o, c)]
+check("장애 대응서의 확인 명령에도 모두 뜻이 있음", not none, none[:5])
+SAY = [      # 값이 제자리에 들어갔는지, 뜻이 맞는지
+    ("eos", "mlag configuration", "", "MLAG"), ("eos", "ip address virtual 10.1.10.1/24", "interface Vlan10", "10.1.10.1/24"), ("eos", "peer-link Port-Channel999", "mlag configuration", "Port-Channel999"),
+    ("iosxe", "switchport trunk allowed vlan 10,20", "", "10,20"), ("iosxe", "no switchport trunk allowed vlan", "", "지움"), ("iosxe", "ip helper-address 10.1.100.10", "", "10.1.100.10"), ("iosxe", "neighbor 198.51.100.1 remote-as 65010", "", "65010"),
+    ("nxos", "ip route 0.0.0.0/0 203.0.113.1 track 1", "", "203.0.113.1로"), ("nxos", "ip route 10.2.0.0/16 10.0.0.2", "", "10.0.0.2로"), ("aoscx", "ip route 0.0.0.0/0 10.0.20.2 vrf GUEST", "", "VRF GUEST"), ("nxos", "feature hsrp", "", "hsrp"),
+    ("junos", "set vlans SALES vlan-id 10", "", "SALES"), ("junos", "delete vlans SALES", "", "지움"), ("junos", "commit confirmed 10", "", "10분"), ("huawei", "port trunk allow-pass vlan 10 20", "", "10 20"), ("h3c", "undo arp 10.1.10.50", "", "10.1.10.50"),
+    ("fortios", 'set gateway 203.0.113.1', "router static", "203.0.113.1"), ("asa", "access-list OUTSIDE-IN extended permit tcp any host 10.1.50.10 eq 443", "", "10.1.50.10 의 443번 포트 허용"), ("asa", "access-list IN extended permit tcp object NET any object-group WEB", "", "WEB 포트"),
+    ("iosxe", "deny ip any any log", "", "막음"), ("alteon", "/oper/slb/dis 1 n", "", "새 접속"), ("f5", "create ltm pool POOL-WEB { members add { 10.1.50.11:443 } }", "", "POOL-WEB"), ("mikrotik", "/ip firewall mangle add chain=forward action=change-mss new-mss=1360", "", "MSS"),
+    ("exos", "configure vlan SALES add ports 1-12 untagged", "", "1-12"), ("dellos", "vlt-domain 1", "", "VLT"), ("aoss", "untagged 1-12", "vlan 10", "1-12"), ("checkpoint", "set static-route default nexthop gateway address 203.0.113.1 on", "", "203.0.113.1"), ("icx", "logging host 10.1.100.6", "", "10.1.100.6")]
+wrong = [(o, c, G.line(o, c, x)) for o, c, x, w in SAY if w not in G.line(o, c, x)]
+check(f"뜻과 값이 맞는지 뽑아 본 {len(SAY)}줄", not wrong, wrong)
+K.IDX.build()
+has = {r for x in K.IDX.items for r in x.get("of", ())}
+check("모든 설정서에 뜻을 풀어 쓴 설명서가 있음", not set(B.r) - has, sorted(set(B.r) - has))
+
 # ---- 3. 사람 말투. 숫자는 지금 맞히는 수보다 조금 낮게 잡음. 처음 잰 점수는 docs/VERIFICATION.md
 MIN = {"ask_recipe.txt": 86, "ask_recipe2.txt": 84, "ask_recipe3.txt": 75, "ask_recipe4.txt": 73, "ask_recipe5.txt": 48, "talk_recipe.txt": 52, "talk_recipe2.txt": 25, "talk_recipe3.txt": 27, "talk_recipe4.txt": 21}
 
@@ -174,6 +206,26 @@ async def talk():
         h = [{"role": "user", "content": "아니아니 애니캐스트 게이트웨이 설정 명령어"}, {"role": "assistant", "content": a}]
         a2, i2, _ = await one(c, "아니 그게 아니라 설정 명령어를 알려달라니까? 애니캐스트 게이트웨이의?", h)
         check("애니캐스트 게이트웨이: 물을 때마다 설정 전체", i == i2 == "recipe:anycastgw" and "fabric forwarding mode anycast-gateway" in a and "fabric forwarding mode anycast-gateway" in a2, (i, i2))
+        FORM = ("{} 기술이 뭐야", "{} 뭐야", "{} 설명해줘", "{}에 대해 알려줘", "{} 왜 써", "{} 특징이 뭐야")
+        miss = []
+        for n, (r, x) in enumerate(B.r.items()):      # 'MLAG 기술이 뭐야' 에 명령어 모음이 아니라 설명서가 나와야 함
+            q = FORM[n % len(FORM)].format(x["al"][0])
+            _, i, _ = await one(c, q, [])
+            miss += [(q, i)] if not i.startswith(("base:gd-", "base:wd-")) else []
+        check(f"뜻을 물으면 설명서로 ({len(B.r) - len(miss)}/{len(B.r)})", len(miss) <= len(B.r) * 0.04, miss[:8])
+        bad = []
+        for q, w in (("arista mlag 설정 명령어", "eos"), ("hpe vlan 설정 알려줘", "aoscx"), ("radware 로드밸런싱 설정 알려줘", "alteon"), ("jupiter ospf 설정 알려줘", "junos"), ("화웨이 bgp 설정 명령어", "huawei"), ("cisco hsrp 설정 명령어", "iosxe")):
+            a, i, _ = await one(c, q, [])
+            rows = [y for z in re.findall(r"(?s)```cfg\n(.*?)\n```", a) for y in z.split("\n") if y.strip() and y.strip()[0] not in "!#/"]
+            n = sum("\t" in y for y in rows)
+            bad += [(q, i, osof(a), n, len(rows))] if osof(a) != w or not i.startswith("recipe:") or not rows and w != "alteon" or n < len(rows) * 0.8 else []
+        check("설정 명령을 물으면 그 회사의 것을 줄마다 설명과 함께", not bad, bad)
+        h, bad = [], []
+        for q, w in (("arista mlag 설정 알려줘", "recipe:mlag"), ("그게 뭐야?", "base:gd-"), ("이거 왜 써?", "base:gd-"), ("특징은?", "base:gd-"), ("안 될 때는?", "scene:")):
+            a, i, _ = await one(c, q, h)
+            bad += [(q, i)] if not i.startswith(w) else []
+            h += [{"role": "user", "content": q}, {"role": "assistant", "content": a}]
+        check("설정을 본 뒤 '그게 뭐야?', '왜 써?', '안 될 때는?'", not bad, bad)
 
 
 # 같은 말을 길게 되풀이한 글에도 시간이 확 늘지 않아야 함 (CodeQL py/polynomial-redos)

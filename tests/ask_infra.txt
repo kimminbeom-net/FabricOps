@@ -243,7 +243,7 @@ CCTV 저장 용량 계산 | fa-cctv
 AS 번호 받는 법 | te-as
 KT 전용회선 이더넷 방식 | te-line
 다크 파이버가 뭐야 | wd-다크-파이버
-CWDM DWDM | wd-dwdm
+CWDM DWDM | v-cwdm-dwdm
 LTE 5G 백업 회선 | te-lte
 스타링크 위성 인터넷 사무실에서 쓸 수 있어? | te-starlink
 IDC 입주할 때 | te-idc
@@ -398,15 +398,15 @@ CDN 캐시 지우기 | ap-cdn
 웹 방화벽 오탐 | s-waf
 HTTP/3가 뭐야 | wd-http-2-http-3-quic
 웹소켓이 끊겨 | ap-ws
-gRPC가 뭐야 | ap-ws
+gRPC가 뭐야 | wd-grpc
 로드밸런서 뒤에서 클라이언트 IP가 안 보여 | ap-lbip
-GSLB가 뭐야 | gd-loadbalancer
+GSLB가 뭐야 | gd-gslb
 L4 L7 차이 | v-l4l7
 백신 서버 구성 | so-edr
 EDR이 뭐야 | wd-edr
 NDR XDR 차이 | so-edr
 망연계 솔루션이 뭐야 | g-netsep
-화이트리스트 블랙리스트 차이 | so-supply
+화이트리스트 블랙리스트 차이 | wd-허용-목록과-차단-목록
 SBOM이 뭐야 | wd-sbom
 허니팟이 뭐야 | wd-허니팟
 시큐어 코딩이 뭐야 | so-supply
@@ -560,7 +560,7 @@ snmp 말고 다른 수집 방법 | mo-flow
 스테이징 서버가 뭐야 | ev-staging
 무중단 배포가 뭐야 | ev-zerodown
 로드밸런서에서 서버 하나만 빼고 싶어 | ev-lbdrain
-세션 유지가 왜 필요해 | l-persist
+세션 유지가 왜 필요해 | gd-persist
 캐시 서버가 뭐야 | ev-cache
 10G인데 파일 복사가 1G밖에 안 나와 | ev-smbmc
 CCTV 화면이 끊겨 | ts-cctv

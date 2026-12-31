@@ -15,10 +15,11 @@ import threading
 import time
 
 import cmds as C
+import gloss as G
 import kb as K
 
 RDIR, SDIR = K.KDIR / "recipes", K.KDIR / "scenarios"
-GROUP = {"01-switching": "스위칭", "02-routing": "라우팅", "03-dc": "이중화와 데이터센터", "04-access": "접속과 보안", "05-manage": "장비 관리", "06-firewall": "방화벽과 VPN", "07-wan": "회선, MPLS, 멀티캐스트, QoS", "08-wireless": "무선과 부하분산", "09-more": "더 많은 기술", "10-extra": "세부 조절과 작업",
+GROUP = {"01-switching": "스위칭", "02-routing": "라우팅", "03-dc": "이중화와 데이터센터", "04-access": "접속과 보안", "05-manage": "장비 관리", "06-firewall": "방화벽과 VPN", "07-wan": "회선, MPLS, 멀티캐스트, QoS", "08-wireless": "무선과 부하분산", "09-more": "더 많은 기술", "10-extra": "세부 조절과 작업", "11-lb": "부하분산(L4, L7)", "13-daily": "자주 하는 작업",
          "01-lan": "내부망과 무선", "02-wan": "회선과 라우팅", "03-sec": "방화벽, VPN, 보안", "04-more": "그 밖의 상황", "05-extra": "더 자주 묻는 상황"}
 HASH = {"junos", "srx", "fortios", "panos", "huawei", "h3c", "linux", "windows", "checkpoint", "f5", "exos", "fos", "mikrotik", "aoss"}      # 설명 줄을 # 로 적는 장비
 SHOWN = {"set": "설정", "chk": "확인 명령", "undo": "되돌리기", "fail": "장애 대응"}
@@ -28,7 +29,7 @@ KIN = {"srx": "junos", "wlc": "iosxe", "mds": "nxos"}      # 물은 장비의 �
 HINT = {"nxos": "vpc|브이피씨|버추얼 ?포트채널|ethanalyzer|fabric forwarding|nx-?api|peer-?keepalive|copp profile", "junos": "virtual chassis|버추얼 ?섀시|irb|ae ?인터페이스|virtual-gateway-address|routing-instance|rpm probe|mc-lag|mclag", "huawei": "eth-trunk|이스트렁크|vlanif|istack|vpn-instance|m-lag|dldp",
         "h3c": "irf|bridge-aggregation", "aoscx": "vsx|vsf|active-gateway", "eos": "varp|ip address virtual|eapi|mlag|엠랙", "fortios": "fgcp|vdom|브이돔|link-monitor|forticlient|포티클라이언트|sniffer|스니퍼|advpn|virtual ?wan", "panos": "globalprotect|글로벌프로텍트|vsys|pbf|zone protection",
         "asa": "anyconnect|애니커넥트|secure client|failover|페일오버|security-level|nameif|packet-tracer", "srx": "chassis cluster|섀시 ?클러스터|reth", "checkpoint": "clusterxl|cphaprob", "iosxe": "dmvpn|nhrp|stackwise|스택와이즈|svl|ip helper|monitor capture|epc|etherchannel|이더채널|vtp|eigrp",
-        "linux": "tcpdump|masquerade|마스커레이드|keepalived", "iosxr": "bundle-ether|route-policy", "mds": "zoneset|조닝|vsan", "f5": "ltm|tmsh"}
+        "linux": "tcpdump|masquerade|마스커레이드|keepalived", "iosxr": "bundle-ether|route-policy", "mds": "zoneset|조닝|vsan", "f5": "ltm|tmsh", "alteon": "알테온|라드웨어"}
 
 
 JOSA_ = r"(?:이랑|에서는|에서|으로|부터|까지|들이|들은|이|가|은|는|을|를|도|의|에|로|랑|과|와|만|끼리|들)"
@@ -118,6 +119,8 @@ def _recipes() -> dict:
                 i, name, al, desc, need, fail = _head(ln, 6)
                 x, v = {"id": i, "name": name, "al": _csv(al), "desc": desc, "need": _csv(need), "fail": fail, "g": p.stem, "v": {}}, None
                 out[i] = x
+            elif re.match(r"\+ [a-z0-9]+$", ln):      # 앞 파일에 있는 설정서에 장비를 더함
+                x, v = out[ln[2:].strip()], None
             elif x is None:
                 continue
             elif re.match(r"@ [a-z0-9]+$", ln):      # 설정 안의 '@  IN SOA' 와 다름
@@ -574,6 +577,27 @@ def remember(hist: list[dict]) -> dict:
     return st
 
 
+_THAT = re.compile(r"^(?:근데 ?|그런데 ?|그럼 ?|아 ?)?(?:(?:그|이|저) ?(?:기술|기능|설정|방식|프로토콜|거|건|게)(?:이라는|이란|은|는|이|가|을|를|에)?(?![가-힣]))? ?")
+
+
+def that(q: str, hist: list[dict] | None) -> str:
+    """'그게 뭐야?', '그 기술 설명해줘', '왜 써?' 처럼 이름 없이 뜻을 물었으면 앞에서 이야기한 기술의 이름을 넣은 질문. 아니면 빈 글"""
+    q = K.chat(q)
+    if not hist or len(q) > 24:
+        return ""
+    r = q[_THAT.match(q).end():].strip()
+    bad = bool(re.match(r"(?:안 ?(?:되|될|돼|됨)|문제 ?(?:가 ?)?(?:생기|있)|장애 ?(?:가 ?)?(?:나|때))\S{0,6}(?: ?때\S{0,6}| ?면\S{0,6}| ?경우\S{0,6})?[?!. ]{0,6}$", r))      # '안 될 때는?'
+    if not bad and (not r or not K.ABOUT.search(r) or K.ASK_CMD.search(r) or K.ASK_SYM.search(r) or not K.asks_only(r)):
+        return ""
+    st = remember(hist)
+    x = BOOK.load().r.get(st["t"])
+    if not x:
+        return ""
+    said = _flat(" ".join(str(h.get("content") or "")[:300] for h in hist if h.get("role") == "user"))
+    L = sorted(x["al"] + [x["name"]], key=lambda n: _flat(n) not in said)      # 질문한 사람이 쓴 이름부터 ('mlag' 로 물었으면 vPC 가 아니라 MLAG)
+    return f"{_call(st['os'][0]) if st['os'] else ''} {L[0]} 안 될 때".strip() if bad else next((a for n in L for a in [f"{n} {r}"] if K.named(a)), "")
+
+
 # ---------------------------------------------------------------- 답 만들기
 def _short(i: str) -> str:
     return C.short(i) if i in C.BOOK.load() else i
@@ -597,26 +621,30 @@ def _of(v: dict, os_: list) -> str:
 
 
 def _code(lines: list[str], os_: str) -> str:
-    """설명 줄은 그 장비가 무시하는 글자로 적어, 통째로 붙여 넣어도 되게. '!  명령' 은 다른 장비에 칠 것이라 따로 뺌"""
-    m = "#" if os_ in HASH else "!"
-    if os_ == "aoss":
-        m = ";"
-    out, side, cap = [], [], ""
+    """줄마다 무슨 설정인지 붙인 묶음. 설명 줄은 그 장비가 무시하는 글자로 적어, 명령만 복사해 통째로 붙여 넣어도 됨. '!  명령' 은 다른 장비에 칠 것이라 따로 뺌"""
+    m = ";" if os_ == "aoss" else "/*" if os_ == "alteon" else "#" if os_ in HASH else "!"
+    out, cur, side, cap = [], [], [], ""
 
     def flush(L: list):
-        if any(x.strip() for x in L):
-            out.append("```\n" + "\n".join(L).strip("\n") + "\n```")
-    cur: list = []
+        while L and not L[0].strip():
+            L.pop(0)
+        while L and not L[-1].strip():
+            L.pop()
+        if L:
+            out.append(G.fence(os_, L))
+
+    def away():      # 다른 장비에 칠 것
+        nonlocal cur, side
+        flush(cur)
+        out.append(f"**{cap}**")
+        flush(side)
+        cur, side = [], []
     for n, ln in enumerate(lines):
         if ln.startswith("!  "):
             side.append(ln[3:])
             continue
         if side:
-            flush(cur)
-            cur = []
-            out.append(f"**{cap}**")
-            flush(side)
-            side = []
+            away()
         if ln.lstrip().startswith("! "):
             t = ln.lstrip()[2:].strip()
             if n + 1 < len(lines) and lines[n + 1].startswith("!  "):
@@ -626,10 +654,7 @@ def _code(lines: list[str], os_: str) -> str:
         else:
             cur.append(ln)
     if side:
-        flush(cur)
-        cur = []
-        out.append(f"**{cap}**")
-        flush(side)
+        away()
     flush(cur)
     return "\n".join(out)
 
@@ -662,6 +687,23 @@ def recipe(t: str, os_: list, k: str = "set") -> dict:
     return {"kind": "recipe", "id": f"recipe:{t}", "title": f"{x['name']} {WORD.get(t, SHOWN[k]) if k == 'set' else SHOWN[k]}".strip() + f" · {_short(i)}", "md": "\n".join(b for b in body if b), "opts": _chips(x, i, k), "sure": True, "end": True, "diag": "", "os": i, "t": t, "k": k, "v": v}
 
 
+def sample(t: str) -> tuple[str, str] | None:
+    """설명서에 넣을 설정 예시와 확인 명령. 설정이 길면 줄은 빼고 무엇을 어떤 순서로 하는지만"""
+    x = BOOK.load().r.get(t)
+    if not x:
+        return None
+    i = next(iter(x["v"]))
+    v = x["v"][i]
+    n = sum(1 for ln in v["cfg"] if ln.strip() and ln.strip()[0] not in "!#")
+    more = "다른 장비의 설정은 아래 단추에서 고르세요." if len(x["v"]) > 1 else ""
+    if n <= 45:
+        a = f"{_short(i)} 기준입니다. 주소, 번호, 이름은 바꿔서 쓰세요. {more}".strip() + "\n" + _code(v["cfg"], i)
+    else:
+        st = [re.sub(r"^\d+[.)]\s*", "", ln.strip()[2:].strip("= ")) for ln in v["cfg"] if re.match(r"\s*! \S", ln)]
+        a = "\n".join(f"{k}. {s}" for k, s in enumerate(st, 1)) + f"\n모두 {n}줄이라 순서만 적었습니다. 아래 '{x['name']} 설정 명령어' 를 누르면 줄마다 설명이 붙은 전체 설정이 나옵니다."
+    return a, "\n".join(f"`{c}` :: {d}" for c, d in v["chk"])
+
+
 PC = {"windows", "linux"}
 HOST = {"web", "db", "tools", "auto", "cloud", "ucs", "bmc", "ontap", "esxi", "proxmox", "nsx", "docker", "k8s", "cucm"}      # 설정서를 두지 않은 쪽
 
@@ -683,7 +725,7 @@ def scene(s: str, os_: list) -> dict:
             continue
         n += 1
         out.append(f"#### {n}. {st['t']}")
-        out += [f"`{c}` :: [{_short(o)}]" for o, c in cmd]
+        out += [f"`{c}` :: " + (f"[{_short(o)}] " if o != i else "") + C.see(o, c) for o, c in cmd]
         if st["out"]:
             out.append("나오는 모양 예시\n```\n" + "\n".join(st["out"]) + "\n```")
         if st["see"]:
@@ -898,6 +940,7 @@ def side(q: str) -> list[dict]:
         o = _of(BOOK.r[f["t"]]["v"], f["os"])
         p = _call(o) + " " if o else ""
         L += [{"t": f"{n} 설정 명령어", "q": f"{p}{n} 설정 명령어"}, {"t": "확인 명령어", "q": f"{p}{n} 확인 명령어"}]
+        L += [{"t": f"설정 · {_short(j)}", "q": f"{_call(j)} {n} 설정 명령어"} for j in BOOK.r[f["t"]]["v"] if j != (o or next(iter(BOOK.r[f["t"]]["v"])))][:11]
     s = f["s"] or (BOOK.r[f["t"]]["fail"] if f["t"] else "")
     if s in BOOK.s:
         L.append({"t": "처음부터 끝까지 대응 순서" if f["s"] else "안 될 때 대응 순서", "q": BOOK.s[s]["name"] + " 장애 대응"})

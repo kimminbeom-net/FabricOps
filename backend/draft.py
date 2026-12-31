@@ -10,6 +10,7 @@ import ipaddress
 import re
 
 import cmds as C
+import gloss as G
 import provision as P
 import readout as R
 from calc import _josa, _plen
@@ -763,7 +764,7 @@ def answer(q: str, hint: str = "") -> dict | None:
     body = []
     for n, L in S:
         body += [f"{'#' if o in ('vrp', 'junos') else '!'} {n}", *L]
-    md += ["#### 설정", "```", enter, *body, *(["end"] if o not in ("junos", "vrp") else ["return"] if o == "vrp" else ["commit check", "commit confirmed 10"]), "```", *before]
+    md += ["#### 설정", G.fence({"ios": "iosxe", "vrp": "huawei"}.get(o, o), [enter, *body, *(["end"] if o not in ("junos", "vrp") else ["return"] if o == "vrp" else ["commit check", "commit confirmed 10"])]), *before]
     ck = [x for x in (R.go(o, x) for x in K) if x]
     if ck:
         md += ["#### 넣은 뒤 확인", *ck]

@@ -62,7 +62,7 @@ ise에서 인증 실패 원인 어디서 봐 | ise-fail
 ise 노드 PAN MnT PSN이 뭐야 | ise-node
 ap가 wlc에 조인이 안 돼 | wlc-apjoin
 와이파이가 느려 | wlc-slow
-무선 컨트롤러 이중화 | wlc-ha
+무선 컨트롤러 이중화 | wlc-ha gd-wlcha
 vsphere ha가 동작 안 해 | vs-ha-fail vs-ha
 vmotion이 실패해 | vs-vmotion
 cpu 세대 다른 서버를 한 클러스터에 넣기 | vs-evc
@@ -163,7 +163,7 @@ nsx에서 물리 스위치랑 bgp | nsx-edge-bgp
 같은 vlan 서버끼리 통신 못하게 | private-vlan
 라우터를 dhcp 서버로 | dhcp-server-ios
 ipv6 주소는 어떻게 받아 | ipv6-basic
-mpls vpn이 뭐야 | mpls-l3vpn b-mpls
+mpls vpn이 뭐야 | mpls-l3vpn b-mpls gd-l3vpn
 dmvpn 스포크끼리 직접 통신이 안 돼 | dmvpn
 라우터 두 개 사이에 md5 인증 ospf | ospf-auth c-ospfarea
 넥서스 메모리 부족 경고 | nxos-memory
@@ -260,7 +260,7 @@ snat dnat 차이 | b-nat v-snat-dnat
 100.64로 시작하는 ip는 뭐야 | b-private
 와일드카드 마스크 계산법 | b-wildcard
 10.1.0.0/24부터 10.1.3.0/24까지 하나로 요약하면 | b-vlsm
-mss가 뭐야 | b-mss gd-mtu
+mss가 뭐야 | b-mss gd-mtu gd-mss
 rstp랑 stp 차이 | b-stphow rapid-pvst b-stpstate v-stp-rstp
 ospf eigrp bgp 언제 뭘 써 | b-routing b-igpcmp
 administrative distance 표 | b-ad

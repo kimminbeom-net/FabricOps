@@ -90,7 +90,7 @@ show interfaces trunk 의 네 묶음을 차례로 봅니다.
 | 트렁크가 안 올라옴 | 한쪽이 access, 양쪽 모두 auto |
 | native vlan mismatch 로그 | 양쪽 번호가 다름 |
 
-@ svi | VLAN 간 라우팅(SVI) | SVI, 인터 VLAN 라우팅, VLAN 간 라우팅, VLAN 사이 라우팅, inter-VLAN routing, inter vlan routing, 스위치 가상 인터페이스, 라우터 온 어 스틱, router on a stick | c-svi | q-vlan | svi-down inter-vlan v-svi-routed c-acl
+@ svi | VLAN 간 라우팅(SVI) | SVI, 인터 VLAN 라우팅, VLAN 간 라우팅, VLAN 사이 라우팅, inter-VLAN routing, inter vlan routing, 스위치 가상 인터페이스 | c-svi | q-vlan | svi-down inter-vlan v-svi-routed c-acl
 = 한마디로
 VLAN 이 다르면 L3 장비를 거쳐야 통신이 됩니다. L3 스위치에서 VLAN 마다 만드는 가상 게이트웨이(interface vlan)가 SVI 입니다.
 = 방법 세 가지
@@ -225,7 +225,7 @@ port-channel load-balance src-dst-mixed-ip-port
 | 서버와 간헐적 끊김 | 서버는 티밍 방식, 스위치는 LACP 처럼 서로 다름 |
 서버를 두 스위치에 나눠 묶으려면 스택, StackWise Virtual, vPC 가 필요합니다.
 
-@ vtp | VTP | VTP, VLAN Trunking Protocol | | q-vlan | vtp v-vtp-dtp
+@ vtp | VTP | VTP, VLAN Trunking Protocol |  | q-vlan | vtp v-vtp-dtp
 = 한마디로
 VTP 는 VLAN 목록을 Cisco 스위치끼리 자동으로 맞추는 기능입니다. 편해 보이지만 사고가 커서 요즘은 끄고 쓰는 것이 일반적입니다.
 = 동작 방식
@@ -357,7 +357,7 @@ MLAG 는 스위치 두 대에 걸쳐 포트를 묶어, 연결된 장비에는 �
 | 한 대를 끄면 끊김 | 한쪽에만 연결됨 |
 | 중복 패킷, MAC 이 왔다 갔다 함 | 피어 링크 단절, 배선 실수 |
 
-@ qinq | QinQ | QinQ, 큐인큐, 802.1ad, 이중 태그, dot1q tunnel | | q-vlan | r-qinq
+@ qinq | QinQ | QinQ, 큐인큐, 802.1ad, 이중 태그, dot1q tunnel |  | q-vlan | r-qinq
 = 한마디로
 QinQ 는 이미 VLAN 번호표가 붙은 프레임에 번호표를 하나 더 붙이는 기술입니다. 통신사가 고객의 VLAN 을 그대로 실어 나를 때 씁니다.
 = 왜 쓰나
@@ -381,7 +381,7 @@ interface GigabitEthernet1/0/1
 vlan dot1q tag native
 - 고객 쪽에서는 통신사에 "태그를 그대로 통과시켜 주는지, 최대 크기가 얼마인지"를 먼저 묻습니다.
 
-@ poe | PoE | PoE, 피오이, PoE+, PoE++, UPoE, power over ethernet, 802.3af, 802.3at, 802.3bt | | q-poe | poe h-poe v-poe
+@ poe | PoE | PoE, 피오이, PoE+, PoE++, UPoE, power over ethernet, 802.3af, 802.3at, 802.3bt |  | q-poe | poe h-poe v-poe
 = 한마디로
 PoE 는 랜선으로 데이터와 전기를 함께 보내는 기술입니다. AP, 전화기, 카메라를 콘센트 없이 설치할 수 있습니다.
 = 규격
@@ -408,7 +408,7 @@ PoE 는 랜선으로 데이터와 전기를 함께 보내는 기술입니다. AP
 | 가끔 재부팅 | 접촉 불량, 전력 부족 |
 포트를 껐다 켜면(shut, no shut) 기기가 재부팅됩니다. 천장에 있는 AP 를 되살릴 때 씁니다.
 
-@ lldp | CDP 와 LLDP | CDP, LLDP, 이웃 장비 확인, Cisco Discovery Protocol, Link Layer Discovery Protocol | | q-cdp | b-lldp v-cdp-lldp
+@ lldp | CDP 와 LLDP | CDP, LLDP, 이웃 장비 확인, Cisco Discovery Protocol, Link Layer Discovery Protocol |  | q-cdp | b-lldp v-cdp-lldp
 = 한마디로
 CDP 와 LLDP 는 바로 옆에 연결된 장비가 무엇이고 어느 포트에 꽂혔는지 알려 주는 프로토콜입니다. CDP 는 Cisco 전용, LLDP 는 표준입니다.
 = 언제 쓰나
@@ -437,7 +437,7 @@ CDP 와 LLDP 는 바로 옆에 연결된 장비가 무엇이고 어느 포트에
 | 네이티브 VLAN 불일치 로그 | 트렁크 양쪽 설정이 다름 |
 | 전화기가 PC 와 같은 IP 대역을 받음 | 음성 VLAN 을 전달 못 받음 |
 
-@ span | SPAN(포트 미러링) | SPAN, 포트 미러링, 미러링, 미러 포트, port mirroring, RSPAN, ERSPAN | | q-span | span r-span f-capture v-span
+@ span | SPAN(포트 미러링) | SPAN, 포트 미러링, 미러링, 미러 포트, port mirroring |  | q-span | span r-span f-capture v-span
 = 한마디로
 SPAN 은 스위치 포트를 지나는 통신을 복사해 다른 포트로 보내는 기능입니다. 복사본을 Wireshark 나 보안 장비로 분석합니다. 원래 통신에는 영향이 없습니다.
 = 언제 쓰나
@@ -462,7 +462,7 @@ no monitor session 1 :: 끝나면 꼭 지움
 = 다른 방법
 Catalyst 9000 은 장비 안에서 바로 캡처할 수 있습니다(monitor capture). 케이블 작업이 필요 없어 원격에서는 이쪽이 편합니다.
 
-@ udld | UDLD | UDLD, 단방향 링크, 유디엘디 | | q-stp | udld
+@ udld | UDLD | UDLD, 단방향 링크, 유디엘디 |  | q-stp | udld
 = 한마디로
 UDLD 는 광 링크에서 한쪽 방향만 끊긴 상태를 찾아 포트를 내려 주는 기능입니다.
 = 왜 필요한가
@@ -487,7 +487,7 @@ errdisable recovery cause udld :: 저절로 다시 시도
 = 내려갔을 때
 show udld neighbors 와 광 세기(show interfaces transceiver)를 보고, 패치 코드를 바꾸거나 심선을 확인합니다. 원인을 고치지 않고 포트만 되살리면 다시 내려갑니다.
 
-@ pvlan | Private VLAN | Private VLAN, PVLAN, 프라이빗 VLAN, 사설 VLAN | | q-vlan | private-vlan v-vlan-pvlan
+@ pvlan | Private VLAN | Private VLAN, PVLAN, 프라이빗 VLAN, 사설 VLAN |  | q-vlan | private-vlan v-vlan-pvlan
 = 한마디로
 Private VLAN 은 같은 VLAN, 같은 IP 대역 안에서도 장비끼리 서로 통신하지 못하게 나누는 기능입니다.
 = 왜 쓰나
@@ -509,7 +509,7 @@ Private VLAN 은 같은 VLAN, 같은 IP 대역 안에서도 장비끼리 서로 
 한 스위치 안에서만 막으면 되면 포트에 한 줄이면 됩니다. 단, 다른 스위치에 꽂힌 장비와는 통신이 됩니다.
 switchport protected
 
-@ stormctl | 스톰 컨트롤 | 스톰 컨트롤, 스톰컨트롤, storm control, storm-control, 브로드캐스트 스톰, 브로드캐스트 폭주, broadcast storm | | q-l2sec | storm-control ts-swhang f-floor
+@ stormctl | 스톰 컨트롤 | 스톰 컨트롤, 스톰컨트롤, storm control, storm-control, 브로드캐스트 스톰, 브로드캐스트 폭주, broadcast storm |  | q-l2sec | storm-control ts-swhang f-floor
 = 한마디로
 브로드캐스트 스톰은 루프 때문에 방송 프레임이 끝없이 불어나 망이 멈추는 일이고, 스톰 컨트롤은 포트마다 방송의 양을 제한해 피해를 줄이는 기능입니다.
 = 스톰이 났다는 신호

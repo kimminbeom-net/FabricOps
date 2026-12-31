@@ -1,0 +1,1281 @@
+# 앞 파일의 설정서에 장비를 더함: HPE Comware(H3C), AOS-S, AOS-CX, Arista, Juniper, Ruckus ICX, Dell OS10
++ ipsla
+@ h3c
+system-view
+! 1. 회선 1 로 8.8.8.8 에 핑을 계속 보냄
+nqa entry admin WAN1
+ type icmp-echo
+  destination ip 8.8.8.8
+  next-hop ip 203.0.113.1
+  frequency 1000
+  reaction 1 checked-element probe-fail threshold-type consecutive 3 action-type trigger-only
+  quit
+ quit
+nqa schedule admin WAN1 start-time now lifetime forever
+! 2. 시험 결과를 감시 1번으로 보고, 실패하면 주 경로를 뺌
+track 1 nqa entry admin WAN1 reaction 1
+ip route-static 0.0.0.0 0 203.0.113.1 track 1
+ip route-static 0.0.0.0 0 198.51.100.1 preference 80
+save force
+? display track 1 :: State 가 Positive
+? display ip routing-table 0.0.0.0 0 :: 평소에는 203.0.113.1
+~ undo ip route-static 0.0.0.0 0 198.51.100.1
+~ undo track 1
+~ undo nqa schedule admin WAN1
+~ undo nqa entry admin WAN1
+* 정적 경로의 기본 순위는 60 입니다. 예비는 그보다 큰 수(80)를 줍니다.
++ rip
+@ h3c
+system-view
+rip 1
+ version 2
+ undo summary
+ network 10.0.0.0
+ quit
+save force
+? display rip 1 route :: 배운 경로
+~ undo rip 1
+@ aoss
+configure
+ip routing
+router rip
+ enable
+ exit
+vlan 10
+ ip rip
+ exit
+write memory
+? show ip rip :: RIP 가 켜진 VLAN 과 배운 경로 수
+~ no router rip
+@ eos
+configure
+ip routing
+router rip
+   network 10.0.0.0/8
+   no shutdown
+end
+write memory
+? show ip rip database :: 배운 경로
+~ no router rip
++ ibgp
+@ h3c
+system-view
+bgp 65001
+ peer 10.255.0.2 as-number 65001
+ peer 10.255.0.2 connect-interface LoopBack0
+ peer 10.255.0.3 as-number 65001
+ peer 10.255.0.3 connect-interface LoopBack0
+ address-family ipv4 unicast
+  peer 10.255.0.2 enable
+  peer 10.255.0.2 reflect-client
+  peer 10.255.0.3 enable
+  peer 10.255.0.3 reflect-client
+  quit
+ quit
+save force
+? display bgp peer ipv4 :: 두 이웃이 Established
+~ bgp 65001
+~  undo peer 10.255.0.3
+* 통신사와 붙은 라우터에서는 안쪽 이웃에게 peer 주소 next-hop-local 을 줘야 경로가 살아납니다.
++ ecmp
+@ h3c
+system-view
+ospf 1
+ maximum load-balancing 4
+ quit
+bgp 65001
+ address-family ipv4 unicast
+  balance 4
+  quit
+ quit
+save force
+? display ip routing-table 10.2.0.0 16 :: 같은 대역에 다음 홉이 여러 개
+~ ospf 1
+~  undo maximum load-balancing
++ ospfv3
+@ h3c
+system-view
+ospfv3 1
+ router-id 10.255.0.1
+ area 0
+ quit
+quit
+interface Ten-GigabitEthernet1/0/49
+ port link-mode route
+ ipv6 address 2001:db8:0:1::1 64
+ ospfv3 1 area 0
+ quit
+save force
+? display ospfv3 peer :: State 가 Full
+~ interface Ten-GigabitEthernet1/0/49
+~  undo ospfv3 1 area 0
++ ospftune
+@ h3c
+system-view
+ospf 1
+ bandwidth-reference 100000
+ silent-interface all
+ undo silent-interface Ten-GigabitEthernet1/0/49
+ quit
+interface Ten-GigabitEthernet1/0/49
+ ospf cost 10
+ ospf network-type p2p
+ quit
+save force
+? display ospf interface :: 포트마다 Cost 와 Type P2P
+~ interface Ten-GigabitEthernet1/0/49
+~  undo ospf cost
+~  undo ospf network-type
+@ aoss
+configure
+router ospf
+ passive-interface default
+ exit
+vlan 100
+ no ip ospf passive
+ ip ospf cost 10
+ exit
+write memory
+? show ip ospf interface :: VLAN 마다 Cost 와 Passive
+~ vlan 100
+~  no ip ospf cost
++ ospfvlink
+@ h3c
+system-view
+ospf 1
+ area 1
+  vlink-peer 10.255.0.2
+  quit
+ quit
+save force
+? display ospf vlink :: State 가 P-2-P, 이웃 Full
+~ ospf 1
+~  area 1
+~   undo vlink-peer 10.255.0.2
+* 10.255.0.2 는 상대 라우터의 라우터 ID 입니다. 인터페이스 주소가 아닙니다.
+@ aoscx
+configure terminal
+router ospf 1
+    area 1 virtual-link 10.255.0.2
+    exit
+write memory
+? show ip ospf virtual-links :: 상태가 Full
+~ router ospf 1
+~     no area 1 virtual-link 10.255.0.2
++ ospfauth
+@ aoss
+configure
+key-chain OSPF-K
+key-chain OSPF-K key 1 key-string <비밀번호>
+vlan 100
+ ip ospf md5-auth-key-chain OSPF-K
+ exit
+write memory
+? show ip ospf interface :: Auth Type 이 md5
+? show ip ospf neighbor :: 이웃이 FULL
+~ vlan 100
+~  no ip ospf authentication
+* 양쪽 열쇠 번호와 값이 같아야 합니다. 한쪽만 넣으면 바로 이웃이 끊깁니다.
++ ospfarea
+@ aoss
+configure
+router ospf
+ area 1 stub 1 no-summary
+ area 1 range 10.2.0.0/16 type summary
+ exit
+write memory
+? show ip ospf area :: Area 1 이 stub
+~ router ospf
+~  no area 1 range 10.2.0.0/16
++ redist
+@ aoss
+configure
+router ospf
+ redistribute static
+ redistribute connected
+ exit
+write memory
+? show ip ospf redistribute :: static, connected 가 enabled
+~ router ospf
+~  no redistribute static
++ loopback
+@ h3c
+system-view
+interface LoopBack0
+ description ROUTER-ID
+ ip address 10.255.0.1 32
+ quit
+router id 10.255.0.1
+save force
+? display ip interface brief :: Loop0 가 up
+~ undo interface LoopBack0
+@ aoss
+configure
+interface loopback 0
+ ip address 10.255.0.31
+ exit
+ip router-id 10.255.0.31
+write memory
+? show ip :: loopback 주소
+~ no interface loopback 0
++ secondaryip
+@ aoss
+configure
+vlan 10
+ ip address 10.1.10.1/24
+ ip address 10.1.110.1/24
+ exit
+write memory
+? show ip :: VLAN 10 에 주소 두 개
+~ vlan 10
+~  no ip address 10.1.110.1/24
++ ipv6
+@ aoss
+configure
+ipv6 unicast-routing
+vlan 10
+ ipv6 enable
+ ipv6 address 2001:db8:10::1/64
+ exit
+ipv6 route ::/0 2001:db8:0:1::1
+write memory
+? show ipv6 :: VLAN 10 의 주소
+~ vlan 10
+~  no ipv6 address 2001:db8:10::1/64
++ bgpagg
+@ h3c
+system-view
+bgp 65001
+ address-family ipv4 unicast
+  aggregate 203.0.112.0 22 detail-suppressed
+  quit
+ quit
+save force
+? display bgp routing-table ipv4 203.0.112.0 22 :: 묶은 경로가 보임
+~ bgp 65001
+~  address-family ipv4 unicast
+~   undo aggregate 203.0.112.0 22
+@ aoscx
+configure terminal
+router bgp 65001
+    address-family ipv4 unicast
+        aggregate-address 203.0.112.0/22 summary-only
+        exit-address-family
+    exit
+write memory
+? show bgp ipv4 unicast 203.0.112.0/22 :: 묶은 경로
+~ router bgp 65001
+~     address-family ipv4 unicast
+~         no aggregate-address 203.0.112.0/22
++ bgpcomm
+@ h3c
+system-view
+route-policy TAG-OUT permit node 10
+ apply community 65001:100 additive
+ quit
+bgp 65001
+ address-family ipv4 unicast
+  peer 198.51.100.1 route-policy TAG-OUT export
+  peer 198.51.100.1 advertise-community
+  quit
+ quit
+save force
+? display bgp routing-table ipv4 peer 198.51.100.1 advertised-routes :: 보낸 경로
+~ bgp 65001
+~  address-family ipv4 unicast
+~   undo peer 198.51.100.1 route-policy TAG-OUT export
+@ aoscx
+configure terminal
+route-map TAG-OUT permit seq 10
+    set community 65001:100 additive
+    exit
+router bgp 65001
+    address-family ipv4 unicast
+        neighbor 198.51.100.1 route-map TAG-OUT out
+        neighbor 198.51.100.1 send-community both
+        exit-address-family
+    exit
+write memory
+? show bgp ipv4 unicast neighbors 198.51.100.1 advertised-routes :: 보낸 경로
+~ router bgp 65001
+~     address-family ipv4 unicast
+~         no neighbor 198.51.100.1 route-map TAG-OUT out
++ bgppath
+@ aoscx
+configure terminal
+! 나가는 길: 회선 1 에서 받은 경로를 먼저 씀
+route-map ISP1-IN permit seq 10
+    set local-preference 200
+    exit
+! 들어오는 길: 회선 2 로는 우리 AS 를 여러 번 붙여 멀어 보이게 함
+route-map ISP2-OUT permit seq 10
+    set as-path prepend 65001 65001 65001
+    exit
+router bgp 65001
+    address-family ipv4 unicast
+        neighbor 198.51.100.1 route-map ISP1-IN in
+        neighbor 192.0.2.1 route-map ISP2-OUT out
+        exit-address-family
+    exit
+write memory
+clear bgp ipv4 unicast * soft
+? show bgp ipv4 unicast :: 회선 1 경로의 LocPrf 가 200 이고 앞에 >
+~ router bgp 65001
+~     address-family ipv4 unicast
+~         no neighbor 198.51.100.1 route-map ISP1-IN in
+~         no neighbor 192.0.2.1 route-map ISP2-OUT out
++ bgpv6
+@ h3c
+system-view
+bgp 65001
+ peer 2001:db8:0:1::1 as-number 65010
+ address-family ipv6 unicast
+  peer 2001:db8:0:1::1 enable
+  network 2001:db8:: 32
+  quit
+ quit
+save force
+? display bgp peer ipv6 :: 이웃이 Established
+~ bgp 65001
+~  undo peer 2001:db8:0:1::1
+@ aoscx
+configure terminal
+router bgp 65001
+    neighbor 2001:db8:0:1::1 remote-as 65010
+    address-family ipv6 unicast
+        neighbor 2001:db8:0:1::1 activate
+        network 2001:db8::/32
+        exit-address-family
+    exit
+write memory
+? show bgp ipv6 unicast summary :: 이웃이 Established
+~ router bgp 65001
+~     no neighbor 2001:db8:0:1::1
++ v6acl
+@ h3c
+system-view
+acl ipv6 advanced 3000
+ rule 10 permit icmpv6
+ rule 20 permit tcp destination 2001:db8:50::10 128 destination-port eq 443
+ rule 100 deny ipv6
+ quit
+interface Vlan-interface20
+ packet-filter ipv6 3000 inbound
+ quit
+save force
+? display packet-filter statistics interface Vlan-interface20 inbound :: 줄마다 맞은 횟수
+~ interface Vlan-interface20
+~  undo packet-filter ipv6 3000 inbound
+* ICMPv6 를 막으면 IPv6 자체가 안 됩니다. 이웃 찾기와 주소 받기가 ICMPv6 이기 때문입니다.
+@ aoscx
+configure terminal
+access-list ipv6 V6-IN
+    10 permit icmpv6 any any
+    20 permit tcp any 2001:db8:50::10 eq 443
+    100 deny ipv6 any any count
+    exit
+interface vlan 20
+    apply access-list ipv6 V6-IN routed-in
+    exit
+write memory
+? show access-list hitcounts ipv6 V6-IN interface vlan20 routed-in :: 줄마다 맞은 횟수
+~ interface vlan 20
+~     no apply access-list ipv6 V6-IN routed-in
+@ eos
+configure
+ipv6 access-list V6-IN
+   10 permit icmpv6 any any
+   20 permit tcp any host 2001:db8:50::10 eq 443
+   100 deny ipv6 any any
+interface Vlan20
+   ipv6 access-group V6-IN in
+end
+write memory
+? show ipv6 access-lists V6-IN :: 줄마다 맞은 횟수
+~ interface Vlan20
+~    no ipv6 access-group V6-IN in
++ lagtune
+@ h3c
+system-view
+link-aggregation global load-sharing mode source-ip destination-ip
+interface Bridge-Aggregation10
+ link-aggregation selected-port minimum 2
+ quit
+interface range Ten-GigabitEthernet1/0/49 to Ten-GigabitEthernet1/0/50
+ lacp period short
+ quit
+save force
+? display link-aggregation verbose Bridge-Aggregation 10 :: 두 포트가 S(Selected)
+? display link-aggregation load-sharing mode :: 나누는 기준
+~ interface Bridge-Aggregation10
+~  undo link-aggregation selected-port minimum
+@ aoscx
+configure terminal
+interface lag 10
+    hash l3-src-dst
+    lacp rate fast
+    exit
+write memory
+? show lacp interfaces :: 두 포트가 ALFNCD
+~ interface lag 10
+~     no lacp rate
++ errdisable
+@ aoss
+configure
+! BPDU 때문에 닫힌 포트를 300초 뒤 다시 엶
+spanning-tree bpdu-protection-timeout 300
+! 루프 때문에 닫힌 포트도 300초 뒤 다시 엶
+loop-protect disable-timer 300
+write memory
+? show spanning-tree bpdu-protection :: 시간과 닫힌 포트
+? show loop-protect :: Port Disable Timer 300
+~ no spanning-tree bpdu-protection-timeout
++ mst
+@ aoss
+configure
+spanning-tree
+spanning-tree mode mstp
+spanning-tree config-name HQ
+spanning-tree config-revision 1
+spanning-tree instance 1 vlan 10 20
+spanning-tree instance 2 vlan 30 40
+spanning-tree instance 1 priority 0
+write memory
+? show spanning-tree mst-config :: 이름, 버전, VLAN 묶음. 스위치끼리 같아야 함
+? show spanning-tree instance 1 :: This switch is root
+~ no spanning-tree instance 1
+* 묶음의 우선순위는 0~15 이고 4096 을 곱한 값입니다. 0 이 가장 먼저 루트가 됩니다.
++ erspan
+@ h3c
+system-view
+! 1. 복사할 스위치(소스): 원격 미러링 전용 VLAN 999 로 실어 보냄
+vlan 999
+ quit
+mirroring-group 1 remote-source
+mirroring-group 1 mirroring-port GigabitEthernet1/0/5 both
+mirroring-group 1 reflector-port GigabitEthernet1/0/47
+mirroring-group 1 remote-probe vlan 999
+! 2. 분석 PC 가 붙은 스위치(목적지)
+!  vlan 999
+!   quit
+!  mirroring-group 1 remote-destination
+!  mirroring-group 1 remote-probe vlan 999
+!  mirroring-group 1 monitor-port GigabitEthernet1/0/48
+save force
+? display mirroring-group all :: Status Active
+~ undo mirroring-group 1
+* 두 스위치 사이 트렁크에 VLAN 999 를 허용해야 합니다. 이 VLAN 은 다른 데 쓰지 마세요.
+* reflector 포트는 케이블을 꽂지 않은 빈 포트를 씁니다. 설정하면 그 포트는 다른 용도로 못 씁니다.
+@ aoss
+configure
+! 1. 복사할 스위치: 멀리 있는 분석 스위치(10.1.99.32)로 실어 보냄
+mirror 1 remote ip 10.1.99.31 8001 10.1.99.32
+interface 5 monitor all both mirror 1
+! 2. 분석 PC 가 붙은 스위치
+!  mirror endpoint ip 10.1.99.31 8001 10.1.99.32 port 48
+write memory
+? show monitor 1 :: 보내는 곳과 복사할 포트
+~ no interface 5 monitor all both mirror 1
+~ no mirror 1
++ mcast
+@ h3c
+system-view
+multicast routing
+ quit
+pim
+ static-rp 10.255.0.9
+ quit
+interface Vlan-interface30
+ pim sm
+ igmp enable
+ quit
+interface Ten-GigabitEthernet1/0/49
+ pim sm
+ quit
+save force
+? display pim neighbor :: 옆 라우터가 보임
+? display multicast routing-table :: 그룹마다 들어오고 나가는 포트
+~ interface Vlan-interface30
+~  undo pim sm
+~  undo igmp enable
++ gre
+@ h3c
+system-view
+interface Tunnel10 mode gre
+ ip address 172.16.10.1 255.255.255.252
+ source 203.0.113.2
+ destination 198.51.100.2
+ keepalive 10 3
+ tcp mss 1360
+ quit
+ip route-static 10.2.0.0 16 Tunnel10
+save force
+? display interface Tunnel 10 :: Current state: UP
+? ping -a 172.16.10.1 172.16.10.2 :: 터널 상대가 답함
+~ undo ip route-static 10.2.0.0 16 Tunnel10
+~ undo interface Tunnel10
++ mpls
+@ h3c
+system-view
+mpls lsr-id 10.255.0.1
+mpls ldp
+ quit
+interface Ten-GigabitEthernet1/0/49
+ mpls enable
+ mpls ldp enable
+ quit
+save force
+? display mpls ldp peer :: State 가 Operational
+? display mpls ldp lsp :: 대역마다 라벨
+~ interface Ten-GigabitEthernet1/0/49
+~  undo mpls ldp enable
+~  undo mpls enable
+* lsr-id 는 Loopback 주소로 하고, 그 주소가 OSPF 나 IS-IS 로 서로 보여야 합니다.
++ mss
+@ h3c
+system-view
+interface Tunnel10
+ tcp mss 1360
+ quit
+save force
+? display this :: tcp mss 1360 (그 인터페이스 안에서)
+~ interface Tunnel10
+~  undo tcp mss
+@ eos
+configure
+interface Tunnel10
+   tcp mss ceiling ipv4 1360
+end
+write memory
+? show running-config interfaces Tunnel10 :: tcp mss ceiling
+~ interface Tunnel10
+~    no tcp mss ceiling
++ dhcpres
+@ h3c
+system-view
+dhcp server ip-pool SALES
+ static-bind ip-address 10.1.10.50 mask 255.255.255.0 hardware-address 0011-2233-4455
+ option 150 ip-address 10.1.100.30
+ quit
+save force
+? display dhcp server ip-in-use pool SALES :: 10.1.10.50 과 MAC
+~ dhcp server ip-pool SALES
+~  undo static-bind ip-address 10.1.10.50
+@ aoscx
+configure terminal
+dhcp-server vrf default
+    pool SALES
+        static-bind ip 10.1.10.50 mac 00:11:22:33:44:55
+        option 150 ip 10.1.100.30
+        exit
+    enable
+    exit
+write memory
+? show dhcp-server leases all-vrfs :: 10.1.10.50 과 MAC
+~ dhcp-server vrf default
+~     pool SALES
+~         no static-bind ip 10.1.10.50 mac 00:11:22:33:44:55
+@ exos
+configure vlan SALES dhcp-address-range 10.1.10.21 - 10.1.10.250
+configure vlan SALES dhcp-options code 150 ipaddress 10.1.100.30
+enable dhcp ports 1-24 vlan SALES
+save configuration
+? show dhcp-server :: 범위와 나눠 준 주소
+~ configure vlan SALES dhcp-options delete 150
++ harden
+@ h3c
+system-view
+! 암호화 없는 접속 끄기
+undo telnet server enable
+undo ip http enable
+! 비밀번호 규칙: 길이 12, 5번 틀리면 15분 잠금
+password-control enable
+password-control length 12
+password-control login-attempt 5 exceed lock-time 15
+! 10분 동안 아무것도 안 하면 로그아웃
+line vty 0 63
+ authentication-mode scheme
+ protocol inbound ssh
+ idle-timeout 10
+ quit
+undo ip icmp redirect send
+save force
+? display password-control :: 켜진 규칙
+~ undo password-control enable
+* password-control 을 켜면 처음 로그인할 때 비밀번호를 바꾸라고 할 수 있습니다. 콘솔 계정부터 확인하세요.
+@ aoss
+configure
+! 암호화 없는 접속 끄기
+no telnet-server
+web-management ssl
+no web-management plaintext
+ip ssh
+! 비밀번호 규칙과 자동 로그아웃
+password configuration-control
+password minimum-length 12
+console inactivity-timer 10
+! 관리 PC 대역만
+ip authorized-managers 10.1.99.0 255.255.255.0 access manager
+write memory
+? show telnet-server :: Telnet Server: disabled 처럼 꺼짐
+? show ip authorized-managers :: 허용한 대역
+~ no ip authorized-managers 10.1.99.0 255.255.255.0
+* web-management ssl 은 인증서가 있어야 켜집니다: crypto pki enroll-self-signed certificate-name WEB subject common-name SW1
++ bannerdns
+@ h3c
+system-view
+header login #
+Authorized access only
+#
+dns server 10.1.100.10
+dns domain corp.local
+save force
+? display dns server :: 서버 주소
+~ undo header login
+@ aoss
+configure
+banner motd "Authorized access only"
+ip dns server-address priority 1 10.1.100.10
+ip dns domain-name corp.local
+write memory
+? show ip dns :: 서버와 도메인
+~ no banner motd
+@ exos
+configure banner before-login save-to-configuration
+configure dns-client add name-server 10.1.100.10 vr VR-Mgmt
+configure dns-client add domain-suffix corp.local
+save configuration
+? show dns-client :: 서버와 도메인
+~ configure dns-client delete name-server 10.1.100.10 vr VR-Mgmt
++ upgrade
+@ h3c
+! 1. 백업과 새 OS 받기
+save force
+tftp 10.1.100.6 get 5130ei-cmw710-r3507.ipe
+! 2. 다음에 쓸 OS 로 정하기
+boot-loader file flash:/5130ei-cmw710-r3507.ipe all main
+display boot-loader
+! 3. 재부팅
+reboot
+? display version :: 새 버전
+~ boot-loader file flash:/옛이미지.ipe all main
+~ reboot
+* 스택(IRF)이면 all 이 모든 멤버에 넣어 줍니다. 저장 공간이 모자라면 옛 파일을 먼저 지웁니다.
+* 끊기지 않게 올리려면 ISSU 를 쓰는데, 두 버전이 서로 맞아야 합니다(display version comp-matrix).
++ eem
+@ h3c
+system-view
+! 날마다 새벽 2시에 설정을 저장하고 서버로 보냄
+scheduler job BACKUP
+ command 1 save force
+ command 2 tftp 10.1.100.6 put flash:/startup.cfg SW1.cfg
+ quit
+scheduler schedule DAILY
+ job BACKUP
+ time repeating at 02:00
+ quit
+save force
+? display scheduler job :: 할 일
+? display scheduler logfile :: 실행한 결과
+~ undo scheduler schedule DAILY
+~ undo scheduler job BACKUP
++ netconf
+@ h3c
+system-view
+netconf ssh server enable
+restful https enable
+local-user api class manage
+ password simple <비밀번호>
+ service-type ssh https
+ authorization-attribute user-role network-operator
+ quit
+save force
+? display netconf service :: SSH 로 받는지
+~ undo netconf ssh server enable
+~ undo restful https enable
+@ aoss
+configure
+rest-interface
+web-management ssl
+no web-management plaintext
+write memory
+? show rest-interface :: REST Interface: Enabled
+~ no rest-interface
++ ntpauth
+@ h3c
+system-view
+ntp-service enable
+ntp-service authentication enable
+ntp-service authentication-keyid 1 authentication-mode md5 simple <비밀번호>
+ntp-service reliable authentication-keyid 1
+ntp-service unicast-server 10.1.100.5 authentication-keyid 1
+save force
+? display ntp-service sessions verbose :: authentic 이 보임
+~ undo ntp-service unicast-server 10.1.100.5
+~ undo ntp-service authentication enable
+@ aoscx
+configure terminal
+ntp authentication
+ntp authentication-key 1 sha1 plaintext <비밀번호>
+ntp trusted-key 1
+ntp server 10.1.100.5 key-id 1
+ntp enable
+write memory
+? show ntp associations :: 주소 앞에 *
+~ no ntp server 10.1.100.5
+~ no ntp authentication
++ filecopy
+@ h3c
+! TFTP 로 받고 보내기
+tftp 10.1.100.6 get new.ipe
+tftp 10.1.100.6 put flash:/startup.cfg SW1.cfg
+! PC 에서 SCP 로 넣을 수 있게
+system-view
+scp server enable
+local-user admin class manage
+ service-type ssh
+ quit
+save force
+? dir flash:/ :: 파일이 보임
+~ undo scp server enable
+@ aoscx
+copy tftp://10.1.100.6/ArubaOS-CX.swi secondary vrf mgmt
+copy running-config tftp://10.1.100.6/SW1.cfg cli vrf mgmt
+copy scp://user@10.1.100.6/ArubaOS-CX.swi secondary vrf mgmt
+? show images :: secondary 에 새 버전
+* 관리 포트로 나가면 vrf mgmt, 일반 포트로 나가면 vrf default 를 적습니다.
+@ aoss
+copy tftp flash 10.1.100.6 KB_16_11_0010.swi secondary
+copy running-config tftp 10.1.100.6 SW1.cfg
+? show flash :: Secondary Image 에 새 버전
+@ icx
+copy tftp flash 10.1.100.6 SPR09010h.bin secondary
+copy running-config tftp 10.1.100.6 ICX-3F.cfg
+? show flash :: 두 자리의 OS
+@ dellos
+copy tftp://10.1.100.6/new.bin image://new.bin
+copy running-configuration tftp://10.1.100.6/DELL-TOR1.cfg
+? dir image :: 받은 파일
++ debug
+@ h3c
+! 켜기. 부하가 있으니 필요한 것만, 짧게
+terminal monitor
+terminal debugging
+debugging ospf 1 packet hello
+! 끝나면 반드시 끄기
+undo debugging all
+undo terminal debugging
+? display debugging :: 아무것도 없어야 다 꺼진 것
++ oob
+@ h3c
+system-view
+ip vpn-instance MGMT
+ quit
+interface M-GigabitEthernet0/0/0
+ ip binding vpn-instance MGMT
+ ip address 10.1.99.51 255.255.255.0
+ quit
+ip route-static vpn-instance MGMT 0.0.0.0 0 10.1.99.1
+save force
+? ping -vpn-instance MGMT 10.1.99.1 :: 관리망 게이트웨이가 답함
+~ undo ip route-static vpn-instance MGMT 0.0.0.0 0 10.1.99.1
+* binding 을 치면 IP 가 지워집니다. 원격으로 붙어 있으면 끊기니 콘솔에서 하세요.
+@ aoss
+configure
+oobm
+ ip address 10.1.99.31/24
+ ip default-gateway 10.1.99.1
+ enable
+ exit
+ip ssh listen oobm
+write memory
+? show oobm ip :: 주소와 상태
+~ oobm
+~  disable
+* 관리 전용 포트(OOBM)가 있는 모델에서만 됩니다.
++ raguard
+@ aoss
+configure
+ipv6 ra-guard ports 1-48 log
+write memory
+? show ipv6 ra-guard :: 켜진 포트와 막은 수
+~ no ipv6 ra-guard ports 1-48
+* 진짜 라우터가 붙은 업링크 포트는 넣지 마세요.
+@ h3c
+system-view
+ipv6 nd raguard policy HOST
+ device-role host
+ quit
+vlan 10
+ ipv6 nd raguard apply policy HOST
+ quit
+save force
+? display ipv6 nd raguard statistics :: 버린 수
+~ vlan 10
+~  undo ipv6 nd raguard apply policy
++ msdp
+@ eos
+configure
+! RP 두 대가 같은 주소(10.255.0.9)를 갖고 서로 맞춤
+interface Loopback1
+   ip address 10.255.0.9/32
+router pim sparse-mode
+   ipv4
+      rp address 10.255.0.9
+      anycast-rp 10.255.0.9 10.255.0.1
+      anycast-rp 10.255.0.9 10.255.0.2
+end
+write memory
+? show ip pim rp :: RP 가 10.255.0.9
+~ router pim sparse-mode
+~    ipv4
+~       no anycast-rp 10.255.0.9 10.255.0.2
++ pwrecovery
+@ eos
+! 콘솔에서. 켤 때 Ctrl+C 를 눌러 Aboot 로 들어감
+! 1. Aboot# 화면에서 저장된 설정의 이름을 바꿈
+cd /mnt/flash
+mv startup-config startup-config.old
+reboot
+! 2. 비밀번호 없이(admin) 들어간 뒤 옛 설정을 다시 불러오고 새 비밀번호를 정함
+enable
+configure
+copy flash:startup-config.old running-config
+username admin privilege 15 role network-admin secret <새 비밀번호>
+write memory
+? show running-config section username :: 새 계정
+* 처음 켜진 상태면 자동 설치(ZTP)가 돌 수 있습니다. 화면에 나온 대로 zerotouch cancel 을 칩니다.
+* Aboot 에 비밀번호를 걸어 두었으면 이 방법이 안 되고, 플래시를 모두 지워야 합니다.
++ portcfg
+@ icx
+configure terminal
+interface ethernet 1/1/5
+ port-name 3F-A12-PRINTER
+ speed-duplex 1000-full-master
+ enable
+ exit
+write memory
+? show interfaces brief ethernet 1/1/5 :: Up, 1G, Full
+~ interface ethernet 1/1/5
+~  speed-duplex auto
+@ dellos
+configure terminal
+interface ethernet 1/1/5
+ description SERVER-01
+ no shutdown
+ end
+write memory
+? show interface status :: 1/1/5 가 up
+~ interface ethernet 1/1/5
+~  no description
+@ exos
+configure ports 5 display-string 3F-A12-PRINTER
+configure ports 5 auto on
+enable ports 5
+save configuration
+? show ports 5 no-refresh :: E, A 상태
+~ unconfigure ports 5 display-string
++ lldp
+@ icx
+configure terminal
+lldp run
+lldp enable ports ethernet 1/1/1 to 1/1/48
+write memory
+? show lldp neighbors :: 옆 장비 이름과 포트
+~ no lldp run
+@ dellos
+configure terminal
+lldp enable
+end
+write memory
+? show lldp neighbors :: 옆 장비 이름과 포트
+~ no lldp enable
+@ exos
+enable lldp ports all
+configure lldp ports all advertise system-name
+save configuration
+? show lldp neighbors :: 옆 장비
+~ disable lldp ports all
++ stp
+@ icx
+configure terminal
+vlan 10
+ spanning-tree 802-1w
+ spanning-tree 802-1w priority 4096
+ exit
+write memory
+? show 802-1w vlan 10 :: Root 가 이 스위치
+~ vlan 10
+~  no spanning-tree 802-1w priority 4096
+* ICX 는 VLAN 마다 STP 를 켭니다. 새 VLAN 을 만들면 그 VLAN 에도 켜야 합니다.
+@ dellos
+configure terminal
+spanning-tree mode rstp
+spanning-tree rstp priority 4096
+end
+write memory
+? show spanning-tree active :: We are the root
+~ no spanning-tree rstp priority
++ portfast
+@ icx
+configure terminal
+interface ethernet 1/1/1 to 1/1/24
+ spanning-tree 802-1w admin-edge-port
+ stp-bpdu-guard
+ exit
+errdisable recovery cause bpduguard
+errdisable recovery interval 300
+write memory
+? show errdisable summary :: BPDU 로 닫힌 포트
+~ interface ethernet 1/1/1 to 1/1/24
+~  no stp-bpdu-guard
+@ dellos
+configure terminal
+interface range ethernet 1/1/1-1/1/24
+ spanning-tree port type edge
+ spanning-tree bpduguard enable
+ exit
+errdisable recovery cause bpduguard
+errdisable recovery interval 300
+end
+write memory
+? show errdisable :: 닫힌 포트와 이유
+~ interface range ethernet 1/1/1-1/1/24
+~  no spanning-tree bpduguard
+@ exos
+configure stpd s0 ports link-type edge 1-24 edge-safeguard enable bpdu-restrict recovery-timeout 300
+enable stpd s0
+save configuration
+? show stpd s0 ports 1-24 :: edge 와 safeguard
+~ configure stpd s0 ports edge-safeguard disable 1-24
++ ospf
+@ icx
+configure terminal
+router ospf
+ area 0
+ exit
+interface ve 100
+ ip ospf area 0
+ ip ospf network point-to-point
+ exit
+interface ve 10
+ ip ospf area 0
+ ip ospf passive
+ exit
+write memory
+? show ip ospf neighbor :: State 가 FULL
+~ interface ve 100
+~  no ip ospf area 0
+@ dellos
+configure terminal
+router ospf 1
+ router-id 10.255.0.71
+ exit
+interface ethernet 1/1/49
+ no switchport
+ ip address 10.0.0.1/30
+ ip ospf 1 area 0.0.0.0
+ ip ospf network point-to-point
+ no shutdown
+ end
+write memory
+? show ip ospf neighbor :: State 가 FULL
+~ interface ethernet 1/1/49
+~  no ip ospf 1 area 0.0.0.0
+@ checkpoint
+set router-id 10.255.0.1
+set ospf area backbone on
+set ospf interface eth1 area backbone on
+set ospf interface eth1 cost 10
+save config
+? show ospf neighbors :: State 가 FULL
+~ set ospf interface eth1 area backbone off
+~ save config
+* 방화벽 정책에서 OSPF(프로토콜 89)를 허용해야 이웃이 맺어집니다. 클러스터면 router-id 를 클러스터 주소로 합니다.
++ bgp
+@ dellos
+configure terminal
+router bgp 65001
+ router-id 10.255.0.71
+ address-family ipv4 unicast
+  network 203.0.113.0/24
+  exit
+ neighbor 198.51.100.1
+  remote-as 65010
+  no shutdown
+  address-family ipv4 unicast
+   activate
+   end
+write memory
+? show ip bgp summary :: 상태 자리에 숫자
+~ no router bgp 65001
++ vrrp
+@ icx
+configure terminal
+router vrrp
+interface ve 10
+ ip address 10.1.10.2 255.255.255.0
+ ip vrrp vrid 10
+  backup priority 110
+  ip-address 10.1.10.1
+  activate
+  exit
+ exit
+write memory
+? show ip vrrp brief :: 큰 쪽이 Master
+~ interface ve 10
+~  no ip vrrp vrid 10
+@ dellos
+configure terminal
+interface vlan 10
+ ip address 10.1.10.2/24
+ vrrp-group 10
+  virtual-address 10.1.10.1
+  priority 110
+  end
+write memory
+? show vrrp brief :: 큰 쪽이 master-state
+~ interface vlan 10
+~  no vrrp-group 10
+@ alteon
+/cfg/l3/vrrp/on
+/cfg/l3/vrrp/vr 1/vrid 10
+/cfg/l3/vrrp/vr 1/if 10
+/cfg/l3/vrrp/vr 1/addr 10.1.50.1
+/cfg/l3/vrrp/vr 1/prio 101
+/cfg/l3/vrrp/vr 1/ena
+apply
+save
+? /info/l3/vrrp :: 큰 쪽이 master
+~ /cfg/l3/vrrp/vr 1/del
+~ apply
+~ save
++ vrf
+@ dellos
+configure terminal
+ip vrf GUEST
+ exit
+interface vlan 99
+ ip vrf forwarding GUEST
+ ip address 10.1.250.1/24
+ end
+write memory
+? show ip vrf :: GUEST 와 vlan99
+~ no ip vrf GUEST
+* ip vrf forwarding 을 치면 IP 가 지워집니다. 이 줄을 먼저 치고 IP 를 넣습니다.
++ acl
+@ icx
+configure terminal
+ip access-list extended V20-IN
+ permit tcp any host 10.1.50.10 eq 443
+ permit udp any host 10.1.100.10 eq 53
+ deny ip any 10.1.0.0 0.0.255.255 log
+ permit ip any any
+ exit
+interface ve 20
+ ip access-group V20-IN in
+ exit
+write memory
+? show ip access-lists V20-IN :: 줄이 순서대로 보임
+~ interface ve 20
+~  no ip access-group V20-IN in
+@ dellos
+configure terminal
+ip access-list V20-IN
+ seq 10 permit tcp any host 10.1.50.10 eq 443
+ seq 20 permit udp any host 10.1.100.10 eq 53
+ seq 30 deny ip any 10.1.0.0/16 log
+ seq 100 permit ip any any
+ exit
+interface vlan 20
+ ip access-group V20-IN in
+ end
+write memory
+? show ip access-lists in V20-IN :: 줄마다 맞은 횟수
+~ interface vlan 20
+~  no ip access-group V20-IN in
++ dhcprelay
+@ icx
+configure terminal
+interface ve 10
+ ip helper-address 1 10.1.100.10
+ exit
+write memory
+? show ip interface ve 10 :: helper 주소
+~ interface ve 10
+~  no ip helper-address 1 10.1.100.10
+@ dellos
+configure terminal
+interface vlan 10
+ ip helper-address 10.1.100.10
+ end
+write memory
+? show ip helper-address :: VLAN 마다 서버
+~ interface vlan 10
+~  no ip helper-address 10.1.100.10
+@ alteon
+/cfg/l3/bootp/addr 10.1.100.10
+/cfg/l3/if 10/relay ena
+/cfg/l3/bootp/on
+apply
+save
+? /cfg/l3/bootp/cur :: 서버 주소와 켜짐
+~ /cfg/l3/bootp/off
+~ apply
+~ save
+@ checkpoint
+set bootp interface eth1 on
+set bootp interface eth1 relay-to 10.1.100.10 on
+save config
+? show bootp interfaces :: eth1 과 서버 주소
+~ set bootp interface eth1 off
+~ save config
+* 방화벽 정책에서 DHCP(UDP 67, 68)를 허용해야 합니다.
++ dhcpsnoop
+@ icx
+configure terminal
+ip dhcp snooping vlan 10
+ip arp inspection vlan 10
+interface ethernet 1/2/1
+ dhcp snooping trust
+ arp inspection trust
+ exit
+write memory
+? show ip dhcp snooping info :: 누가 어떤 IP 를 받았는지
+~ no ip arp inspection vlan 10
+~ no ip dhcp snooping vlan 10
+* 업링크를 trust 로 두지 않으면 아무도 IP 를 받지 못합니다. trust 부터 넣는 것이 안전합니다.
++ portsec
+@ icx
+configure terminal
+interface ethernet 1/1/5
+ port security
+  enable
+  maximum 2
+  secure-mac-address 0011.2233.4455
+  violation restrict
+  exit
+ exit
+write memory
+? show port security ethernet 1/1/5 :: 배운 MAC 과 어긴 횟수
+~ interface ethernet 1/1/5
+~  port security
+~   no enable
++ loopprotect
+@ icx
+configure terminal
+interface ethernet 1/1/1 to 1/1/24
+ loop-detection
+ exit
+errdisable recovery cause loop-detection
+errdisable recovery interval 300
+write memory
+? show loop-detection status :: 포트마다 상태
+~ interface ethernet 1/1/1 to 1/1/24
+~  no loop-detection
++ poe
+@ icx
+configure terminal
+interface ethernet 1/1/10
+ inline power priority 1
+ exit
+write memory
+? show inline power :: 포트마다 전력
+~ interface ethernet 1/1/10
+~  no inline power
+* priority 는 1 이 가장 먼저입니다.
++ mtu
+@ dellos
+configure terminal
+interface ethernet 1/1/10
+ mtu 9216
+ end
+write memory
+? show interface ethernet 1/1/10 :: MTU 9216 bytes
+~ interface ethernet 1/1/10
+~  no mtu
+@ icx
+configure terminal
+jumbo
+write memory
+reload
+? show jumbo-frame :: Enabled
+~ no jumbo
+~ write memory
+~ reload
+* 재부팅해야 적용됩니다. 스위치 전체에 한꺼번에 켜집니다.
+@ exos
+configure jumbo-frame-size 9216
+enable jumbo-frame ports 10
+save configuration
+? show ports 10 information detail :: Jumbo: Enabled, MTU 9216
+~ disable jumbo-frame ports 10
++ flexlink
+@ junos
+configure
+set protocols rstp interface xe-0/1/0 disable
+set protocols rstp interface xe-0/1/1 disable
+set switch-options redundant-trunk-group group RTG1 interface xe-0/1/0.0 primary
+set switch-options redundant-trunk-group group RTG1 interface xe-0/1/1.0
+commit confirmed 5
+commit
+? show redundant-trunk-group :: xe-0/1/0.0 이 Up/Pri/Act
+~ delete switch-options redundant-trunk-group group RTG1
+~ delete protocols rstp interface xe-0/1/0
+~ delete protocols rstp interface xe-0/1/1
+~ commit
+* 이 두 포트에서는 STP 를 끄고, 대신 RTG 가 한 줄만 열어 둡니다. 옛 EX 는 set ethernet-switching-options redundant-trunk-group 로 적습니다.
++ cloudvpn
+@ srx
+configure
+! AWS 콘솔에서 받은 설정 파일의 값으로 바꿈. 터널이 둘이니 같은 것을 한 번 더 만듦
+set security ike proposal AWS authentication-method pre-shared-keys
+set security ike proposal AWS dh-group group14
+set security ike proposal AWS authentication-algorithm sha-256
+set security ike proposal AWS encryption-algorithm aes-256-cbc
+set security ike policy AWS proposals AWS
+set security ike policy AWS pre-shared-key ascii-text <비밀번호>
+set security ike gateway AWS1 ike-policy AWS
+set security ike gateway AWS1 address 52.0.0.1
+set security ike gateway AWS1 external-interface ge-0/0/0.0
+set security ike gateway AWS1 version v2-only
+set security ike gateway AWS1 dead-peer-detection interval 10 threshold 3
+set security ipsec proposal AWS protocol esp
+set security ipsec proposal AWS authentication-algorithm hmac-sha-256-128
+set security ipsec proposal AWS encryption-algorithm aes-256-cbc
+set security ipsec policy AWS perfect-forward-secrecy keys group14
+set security ipsec policy AWS proposals AWS
+set security ipsec vpn AWS1 bind-interface st0.1
+set security ipsec vpn AWS1 ike gateway AWS1
+set security ipsec vpn AWS1 ike ipsec-policy AWS
+set security ipsec vpn AWS1 establish-tunnels immediately
+set interfaces st0 unit 1 family inet address 169.254.10.2/30
+set interfaces st0 unit 1 family inet mtu 1436
+set security zones security-zone VPN interfaces st0.1
+set security zones security-zone VPN interfaces st0.1 host-inbound-traffic protocols bgp
+set security flow tcp-mss ipsec-vpn mss 1379
+! 경로는 BGP 로 주고받음
+set protocols bgp group AWS type external
+set protocols bgp group AWS peer-as 64512
+set protocols bgp group AWS neighbor 169.254.10.1
+set protocols bgp group AWS export TO-AWS
+commit confirmed 5
+commit
+? show security ike security-associations :: State UP
+? show bgp summary :: 169.254.10.1 이 Establ
+~ delete security ipsec vpn AWS1
+~ delete security ike gateway AWS1
+~ delete protocols bgp group AWS
+~ commit
+* TRUST 에서 VPN 구역으로, 반대로도 정책을 만들어야 통신이 됩니다.
++ dnat
+@ checkpoint
+! 관리 서버에서. 서버 객체에 고정 NAT 를 걸고, 허용 규칙을 넣은 뒤 정책을 설치
+mgmt_cli add host name SRV-WEB ip-address 10.1.50.10 nat-settings.auto-rule true nat-settings.ipv4-address 203.0.113.10 nat-settings.method static -r true
+mgmt_cli add access-rule layer "Network" position top name "WEB-IN" source Any destination SRV-WEB service https action Accept track.type Log -r true
+mgmt_cli install-policy policy-package "Standard" access true targets.1 "GW1" -r true
+? fw ctl zdebug + drop | grep 203.0.113.10 :: 막히면 이유가 나옴
+~ mgmt_cli delete access-rule layer "Network" name "WEB-IN" -r true
+~ mgmt_cli delete host name SRV-WEB -r true
+~ mgmt_cli install-policy policy-package "Standard" access true targets.1 "GW1" -r true
+* 규칙의 목적지는 서버 객체(진짜 주소)로 적습니다. 체크포인트가 NAT 앞뒤를 알아서 맞춥니다.

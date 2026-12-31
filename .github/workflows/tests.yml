@@ -98,3 +98,6 @@ jobs:
 
       - name: Config recipes and incident playbooks (every technology x vendor, follow-up questions)
         run: python -W ignore tests/test_recipes.py
+
+      - name: Basic and comparison questions, depth of every explanation
+        run: python -W ignore tests/test_basic.py

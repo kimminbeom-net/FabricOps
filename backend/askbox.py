@@ -81,6 +81,8 @@ _VERB = re.compile(r"(?:려면|려고|어서|아서|했\S*|았\S*|었\S*|겼\S*|
 
 def strange(q: str, more: str = "") -> list[str]:
     """어느 카드에도 나오지 않는 이름. 우리가 모르는 제품이나 말. more: 장비 이름, 회사 용어, 찾은 사내 기록처럼 함께 볼 글"""
+    if K.named(q):      # '다크파이버' 처럼 붙여 썼어도 아는 이름
+        return []
     b, m = _blobs(), _flat(more) if more else ""
     return [w for w in words(q) if not has(w, b["all"]) and not (m and has(w, m)) and (w[0].isascii() and not re.fullmatch(r"vs|xc?[0-9a-f]{4,}|[a-z]{0,2}\d+[a-z]?", w) or not w[0].isascii() and not _VERB.search(w))]
 

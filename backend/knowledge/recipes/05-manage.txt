@@ -1714,7 +1714,7 @@ pktmon etl2pcap PktMon.etl
 ~ pktmon filter remove
 * 따로 설치할 것이 없습니다. PktMon.pcapng 를 Wireshark 로 엽니다.
 
-= eem | 자동 실행(EEM, 스케줄) | eem, event manager, 이벤트 매니저, 스케줄러, 자동 실행, kron, 예약 재부팅, event-handler, 이벤트 스크립트, 예약 작업 | 정한 일이 생기거나 시간이 되면 명령을 저절로 실행 | |
+= eem | 자동 실행(EEM, 스케줄) | eem, event manager, 이벤트 매니저, 스케줄러, 자동 실행, kron, event-handler, 이벤트 스크립트, 예약 작업 | 정한 일이 생기거나 시간이 되면 명령을 저절로 실행 | |
 @ iosxe
 configure terminal
 ! 포트가 내려가면 기록을 모음

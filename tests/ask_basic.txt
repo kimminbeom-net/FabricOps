@@ -1,0 +1,231 @@
+# 짧은 기본 질문과 비교 질문 | 첫째로 나와야 할 답. 사람이 하나씩 보고 맞는 것만 남김
+gre over ipsec과 ipsec vti는 어떨 때 각각 사용해? | base:v-gre-vti
+gre over ipsec이랑 vti 차이가 뭐야 | base:v-gre-vti
+ospf랑 bgp는 언제 각각 써? | base:v-ospf-bgp
+vpc랑 stackwise 중에 뭐가 나아? | base:v-stack-vpc
+hsrp vrrp 둘 중에 뭐 써야돼? | base:v-hsrp-vrrp
+정적 라우팅이랑 동적 라우팅은 어떤 상황에서 써? | base:v-static-dynamic
+lacp와 pagp 각각 어떨때 쓰는거야 | base:v-lacp-pagp
+vxlan이랑 vlan 뭐가 다른데 | base:v-vlan-vxlan
+mlag랑 스택 중 어떤 걸 골라야 해? | base:v-mlag-stack
+ssl vpn이랑 ipsec vpn 언제 뭘 써? | base:v-ipsec-ssl
+dmvpn이랑 flexvpn 장단점 비교 | base:v-dmvpn-flexvpn
+스태틱이랑 ospf 구분해서 언제 쓰는지 알려줘 | base:v-static-ospf
+GRE는 언제 쓰고 IPsec은 언제 써? | base:v-gre-ipsec
+eigrp ospf 어느 게 좋아 | base:v-ospf-eigrp
+radius tacacs 각각 용도가 뭐야 | base:v-radius-tacacs
+L2 스위치와 L3 스위치는 각각 언제 필요해? | base:v-l2-l3
+rstp mst 어떤 경우에 쓰는지 | base:v-rstp-mst
+snat이랑 dnat 각각 언제 사용? | base:v-snat-dnat
+nat64랑 6to4 뭐가 달라 | base:v-nat64-6to4
+snmp랑 텔레메트리는 언제 각각 써? | base:v-telemetry-snmp
+bgp랑 mpls 차이 | pair:gd-bgp+gd-mpls
+hsrp랑 bfd 차이가 뭐야 | pair:gd-hsrp+gd-bfd
+도커랑 vmware 어느 걸 써야해? | base:v-vm-container
+vxlan evpn이랑 fabricpath 어떨때 써? | pair:gd-evpn+gd-trill
+qos랑 대역폭 제한 차이 | pair:gd-qos+gd-ratelimit
+dhcp 스누핑이랑 포트 시큐리티 각각 언제 써? | pair:gd-dhcpsnoop+gd-portsec
+스패닝트리 왜 필요해? | base:gd-stp
+트렁크 포트에 네이티브 vlan 꼭 바꿔야돼? | base:qa-vlan1
+vlan 몇 개까지 만들 수 있어? | base:qa-vlanmax
+ospf 에어리어 0 꼭 있어야 해? | base:r-ospfvlink
+서브넷 마스크 /26 호스트 몇개야 | calc
+l3 스위치로 라우터 대신 써도 돼? | base:qa-l3asrouter
+게이트웨이 없으면 어떻게 돼? | base:qa-nogw
+스위치 두 대 연결하면 루프 생겨? | base:b-stphow
+acl은 in에 걸어야돼 out에 걸어야돼? | base:qa-aclinout
+ospf hello 타이머 다르면 어떻게 돼? | base:qa-ospftimer
+bgp 유지 시간 기본값 얼마야 | base:qa-bgptimer
+이더채널 포트 속도 다르면 묶여? | base:qa-lagspeed
+네이티브 vlan 불일치하면 어떻게 돼 | base:native-vlan
+방화벽 이중화할 때 뭐 필요해? | base:qa-fwhaneed
+vpn 터널은 올라왔는데 핑이 안가 | scene:s-vpn2
+aggressive mode main mode 차이 | base:wd-ike-메인-모드와-어그레시브-모드
+nat이랑 vpn 같이 쓸 때 주의할 점 | base:qa-natvpn
+nat 예외 왜 해야돼? | base:wd-트와이스-nat-와-nat-예외
+프록시 arp가 뭐야 | base:wd-프록시-arp
+stp 루트 브리지 어떻게 정해져? | base:qa-stproot
+메트릭이랑 ad 차이 | base:v-ad-metric
+롱기스트 매치가 뭐야 | base:wd-롱기스트-매치-가장-길게-맞는-경로
+기본 게이트웨이랑 디폴트 라우트 차이 | base:v-gw-default
+ospf 이웃 맺는 조건 | base:qa-ospfneigh
+ospf dr은 왜 뽑아? | base:qa-ospfdr
+bgp 경로 선택 순서 | base:gd-bgpattr
+ebgp 멀티홉은 언제 써? | base:wd-ebgp-멀티홉
+ibgp 풀메시 왜 해야돼? | base:r-ibgp
+vrf 왜 써? | base:gd-vrf
+vlan 1 쓰면 안되는 이유 | base:qa-vlan1
+포트패스트 어디에 걸어야해? | base:qa-portfastwhere
+lacp 설정했는데 한 포트만 올라와 | base:qa-laghalf
+sfp 다른 회사꺼 써도 돼? | base:qa-3rdsfp
+멀티모드 케이블 최대 거리 | base:qa-mmdist
+poe 전력 부족하면 어떻게 돼 | base:qa-poeshort
+콘솔 케이블 속도 몇이야 | base:t-console
+스위치 초기화 하는 법 | recipe:factory
+비밀번호 까먹었을 때 | recipe:pwrecovery
+펌웨어 업그레이드 순서 | recipe:upgrade
+이중화 테스트 어떻게 해? | base:f-ha-test
+l2 l3 l4 l7 스위치 차이 | base:b-l2l3
+방화벽 정책 순서 중요해? | base:qa-policyorder
+stateful 방화벽이 뭐야 | base:b-stateful
+dmz에는 뭘 둬? | base:d-dmz
+syslog 레벨 종류 | base:syslog
+snmp v2 써도 돼? | base:qa-snmpv2
+netflow로 뭘 알 수 있어? | base:mo-flow
+arp 테이블이랑 mac 테이블 차이 | base:v-arp-mac
+tcp 3way handshake 설명해줘 | base:gd-tcp
+rst 패킷은 왜 와? | base:b-tcphand
+패킷 손실이랑 지연 원인 | base:b-perf
+cat6 케이블 10기가 돼? | base:qa-cablespeed
+무선 2.4랑 5기가 언제 써? | base:v-wifi245
+로밍이 잘 안되는데 왜그래 | scene:s-roam
+컨트롤러 없이 ap 쓸 수 있어? | base:qa-apnocontroller
+스파인 리프 왜 써? | base:gd-spineleaf
+l2 확장은 왜 위험해? | base:qa-l2ext
+vtep이 뭐야 | base:wd-vtep
+vni랑 vlan 관계 | base:qa-vnivlan
+arp suppression 왜 써 | base:wd-arp-서프레션
+anycast rp가 뭐야 | base:gd-msdp
+igmp snooping querier 꼭 필요해? | base:wd-igmp-쿼리어-querier
+dscp 46이 뭐야 | base:b-dscp
+cos dscp 차이 | base:qa-cosdscp
+스위치 비밀번호 잊어버렸어 | recipe:pwrecovery
+스위치랑 라우터 뭐가 먼저야 | base:qa-learnorder
+라우터 두 대면 게이트웨이 어떻게 해? | base:qa-twogw
+tcp랑 udp 언제 각각 써? | base:v-tcp-udp
+ssh가 텔넷보다 왜 좋아? | base:ios-ssh-setup
+https는 왜 443이야? | base:qa-https443
+dns 안되면 인터넷 안되는 이유 | scene:s-dns
+공인 ip 여러개 있으면 어떻게 써? | base:qa-manyip
+사설 ip 대역 뭐 써야돼? | base:b-private
+nat이 왜 필요해? | base:gd-nat
+포트포워딩 위험해? | base:gd-dnat
+방화벽이랑 스위치 어느게 먼저 와야해? | base:qa-fworder
+스위치 스택 몇대까지 돼? | base:qa-stackmax
+업링크 두 개 다 쓰려면 어떻게 해? | base:qa-twouplink
+stp 꺼도 돼? | base:qa-stpoff
+rstp로 바꾸면 뭐가 좋아? | base:gd-rstp
+ospf랑 정적라우팅 같이 써도 돼? | base:v-static-ospf
+재분배할 때 루프 왜 생겨? | base:qa-redistloop
+bgp는 언제 필요해? | base:gd-bgp
+as 번호 꼭 받아야 해? | base:qa-asneed
+이중화하면 속도 두배 돼? | base:qa-doublespeed
+hsrp active가 두개면 어떻게 돼? | base:qa-hsrpdual
+vrrp preempt 켜야해? | base:qa-preempt
+vpc랑 hsrp 같이 써? | base:v-mlag-hsrp
+vxlan은 언제 필요해? | base:gd-vxlan
+mpls 회사에서 써야해? | base:gd-mpls
+ipsec이랑 ssl vpn 동시에 써도 돼? | base:v-ipsec-ssl
+vpn 속도 왜 느려? | scene:s-vpnslow
+ikev1 써도 돼? | base:qa-ikev1
+인증서 만료되면 어떻게 돼? | base:qa-certexp
+radius 서버 죽으면 어떻게 돼? | base:dot1x-critical
+802.1x 안되는 장비는 어떻게 해? | base:qa-no8021x
+mac 인증 안전해? | base:qa-no8021x
+dhcp 서버 두대면 어떻게 돼? | base:qa-twodhcp
+ip 충돌나면 어떻게 돼? | base:f-ipconflict
+서브넷 다르면 통신 안돼? | base:qa-diffsubnet
+스위치 cpu 높으면 뭐가 문제야? | base:qa-cpuhigh
+로그 서버 왜 필요해? | base:gd-syslog
+ntp 안맞으면 뭐가 문제야? | base:qa-ntpwhy
+qos 꼭 해야해? | base:qa-qosneed
+음성 vlan 왜 나눠? | base:gd-voicevlan
+와이파이 느린 이유 | scene:s-wifislow
+ap 몇대 필요해? | base:w-design
+5ghz가 왜 빨라? | base:qa-5ghz
+채널 겹치면 어떻게 돼? | base:qa-chanoverlap
+poe 스위치랑 일반 스위치 차이 | base:qa-poeswitch
+광케이블이랑 랜선 언제 뭐 써? | base:v-utp-fiber
+sfp+ 포트에 1g 꽂아도 돼? | base:qa-sfpplus1g
+업그레이드하다 전원 꺼지면? | base:qa-upgpower
+설정 저장 안하면 어떻게 돼? | base:qa-nosave
+running-config startup-config 차이 | base:v-run-start
+콘솔 연결했는데 글자가 깨져 | scene:s-console
+ping은 되는데 웹이 안열려 | diag
+tracert 별표 나오는 이유 | base:read-trace
+방화벽 any any 왜 위험해? | base:qa-anyany
+dmz 왜 만들어? | base:gd-dmz
+웹방화벽이랑 방화벽 둘다 필요해? | base:v-fw-waf
+ips 켜면 느려져? | base:qa-ipsslow
+제로트러스트 우리회사도 해야해? | direct
+백업 얼마나 자주 해? | base:qa-backupfreq
+raid면 백업 안해도 돼? | base:qa-raidbackup
+스냅샷이 백업이야? | base:v-snap-backup
+클라우드랑 온프레미스 뭐가 싸? | base:qa-cloudcost
+vpc peering이 뭐야 | base:qa-vpcpeer
+l4 스위치 왜 써? | base:gd-loadbalancer
+헬스체크 뭐로 해야해? | base:gd-lbhealth
+세션 유지 왜 필요해? | base:gd-persist
+ipv6 써야해? | base:qa-ipv6need
+ipv6 주소 왜 이렇게 길어? | base:qa-ipv6need
+arp 스푸핑 어떻게 막아? | base:dai
+ddos 오면 어떻게 해? | base:gd-ddos
+네트워크 엔지니어가 하는 일 | base:b-career
+ccna 뭐부터 공부해? | base:b-cert
+구성도 어떻게 그려? | base:qa-diagram
+트렁크는 왜 필요한거야 | base:gd-trunk
+액세스 포트에 vlan 두개 줄 수 있어? | base:qa-access2
+스위치에 ip 왜 넣어? | base:qa-switchip
+svi가 down인데 왜 그래 | scene:s-newvlan
+0.0.0.0/0이 무슨 뜻이야 | base:qa-quad0
+next hop이 뭐야 | base:wd-홉과-넥스트-홉
+정적 라우팅만으로 충분할까 | base:qa-staticenough
+ospf 코스트 어떻게 계산해 | base:qa-ospfcost
+ospf area 나누는 기준 | base:qa-ospfarea
+bgp가 ospf보다 좋아? | base:v-ospf-bgp
+bgp local preference랑 med 뭐부터 봐 | base:b-bgpattr
+라우트 맵은 어디에 써 | base:gd-routemap
+vrf랑 vlan 중에 뭘로 나눠야 돼 | pair:gd-vrf+gd-vlan
+방화벽에서 nat 먼저야 정책 먼저야 | base:qa-natorder
+asa랑 포티게이트 뭐가 나아 | pair:gd-asa+gd-fortigate
+utm이 뭐하는 장비야 | base:gd-utm
+vpn 종류 알려줘 | base:gd-vpn
+site to site vpn이랑 remote access vpn은 각각 언제 써? | base:v-s2s-ra
+gre 터널만 쓰면 안전해? | base:qa-greonly
+ipsec 안쓰고 gre만 써도 돼? | base:qa-greonly
+esp랑 ah 뭘 써야해 | base:v-esp-ah
+ikev2가 ikev1보다 나은 점 | base:v-ike
+sd-wan이 vpn이랑 뭐가 달라 | pair:gd-sdwan+gd-vpn
+전용선이랑 인터넷 vpn 어떤 게 좋아 | base:v-line-vpn
+스파인 리프랑 3계층 구조 언제 각각 써 | base:v-spine-3tier
+evpn 없이 vxlan만 써도 돼? | base:qa-vxlannoevpn
+aci랑 일반 넥서스 차이 | base:v-nxos-aci
+fex가 뭐야 | base:gd-fex
+peer link 끊기면 어떻게 돼 | scene:s-vpc
+lacp fast slow 차이 | base:qa-lacprate
+stp cost 어떻게 바꿔 | base:stp-cost
+루프 났을 때 어떻게 찾아 | scene:s-loop
+bpdu guard 걸렸을 때 푸는 법 | recipe:portfast
+포트 시큐리티 위반하면 어떻게 돼 | base:qa-psviolate
+dhcp snooping 켜면 뭐가 좋아 | base:qa-snoopgood
+dhcp relay 언제 필요해 | base:gd-dhcprelay
+dns 서버 두 개 넣는 이유 | base:ev-dnstwo
+프록시랑 vpn 차이 | pair:gd-proxy+gd-vpn
+포트포워딩이랑 dmz 차이 | pair:gd-dnat+gd-dmz
+acl 마지막에 왜 deny any야 | base:qa-acldeny
+표준 acl이랑 확장 acl 각각 어디에 걸어 | base:qa-aclwhere
+wpa2랑 wpa3 어떤 걸 써야 해? | base:v-wpa23
+ssid 여러 개 만들면 안좋아? | base:qa-manyssid
+ap 채널 자동으로 둬도 돼? | base:qa-autochannel
+mesh 와이파이 써도 괜찮아? | base:gd-meshwifi
+netflow랑 snmp 각각 용도 | base:v-snmp-netflow
+syslog랑 snmp trap 차이 | pair:gd-syslog+wd-snmp-트랩
+zabbix 말고 뭐 써 | base:qa-stackzbx
+패킷 캡처 스위치에서 어떻게 해 | recipe:capture
+span 포트 하나로 여러 포트 볼 수 있어? | base:qa-spanmany
+스위치 온도 몇 도까지 괜찮아 | base:dc-cool
+ups 몇 분 버텨야 해 | base:srv-ups
+cat5e로 2.5기가 돼? | base:qa-cablespeed
+랜선 최대 길이 | base:qa-cablespeed
+광모듈 lr sr 섞어 써도 돼? | base:qa-fibermix
+싱글모드 케이블에 멀티모드 모듈 꽂으면 | base:qa-fibermix
+10g 연결했는데 1g로 떠 | base:qa-10gto1g
+듀플렉스 안맞으면 증상 | scene:s-crc
+핑 손실 1% 괜찮아? | base:qa-pingnormal
+지연시간 얼마가 정상이야 | base:qa-pingnormal
+대역폭 얼마나 필요해 | base:qa-bwneed
+라이선스 만료되면 장비 멈춰? | base:qa-licexp
+eol 장비 계속 써도 돼? | base:m-eol
+시스코랑 아루바 뭐가 나아 | base:qa-ciscoaruba
+네트워크 자동화 뭐부터 해 | base:gd-automation
+ansible로 스위치 설정 돼? | base:a-ansible

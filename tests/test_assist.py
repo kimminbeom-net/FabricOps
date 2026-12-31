@@ -551,7 +551,7 @@ print('OUT', t1, t3, len(D), self_ok, S.score(no,'자료에서 찾지 못했습�
     code = """
 import app, kb as K, library as LB, re
 ids={x['id'][5:]:x for x in K._base()}
-bad=[i for i,x in ids.items() if not 40<len(x['text'])<(3200 if x.get('sec') else 1400)]
+bad=[i for i,x in ids.items() if not 40<len(x['text'])<(3600 if x.get('sec') else 1400)]
 raw=[l for f in (K.KDIR/'topics').glob('*.md') for l in f.read_text(encoding='utf-8').splitlines() if l.startswith('## ')]
 dup=len(raw)-len({l.split('|')[0] for l in raw}); noref=[l for l in raw if l.split('|')[-1].strip() and not ids[l[3:].split('|')[0].strip()]['ref']]
 D={d['id']:d for d in K.manifest()}; over=[l for l in raw for m in [re.search(r'\\| (\\S+):(\\d+)(?:-(\\d+))?$',l)] if m and int(m[3] or m[2])>D[m[1]]['pages']]

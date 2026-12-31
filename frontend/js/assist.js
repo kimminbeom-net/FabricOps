@@ -46,9 +46,13 @@ function aiDed(L){const n=Math.min(...L.filter(x=>x.trim()).map(x=>x.match(/^\s*
 function aiInline(s,ns){return aiKo(s).replace(/`([^`\n]+)`/g,(m,c)=>`<code class="ai-cmd" tabindex="0" role="button" title="누르면 복사">${c.replace(/¦/g,'|')}</code>`).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
  .replace(/ ?\[(\d{1,2})\]/g,(m,n)=>ns.has(+n)?`<button type="button" class="ai-ref" data-ref="${n}" aria-label="자료 ${n} 보기">${n}</button>`:'')}
 const aiPre=c=>`<div class="ai-prw"><button type="button" data-aipre title="이 묶음만 복사">복사</button><pre class="ai-pre">${aiDed(c).join('\n')}</pre></div>`;
-function aiMd(txt,ns=new Set()){const out=[],secs=[];let list='',code=null;const end=()=>{if(list){out.push(list==='table'?'</tbody></table></div>':`</${list}>`);list=''}};
+// 설정 묶음: 한 줄이 '명령<탭>설명'. 명령 아래(넓으면 옆)에 무슨 설정인지 붙이고, 복사는 명령만
+const aiCfg=c=>{const L=aiDed(c).map(r=>{const i=r.indexOf('\t');return i<0?[r,'']:[r.slice(0,i),r.slice(i+1)]});
+ return`<div class="ai-prw ai-cf"><div class="h"><button type="button" data-aiplain aria-pressed="false">명령만 보기</button><button type="button" data-aipre title="설명은 빼고 명령만 복사합니다">명령 전체 복사</button></div><div class="l">${L.map(([a,b])=>{const t=a.trim();if(!t)return'';if(!b&&/^(?:[!#;]|\/\*)/.test(t)){const h=t.replace(/^(?:[!#;]+|\/\*)\s*|^=+|=+$/g,'').replace(/^=+\s*|\s*=+$/g,'').trim();return h?`<div class="st">${h}</div>`:''}
+  return`<div class="r" style="--i:${Math.min(8,a.match(/^ */)[0].length)}"><code class="ai-cmd" tabindex="0" role="button" title="누르면 이 줄만 복사">${t}</code>${b?`<span>${aiKo(b)}</span>`:''}</div>`}).join('')}</div><pre class="ai-pre" hidden>${L.map(x=>x[0]).join('\n')}</pre></div>`};
+function aiMd(txt,ns=new Set()){const out=[],secs=[];let list='',code=null,cfg=false;const end=()=>{if(list){out.push(list==='table'?'</tbody></table></div>':`</${list}>`);list=''}};
  for(const raw of esc((txt||'').replace(/<\/?(?:자료|doc)>/g,'자료')).split('\n')){
-  if(/^\s*```/.test(raw)){if(code){out.push(aiPre(code));code=null}else{end();code=[]}continue}
+  if(/^\s*```/.test(raw)){if(code){out.push((cfg?aiCfg:aiPre)(code));code=null}else{end();code=[];cfg=/```cfg\s*$/.test(raw)}continue}
   if(code){code.push(raw);continue}
   let m;if(m=raw.match(/^`(.+)` :: (.*)$/)){end();const g=m[2].match(/^(\[!\])?(?:\[([^\]]{1,30})\])? ?(.*)$/);      // [!] 조심할 명령, [인터페이스 설정] 치는 곳
    out.push(`<div class="ai-cr"><code class="ai-cmd" tabindex="0" role="button" title="누르면 복사">${m[1]}</code>${m[2]?`<span>${g[1]?'<b class="ai-dg">주의</b>':''}${g[2]?`<i class="ai-at">${g[2]}</i>`:''}${aiKo(g[3])}</span>`:''}</div>`);continue}
@@ -62,7 +66,7 @@ function aiMd(txt,ns=new Set()){const out=[],secs=[];let list='',code=null;const
   if(list==='ol'&&/^\s{2,}/.test(l)){out.push(`<div class="ai-sub">${l.trim()}</div>`);continue}
   end();if(m=l.match(/^#### (.*)$/)){secs.push(m[1]);out.push(`<h4 class="ai-sec" tabindex="-1">${m[1]}</h4>`);continue}      // 설명서의 항목
   out.push(/^#{1,4} /.test(l)?`<h4>${l.replace(/^#+ /,'')}</h4>`:`<p>${l}</p>`)}
- end();if(code)out.push(aiPre(code));
+ end();if(code)out.push((cfg?aiCfg:aiPre)(code));
  if(secs.length>3)out.splice(out.findIndex(x=>x.startsWith('<h4 class="ai-sec"')),0,`<nav class="ai-toc" aria-label="항목 바로 가기">${secs.map((s,i)=>`<button type="button" data-sec="${i}">${s}</button>`).join('')}</nav>`);return out.join('')}
 
 /* ---------- 지금 화면 읽기 ---------- */
@@ -219,7 +223,7 @@ async function aiClick(e){const c=e.target.closest('.ai-cmd');if(c)return aiCopy
  if(t.dataset.wd)return aiPop(t);if('popx'in t.dataset)return aiPopX();
  if('aiset'in t.dataset){aiToggle(false);AG.tab='asst';lsSet('fabricops.agTab','asst');if(location.hash==='#agent')renderAgent();else go('agent');return}
  if(t.dataset.ho)return aiHOpen(t.dataset.ho);if(t.dataset.hx)return aiHDel(t.dataset.hx);
- if(t.dataset.idea){const o=AI.msgs[+t.closest('[data-m]')?.dataset.m];return aiAsk(t.dataset.idea,false,false,o?.done?.diag)}if('aipre'in t.dataset)return aiCopy(t.parentElement.querySelector('pre').textContent);if(t.dataset.aigo){if(innerWidth<1100)aiToggle(false);return go(t.dataset.aigo)}
+ if(t.dataset.idea){const o=AI.msgs[+t.closest('[data-m]')?.dataset.m];return aiAsk(t.dataset.idea,false,false,o?.done?.diag)}if('aipre'in t.dataset)return aiCopy(t.closest('.ai-prw').querySelector('pre').textContent);if('aiplain'in t.dataset){const w=t.closest('.ai-cf'),p=w.querySelector('pre');p.hidden=!p.hidden;w.querySelector('.l').hidden=!p.hidden;t.textContent=p.hidden?'명령만 보기':'설명 같이 보기';t.setAttribute('aria-pressed',String(!p.hidden));return}if(t.dataset.aigo){if(innerWidth<1100)aiToggle(false);return go(t.dataset.aigo)}
  if(t.dataset.aidev){if(innerWidth<1100)aiToggle(false);if(mnode(t.dataset.aidev))openDrawer(t.dataset.aidev);return}
  const a=t.closest('[data-m]'),m=a&&AI.msgs[+a.dataset.m];if(!m)return;
  if(t.dataset.how!=null)return aiGuide(m.how.items[+t.dataset.how],m.dev);

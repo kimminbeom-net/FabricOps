@@ -115,8 +115,37 @@ def learn(q: str, last: str = "", text: str = "") -> dict | None:
     return _out("learn", r) | {"id": r["id"]} if r else None
 
 
+def _with(x: str) -> str:
+    """'OSPF 와', 'VLAN 과'"""
+    w = x.split("(")[0].strip()
+    if "가" <= w[-1:] <= "힣":
+        return x + (" 과" if (ord(w[-1]) - 0xAC00) % 28 else " 와")
+    return x + (" 과" if w[-1:].upper() in "LMNR136780" else " 와")
+
+
+def pair(q: str) -> dict | None:
+    """비교 카드가 없는 둘을 견주어 달라면 두 설명서를 나란히"""
+    K.IDX.build()
+    L = [] if K.said(q) else K.pair(q, K.IDX.items)
+    if not L:
+        return None
+    t = [x["title"] for x in L]
+    return _out("learn", {"title": " ".join(_with(x) for x in t[:-1]) + f" {t[-1]} 비교", "md": K.pair_md(L), "opts": [{"t": f"{x} 자세히", "q": f"{x} 뭐야"} for x in t]}, L) | {"id": "pair:" + "+".join(x["id"][5:] for x in L)}
+
+
+ADVICE = re.compile(r"(?:써|해|꺼|켜|둬|꽂아|섞어|없어|안 ?해|안 ?써)도 ?(?:돼|되|괜찮)|필요(?:해|한가|하나|할까|없|성)|안전(?:해|한가|하나)|위험(?:해|한가|하나)|(?:해|써|켜|꺼|둬)야 ?(?:해|돼|하나|되나|할까)|같이 ?(?:써|쓰)|(?<![가-힣])왜(?![가-힣])|언제|뭐가 ?(?:좋|나아|문제)|효과|이유|안 ?좋아|괜찮|나은 ?점|충분|몇 ?(?:대|개|퍼센트|%|비트|분|초|번|메가|기가)\S{0,3} ?(?:좋|적당|해|둬|써|필요|까지)")
+_HOWTO = re.compile(r"설정|명령|커맨드|방법|어떻게|하는 ?법|구성|예시|알려 ?줘")
+
+
+def advice(q: str) -> bool:
+    """'써도 돼?', '꼭 필요해?', '왜 위험해?' 처럼 명령이 아니라 판단이나 까닭을 물었나"""
+    return len(q) < 80 and (bool(ADVICE.search(q)) and not _HOWTO.search(q) or len(K.sides(q)) > 1 and not re.search(r"설정|명령|커맨드", q))
+
+
 def better(q: str, kind_: str) -> bool:
     """설정서나 대응서보다 다른 규칙의 답이 나은 질문: 값을 적어 준 설정(그 값으로 만든 초안), 되물어 좁힐 말('인터넷이 안 돼요')"""
+    if kind_ == "recipe" and advice(q):      # '써도 돼?', '꼭 필요해?' 는 명령이 아니라 판단을 물은 것
+        return True
     if kind_ == "scene":
         return "장애 대응" not in q and bool(TR.start(q))
     return bool(re.search(r"\d", q) and DR.answer(q, ""))

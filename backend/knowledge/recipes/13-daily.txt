@@ -1,0 +1,946 @@
+= ospfdef | OSPF 로 기본 경로 알리기 | default-information originate, 기본 경로 광고, 기본 경로 알리기, 디폴트 라우트 전파, ospf 기본 경로, ospf default route, 0.0.0.0 광고 | 인터넷 회선이 붙은 장비가 나머지 라우터에게 '모르는 곳은 나에게' 라고 알림 | ospf, static | s-noroute
+@ iosxe
+configure terminal
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+router ospf 1
+ default-information originate
+ end
+write memory
+? show ip ospf database external 0.0.0.0 :: 내가 알린 0.0.0.0
+? show ip route 0.0.0.0 :: 다른 라우터에서 O*E2 로 보임
+~ router ospf 1
+~  no default-information originate
+* 내 라우팅 표에 기본 경로가 있을 때만 알립니다. 회선이 끊겨 기본 경로가 빠지면 알리기도 멈춥니다. always 를 붙이면 없어도 알리니 이중화에서는 쓰지 마세요.
+* 회선이 둘이면 먼저 쓸 쪽의 metric 을 작게 줍니다: default-information originate metric 10
+@ nxos
+configure terminal
+ip route 0.0.0.0/0 10.1.99.1
+router ospf 1
+  default-information originate
+end
+copy running-config startup-config
+? show ip ospf database external 0.0.0.0 :: 내가 알린 0.0.0.0
+~ router ospf 1
+~   no default-information originate
+@ eos
+configure
+ip route 0.0.0.0/0 10.1.99.1
+router ospf 1
+   default-information originate
+end
+write memory
+? show ip ospf database external 0.0.0.0 :: 내가 알린 0.0.0.0
+~ router ospf 1
+~    no default-information originate
+@ aoscx
+configure terminal
+ip route 0.0.0.0/0 10.1.99.1
+router ospf 1
+    default-information originate
+    exit
+write memory
+? show ip ospf lsdb :: AS External 에 0.0.0.0
+~ router ospf 1
+~     no default-information originate
+@ junos
+configure
+set routing-options static route 0.0.0.0/0 next-hop 203.0.113.1
+set policy-options policy-statement DEF-OUT term 1 from protocol static
+set policy-options policy-statement DEF-OUT term 1 from route-filter 0.0.0.0/0 exact
+set policy-options policy-statement DEF-OUT term 1 then accept
+set protocols ospf export DEF-OUT
+commit confirmed 5
+commit
+? show ospf database external lsa-id 0.0.0.0 :: 내가 알린 0.0.0.0
+~ delete protocols ospf export DEF-OUT
+~ commit
+* Junos 에는 한 줄짜리 명령이 없어 정책으로 골라 알립니다.
+@ huawei
+system-view
+ip route-static 0.0.0.0 0 203.0.113.1
+ospf 1
+ default-route-advertise
+ quit
+return
+save
+? display ospf lsdb ase 0.0.0.0 :: 내가 알린 0.0.0.0
+~ ospf 1
+~  undo default-route-advertise
+@ h3c
+system-view
+ip route-static 0.0.0.0 0 203.0.113.1
+ospf 1
+ default-route-advertise
+ quit
+save force
+? display ospf lsdb ase 0.0.0.0 :: 내가 알린 0.0.0.0
+~ ospf 1
+~  undo default-route-advertise
+@ iosxr
+configure
+router static
+ address-family ipv4 unicast
+  0.0.0.0/0 203.0.113.1
+  !
+ !
+router ospf 1
+ default-information originate
+ !
+commit
+? show ospf database external 0.0.0.0 :: 내가 알린 0.0.0.0
+~ router ospf 1
+~  no default-information originate
+~ commit
+@ fortios
+config router ospf
+    set default-information-originate enable
+end
+? get router info ospf database external lsa :: 0.0.0.0 이 보임
+~ config router ospf
+~     set default-information-originate disable
+~ end
+
+= bgpdef | 통신사에서 기본 경로만 받기(BGP) | bgp 기본 경로, bgp default route, 기본 경로만 받기, 풀 라우팅 안 받기, default only, bgp 디폴트, default-originate | 인터넷 전체 경로 대신 0.0.0.0 하나만 받아, 작은 장비로도 BGP 이중화를 함 | bgp | s-bgppath
+@ iosxe
+configure terminal
+ip prefix-list DEF-ONLY seq 5 permit 0.0.0.0/0
+router bgp 65001
+ address-family ipv4
+  neighbor 198.51.100.1 prefix-list DEF-ONLY in
+  end
+clear ip bgp 198.51.100.1 soft in
+write memory
+? show ip bgp summary :: 받은 경로 수가 1
+? show ip route 0.0.0.0 :: B* 로 기본 경로
+~ router bgp 65001
+~  address-family ipv4
+~   no neighbor 198.51.100.1 prefix-list DEF-ONLY in
+* 통신사가 기본 경로를 보내 줘야 합니다. 신청할 때 'default only' 라고 말하세요.
+* 반대로 내가 상대에게 기본 경로를 줄 때는 neighbor 주소 default-originate 를 씁니다.
+@ nxos
+configure terminal
+ip prefix-list DEF-ONLY seq 5 permit 0.0.0.0/0
+router bgp 65001
+  neighbor 198.51.100.1
+    address-family ipv4 unicast
+      prefix-list DEF-ONLY in
+end
+copy running-config startup-config
+? show ip bgp summary :: 받은 경로 수가 1
+~ router bgp 65001
+~   neighbor 198.51.100.1
+~     address-family ipv4 unicast
+~       no prefix-list DEF-ONLY in
+@ eos
+configure
+ip prefix-list DEF-ONLY
+   seq 5 permit 0.0.0.0/0
+router bgp 65001
+   address-family ipv4
+      neighbor 198.51.100.1 prefix-list DEF-ONLY in
+end
+write memory
+? show ip bgp summary :: 받은 경로 수가 1
+~ router bgp 65001
+~    address-family ipv4
+~       no neighbor 198.51.100.1 prefix-list DEF-ONLY in
+@ aoscx
+configure terminal
+ip prefix-list DEF-ONLY seq 5 permit 0.0.0.0/0
+route-map DEF-IN permit seq 10
+    match ip address prefix-list DEF-ONLY
+    exit
+router bgp 65001
+    address-family ipv4 unicast
+        neighbor 198.51.100.1 route-map DEF-IN in
+        exit-address-family
+    exit
+write memory
+? show bgp ipv4 unicast summary :: 받은 경로 수
+~ router bgp 65001
+~     address-family ipv4 unicast
+~         no neighbor 198.51.100.1 route-map DEF-IN in
+@ junos
+configure
+set policy-options policy-statement DEF-IN term 1 from route-filter 0.0.0.0/0 exact
+set policy-options policy-statement DEF-IN term 1 then accept
+set policy-options policy-statement DEF-IN term 9 then reject
+set protocols bgp group ISP neighbor 198.51.100.1 import DEF-IN
+commit confirmed 5
+commit
+? show bgp summary :: Active/Received/Accepted 가 1/n/1
+~ delete protocols bgp group ISP neighbor 198.51.100.1 import
+~ commit
+@ huawei
+system-view
+ip ip-prefix DEF-ONLY permit 0.0.0.0 0
+bgp 65001
+ ipv4-family unicast
+  peer 198.51.100.1 ip-prefix DEF-ONLY import
+  quit
+ quit
+return
+save
+? display bgp peer :: PrefRcv 가 1
+~ bgp 65001
+~  ipv4-family unicast
+~   undo peer 198.51.100.1 ip-prefix import
+@ h3c
+system-view
+ip prefix-list DEF-ONLY permit 0.0.0.0 0
+bgp 65001
+ address-family ipv4 unicast
+  peer 198.51.100.1 prefix-list DEF-ONLY import
+  quit
+ quit
+save force
+? display bgp peer ipv4 :: PrefRcv 가 1
+~ bgp 65001
+~  address-family ipv4 unicast
+~   undo peer 198.51.100.1 prefix-list import
+@ fortios
+config router prefix-list
+    edit "DEF-ONLY"
+        config rule
+            edit 1
+                set prefix 0.0.0.0 0.0.0.0
+                unset ge
+                unset le
+            next
+        end
+    next
+end
+config router bgp
+    config neighbor
+        edit "198.51.100.1"
+            set prefix-list-in "DEF-ONLY"
+        next
+    end
+end
+? get router info bgp summary :: 받은 경로 수가 1
+~ config router bgp
+~     config neighbor
+~         edit "198.51.100.1"
+~             unset prefix-list-in
+~         next
+~     end
+~ end
+
+= stpcost | STP 로 쓸 길 고르기(비용, 포트 우선순위) | stp cost, stp 비용, 스패닝트리 비용, path cost, port-priority, 포트 우선순위 stp, 블로킹 포트 바꾸기, stp 경로 바꾸기, vlan 별 부하분산 stp | 두 갈래 업링크 가운데 어느 쪽을 열고 어느 쪽을 막을지 직접 정함 | stp | s-loop
+@ iosxe
+configure terminal
+! 비용이 큰 쪽이 막힘. 이 포트를 예비로 두려면 비용을 올림
+interface TenGigabitEthernet1/1/2
+ spanning-tree cost 20000
+ exit
+! VLAN 마다 다른 길을 쓰게 하려면 VLAN 을 적음
+interface TenGigabitEthernet1/1/1
+ spanning-tree vlan 20 cost 20000
+ end
+write memory
+? show spanning-tree vlan 10 :: 1/1/1 이 Root FWD, 1/1/2 가 Altn BLK
+? show spanning-tree vlan 20 :: 반대로 1/1/2 가 Root FWD
+~ interface TenGigabitEthernet1/1/2
+~  no spanning-tree cost
+* 비용은 루트가 아닌 스위치에서 바꿉니다. 루트 스위치의 포트는 모두 열려 있습니다.
+* 바꾸는 순간 길이 바뀌며 잠깐 끊길 수 있습니다.
+@ nxos
+configure terminal
+interface port-channel2
+  spanning-tree cost 200
+end
+copy running-config startup-config
+? show spanning-tree vlan 10 :: 비용과 Role
+~ interface port-channel2
+~   no spanning-tree cost
+@ eos
+configure
+interface Ethernet50
+   spanning-tree cost 20000
+end
+write memory
+? show spanning-tree :: Et50 이 alternate discarding
+~ interface Ethernet50
+~    no spanning-tree cost
+@ aoscx
+configure terminal
+interface 1/1/50
+    spanning-tree cost 20000
+    exit
+write memory
+? show spanning-tree :: 1/1/50 이 Alternate Blocking
+~ interface 1/1/50
+~     no spanning-tree cost
+@ aoss
+configure
+spanning-tree 50 path-cost 200000
+write memory
+? show spanning-tree 49-50 :: 50 이 Blocking
+~ spanning-tree 50 path-cost auto
+@ junos
+configure
+set protocols rstp interface xe-0/1/1 cost 20000
+commit confirmed 5
+commit
+? show spanning-tree interface :: xe-0/1/1 이 BLK ALT
+~ delete protocols rstp interface xe-0/1/1 cost
+~ commit
+@ huawei
+system-view
+interface XGigabitEthernet0/0/2
+ stp cost 20000
+ quit
+return
+save
+? display stp brief :: 0/0/2 가 ALTE DISCARDING
+~ interface XGigabitEthernet0/0/2
+~  undo stp cost
+@ h3c
+system-view
+interface Ten-GigabitEthernet1/0/50
+ stp cost 20000
+ quit
+save force
+? display stp brief :: 1/0/50 이 ALTE DISCARDING
+~ interface Ten-GigabitEthernet1/0/50
+~  undo stp cost
+
+= macstatic | MAC 직접 등록과 MAC 표 시간 | 정적 mac, static mac, mac 고정, mac 등록, mac aging, 에이징 타임, aging time, mac 주소 차단, mac 표 시간, 맥 고정, 맥 차단 | 기기를 한 포트에 고정하거나, 어떤 MAC 의 통신을 버리거나, 표에 남는 시간을 바꿈 | vlan | s-macflap
+@ iosxe
+configure terminal
+! 1. 이 MAC 은 늘 이 포트에 있다고 적음
+mac address-table static 0011.2233.4455 vlan 10 interface GigabitEthernet1/0/5
+! 2. 이 MAC 의 통신을 버림
+mac address-table static 0011.2233.4466 vlan 10 drop
+! 3. 표에 남는 시간(초). 기본 300
+mac address-table aging-time 600
+end
+write memory
+? show mac address-table static vlan 10 :: STATIC 으로 두 줄
+? show mac address-table aging-time :: 600
+~ no mac address-table static 0011.2233.4455 vlan 10 interface GigabitEthernet1/0/5
+~ no mac address-table static 0011.2233.4466 vlan 10 drop
+~ no mac address-table aging-time
+* 고정해 둔 기기를 다른 포트로 옮기면 통신이 안 됩니다. 꼭 필요한 기기에만 쓰세요.
+@ nxos
+configure terminal
+mac address-table static 0011.2233.4455 vlan 10 interface ethernet 1/5
+mac address-table static 0011.2233.4466 vlan 10 drop
+mac address-table aging-time 600
+end
+copy running-config startup-config
+? show mac address-table static vlan 10 :: 두 줄
+~ no mac address-table static 0011.2233.4455 vlan 10
+~ no mac address-table static 0011.2233.4466 vlan 10
+@ eos
+configure
+mac address-table static 0011.2233.4455 vlan 10 interface Ethernet5
+mac address-table static 0011.2233.4466 vlan 10 drop
+mac address-table aging-time 600
+end
+write memory
+? show mac address-table static :: 두 줄
+~ no mac address-table static 0011.2233.4455 vlan 10
+~ no mac address-table static 0011.2233.4466 vlan 10
+@ aoscx
+configure terminal
+static-mac 00:11:22:33:44:55 vlan 10 port 1/1/5
+mac-address-table age-time 600
+write memory
+? show mac-address-table static :: 고정한 MAC
+~ no static-mac 00:11:22:33:44:55 vlan 10 port 1/1/5
+@ junos
+configure
+set vlans SALES switch-options interface ge-0/0/5.0 static-mac 00:11:22:33:44:55
+set protocols l2-learning global-mac-table-aging-time 600
+commit confirmed 5
+commit
+? show ethernet-switching table 00:11:22:33:44:55 :: S 로 보임
+~ delete vlans SALES switch-options interface ge-0/0/5.0 static-mac 00:11:22:33:44:55
+~ delete protocols l2-learning global-mac-table-aging-time
+~ commit
+@ huawei
+system-view
+mac-address static 0011-2233-4455 GigabitEthernet0/0/5 vlan 10
+mac-address blackhole 0011-2233-4466 vlan 10
+mac-address aging-time 600
+return
+save
+? display mac-address static :: 고정한 MAC
+? display mac-address blackhole :: 버리는 MAC
+~ undo mac-address static 0011-2233-4455 GigabitEthernet0/0/5 vlan 10
+~ undo mac-address blackhole 0011-2233-4466 vlan 10
+@ h3c
+system-view
+mac-address static 0011-2233-4455 interface GigabitEthernet1/0/5 vlan 10
+mac-address blackhole 0011-2233-4466 vlan 10
+mac-address timer aging 600
+save force
+? display mac-address static :: 고정한 MAC
+~ undo mac-address static 0011-2233-4455 interface GigabitEthernet1/0/5 vlan 10
+~ undo mac-address blackhole 0011-2233-4466 vlan 10
+
+= arpstatic | ARP 직접 등록과 ARP 시간 | 정적 arp, static arp, arp 고정, arp 등록, arp timeout, arp 시간, arp aging, 아르프 고정, ip mac 바인딩 | IP 와 MAC 의 짝을 손으로 적어, 가짜 ARP 에 속지 않게 하거나 오래된 짝을 빨리 지움 | svi | s-ipdup
+@ iosxe
+configure terminal
+arp 10.1.10.50 0011.2233.4455 arpa
+interface Vlan10
+ arp timeout 1500
+ end
+write memory
+? show ip arp 10.1.10.50 :: Age 자리가 - 이면 손으로 적은 것
+~ no arp 10.1.10.50 0011.2233.4455 arpa
+~ interface Vlan10
+~  no arp timeout
+* 기본 시간은 4시간(14400초)이라 MAC 표(300초)보다 훨씬 깁니다. 둘의 차이가 크면 패킷이 온 포트로 퍼질 수 있습니다.
+* 기기를 바꾸면 MAC 이 달라지니 이 줄도 고쳐야 합니다.
+@ nxos
+configure terminal
+interface Vlan10
+  ip arp 10.1.10.50 0011.2233.4455
+  ip arp timeout 1500
+end
+copy running-config startup-config
+? show ip arp 10.1.10.50 :: Age 자리가 -
+~ interface Vlan10
+~   no ip arp 10.1.10.50 0011.2233.4455
+~   no ip arp timeout 1500
+@ eos
+configure
+arp 10.1.10.50 0011.2233.4455 arpa
+interface Vlan10
+   arp aging timeout 1500
+end
+write memory
+? show ip arp 10.1.10.50 :: N/A 로 보임
+~ no arp 10.1.10.50
+~ interface Vlan10
+~    no arp aging timeout
+@ aoscx
+configure terminal
+interface vlan 10
+    arp ipv4 10.1.10.50 mac 00:11:22:33:44:55
+    exit
+write memory
+? show arp :: permanent 로 보임
+~ interface vlan 10
+~     no arp ipv4 10.1.10.50 mac 00:11:22:33:44:55
+@ junos
+configure
+set interfaces irb unit 10 family inet address 10.1.10.1/24 arp 10.1.10.50 mac 00:11:22:33:44:55
+set system arp aging-timer 25
+commit confirmed 5
+commit
+? show arp no-resolve | match 10.1.10.50 :: permanent
+~ delete interfaces irb unit 10 family inet address 10.1.10.1/24 arp 10.1.10.50
+~ delete system arp aging-timer
+~ commit
+* aging-timer 의 단위는 분입니다.
+@ huawei
+system-view
+arp static 10.1.10.50 0011-2233-4455 vid 10 interface GigabitEthernet0/0/5
+interface Vlanif10
+ arp expire-time 1500
+ quit
+return
+save
+? display arp static :: 손으로 적은 짝
+~ undo arp static 10.1.10.50
+@ h3c
+system-view
+arp static 10.1.10.50 0011-2233-4455 10 GigabitEthernet1/0/5
+arp timer aging 25
+save force
+? display arp static :: 손으로 적은 짝
+~ undo arp 10.1.10.50
+~ undo arp timer aging
+* aging 의 단위는 분입니다.
+@ fortios
+config system arp-table
+    edit 1
+        set interface "internal"
+        set ip 10.1.10.50
+        set mac 00:11:22:33:44:55
+    next
+end
+? get system arp :: 10.1.10.50 의 MAC
+~ config system arp-table
+~     delete 1
+~ end
+@ linux
+ip neigh replace 10.1.10.50 lladdr 00:11:22:33:44:55 dev eth0 nud permanent
+? ip neigh show 10.1.10.50 :: PERMANENT
+~ ip neigh del 10.1.10.50 dev eth0
+* 재부팅하면 사라집니다. 계속 두려면 켜질 때 실행되게 넣어야 합니다.
+@ windows
+New-NetNeighbor -InterfaceAlias "이더넷" -IPAddress 10.1.10.50 -LinkLayerAddress 00-11-22-33-44-55 -State Permanent
+? arp -a 10.1.10.50 :: 정적(static)
+~ Remove-NetNeighbor -InterfaceAlias "이더넷" -IPAddress 10.1.10.50 -Confirm:$false
+
+= v6vrrp | IPv6 게이트웨이 이중화(VRRPv3) | vrrpv3, ipv6 vrrp, ipv6 hsrp, ipv6 게이트웨이 이중화, ipv6 이중화, vrrp v3 | IPv6 단말의 게이트웨이도 두 대가 함께 맡음. 가상 주소는 링크 로컬(fe80)로 함 | vrrp, ipv6 | s-hsrp
+@ iosxe
+configure terminal
+fhrp version vrrp v3
+interface Vlan10
+ ipv6 address 2001:DB8:10::2/64
+ vrrp 10 address-family ipv6
+  address FE80::1 primary
+  address 2001:DB8:10::1/64
+  priority 110
+  preempt delay minimum 60
+  end
+write memory
+? show vrrp brief :: 큰 쪽이 MASTER
+? show ipv6 interface vlan 10 :: 가상 주소와 라우터 광고
+~ interface Vlan10
+~  no vrrp 10 address-family ipv6
+* fhrp version vrrp v3 을 치면 옛 방식(v2)의 vrrp 명령은 쓸 수 없게 됩니다. IPv4 그룹도 vrrp 10 address-family ipv4 로 다시 적어야 합니다.
+@ eos
+configure
+interface Vlan10
+   ipv6 address 2001:db8:10::2/64
+   vrrp 10 ipv6 fe80::1
+   vrrp 10 priority-level 110
+end
+write memory
+? show vrrp brief :: 큰 쪽이 Master
+~ interface Vlan10
+~    no vrrp 10
+@ aoscx
+configure terminal
+interface vlan 10
+    ipv6 address 2001:db8:10::2/64
+    vrrp 10 address-family ipv6
+        address fe80::1 primary
+        address 2001:db8:10::1 secondary
+        priority 110
+        no shutdown
+        exit
+    exit
+router vrrp enable
+write memory
+? show vrrp brief :: 큰 쪽이 MASTER
+~ interface vlan 10
+~     no vrrp 10 address-family ipv6
+@ junos
+configure
+set interfaces irb unit 10 family inet6 address 2001:db8:10::2/64 vrrp-inet6-group 10 virtual-inet6-address 2001:db8:10::1
+set interfaces irb unit 10 family inet6 address 2001:db8:10::2/64 vrrp-inet6-group 10 virtual-link-local-address fe80::1
+set interfaces irb unit 10 family inet6 address 2001:db8:10::2/64 vrrp-inet6-group 10 priority 110
+set protocols router-advertisement interface irb.10 virtual-router-only
+set protocols router-advertisement interface irb.10 prefix 2001:db8:10::/64
+commit confirmed 5
+commit
+? show vrrp summary :: 큰 쪽이 master
+~ delete interfaces irb unit 10 family inet6 address 2001:db8:10::2/64 vrrp-inet6-group 10
+~ commit
+@ huawei
+system-view
+ipv6
+interface Vlanif10
+ ipv6 enable
+ ipv6 address 2001:db8:10::2 64
+ vrrp6 vrid 10 virtual-ip FE80::1 link-local
+ vrrp6 vrid 10 virtual-ip 2001:db8:10::1
+ vrrp6 vrid 10 priority 110
+ quit
+return
+save
+? display vrrp6 brief :: 큰 쪽이 Master
+~ interface Vlanif10
+~  undo vrrp6 vrid 10
+@ h3c
+system-view
+interface Vlan-interface10
+ ipv6 address 2001:db8:10::2 64
+ vrrp ipv6 vrid 10 virtual-ip fe80::1 link-local
+ vrrp ipv6 vrid 10 virtual-ip 2001:db8:10::1
+ vrrp ipv6 vrid 10 priority 110
+ undo ipv6 nd ra halt
+ quit
+save force
+? display vrrp ipv6 :: 큰 쪽이 Master
+~ interface Vlan-interface10
+~  undo vrrp ipv6 vrid 10
+
+= reloadin | 예약 재부팅(원격 작업 안전장치) | 예약 재부팅, 재부팅 예약, reload in, reload at, 자동 복구 재부팅, 원격 작업 안전장치, 몇 분 뒤 재부팅, 스케줄 재부팅, 재부팅 취소 | 원격 설정을 잘못해 끊겨도, 정한 시간 뒤 재부팅되며 저장해 둔 설정으로 돌아옴 | | s-reboot
+@ iosxe
+! 1. 지금 설정을 먼저 저장. 문제가 생기면 이 설정으로 돌아옴
+write memory
+! 2. 10분 뒤 재부팅을 걸어 두고 작업
+reload in 10
+show reload
+! 3. 접속이 살아 있으면 취소하고 저장
+reload cancel
+write memory
+? show reload :: No reload is scheduled 이면 취소된 것
+* 작업이 끝나기 전에는 write memory 를 치지 마세요. 잘못된 설정까지 저장되어 소용이 없습니다.
+* 설정만 되돌리고 싶으면 재부팅 없이 configure terminal revert timer 5 를 쓰는 방법도 있습니다(archive 설정 필요).
+@ eos
+write memory
+reload in 00:10
+show reload
+reload cancel
+write memory
+? show reload :: 예약이 없음
+* 재부팅 없이 되돌리는 방법: configure session 안에서 commit timer 00:05:00 을 치고, 5분 안에 다시 commit 하지 않으면 저절로 되돌아갑니다.
+@ aoss
+write memory
+reload after 10
+show reload after
+no reload
+write memory
+? show reload after :: 예약이 없음
+@ junos
+! 재부팅할 필요가 없음. 정한 시간 안에 다시 commit 하지 않으면 저절로 되돌아감
+configure
+commit confirmed 10
+commit
+? show system commit :: 맨 위에 확정된 기록
+* 날짜를 정해 재부팅하려면 request system reboot at 0200, 취소는 clear system reboot 입니다.
+@ huawei
+save
+schedule reboot delay 10
+display schedule reboot
+undo schedule reboot
+save
+? display schedule reboot :: 예약이 없음
+* CloudEngine 은 commit trial 300 처럼 정한 시간 안에 commit 하지 않으면 되돌아가는 방법도 됩니다.
+@ h3c
+save force
+scheduler reboot delay 10
+display scheduler reboot
+undo scheduler reboot
+save force
+? display scheduler reboot :: 예약이 없음
+@ asa
+write memory
+reload in 10
+show reload
+reload cancel
+write memory
+? show reload :: No reload is scheduled
+@ iosxr
+! 재부팅할 필요가 없음. 300초 안에 다시 commit 하지 않으면 저절로 되돌아감
+configure
+commit confirmed 300
+commit
+? show configuration commit list :: 맨 위에 확정된 기록
+@ fortios
+! 바꾼 뒤 정한 시간 안에 확정하지 않으면 저절로 되돌아가게 함
+config system global
+    set cfg-save revert
+    set cfg-revert-timeout 600
+end
+execute cfg save
+? get system global | grep cfg :: cfg-save : revert
+~ config system global
+~     set cfg-save automatic
+~ end
+* 이 상태에서는 작업이 끝날 때마다 execute cfg save 를 쳐야 남습니다. 치지 않으면 600초 뒤 재부팅되며 되돌아갑니다.
+@ icx
+write memory
+reload after 00:00:10
+reload cancel
+write memory
+? show reload :: 예약이 없음
+@ linux
+shutdown -r +10
+shutdown -c
+? ls /run/systemd/shutdown/scheduled :: 예약이 있을 때만 파일이 보임
+
+= unusedport | 안 쓰는 포트 정리 | 안 쓰는 포트, 미사용 포트, 빈 포트, 사용하지 않는 포트 끄기, unused port, 포트 일괄 shutdown, 남는 포트 끄기, 빈 포트 보안 | 빈 포트를 끄고 갈 곳 없는 VLAN 에 넣어, 아무나 꽂아 들어오지 못하게 함 | vlan | s-portdown
+@ iosxe
+! 1. 오래 안 쓴 포트 찾기
+show interfaces status | include notconnect
+show interfaces | include line protocol|Last input
+! 2. 갈 곳 없는 VLAN 에 넣고 끔
+configure terminal
+vlan 999
+ name UNUSED
+ exit
+interface range GigabitEthernet1/0/30 - 48
+ description UNUSED
+ switchport mode access
+ switchport access vlan 999
+ spanning-tree bpduguard enable
+ shutdown
+ end
+write memory
+? show interfaces status | include disabled :: 끈 포트
+~ interface range GigabitEthernet1/0/30 - 48
+~  no shutdown
+* 노트북처럼 가끔 꽂는 자리일 수 있으니, 끄기 전에 며칠 지켜보거나 담당자에게 물어보세요.
+* VLAN 999 에는 게이트웨이를 만들지 않고, 업링크 트렁크에도 허용하지 않습니다.
+@ nxos
+show interface status | include notconn
+configure terminal
+vlan 999
+  name UNUSED
+interface Ethernet1/30-48
+  description UNUSED
+  switchport mode access
+  switchport access vlan 999
+  shutdown
+end
+copy running-config startup-config
+? show interface status | include disabled :: 끈 포트
+~ interface Ethernet1/30-48
+~   no shutdown
+@ eos
+show interfaces status notconnect
+configure
+vlan 999
+   name UNUSED
+interface Ethernet30-48
+   description UNUSED
+   switchport access vlan 999
+   shutdown
+end
+write memory
+? show interfaces status disabled :: 끈 포트
+~ interface Ethernet30-48
+~    no shutdown
+@ aoscx
+configure terminal
+vlan 999
+    name UNUSED
+    exit
+interface 1/1/30-1/1/48
+    description UNUSED
+    no routing
+    vlan access 999
+    shutdown
+    exit
+write memory
+? show interface brief :: 끈 포트가 no, down
+~ interface 1/1/30-1/1/48
+~     no shutdown
+@ aoss
+configure
+vlan 999 name "UNUSED"
+vlan 999 untagged 30-48
+interface 30-48 disable
+write memory
+? show interfaces brief :: Enabled 자리가 No
+~ interface 30-48 enable
+@ junos
+configure
+set vlans UNUSED vlan-id 999
+wildcard range set interfaces ge-0/0/[30-47] unit 0 family ethernet-switching vlan members UNUSED
+wildcard range set interfaces ge-0/0/[30-47] disable
+commit confirmed 5
+commit
+? show interfaces terse | match "ge-.*down" :: Admin 이 down
+~ wildcard range delete interfaces ge-0/0/[30-47] disable
+~ commit
+@ huawei
+system-view
+vlan 999
+ quit
+port-group group-member GigabitEthernet0/0/30 to GigabitEthernet0/0/48
+ port link-type access
+ port default vlan 999
+ shutdown
+ quit
+return
+save
+? display interface brief :: *down 이면 손으로 끈 포트
+~ port-group group-member GigabitEthernet0/0/30 to GigabitEthernet0/0/48
+~  undo shutdown
+@ h3c
+system-view
+vlan 999
+ quit
+interface range GigabitEthernet1/0/30 to GigabitEthernet1/0/48
+ port link-type access
+ port access vlan 999
+ shutdown
+ quit
+save force
+? display interface brief down :: ADM 이면 손으로 끈 포트
+~ interface range GigabitEthernet1/0/30 to GigabitEthernet1/0/48
+~  undo shutdown
+
+= linktrack | 링크 추적(업링크와 서버 포트 함께 내리기) | 링크 추적, link state tracking, 링크 스테이트 트래킹, link tracking, uplink failure detection, ufd, monitor link, 모니터 링크, 링크 연동 | 스위치의 업링크가 모두 끊기면 서버 포트도 내려서, 서버가 다른 랜카드로 넘어가게 함 | | s-portdown
+@ iosxe
+configure terminal
+link state track 1
+interface range TenGigabitEthernet1/1/1 - 2
+ link state group 1 upstream
+ exit
+interface range GigabitEthernet1/0/1 - 24
+ link state group 1 downstream
+ end
+write memory
+? show link state group detail :: 업링크 Up, 서버 포트 Up
+~ interface range GigabitEthernet1/0/1 - 24
+~  no link state group 1 downstream
+~  exit
+~ no link state track 1
+* 서버는 랜카드 두 장을 서로 다른 스위치에 꽂고 한쪽만 쓰는 방식(active-standby)일 때 이 설정이 필요합니다.
+* 모델과 버전에 따라 없는 명령입니다. link state ? 로 먼저 확인하세요.
+@ eos
+configure
+link tracking group UP
+interface Ethernet49-50
+   link tracking group UP upstream
+interface Ethernet1-24
+   link tracking group UP downstream
+end
+write memory
+? show link tracking group UP :: 업링크 up, 서버 포트 up
+~ interface Ethernet1-24
+~    no link tracking group UP downstream
+~ no link tracking group UP
+@ junos
+configure
+set protocols uplink-failure-detection group UP link-to-monitor xe-0/1/0
+set protocols uplink-failure-detection group UP link-to-monitor xe-0/1/1
+set protocols uplink-failure-detection group UP link-to-disable ge-0/0/1
+set protocols uplink-failure-detection group UP link-to-disable ge-0/0/2
+commit confirmed 5
+commit
+? show uplink-failure-detection :: 감시하는 포트와 끌 포트
+~ delete protocols uplink-failure-detection group UP
+~ commit
+@ huawei
+system-view
+monitor-link group 1
+ port XGigabitEthernet0/0/1 uplink
+ port GigabitEthernet0/0/1 downlink 1
+ port GigabitEthernet0/0/2 downlink 2
+ timer recover-time 10
+ quit
+return
+save
+? display monitor-link group 1 :: uplink UP, downlink UP
+~ undo monitor-link group 1
+@ h3c
+system-view
+monitor-link group 1
+ port Ten-GigabitEthernet1/0/49 uplink
+ port GigabitEthernet1/0/1 downlink
+ port GigabitEthernet1/0/2 downlink
+ quit
+save force
+? display monitor-link group 1 :: uplink 와 downlink 가 UP
+~ undo monitor-link group 1
+
+= wol | 다른 대역의 PC 켜기(Wake-on-LAN) | wake on lan, wol, 원격으로 pc 켜기, 매직 패킷, magic packet, directed broadcast, 다이렉티드 브로드캐스트, 원격 전원 켜기 | 꺼진 PC 를 다른 대역의 서버에서 깨우는 신호(매직 패킷)가 그 대역까지 가게 함 | svi, acl |
+@ iosxe
+configure terminal
+! 1. 깨우는 서버(10.1.100.40)의 신호만 통과시킬 목록
+access-list 140 permit udp host 10.1.100.40 any eq 9
+! 2. PC 대역에서 방송으로 바꿔 내보냄
+interface Vlan10
+ ip directed-broadcast 140
+ end
+write memory
+? show ip interface vlan 10 | include Directed :: Directed broadcast forwarding is enabled
+~ interface Vlan10
+~  no ip directed-broadcast
+* 목록 없이 켜면 공격에 쓰일 수 있으니 꼭 서버 주소로 제한하세요.
+* PC 의 BIOS 와 랜카드 설정에서 WOL 을 켜야 하고, 꺼진 PC 의 포트가 스위치에서 살아 있어야 합니다.
+@ nxos
+configure terminal
+ip access-list WOL
+  10 permit udp host 10.1.100.40 any eq 9
+interface Vlan10
+  ip directed-broadcast WOL
+end
+copy running-config startup-config
+? show running-config interface vlan 10 :: ip directed-broadcast WOL
+~ interface Vlan10
+~   no ip directed-broadcast
+@ eos
+configure
+interface Vlan10
+   ip directed-broadcast
+end
+write memory
+? show ip interface Vlan10 :: directed broadcast 가 켜짐
+~ interface Vlan10
+~    no ip directed-broadcast
+@ aoss
+configure
+ip directed-broadcast
+write memory
+? show ip :: 켜졌는지
+~ no ip directed-broadcast
+* 스위치 전체에 켜집니다. 서버에서 오는 것만 허용하도록 VLAN 에 접근 목록을 함께 거세요.
+@ junos
+configure
+set interfaces irb unit 10 family inet targeted-broadcast forward-only
+commit confirmed 5
+commit
+? show configuration interfaces irb unit 10 :: targeted-broadcast
+~ delete interfaces irb unit 10 family inet targeted-broadcast
+~ commit
+@ huawei
+system-view
+acl 3140
+ rule 5 permit udp source 10.1.100.40 0 destination-port eq 9
+ quit
+interface Vlanif10
+ ip forward-broadcast acl 3140
+ quit
+return
+save
+? display this :: ip forward-broadcast (그 인터페이스 안에서)
+~ interface Vlanif10
+~  undo ip forward-broadcast
+@ h3c
+system-view
+interface Vlan-interface10
+ ip forward-broadcast
+ quit
+save force
+? display this :: ip forward-broadcast (그 인터페이스 안에서)
+~ interface Vlan-interface10
+~  undo ip forward-broadcast
+
+= dhcpha | DHCP 서버 이중화 | dhcp 이중화, dhcp failover, dhcp 페일오버, dhcp 서버 두 대, dhcp redundancy, dhcp split scope, 스플릿 스코프 | DHCP 서버 한 대가 죽어도 PC 가 계속 IP 를 받게 함 | dhcp, dhcprelay | s-dhcp
+@ windows
+! 두 서버에 모두 DHCP 역할이 있어야 함. 첫째 서버의 PowerShell 에서
+Add-DhcpServerv4Failover -ComputerName DHCP1.corp.local -Name DHCP-HA -PartnerServer DHCP2.corp.local -ScopeId 10.1.10.0,10.1.20.0 -LoadBalancePercent 50 -MaxClientLeadTime 1:00:00 -SharedSecret "<비밀번호>"
+Invoke-DhcpServerv4FailoverReplication -ComputerName DHCP1.corp.local -Name DHCP-HA -Force
+? Get-DhcpServerv4Failover :: State 가 Normal
+~ Remove-DhcpServerv4Failover -ComputerName DHCP1.corp.local -Name DHCP-HA
+* 스위치의 DHCP 릴레이에 두 서버 주소를 모두 적어야 합니다.
+* 두 서버의 시각이 1분 넘게 다르면 맺어지지 않습니다.
+* 예약이나 옵션을 바꾼 뒤에는 복제(Replication)를 해야 상대에게도 들어갑니다.
+@ iosxe
+! 라우터 두 대로 나눌 때: 같은 대역을 겹치지 않게 나눠 줌. 첫째 라우터
+configure terminal
+ip dhcp excluded-address 10.1.10.1 10.1.10.20
+ip dhcp excluded-address 10.1.10.131 10.1.10.254
+ip dhcp pool SALES
+ network 10.1.10.0 255.255.255.0
+ default-router 10.1.10.1
+ dns-server 10.1.100.10
+ end
+write memory
+? show ip dhcp pool SALES :: 나눠 준 수
+~ no ip dhcp pool SALES
+* 둘째 라우터는 반대로 10.1.10.1~10.1.10.130 을 빼서, 131 부터 나눠 주게 합니다.
+* 나눠 준 기록은 서로 모릅니다. 대역이 넉넉할 때만 쓰는 방법입니다.
+@ linux
+! ISC Kea: 두 서버의 /etc/kea/kea-dhcp4.conf 에 같은 내용. this-server-name 만 다름
+cat > /etc/kea/ha.json <<'EOF'
+"hooks-libraries": [
+  { "library": "/usr/lib/x86_64-linux-gnu/kea/hooks/libdhcp_lease_cmds.so" },
+  { "library": "/usr/lib/x86_64-linux-gnu/kea/hooks/libdhcp_ha.so",
+    "parameters": { "high-availability": [ {
+      "this-server-name": "dhcp1",
+      "mode": "hot-standby",
+      "heartbeat-delay": 10000,
+      "peers": [
+        { "name": "dhcp1", "url": "http://10.1.100.10:8000/", "role": "primary" },
+        { "name": "dhcp2", "url": "http://10.1.100.11:8000/", "role": "standby" }
+      ] } ] } }
+]
+EOF
+kea-dhcp4 -t /etc/kea/kea-dhcp4.conf
+systemctl restart kea-dhcp4-server
+? journalctl -u kea-dhcp4-server -n 50 :: HA_STATE_TRANSITION ... HOT-STANDBY

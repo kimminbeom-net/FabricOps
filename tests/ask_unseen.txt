@@ -75,7 +75,7 @@ dhcp로 전화기 서버 주소 알려주기 | c-dhcp b-dhcpopt
 웹서버 앞에 nginx 두고 https | c-nginx
 자체 서명 말고 사내 인증서 배포 | c-ca
 as넘버가 뭔데 | b-bgp b-as
-ospf 에어리어 왜 나눠 | b-ospf ospf-area wd-ospf-영역-area
+ospf 에어리어 왜 나눠 | b-ospf ospf-area gd-ospfarea
 exstart가 뭔 상태야 | b-ospfstate ospf-exstart
 라우팅 프로토콜 뭐 써야돼 우리 회사 | b-igpcmp b-routing
 스위치 켜면 30초 있다가 통신되는 이유 | b-stpstate

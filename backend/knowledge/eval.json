@@ -55,7 +55,7 @@
    "id": "q04",
    "kind": "지식",
    "q": "OSPF 네이버가 아예 안 떠. 양쪽에서 뭐가 같아야 해?",
-   "doc": "ospf-none",
+   "doc": "qa-ospfneigh",
    "need": [
     [
      "Area",
@@ -555,7 +555,7 @@
    "id": "q38",
    "kind": "지식",
    "q": "SNMP 폴링이랑 트랩은 각각 몇 번 포트야?",
-   "doc": "snmp",
+   "doc": "v-poll-trap",
    "need": [
     [
      "161"

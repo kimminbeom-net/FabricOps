@@ -912,7 +912,7 @@ ping 10.255.0.2 source loopback0 size 1550 df-bit
 | 알맞은 곳 | 사옥, 캠퍼스 | 데이터센터 |
 작은 회사는 코어와 분배를 합친 2계층이면 충분합니다.
 
-## v-nxos-aci | NX-OS 와 ACI 차이 | NX-OS, NXOS, 넥서스 단독 / ACI, 에이씨아이 |
+## v-nxos-aci | NX-OS 와 ACI 차이 | NX-OS, 일반 넥서스, 넥서스, nexus, NXOS, 넥서스 단독 / ACI, 에이씨아이 |
 같은 Nexus 9000 을 쓰는 두 방법입니다. NX-OS 는 스위치마다 CLI 로, ACI 는 APIC 라는 컨트롤러에서 정책으로 한꺼번에 다룹니다.
 | 비교 | NX-OS | ACI |
 | 설정하는 곳 | 스위치마다 | APIC 웹 화면, API |
@@ -1091,7 +1091,7 @@ show power inline
 | 처음 비용 | 중간 | 낮음 | 높음 |
 | 알맞은 수 | 몇 대~수백 대 | 1~2대 | 수십 대 이상 |
 
-## v-vm-container | 가상 머신과 컨테이너 차이 | 가상 머신, 가상머신, VM, 가상 서버 / 컨테이너, container, 도커, docker |
+## v-vm-container | 가상 머신과 컨테이너 차이 | 가상 머신, 가상머신, VM, 가상 서버, VMware, 브이엠웨어 / 컨테이너, container, 도커, docker |
 가상 머신은 운영체제까지 통째로 들어 있는 가짜 컴퓨터이고, 컨테이너는 앱과 필요한 파일만 담아 호스트의 커널을 함께 씁니다.
 | 비교 | 가상 머신 | 컨테이너 |
 | 운영체제 | 저마다 따로 | 호스트 커널을 함께 씀 |

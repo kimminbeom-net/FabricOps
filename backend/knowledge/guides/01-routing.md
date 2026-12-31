@@ -52,7 +52,7 @@ ip route 0.0.0.0 0.0.0.0 198.51.100.1 250 :: 예비 회선(플로팅)
 | 회선이 죽었는데 안 넘어감 | 포트는 살아 있음 | IP SLA 와 track |
 | 한쪽만 통신 | 상대에 돌아오는 경로 없음 | 양쪽 모두 확인 |
 
-@ rip | RIP | RIP, RIPv2, 립, 립 프로토콜 | | q-route | v-ospf-rip
+@ rip | RIP | RIP, RIPv2, 립, 립 프로토콜 |  | q-route | v-ospf-rip
 = 한마디로
 RIP 는 지나는 라우터 수(홉)만 세어 길을 고르는 오래된 라우팅 프로토콜입니다. 이해하기 쉬워 교육용으로 쓰지만 새 망에는 쓰지 않습니다.
 = 특징
@@ -143,7 +143,7 @@ Hello 5초, Hold 15초(느린 멀티포인트 회선은 60초, 180초). AD 는 �
 | Stuck in Active | 멀리 퍼진 질의에 답이 없음. 요약과 stub 으로 범위를 줄임 |
 | 이웃이 반복해 끊김 | 회선 품질, 한 방향 멀티캐스트 막힘 |
 
-@ isis | IS-IS | IS-IS, ISIS, 아이에스아이에스, 아이시스 | | q-iosxr | r-isis v-ospf-isis
+@ isis | IS-IS | IS-IS, ISIS, 아이에스아이에스, 아이시스 |  | q-iosxr | r-isis v-ospf-isis
 = 한마디로
 IS-IS 는 OSPF 처럼 전체 지도를 그려 계산하는 라우팅 프로토콜입니다. IP 가 아니라 L2 위에서 바로 돌고, 통신사와 큰 데이터센터에서 많이 씁니다.
 = 왜 쓰나
@@ -372,7 +372,7 @@ VRF-lite 로 나누기만 할 때는 RT 를 신경 쓰지 않아도 됩니다.
 | 로그, NTP 가 안 감 | 출발지 VRF 지정 누락 |
 | 경로가 없음 | 기본 표에 넣은 정적 경로 |
 
-@ ecmp | ECMP | ECMP, 이씨엠피, 등가 다중 경로, equal cost multipath, equal-cost multi-path | | q-route | b-ecmp etherchannel-lb
+@ ecmp | ECMP | ECMP, 이씨엠피, 등가 다중 경로, equal cost multipath, equal-cost multi-path |  | q-route | b-ecmp etherchannel-lb
 = 한마디로
 ECMP 는 비용이 같은 길이 여러 개일 때 모두 쓰는 라우팅 방식입니다. 회선을 놀리지 않고, 하나가 죽으면 나머지가 이어받습니다.
 = 동작 방식
@@ -395,7 +395,7 @@ ECMP 는 비용이 같은 길이 여러 개일 때 모두 쓰는 라우팅 방�
 show ip route <목적지 IP> :: 다음 홉이 몇 개인지
 show ip cef exact-route <출발 IP> <도착 IP> :: 실제로 어느 길로 가는지
 
-@ bfd | BFD | BFD, 비에프디, Bidirectional Forwarding Detection | | q-route | bfd
+@ bfd | BFD | BFD, 비에프디, Bidirectional Forwarding Detection |  | q-route | bfd
 = 한마디로
 BFD 는 두 장비 사이가 살아 있는지 아주 짧은 간격으로 확인하는 전용 신호입니다. 끊김을 1초 안에 알아채 OSPF, BGP, HSRP 에 알려 줍니다(UDP 3784).
 = 왜 쓰나
@@ -422,7 +422,7 @@ router bgp 65010
 | 전환이 여전히 느림 | 라우팅 프로토콜에서 bfd 를 안 켬 |
 show bfd neighbors :: 상태와 실제로 맞춘 간격
 
-@ fhrp | 게이트웨이 이중화(HSRP, VRRP) | FHRP, 게이트웨이 이중화, HSRP, 에이치에스알피, VRRP, 브이알알피, GLBP, Hot Standby Router Protocol | c-hsrp | q-fhrp | hsrp-dual hsrp-preempt ts-failslow c-vrrp v-hsrp-vrrp
+@ fhrp | 게이트웨이 이중화(HSRP, VRRP) | FHRP, 게이트웨이 이중화 | c-hsrp | q-fhrp | hsrp-dual hsrp-preempt ts-failslow c-vrrp v-hsrp-vrrp
 = 한마디로
 PC 의 게이트웨이는 하나뿐이라 그 장비가 죽으면 모두 끊깁니다. HSRP 와 VRRP 는 두 장비가 가상 IP 하나를 함께 갖고, 한 대가 죽으면 다른 대가 이어받게 합니다. HSRP 는 Cisco 전용, VRRP 는 표준입니다.
 = 동작 방식

@@ -1,4 +1,4 @@
-@ firewall | 방화벽 | 방화벽, 파이어월, firewall, NGFW, 차세대 방화벽, UTM, 방화벽 정책 | c-fgtbase | | d-fwrule d-dmz d-fwha ts-fwpolicy fw-asym b-stateful v-acl-fw v-router-fw
+@ firewall | 방화벽 | 방화벽, 파이어월, firewall | c-fgtbase |  | d-fwrule d-dmz d-fwha ts-fwpolicy fw-asym b-stateful v-acl-fw v-router-fw
 = 한마디로
 방화벽은 구역 사이를 지나는 통신을 정책에 따라 허용하거나 막는 장비입니다. 허용한 것만 통과시키고 나머지는 막는 것이 기본입니다.
 = 동작 방식
@@ -97,7 +97,7 @@ capture CAP interface inside match tcp any host 10.10.30.10 eq 443 :: 실제 패
 | 정상 TCP 가 버려짐 | 비대칭 경로(first packet not SYN) |
 | VPN 은 되는데 내부 안 됨 | NAT 제외 규칙 누락 |
 
-@ ftd | Cisco FTD | FTD, 파이어파워, Firepower, Secure Firewall, FMC, Firepower Threat Defense | | q-ftd | ftd-manage ftd-policy ftd-trouble ftd-ips ftd-decrypt v-asa-ftd
+@ ftd | Cisco FTD | FTD, 파이어파워, Firepower, Secure Firewall, FMC, Firepower Threat Defense |  | q-ftd | ftd-manage ftd-policy ftd-trouble ftd-ips ftd-decrypt v-asa-ftd
 = 한마디로
 FTD 는 ASA 의 기능에 앱 제어, IPS, 악성 코드 검사를 합친 Cisco 의 차세대 방화벽 소프트웨어입니다. 설정은 관리 서버(FMC)나 장비 웹 화면(FDM)에서 합니다.
 = FMC 와 FDM
@@ -200,7 +200,7 @@ show counter global filter delta yes severity drop :: 방금 버린 이유
 - 포트 기준 정책을 앱 기준으로 옮길 때는 한동안 둘을 함께 두고, 로그로 실제 앱을 확인한 뒤 옛 정책을 끕니다.
 - 앱 정보 업데이트로 앱 이름이 나뉘기도 합니다. 업데이트 노트를 보고 정책을 고칩니다.
 
-@ ips | IPS 와 IDS | IPS, IDS, 침입 방지, 침입 차단, 침입 탐지, 침입방지시스템, Intrusion Prevention System | | | s-ips ftd-ips k-ips v-ids-ips v-ips-fw
+@ ips | IPS 와 IDS | IPS, IDS, 침입 방지, 침입 차단, 침입 탐지, 침입방지시스템, Intrusion Prevention System |  |  | s-ips ftd-ips k-ips v-ids-ips v-ips-fw
 = 한마디로
 IPS 는 허용된 통신 속에 섞인 공격을 찾아 막는 장비나 기능입니다. IDS 는 같은 일을 하되 알리기만 합니다.
 = 찾는 방법
@@ -226,7 +226,7 @@ IPS 는 허용된 통신 속에 섞인 공격을 찾아 막는 장비나 기능�
 3. 통과했고 해당 제품이면 서버 로그를 보고 격리를 검토합니다.
 4. 안에서 밖으로 나가는 탐지가 더 위험합니다. 이미 감염됐다는 신호일 수 있습니다.
 
-@ waf | 웹 방화벽(WAF) | 웹 방화벽, 웹방화벽, WAF, Web Application Firewall | | | s-waf v-fw-waf v-web-was
+@ waf | 웹 방화벽(WAF) | 웹 방화벽, 웹방화벽, WAF, Web Application Firewall |  |  | s-waf v-fw-waf v-web-was
 = 한마디로
 웹 방화벽은 웹 서버로 가는 요청의 내용을 검사해 SQL 삽입, XSS 같은 공격을 막습니다. 일반 방화벽은 443 포트를 열어 주기만 하므로 그 안은 보지 못합니다.
 = 막는 공격
@@ -253,7 +253,7 @@ HTTPS 를 풀어 봐야 하므로 인증서를 WAF 에도 넣습니다. 인증�
 | 502, 504 | WAF 와 서버 사이 연결, 상태 확인 주소 |
 WAF 가 있어도 프로그램의 취약점은 고쳐야 합니다. 시간을 벌어 주는 장치로 봅니다.
 
-@ ddos | DDoS | DDoS, 디도스, DoS, 분산 서비스 거부 | | | s-ddos r-rtbh fw-connlimit v-dos-ddos
+@ ddos | DDoS | DDoS, 디도스, DoS, 분산 서비스 거부 |  |  | s-ddos r-rtbh fw-connlimit v-dos-ddos
 = 한마디로
 DDoS 는 수많은 장비가 한꺼번에 트래픽을 보내 서비스를 멈추게 하는 공격입니다.
 = 종류
@@ -307,7 +307,7 @@ DDoS 는 수많은 장비가 한꺼번에 트래픽을 보내 서비스를 멈�
 | 프린터만 안 됨 | MAB 등록 누락 |
 | IP 를 못 받음 | 인증이 늦어 DHCP 가 먼저 포기. tx-period 를 줄임 |
 
-@ aaa | AAA(RADIUS, TACACS+) | AAA, RADIUS, 라디우스, TACACS+, TACACS, 타카스, 인증 서버 | c-tacacs | q-aaa | b-aaa ios-aaa-tacacs ise-tacacs v-radius-tacacs v-authn-authz
+@ aaa | AAA(RADIUS, TACACS+) | AAA, 인증 서버 | c-tacacs | q-aaa | b-aaa ios-aaa-tacacs ise-tacacs v-radius-tacacs v-authn-authz
 = 한마디로
 AAA 는 누구인지 확인하고(인증), 무엇을 할 수 있는지 정하고(권한), 무엇을 했는지 남기는(기록) 틀입니다. RADIUS 와 TACACS+ 는 이를 중앙 서버에서 처리하는 프로토콜입니다.
 = 왜 쓰나
@@ -364,7 +364,7 @@ NAC 는 네트워크에 붙는 사람과 기기를 확인하고, 조건에 맞�
 | 갑자기 여러 명 차단 | 백신 서버 문제로 조건 미달, 인증서 |
 | MAC 을 바꾼 PC | 무선의 임의 MAC 기능. 회사 무선에서는 끔 |
 
-@ l2sec | L2 보안 | L2 보안, 액세스 스위치 보안, DHCP Snooping, DHCP 스누핑, DAI, Dynamic ARP Inspection, 포트 시큐리티, 포트 보안, port security, IP Source Guard | c-l2sec | q-l2sec | dhcp-snooping dai port-security ip-source-guard s-l2attack v-snoop-dai v-portsec-dot1x
+@ l2sec | L2 보안 | L2 보안, 액세스 스위치 보안 | c-l2sec | q-l2sec | dhcp-snooping dai port-security ip-source-guard s-l2attack v-snoop-dai v-portsec-dot1x
 = 한마디로
 액세스 스위치에서 공유기, 가짜 게이트웨이, 허락 없는 PC 를 막는 기능들입니다. 방화벽 안쪽에서 일어나는 일이라 방화벽으로는 막지 못합니다.
 = 기능별로 막는 것
@@ -395,7 +395,7 @@ show ip dhcp snooping binding :: IP, MAC, 포트 짝
 show interfaces status err-disabled :: 꺼진 포트와 이유
 802.1X 를 쓰는 포트에는 Port Security 를 함께 걸지 않습니다.
 
-@ macsec | MACsec | MACsec, 맥섹, 802.1AE | | | macsec
+@ macsec | MACsec | MACsec, 맥섹, 802.1AE |  |  | macsec
 = 한마디로
 MACsec 은 바로 연결된 두 장비 사이의 이더넷 프레임을 통째로 암호화하는 표준입니다. 스위치 하드웨어가 처리해 속도가 거의 떨어지지 않습니다.
 = 언제 쓰나
@@ -427,7 +427,7 @@ show mka sessions :: Secured 가 정상
 show macsec interface Te1/1/1 :: 암호화된 프레임 수
 안 붙으면 열쇠 번호(key 01)와 값, 암호 방식이 양쪽 같은지 봅니다.
 
-@ copp | CoPP | CoPP, 컨트롤 플레인 폴리싱, Control Plane Policing, 컨트롤 플레인 | | q-hw | copp cpu-high b-planes read-cpu
+@ copp | CoPP | CoPP, 컨트롤 플레인 폴리싱, Control Plane Policing, 컨트롤 플레인 |  | q-hw | copp cpu-high b-planes read-cpu
 = 한마디로
 CoPP 는 스위치나 라우터의 CPU 로 가는 패킷 양을 제한해, 공격이나 폭주에도 장비가 멈추지 않게 하는 기능입니다.
 = 왜 필요한가
@@ -452,7 +452,7 @@ show processes cpu sorted :: 무엇이 바쁜지
 = CPU 가 높을 때 흔한 원인
 루프로 인한 ARP, 브로드캐스트 폭주, TTL 이 다 된 패킷(라우팅 루프), 목적지가 없는 대역 스캔, 하드웨어 표가 가득 차 CPU 로 넘어온 통신
 
-@ pki | 인증서와 PKI | 인증서, PKI, SSL 인증서, 공인 인증서 서버, 사설 인증서, CA, 인증 기관, certificate, 서버 인증서 | c-ca | | b-pki b-crypto pki-cert vs-cert ise-cert v-symasym v-hash-enc
+@ pki | 인증서와 PKI | 인증서, PKI, SSL 인증서, 공인 인증서 서버, 사설 인증서, CA, 인증 기관, certificate, 서버 인증서 | c-ca |  | b-pki b-crypto pki-cert vs-cert ise-cert v-symasym v-hash-enc
 = 한마디로
 인증서는 "이 공개키는 이 서버의 것이 맞다"고 믿을 수 있는 기관(CA)이 서명한 신분증입니다. PKI 는 그것을 발급하고 확인하고 폐기하는 전체 틀입니다.
 = 믿음이 이어지는 구조
@@ -478,7 +478,7 @@ show processes cpu sorted :: 무엇이 바쁜지
 - 개인키가 새면 바로 폐기하고 새로 발급합니다.
 openssl x509 -in server.crt -noout -subject -dates -ext subjectAltName :: 이름과 기간 확인
 
-@ zerotrust | 제로 트러스트 | 제로 트러스트, 제로트러스트, zero trust, ZTNA, ZTA, SASE, SSE | | | s-zt s-sase s-mfa
+@ zerotrust | 제로 트러스트 | 제로 트러스트, 제로트러스트, zero trust, ZTNA, ZTA, SASE, SSE |  |  | s-zt s-sase s-mfa
 = 한마디로
 제로 트러스트는 "사내망에 있으니 믿는다"를 버리고, 접속할 때마다 누구인지, 어떤 기기인지, 필요한 권한인지 확인하는 보안 방식입니다. 제품 이름이 아니라 원칙입니다.
 = 왜 나왔나
@@ -503,7 +503,7 @@ SASE 는 이런 접속 제어와 웹 보안, SD-WAN 을 클라우드에서 한�
 = 폐쇄망에서는
 클라우드형 서비스는 쓸 수 없지만 2, 3, 4번은 그대로 됩니다. 망이 분리돼 있어도 안에서는 모두 통하는 구조라면 가장 먼저 구역을 나눕니다.
 
-@ dmz | DMZ | DMZ, 디엠지, 비무장지대 | | | d-dmz fw-static-nat s-waf v-dmz
+@ dmz | DMZ | DMZ, 디엠지, 비무장지대 |  |  | d-dmz fw-static-nat s-waf v-dmz
 = 한마디로
 DMZ 는 인터넷에 공개하는 서버만 따로 모아 둔 구역입니다. 그 서버가 뚫려도 내부망으로 바로 넘어오지 못하게 하는 완충 지대입니다.
 = 통신 규칙
@@ -528,7 +528,7 @@ DMZ 에서 나가는 통신을 열어 두는 실수가 많습니다. 뚫린 서�
 = 점검할 것
 공인 IP 를 밖에서 스캔해 의도한 포트만 열렸는지 분기마다 확인합니다. 임시로 연 원격 데스크톱(3389)이 남아 있는 경우가 가장 위험합니다.
 
-@ netsep | 망분리와 망연계 | 망분리, 망 분리, 망연계, 망 연계, 폐쇄망, 물리적 망분리, 논리적 망분리, 일방향, CDS | | | v-netsep k-nac lin-offline win-update
+@ netsep | 망분리와 망연계 | 망분리, 망 분리, 망연계, 망 연계, 폐쇄망, 물리적 망분리, 논리적 망분리, 일방향, CDS |  |  | v-netsep k-nac lin-offline win-update
 = 한마디로
 망분리는 업무망과 인터넷망을 나눠, 인터넷에서 들어온 악성 코드가 중요한 자료에 닿지 못하게 하는 것입니다. 두 망 사이 자료는 망연계 장비로만 옮깁니다.
 = 방식
@@ -557,7 +557,7 @@ DMZ 에서 나가는 통신을 열어 두는 실수가 많습니다. 뚫린 서�
 - 프린터나 복합기를 두 망이 함께 쓰는 경우
 분기마다 점검하고, 포트는 NAC 로 등록된 기기만 허용합니다. 적용할 규정과 기준은 업종마다 다르므로 보안 담당자에게 확인합니다.
 
-@ siem | 통합 로그(SIEM) | SIEM, 심, 통합 로그, 통합로그, 로그 분석, 보안 관제, ESM, SOAR, EDR, XDR | c-rsyslog | | s-logkeep syslog v-edr-av s-kinds
+@ siem | 통합 로그(SIEM) | SIEM, 심, 통합 로그, 통합로그, 로그 분석, 보안 관제, ESM, SOAR, EDR, XDR | c-rsyslog |  | s-logkeep syslog v-edr-av s-kinds
 = 한마디로
 SIEM 은 방화벽, 서버, 스위치의 로그를 한 곳에 모아 서로 맞춰 보며 공격의 흔적을 찾는 시스템입니다.
 = 비슷한 이름 정리
@@ -589,7 +589,7 @@ SIEM 은 방화벽, 서버, 스위치의 로그를 한 곳에 모아 서로 맞�
 - 보관 기간은 업종별 법령과 사내 규정을 따릅니다.
 - 로그 서버는 관리자도 지울 수 없게 권한을 나눕니다.
 
-@ sase2fa | 2단계 인증(MFA) | 2단계 인증, 다단계 인증, 이중 인증, MFA, 2FA, OTP, 2차 인증 | | | s-mfa vpn-remote v-mfa
+@ sase2fa | 2단계 인증(MFA) | 2단계 인증, 다단계 인증, 이중 인증, MFA, 2FA, OTP, 2차 인증 |  |  | s-mfa vpn-remote v-mfa
 = 한마디로
 2단계 인증은 비밀번호에 다른 종류의 확인을 하나 더하는 것입니다. 비밀번호가 새도 접속하지 못하게 하며, 비용 대비 효과가 가장 큰 보안 조치입니다.
 = 세 종류 가운데 두 가지

@@ -1,4 +1,4 @@
-@ qos | QoS | QoS, 큐오에스, 서비스 품질, Quality of Service, LLQ, 셰이핑, 폴리싱, 트래픽 우선순위, DSCP | c-qos | q-qos | b-qosterm b-dscp auto-qos v-shape-police
+@ qos | QoS | QoS, 큐오에스, 서비스 품질, Quality of Service, 트래픽 우선순위, DSCP | c-qos | q-qos | b-qosterm b-dscp auto-qos v-shape-police
 = 한마디로
 QoS 는 회선이 붐빌 때 중요한 통신을 먼저 보내는 기술입니다. 대역폭을 늘려 주지는 않고, 모자랄 때 누구를 먼저 보낼지 정합니다.
 = 언제 효과가 있나
@@ -95,7 +95,7 @@ MACFLAP_NOTIF(루프), ERR_DISABLE, 전원과 팬, OSPF 와 BGP 이웃 끊김, H
 | 시각이 이상함 | NTP, 시간대 |
 | 디스크가 참 | 보관 기간과 압축(logrotate) |
 
-@ netflow | NetFlow | NetFlow, 넷플로우, 넷플로, IPFIX, sFlow, 트래픽 분석, Flexible NetFlow | | q-netflow | netflow v-snmp-netflow v-netflow-sflow
+@ netflow | NetFlow | NetFlow, 넷플로우, 넷플로, IPFIX, sFlow, 트래픽 분석, Flexible NetFlow |  | q-netflow | netflow v-snmp-netflow v-netflow-sflow
 = 한마디로
 NetFlow 는 누가 누구와 무엇으로 얼마나 통신했는지 기록해 서버로 보내는 기능입니다. 통신 내용이 아니라 통화 기록과 비슷합니다.
 = 언제 쓰나
@@ -168,7 +168,7 @@ show flow monitor MON cache sort highest counter bytes long top 10 :: 서버 없
 = 자주 빠뜨리는 것
 감시 서버 자신이 죽은 것을 알려 줄 방법, 평소 값의 기록(비교할 기준), 이중화의 대기 장비 상태
 
-@ capture | 패킷 캡처(Wireshark) | 패킷 캡처, 패킷 분석, 와이어샤크, Wireshark, tcpdump, 패킷 덤프, 패킷 캡쳐 | | q-span | q-wireshark f-capture lin-tcpdump epc span b-tcphand
+@ capture | 패킷 캡처(Wireshark) | 패킷 캡처, 패킷 분석, 와이어샤크, Wireshark, tcpdump, 패킷 덤프, 패킷 캡쳐 |  | q-span | q-wireshark f-capture lin-tcpdump epc span b-tcphand
 = 한마디로
 패킷 캡처는 실제로 오간 통신을 기록해 확인하는 방법입니다. "네트워크 문제인지 서버 문제인지"를 증거로 가를 수 있습니다.
 = 어디서 뜨나
@@ -195,7 +195,7 @@ tcpdump -i eth0 -nn host 10.10.30.10 and port 443 -w /tmp/a.pcap :: 리눅스에
 - VLAN 태그가 안 보이거나 체크섬 오류로 나오는 것은 랜카드가 처리하기 때문일 때가 많습니다.
 - NAT 를 지나면 IP 가 바뀌므로 양쪽 캡처를 맞출 때 포트와 시각을 봅니다.
 
-@ backup | 백업 | 백업, 설정 백업, 데이터 백업, backup, 3-2-1, 3-2-1 백업 | | q-archive | vs-vcenter-backup a-netmiko v-snap-backup v-backup-ha v-bk-type v-rto-rpo
+@ backup | 백업 | 백업, 데이터 백업, backup, 3-2-1, 3-2-1 백업 |  | q-archive | vs-vcenter-backup a-netmiko v-snap-backup v-backup-ha v-bk-type v-rto-rpo
 = 한마디로
 백업은 잃거나 망가진 자료를 되돌리려고 다른 곳에 두는 사본입니다. 되살려 본 적이 없는 백업은 없는 것과 같습니다.
 = 3-2-1-1-0 원칙
@@ -222,7 +222,7 @@ tcpdump -i eth0 -nn host 10.10.30.10 and port 443 -w /tmp/a.pcap :: 리눅스에
 = 복구 연습
 분기마다 하나를 골라 실제로 되살리고, 걸린 시간을 적습니다. 그 시간이 회사가 견딜 수 있는 시간(RTO)보다 길면 방법을 바꿔야 합니다.
 
-@ automation | 네트워크 자동화 | 네트워크 자동화, 자동화, Ansible, 앤서블, 엔서블, Netmiko, 파이썬 자동화, IaC, network automation | | | a-why a-ansible a-netmiko a-template a-git v-ansible-tf
+@ automation | 네트워크 자동화 | 네트워크 자동화, 자동화, 앤서블, 엔서블, Netmiko, 파이썬 자동화, network automation |  |  | a-why a-ansible a-netmiko a-template a-git v-ansible-tf
 = 한마디로
 네트워크 자동화는 여러 장비에 반복하는 일을 프로그램으로 처리하는 것입니다. 빨라지는 것보다 사람마다 다르게 넣는 실수가 없어지는 것이 더 큰 이득입니다.
 = 쉬운 것부터 하는 순서
@@ -257,7 +257,7 @@ tcpdump -i eth0 -nn host 10.10.30.10 and port 443 -w /tmp/a.pcap :: 리눅스에
         save_when: modified
 같은 작업을 다시 돌려도 이미 있으면 아무것도 하지 않습니다.
 
-@ api | NETCONF, RESTCONF, YANG | NETCONF, 넷컨프, RESTCONF, 레스트컨프, YANG, 양 모델, 네트워크 API | | | a-restconf v-netconf-restconf
+@ api | NETCONF, RESTCONF, YANG | NETCONF, 넷컨프, RESTCONF, 레스트컨프, YANG, 양 모델, 네트워크 API |  |  | a-restconf v-netconf-restconf
 = 한마디로
 사람이 치는 CLI 대신 프로그램이 정해진 구조로 장비를 읽고 바꾸는 방법입니다. YANG 은 자료의 설계도, NETCONF 와 RESTCONF 는 그것을 나르는 방법입니다.
 = 왜 쓰나
@@ -287,7 +287,7 @@ GET 읽기, POST 새로 만들기, PATCH 일부 바꾸기, PUT 통째로 바꾸�
 - running 에만 적용됩니다. 저장은 따로 해야 합니다.
 - 모델에 없는 기능이 있으니 바꿀 항목이 지원되는지 먼저 GET 으로 확인합니다.
 
-@ sdn | SDN 과 SD-Access | SDN, 소프트웨어 정의 네트워크, SD-Access, SDA, Catalyst Center, DNA Center, 디엔에이 센터, 인텐트 기반 네트워크 | | | b-planes v-underover aci-basic sdwan-basic
+@ sdn | SDN 과 SD-Access | SDN, 소프트웨어 정의 네트워크, 인텐트 기반 네트워크 |  |  | b-planes v-underover aci-basic sdwan-basic
 = 한마디로
 SDN 은 장비마다 따로 하던 판단과 설정을 중앙의 컨트롤러에 모으고, 정책으로 전체를 다루는 방식입니다.
 = 기본 생각
@@ -343,7 +343,7 @@ SDN 은 장비마다 따로 하던 판단과 설정을 중앙의 컨트롤러에
 | 가끔 전체 채널이 바뀜 | 레이더 감지(DFS) |
 먼저 같은 자리에서 유선으로 재 봅니다. 유선도 느리면 무선 문제가 아닙니다.
 
-@ wlc | 무선 컨트롤러(WLC) | WLC, 무선 컨트롤러, 무선랜 컨트롤러, Catalyst 9800, C9800, CAPWAP, FlexConnect | c-wlc | q-wlc | wlc-tags wlc-apjoin wlc-client wlc-flex wlc-ha v-ap-ctrl
+@ wlc | 무선 컨트롤러(WLC) | WLC, 무선 컨트롤러, 무선랜 컨트롤러, Catalyst 9800, C9800 | c-wlc | q-wlc | wlc-tags wlc-apjoin wlc-client wlc-flex wlc-ha v-ap-ctrl
 = 한마디로
 무선 컨트롤러는 수십, 수백 대의 AP 를 한 곳에서 설정하고 채널과 출력, 로밍을 조정하는 장비입니다.
 = 동작 방식
@@ -373,7 +373,7 @@ AP 마다 세 태그를 붙입니다. 태그를 바꾸면 AP 가 잠깐 다시 �
 | AP 가 자꾸 끊김 | 회선 손실, PoE 부족 |
 | SSID 가 안 보임 | 정책 태그에 WLAN 이 없음, WLAN 꺼짐 |
 
-@ roaming | 무선 로밍 | 로밍, 무선 로밍, 와이파이 로밍, 802.11r, 802.11k, 802.11v, Fast Transition | | q-wlc | wlc-slow f-wifidrop f-voip
+@ roaming | 무선 로밍 | 로밍, 무선 로밍, 와이파이 로밍, Fast Transition |  | q-wlc | wlc-slow f-wifidrop f-voip
 = 한마디로
 로밍은 걸어 다닐 때 단말이 한 AP 에서 다음 AP 로 옮겨 붙는 일입니다. 언제 옮길지는 AP 가 아니라 단말이 정합니다. 이 점을 모르면 엉뚱한 곳을 고치게 됩니다.
 = 왜 끊기나
@@ -422,7 +422,7 @@ WPA 는 무선 통신을 암호화하고 붙을 사람을 확인하는 표준입
 - WEP, WPA(TKIP)는 바로 없앱니다.
 - 같은 이름의 가짜 AP 를 컨트롤러의 rogue 탐지로 찾습니다.
 
-@ changework | 변경 작업 | 변경 작업, 네트워크 작업, 변경 관리, 작업 계획서, 작업 절차, 야간 작업 | | q-archive | ops-change m-cutover recovery config-rollback f-change
+@ changework | 변경 작업 | 변경 작업, 네트워크 작업, 변경 관리, 작업 계획서, 작업 절차, 야간 작업 |  | q-archive | ops-change m-cutover recovery config-rollback f-change
 = 한마디로
 장애의 상당수는 작업 직후에 생깁니다. 변경 작업의 핵심은 잘 바꾸는 것이 아니라, 안 될 때 정해진 시간 안에 되돌리는 것입니다.
 = 계획서에 적을 것
@@ -452,7 +452,7 @@ Juniper 는 commit confirmed 10, Nexus 는 checkpoint 를 씁니다.
 - 금요일 밤이나 연휴 전날 작업
 되돌리기로 정한 시각이 되면 "조금만 더"를 하지 않습니다.
 
-@ troubleshoot | 네트워크 장애 처리 | 장애 처리, 네트워크 장애 처리, 트러블슈팅, 트러블 슈팅, 장애 대응, 장애 처리 순서, troubleshooting, 네트워크 문제 해결 | | q-intf | err-order ts-first5 m-incident ops-report f-onepc f-floor f-internet
+@ troubleshoot | 네트워크 장애 처리 | 장애 처리, 네트워크 장애 처리, 트러블슈팅, 트러블 슈팅, 장애 대응, 장애 처리 순서, troubleshooting, 네트워크 문제 해결 |  | q-intf | err-order ts-first5 m-incident ops-report f-onepc f-floor f-internet
 = 한마디로
 장애 처리는 범위를 좁혀 가는 일입니다. 먼저 서비스를 살리고, 원인은 그다음에 끝까지 찾습니다.
 = 처음 5분에 물을 것

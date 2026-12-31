@@ -61,7 +61,13 @@ body:not(.ai-ready) .ai-on-only{display:none}
 .ai-op.ask{flex-direction:column;align-items:stretch;gap:7px;margin:4px 0 8px}.ai-op.ask button{padding:10px 13px;min-height:42px;border-radius:9px;font-size:14px}.ai-op.sub{margin:6px 0 0}.ai-op.sub button{background:none;color:var(--mute)}.ai-op.sub button:hover{color:var(--ink)}
 .ai-pst{white-space:normal;width:86%}.ai-pst summary{cursor:pointer;font-weight:600}.ai-pst small{display:block;font:12px/1.5 var(--mono);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ai-pst pre{margin:8px 0 2px;font:12px/1.5 var(--mono);white-space:pre;overflow:auto;max-height:320px}
 .ai-fx{font-size:13px;color:var(--mute)}.ai-fx b{color:var(--ink)}.ai-fx button{background:none;border:0;color:var(--b);font:inherit;padding:2px 4px;text-decoration:underline;cursor:pointer}
-.ai-prw{position:relative}.ai-prw button{position:absolute;top:6px;right:6px;padding:4px 10px;font-size:12px;border:1px solid var(--ln);border-radius:6px;background:var(--p1);color:var(--mute);cursor:pointer}.ai-prw button:hover{color:var(--ink);border-color:var(--b)}
+.ai-prw{position:relative}.ai-prw>button{position:absolute;top:6px;right:6px}.ai-prw>button,.ai-cf .h button{padding:4px 10px;font-size:12px;border:1px solid var(--ln);border-radius:6px;background:var(--p1);color:var(--mute);cursor:pointer}.ai-prw>button:hover,.ai-cf .h button:hover{color:var(--ink);border-color:var(--b)}
+
+/* 설정 묶음: 명령과 그 설명 */
+.ai-cf{border:1px solid var(--ln);border-radius:8px;background:var(--bg2);margin:0 0 11px;container-type:inline-size}.ai-cf .h{display:flex;justify-content:flex-end;gap:6px;padding:6px;border-bottom:1px solid var(--ln)}
+.ai-cf .l{padding:7px 10px 9px}.ai-cf .ai-pre{border:0;margin:0;background:none}.ai-cf .st{font-size:13px;font-weight:600;margin:11px 0 5px;padding-top:9px;border-top:1px solid var(--ln)}.ai-cf .st:first-child{margin-top:2px;padding-top:0;border-top:0}
+.ai-cf .r{display:grid;gap:1px;padding:3px 0 3px calc(var(--i,0)*6px);align-items:baseline;justify-items:start}.ai-cf .r .ai-cmd{white-space:pre-wrap;overflow-wrap:anywhere}.ai-cf .r span{font-size:12.8px;line-height:1.5;color:var(--mute);padding-left:7px;word-break:keep-all}
+@container(min-width:620px){.ai-cf .r{grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:14px}.ai-cf .r span{padding-left:0}}
 
 /* 모르는 말 바로 배우기: 점선 밑줄 낱말과 뜻 상자 */
 .ai-w1{display:inline;padding:0;margin:0;border:0;border-bottom:1px dotted var(--mute);background:none;color:inherit;font:inherit;line-height:inherit;text-align:inherit;cursor:help;border-radius:0}.ai-w1:hover,.ai-w1:focus-visible{border-bottom:1px solid var(--b);color:var(--b)}

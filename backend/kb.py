@@ -218,7 +218,7 @@ def _ref(s: str) -> dict:
     return {"t": f"{d['vendor']} {d['product']} · {d['title']} {pg}", "u": d["url"], "q": f"{d['vendor']} {d['product']} {d['title']}"}
 
 
-VENDOR = [("fortinet", r"포티|forti"), ("paloalto", r"팔로|palo|pan-?os|파노라마|panorama"), ("juniper", r"주니퍼|juniper|junos|\bsrx\b"), ("aruba", r"아루바|aruba|procurve|프로커브|aos-s"),
+VENDOR = [("fortinet", r"포티|forti"), ("paloalto", r"팔로|palo|pan-?os|파노라마|panorama"), ("juniper", r"[주쥬]니퍼|juniper|jupiter|junos|\bsrx\b"), ("aruba", r"아루바|aruba|procurve|프로커브|aos-s"),
           ("aws", r"\baws\b|\bec2\b|아마존|\bs3\b|\biam\b|트랜짓 ?게이트웨이|transit gateway|direct connect"), ("windows", r"윈도우|windows|active directory|\bad\b|\bgpo\b|그룹 ?정책|도메인 (?:로그인|컨트롤러)|\brdp\b|원격 ?데스크톱|블루 ?스크린|이벤트 ?뷰어|\bfsmo\b|\biis\b|\bkms\b|\blaps\b|\bdfsr?\b|레지스트리|작업 ?스케줄러|파워 ?셸|powershell|\bad ?cs\b|sysprep|페이지 ?파일|스풀러"),
           ("linux", r"리눅스|linux|우분투|ubuntu|rhel|rocky|centos|systemctl|nmcli|netplan|\bsudo\b|\binodes?\b|\bfstab\b|crontab|크론|systemd|\bgrub\b|커널 ?패닉|\brsync\b|\bvim?\b|\bswap\b|journalctl|\bsamba\b|삼바|\bsysctl\b|\bchmod\b|oom ?killer|좀비 ?프로세스|too many open files"), ("nexus", r"nexus|넥서스|nx-?os"), ("asa", r"\basa\b|아사(?![가-힣])|anyconnect|애니커넥트|secure client"), ("ftd", r"\bftd\b|\bfmc\b|firepower|파이어파워"),
           ("aci", r"\baci\b|\bapic\b"), ("ise", r"\bise\b"), ("vmware", r"vmware|vsphere|esxi?\b|esxcli|vcenter|vsan|\bnsx\b|브이엠웨어|브이센터"), ("wlc", r"\bwlc\b|\b9800\b|무선 ?컨트롤러"), ("sdwan", r"sd-?wan"),
@@ -238,7 +238,7 @@ ASK_CMD = re.compile(r"명령|커맨드|커멘드|cli\b|치는\s*거|입력하|\
 ASK_WHAT = re.compile(r"뭐(?:야|지|였|더라|임|예|에요|죠|냐|길래|라고 ?(?:해|하|했|답|말|불러|부르)|래|고|하는|하냐| ?하는| ?하자)|뭔|무엇|무슨 ?(?:뜻|말|의미)|뜻|정체|차이|원리|설명(?! ?(?:넣|달|바꾸|변경|추가))|개념|하는 ?일|왜\s*(써|쓰|나눠|필요)|달라")
 TELL = re.compile(ASK_WHAT.pattern + r"|알려|가르쳐|정리|궁금|모르|몰라|알고 ?싶|알아\S*\?|소개|요약|무슨 ?일|대답|(?<!답)답(?:해|하)")
 # 뜻 없이 끼는 말. '근데 BGP 가 정확히 뭐였지' 는 'BGP 가 뭐였지' 와 같은 질문
-_CHAT = re.compile(r"(?<![가-힣A-Za-z0-9])(?:근데|그런데|그래서|그러니까|아니|혹시|도대체|정확히|정확하게|진짜|솔직히|대충|일단|잠깐만?|잠시만|엄|헐|야|요새|(?:다시|한 ?번)(?= ?(?:더 ?)?(?:알려|설명|말해|정리|보여|가르쳐)))(?![가-힣A-Za-z0-9])")
+_CHAT = re.compile(r"(?<![가-힣A-Za-z0-9])(?:(?:(?:새로 온|저는|나는|제가|이제) )?(?:신입|초보|학생|비전공자|입문자|초보자|신입사원)(?:인데요?|이라서?|이에요|예요|입니다)(?=[^\n]{0,40}(?:설명|뭔지|뭐야|뭐예요))|근데|그런데|그래서|그러니까|아니|혹시|도대체|정확히|정확하게|진짜|솔직히|대충|일단|잠깐만?|잠시만|엄|헐|야|요새|(?:다시|한 ?번)(?= ?(?:더 ?)?(?:알려|설명|말해|정리|보여|가르쳐)))(?![가-힣A-Za-z0-9])")
 _CHATX = re.compile(r"(?<![가-힣A-Za-z0-9])(?:있잖아|저기|갑자기 ?궁금)")      # 뒤에 붙은 말까지 뺌
 _WORDS, _HUM, _EMO = re.compile(r"[가-힣A-Za-z0-9]+"), set("아음어흠오"), set("ㅋㅎㅠㅜ")
 
@@ -274,7 +274,7 @@ NOISE = re.compile(r"(?<![A-Za-z0-9_.-])(?:run|int|conf|or|and|in|of|on|a|an|my|
 
 def chat(q: str) -> str:
     """끼는 말을 빼고, '까먹었어 · 기억이 안 나 · 잘 몰라' 는 '뭐야' 로. 다 빠지면 원래 질문"""
-    a = flat(q)
+    a = re.sub(r"온 어 스틱", "온어스틱", re.sub(r"(비밀번호|비번|패스워드|암호)(를|을)? ?(?:까먹|잊어|기억)\S{0,8}(?: ?안 ?나\S{0,4})?", r"\1 분실", flat(q)))      # '라우터 온 어 스틱' 의 '어' 는 머뭇거리는 말이 아님
     b = flat(_CHAT.sub(" ", _quiet(_LOST.sub(" 뭐야 ", a))))
     return b if re.sub(r"뭐야|\W", "", b) else a
 
@@ -314,7 +314,7 @@ def _want(i: str, ask: str) -> float:
 
 
 # ---------------------------------------------------------------- 'A 와 B 차이'
-DIFF = re.compile(r"차이\S*|다른 ?(?:점|가|거|건)\S*|뭐가 ?(?:달라\S*|다르\S*|다른\S*|다름\S*|틀려|(?:더 ?)?(?:좋|나[아은을]|낫|빨|빠르|안전)\S*|더 ?\S+)|어떻게 ?(?:달라\S*|다르\S*|다른\S*)|달라\S*|다르\S*|다름\S*|비교\S*|구분\S*|구별\S*|같은 ?(?:거|건|것)\S*|호환\S*|(?:써야|쓰는|써야만) ?(?:하는|되는|할)? ?이유\S*|(?:둘 ?)?중에? ?(?:에서 ?)?(?:뭐|뭘|무엇|어떤|어느|어떻게)\S*(?: ?(?:거|걸|게)? ?(?:써|쓰|골라|고르|선택|좋|나[아은을]|해야)\S*)?(?: ?(?:해|돼|되|하나|하는|할|될까)\S*)?|(?:언제|뭘|뭐|어떤 ?거?|어느 ?거?) ?(?:를|을)? ?(?:써|쓰|골라|고르|선택)\S*|(?<![a-z])(?:vs\.?|versus|differences?|diff|compare)(?![a-z])", re.I)
+DIFF = re.compile(r"차이\S*|(?:(?:어떨|어떤|무슨|어느) ?(?:때|경우|상황|곳|데)|언제)\S{0,4} ?(?:각각 ?)?(?:어떤 ?(?:거|걸)\S{0,2} ?|뭘 ?|뭐 ?)?(?:쓰|써|사용|필요|적합|유리|맞|골라|고르|선택|도입)\S{0,8}|(?:어떨|어떤) ?(?:때|경우|상황)\S{0,4}|각각\S{0,3}|어느 ?(?:게|쪽|것|편|걸|거|거를)\S{0,2} ?(?:더 ?)?(?:좋|나[아은을]|낫|빨|빠르|안전|유리|맞|많|써|쓰|골라|고르)\S{0,6}(?: ?(?:해|돼|하나|되나)\S{0,2})?|(?:둘|셋) ?중\S{0,3}|장단점\S{0,4}|(?:어디에?|어떤 ?곳에?|어디서) ?(?:어울|알맞|맞|적합)\S{0,4}|섞어 ?(?:써|쓰|쓸)\S{0,3}(?: ?수 ?있\S{0,3})?|보다 ?(?:왜 ?)?(?:더 ?)?(?:좋|나[은아]|낫|빠르|빨라|안전|뭐가)\S{0,3} ?(?:점|게|거)?\S{0,2}|(?:어떤|어느|무슨) ?(?:거|걸|것|게)\S{0,2} ?(?:를|을)? ?(?:써|쓰|골라|고르|좋|나아|낫)\S{0,4}(?: ?(?:해|돼|하나|되나)\S{0,2})?|(?:뭘|뭘로|무엇을|뭐로) ?(?:써|나눠|골라|해)\S{0,2} ?(?:해|돼|하나|되나)?\S{0,2}|(?:둘 ?다|같이|함께|동시에) ?(?:써|쓰(?!는)|사용|필요|둬|두|켜)\S{0,4}(?: ?(?:돼|되|괜찮|하나|해)\S{0,4})?|다른 ?(?:점|가|거|건)\S*|뭐가 ?(?:달라\S*|다르\S*|다른\S*|다름\S*|틀려|(?:더 ?)?(?:좋|나[아은을]|낫|빨|빠르|안전)\S*|더 ?\S+)|어떻게 ?(?:달라\S*|다르\S*|다른\S*)|달라\S*|다르\S*|다름\S*|비교\S*|구분\S*|구별\S*|같은 ?(?:거|건|것)\S*|호환\S*|(?:써야|쓰는|써야만) ?(?:하는|되는|할)? ?이유\S*|(?:둘 ?)?중에? ?(?:에서 ?)?(?:뭐|뭘|무엇|어떤|어느|어떻게)\S*(?: ?(?:거|걸|게)? ?(?:써|쓰|골라|고르|선택|좋|나[아은을]|해야)\S*)?(?: ?(?:해|돼|되|하나|하는|할|될까)\S*)?|(?:언제|뭘|뭐|어떤 ?거?|어느 ?거?) ?(?:를|을)? ?(?:써|쓰|골라|고르|선택)\S*|(?<![a-z])(?:vs\.?|versus|differences?|diff|compare)(?![a-z])", re.I)
 _LINK = re.compile(r" ?(?:(?<=[가-힣A-Za-z0-9+)])(?:이랑|랑|하고|과|와)(?=\s)|\s(?:이랑|랑|하고|과|와|및|또는|이나|아니면|and|or|between)(?=\s)|(?<![a-z])vs\.?(?![a-z])|[,/&]|\s말고\s) ?", re.I)
 _FILL = re.compile(r"(?<![가-힣])(?:말고|대신|의|은|는|이|가|을|를|과|와|랑|이랑|하고|도|좀|그|각각|서로|둘|두|둘의|사이|간|간의|점|점이|에|에서|대해|대한|알려\S*|설명\S*|정리\S*|가르쳐\S*|말해\S*|보여\S*|뭐\S*|뭔\S*|무엇\S*|어떤|어떻게\S*|왜|쉽게|간단히|간단하게|자세히|표로|한눈에|있어\S*|있나\S*|인가\S*|이야|야|임|요|해줘|줘|주세요|궁금\S*|모르겠\S*|헷갈\S*|헷깔\S*|기가비트|1기가|10기가|장단점\S*|특징\S*|개념\S*|우리|회사\S*|사내\S*|사무실\S*|지점\S*|본사\S*|서버실\S*|전산실\S*|보통|요즘|실무\S*|네트워크|프로토콜|방식|기능|장비|제품|방법|기술|인증|vpn|포트|스위치|주소|서버|케이블|모드|버전|레코드|백업|cisco|시스코)(?![가-힣A-Za-z0-9])", re.I)
 
@@ -381,8 +381,8 @@ def versus(q: str, items: list) -> dict:
 # ---------------------------------------------------------------- 기술 설명서: 'OSPF 가 뭐야' 처럼 기술 하나를 통째로 물었을 때
 # 물어본 부분 → 먼저 보여 줄 항목 이름
 ASPECT = [(re.compile(a), re.compile(b)) for a, b in (
-    (r"왜\s*(?:쓰|써|필요|사용|하|나[왔눠누온]|있|생|만들)\S*|필요성|필요한\s*이유|쓰는\s*이유|사용\s*이유|이유|목적|용도|쓰임새?|(?:쓰면|도입하면|하면)?\s*뭐가\s*좋\S*|이점|효과\S*|역할|(?:언제|어디에?|어디서)\s*(?:쓰|써|사용)\S*|사용처|활용\S*", r"^왜|언제|어디에 쓰|쓰는 곳|하는 일"),
-    (r"특징|특성|장단점|장점|단점|한계|좋은\s*점|나쁜\s*점", r"특징|장점|나아진|달라졌|한계|부담|위험"),
+    (r"왜\s*(?:쓰|써|필요|사용|하|나[왔눠누온]|있|생|만들)\S*|언제\s?(?:각각\s?)?필요\S{0,6}|꼭\s?(?:해야|써야|필요|있어야|켜야)\S{0,4}(?:\s(?:해|돼|하나|되나|할까)\S{0,3})?|(?:써야|필요)\s?(?:해|하|돼|되|한)\S{0,6}|필요성|필요한\s*이유|쓰는\s*이유|사용\s*이유|이유|목적|용도|쓰임새?|(?:쓰면|도입하면|하면)?\s*뭐가\s*좋\S*|이점|효과\S*|역할|(?:언제|어디에?|어디서)\s*(?:쓰|써|사용)\S*|사용처|활용\S*", r"^왜|언제|어디에 쓰|쓰는 곳|하는 일"),
+    (r"(?:켜|써|꺼|해|둬)도\s?(?:돼|되|괜찮)\S{0,6}|괜찮(?:아|은가|나)\S{0,4}|안전(?:해|한가|하나)\S{0,4}|위험(?:해|한가)\S{0,4}|특징|특성|장단점|장점|단점|한계|좋은\s*점|나쁜\s*점", r"특징|장점|나아진|달라졌|한계|부담|위험"),
     (r"(?:동작|작동)\s*(?:원리|방식|과정|순서|방법)?\S*|원리|메커니즘|과정|흐름|절차|어떻게\s*(?:동작|작동|돌아|움직)\S*", r"동작|과정|흐름|원리|순서|지나가는|일어나는"),
     (r"용어|구성\s*요소|구조", r"용어|구성 요소|개념|역할|구조|재료"),
     (r"기본값|타이머|수치|기준값|값", r"값|기준|주소|크기"),
@@ -390,7 +390,7 @@ ASPECT = [(re.compile(a), re.compile(b)) for a, b in (
     (r"종류|유형|방식|모드|타입", r"종류|방식|모드|방법|타입|세 가지|규격|고르기|등급|표준$"),
     (r"문제\S*|장애\S*|트러블\s*슈팅|트러블슈팅|고장|원인|안\s*될\s*때|자주\s*나는\S*", r"문제|안 될|증상|끊겼"),
     (r"확인\S*|점검\S*", r"확인|문제 찾기|보는 법"))]
-_ASKED = re.compile(r"(?<![가-힣A-Za-z0-9])(?:이란\S*|란|는|은|이|가|을|를|의|에|도|좀|에\s*대해\S*|에\s*관해\S*|대해\S*|관해\S*|대한|관한|알려\S*|설명\S*|정리\S*|가르쳐\S*|말해\S*|보여\S*|소개\S*|요약\S*|총정리|뭐\S*|뭔\S*|무엇\S*|무슨|어떤\S*|어떻게|왜|정의|뜻\S*|의미\S*|개념\S*|개요|기초\S*|기본\S*|핵심\S*|이해\S*|공부\S*|전체\S*|전반\S*|체계\S*|항목\S*|나눠\S*|나누\S*|쉽게|간단\S*|자세\S*|상세\S*|꼼꼼\S*|처음\S*|초보\S*|신입\S*|현업\S*|실무\S*|현장\S*|프로토콜|기술|기능\S*|네트워크\S*|이야|야|요|임|인가\S*|인지|건가\S*|거야|것|거|게|데야|데|때|할|장비\S*|시스템\S*|프로그램\S*|해줘\S*|해\S{0,2}|줘|주세요|줄래\S*|궁금\S*|모르겠\S*|싶\S*|하는|되는|쓰는|나는|있어\S*|있나\S*|그리고|또|및|등\S*|각각|cisco|시스코|what|is|explain|about|the|에서|으로|로|까지|부터)(?![가-힣A-Za-z0-9])", re.I)
+_ASKED = re.compile(r"(?<![가-힣A-Za-z0-9])(?:이란\S*|란|는|은|이|가|을|를|의|에|도|좀|에\s*대해\S*|에\s*관해\S*|대해\S*|관해\S*|대한|관한|알려\S*|설명\S*|정리\S*|가르쳐\S*|말해\S*|보여\S*|소개\S*|요약\S*|총정리|뭐\S*|뭔\S*|무엇\S*|무슨|어떤\S*|어떻게|왜|정의|뜻\S*|의미\S*|개념\S*|개요|기초\S*|기본\S*|핵심\S*|이해\S*|공부\S*|전체\S*|전반\S*|체계\S*|항목\S*|나눠\S*|나누\S*|쉽게|간단\S*|자세\S*|상세\S*|꼼꼼\S*|처음\S*|초보\S*|신입\S*|현업\S*|실무\S*|현장\S*|(?:프로토콜|기술|방식|장비|서비스|표준|규격)(?:이란|이라\S{0,6}|이|은|는|란|인\S{0,3}|을|를|에|의|도)?|기능\S*|네트워크\S*|이야|야|요|임|인가\S*|인지|건가\S*|거야|것|거|게|데야|데|때|할|장비\S*|시스템\S*|프로그램\S*|해줘\S*|해\S{0,2}|줘|주세요|줄래\S*|궁금\S*|모르겠\S*|싶\S*|하는|되는|쓰는|나는|있어\S*|있나\S*|그리고|또|및|등\S*|각각|cisco|시스코|what|is|explain|about|the|에서|으로|로|까지|부터)(?![가-힣A-Za-z0-9])", re.I)
 
 
 def _josa(w: str) -> str:
@@ -418,7 +418,7 @@ def _narrow(w: str, names_: list, items: list) -> bool:
     return a in _HEADS["w"] or any(" " + a in h and any(rx.search(h) for rx in names_) for h in _HEADS["L"])
 
 
-_SMALL = set("고객 고객이 고객사 회사 회사에서 회사와 사무실 협력사 업체 학교 병원 무엇 무엇부터 어디 어디에 시작하나 너무 바로 아직 전에 안에 앞 뒤에서 한꺼번에 똑같 되나 답하기 물어봄 같을 필요할 없이 대로 아는대로 나 난 내 저 전 걍 그 이 저 더 막 딱 수 말 일 일을 건 걸 걔 얘 애 자 잘 참 꼭 다 네 응 돼 되 줄 한 번 알고 정의 해야 해야지 해야하 이게 이거 그게 그거 저게 이건 그건 하는 하는거 한다 하면 거지 건데 건지 거예요 거임 거냐 거죠 일이 다시 한번 나는 내가 제가 나한테 저는 면접 면접에서 물어보면 처음 들어 말하면 말로 한마디로 한마디 문장 문장으로 한줄 줄로 놈이야 놈이 녀석 애야 같은 그냥 진짜 요즘 알아 알아야 아는 있는 있지 있어 없는 대해서 보통 주로 많이 자주 먼저 그럼 그러면 지금 오늘 어제 아까 방금 사람 친구 팀장님 선배 선배가 회사 회사에서 수업 수업에서 시간 책에서 어디 어디서 언제 얼마나 공부하 배우 배운".split())
+_SMALL = set("짧게 길게 짧은 고객 고객이 고객사 회사 회사에서 회사와 사무실 협력사 업체 학교 병원 무엇 무엇부터 어디 어디에 시작하나 너무 바로 아직 전에 안에 앞 뒤에서 한꺼번에 똑같 되나 답하기 물어봄 같을 필요할 없이 대로 아는대로 나 난 내 저 전 걍 그 이 저 더 막 딱 수 말 일 일을 건 걸 걔 얘 애 자 잘 참 꼭 다 네 응 돼 되 줄 한 번 알고 정의 해야 해야지 해야하 이게 이거 그게 그거 저게 이건 그건 하는 하는거 한다 하면 거지 건데 건지 거예요 거임 거냐 거죠 일이 다시 한번 나는 내가 제가 나한테 저는 면접 면접에서 물어보면 처음 들어 말하면 말로 한마디로 한마디 문장 문장으로 한줄 줄로 놈이야 놈이 녀석 애야 같은 그냥 진짜 요즘 알아 알아야 아는 있는 있지 있어 없는 대해서 보통 주로 많이 자주 먼저 그럼 그러면 지금 오늘 어제 아까 방금 사람 친구 팀장님 선배 선배가 회사 회사에서 수업 수업에서 시간 책에서 어디 어디서 언제 얼마나 공부하 배우 배운".split())
 
 
 def aspects(q: str) -> tuple[str, list]:
@@ -435,21 +435,24 @@ def guide(q: str, items: list) -> tuple[str, list]:
     """이 질문이 기술 하나를 통째로(또는 동작 원리, 특징 같은 한 부분만) 묻는 것이면 그 설명서와 먼저 보여 줄 항목. 다른 말이 남으면(OSPF 인증, BGP 이웃 안 붙음) 따로 있는 카드가 답이므로 빈 값"""
     q = chat(q)
     if ASK_CMD.search(q) or re.search(r"설정|예시|예제|세팅|셋팅|컨피그", q):
-        return "", []
+        return exact(q, items)
     tell = bool(TELL.search(q))
     best, size, first = "", 0, []
     for it in items:
         if not it.get("gn"):
             continue
-        rest, w, own = q, 0, False
+        rest, w, own, many = q, 0, False, 0
         for _, _, rx in it["gn"]:
             if m := rx.search(rest):
+                many += 1
                 own = own or bool(rx.search(it["title"]))
                 rest, w = rx.sub(" \0 ", rest), w + len(re.sub(r"[\s-]", "", m[0]))
         w += 0.5 * own if w else 0     # 제목이 바로 그 이름이면 다른 설명서에 곁들여 나온 이름보다 먼저 ('SOAR' 는 SIEM 설명서보다 SOAR 풀이)
         if w <= size:
             continue
         rest = re.sub(r"\0\s*(?:이란|이라는|라는|에서의|에서|에는|으로|이랑|이나|란|는|은|이|가|을|를|의|에|도|로|과|와)?(?![가-힣])", " ", rest).replace("\0", " ")
+        if many > 1:      # 메인 모드와 어그레시브 모드처럼 둘을 함께 다룬 풀이면 '차이' 를 물어도 이것
+            rest = DIFF.sub(" ", rest)
         rest, asp = aspects(rest)
         if it["id"].startswith("base:wd-") and any(r not in (ASPECT[0][1], ASPECT[2][1]) and not (r is ASPECT[3][1] and "용어" in q) for r in asp):      # 용어 풀이는 짧으므로 종류, 원인, 설계를 물었으면 자세한 카드로
             continue
@@ -464,41 +467,236 @@ def guide(q: str, items: list) -> tuple[str, list]:
                 continue
         if not left or (len(asp) == 1 and asp[0] is ASPECT[4][1] and all(x in it["text"] for x in left)):      # 'HSRP 우선순위 기본값' 처럼 값 하나를 물은 것까지
             best, size, first = it["id"], w, asp
+    if not best:
+        return exact(q, items)
     return best, first if len(first) == 1 else []      # 여러 부분을 함께 물었으면 원래 순서대로 다
+
+
+def _squash(n: str) -> str:
+    return re.sub(r"[\s-]+", "", n).lower()
+
+
+# 설정서의 이름 가운데 너무 넓거나 '하는 일' 을 말한 것은 설명서 이름으로 쓰지 않음
+_WIDE = re.compile(r"설정|구성|명령|추가|만들|켜기|끄기|넣기|바꾸|변경|등록|접속|올리|잊어|까먹|쓰기$|나누기$|^(?:게이트웨이|백업|복구|초기화|롤백|트랙|track|시퀀스|클러스터|클러스터링|캡처|배너|계정|보안|감시|구간|존|zone|포트|회선|dns|ha|rp|rr|ap|vip|api|db|aaa|track)$", re.I)
+
+
+def _calls(ids: list, rn: dict) -> list:
+    return list(dict.fromkeys(n.strip() for i in ids for n in rn.get(i, []) if len(n.strip()) > 2 and not _WIDE.search(n.strip())))
+
+
+def _traits(sec: list, t: list | None) -> list:
+    """설명서에 '왜 쓰나' 나 '특징' 이 없으면 traits.txt 의 것을 넣음. '한마디로' 바로 뒤, 특징은 동작 방식 뒤"""
+    if not t:
+        return sec
+    if t[0] and not any(re.search(r"^왜", a) for a, _ in sec):
+        sec = [*sec[:1], ("왜 쓰나", t[0]), *sec[1:]]
+    if t[1] and not any(re.search(r"특징|장단점|장점", a) for a, _ in sec):
+        n = next((n for n, (a, _) in enumerate(sec) if re.search(r"동작|과정|흐름", a)), next((n for n, (a, _) in enumerate(sec) if a.startswith("왜")), 0))
+        sec = [*sec[:n + 1], ("특징", f"- 장점: {t[1]}\n- 한계: {t[2]}"), *sec[n + 1:]]
+    return sec
+
+
+def meant(q: str, rid: str) -> str:
+    """설정서가 답하려는 질문이 사실은 뜻을 물은 것이면('초기 설정이 뭐야', 'NTP 시간 맞추기 설명해줘') 그 설명서의 제목. 아니면 빈 글"""
+    it = next((x for x in IDX.items if x.get("rcp") and rid in x.get("of", ())), None)
+    if not it or not TELL.search(q):
+        return ""
+    bare = lambda x: flat(re.sub(r"[(),]", " ", x)).lower()
+    r = bare(q)
+    for n in sorted(map(bare, it["said"].get(rid, ())), key=len, reverse=True):
+        if n in r:
+            r = r.replace(n, " ", 1)
+            if _SETW.search(n) and not (ASK_WHAT.search(r) or re.search(r"대해|관해|특징", r)):      # '초기 설정 알려줘' 는 명령을 달라는 말
+                return ""
+            return "" if re.search(r"설정|명령|방법|하는 ?법|순서|절차|예시|확인|커맨드|구성", r) or ASK_SYM.search(r) or not TELL.search(r) else it["title"]
+    return ""
+
+
+_SETW = re.compile(r"설정|구성|만들|추가|등록|처음|복구|초기화")
+_BARE = re.compile(r"[^가-힣A-Za-z0-9]+")
+
+
+ABOUT = re.compile(ASK_WHAT.pattern + "|에 ?대해|에 ?관해|" + ASPECT[0][0].pattern + "|" + ASPECT[1][0].pattern)      # 뜻이나 쓰는 까닭을 묻는 말. 'SSH 설정 알려줘' 의 '알려줘' 는 아님
+
+
+def pair(q: str, items: list) -> list[dict]:
+    """둘이나 셋을 견주어 달라는데 그 둘을 다룬 비교 카드가 없으면, 견줄 기술들의 설명서와 용어. 다른 이야기가 더 있으면 빈 목록"""
+    q = chat(q)
+    if len(q) > 90 or not DIFF.search(q) or ASK_CMD.search(q) or ASK_SYM.search(q) or min((v[0] for v in versus(q, items).values()), default=9) <= 2:
+        return []
+    hit = []
+    for it in items:
+        for _, _, rx in it.get("gn") or ():
+            hit += [(m.end() - m.start(), m.start(), m.end(), it) for m in rx.finditer(q)]
+    got: list = []
+    for n, a, b, it in sorted(hit, key=lambda x: (-x[0], not x[3]["id"].startswith("base:gd-"))):      # 긴 이름부터. 겹치는 자리는 한 번만
+        if all(b <= y or a >= z for y, z, _ in got):
+            got.append((a, b, it))
+    got.sort(key=lambda x: x[0])
+    out = list({x[2]["id"]: x[2] for x in got}.values())
+    if len(got) > 1 and any(all(any(rx.fullmatch(q[a:b]) for _, _, rx in it["gn"]) for a, b, _ in got) for it in items if it.get("gn")):      # 한 설명서가 둘을 함께 다룸(CoS 와 DSCP)
+        return []
+    if not 2 <= len(out) <= 3 or any(not re.fullmatch(r"[ )]{0,3}(?:설정|기능|방식)? ?(?:이랑|랑|하고|과|와|및|또는|이나|나|은|는|이|가|,|/|vs\.?|or|and|보다|아니면|말고)? ?(?:언제|어떨 때|각각)? ?(?:쓰고|써|쓰는지)?[ ,(]{0,3}", q[a[1]:b[0]], re.I) for a, b in zip(got, got[1:])):
+        return []
+    rest = q
+    for a, b, _ in reversed(got):
+        rest = rest[:a] + " \0 " + rest[b:]
+    rest = re.sub(r"\0\s*(?:이랑|랑|이|가|은|는|을|를|의|과|와|하고|이나|나|도|로|으로)?(?![가-힣])", " ", rest).replace("\0", " ")
+    rest = _ASKED.sub(" ", _ASKED.sub(" ", _FILL.sub(" ", DIFF.sub(" ", _FILL.sub(" ", DIFF.sub(" ", rest))))))
+    word = {it["id"]: q[a:b].strip() for a, b, it in reversed(got)}      # '프록시와 CDN' 처럼 여럿을 다룬 설명서는 질문한 말로 부름
+    return [{**x, "title": word[x["id"]].upper() if word[x["id"]].isascii() else word[x["id"]]} if re.search(r" [와과] |, ", x["title"]) else x for x in out] if not re.search(r"[A-Za-z0-9]|[가-힣]{2}", rest) else []
+
+
+def pair_md(L: list[dict]) -> str:
+    """설명서 둘이나 셋에서 한마디로, 장점, 한계를 뽑아 표로 나란히 놓고, 저마다 쓰는 까닭을 이어 적음"""
+    cell = lambda x: flat(x.replace("|", "/")) or "-"
+
+    def part(it: dict, head: str) -> str:
+        return next((b for a, b in it["sec"] if re.search(head, a)), "")
+
+    def mark(it: dict, w: str) -> str:
+        return next((ln[len(w) + 3:].strip(" :") for ln in part(it, r"^특징").split("\n") if ln.startswith(f"- {w}")), "")
+    first = lambda it: (part(it, r"^한마디로") or it["text"]).split("\n")[0]
+    name = [it["title"] for it in L]
+    rows = [("한마디로", [first(x) for x in L])] + [(w, [mark(x, w) for x in L]) for w in ("장점", "한계")]
+    out = ["| 비교 | " + " | ".join(map(cell, name)) + " |"] + [f"| {h} | " + " | ".join(map(cell, r)) + " |" for h, r in rows if any(r)]
+    for it in L:
+        if t := part(it, r"^왜|^언제|어디에 쓰|^실무에서"):
+            out += [f"#### {it['title']} 쓰는 까닭과 자리", *t.split("\n")[:6]]
+    return "\n".join(out)
+
+
+_CALL: dict = {"of": None, "d": {}}
+
+
+NEW: list = []
+
+
+def _deep() -> dict:
+    """guides/deep-*.txt: 용어와 짧은 설명서를 길게. 이름 | 왜 필요한가 | 동작과 쓰임 | 장점 | 한계 | 주의할 점. 여러 줄은 ;; 로 나눔"""
+    out: dict = {}
+    NEW.clear()
+    for f in sorted((KDIR / "guides").glob("deep-*.txt")):
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and ln[0] != "#":
+                c = [x.strip() for x in re.split(r" \|(?: |$)", ln)]
+                if ln[0] == "+":      # 새 용어: 이름들 | 제목 | 한마디로 | 나머지는 같음
+                    NEW.append((c[0][1:].strip(), c[1], c[2], (c[3:] + [""] * 5)[:5]))
+                    continue
+                out[c[0]] = (c[1:] + [""] * 5)[:5]
+    return out
+
+
+def _wide(sec: list, d: list | None) -> list:
+    """한마디로 → 왜 필요한가 → 동작과 쓰임 → 특징 → (있던 것) → 주의할 점. 이미 있는 항목은 그대로 둠"""
+    if not d:
+        return sec
+    has = lambda r: any(re.search(r, a) for a, _ in sec)
+    ls = lambda x: "\n".join("- " + y.strip() + "." * y.strip().endswith("다") for y in x.split(";;") if y.strip())
+    new = [("왜 필요한가", d[0])] * bool(d[0] and not has(r"^왜")) + [("동작과 쓰임", ls(d[1]))] * bool(d[1] and not has(r"^동작"))
+    if (d[2] or d[3]) and not has(r"특징|장단점"):
+        new.append(("특징", "\n".join([f"- 장점: {d[2]}"] * bool(d[2]) + [f"- 한계: {d[3]}"] * bool(d[3]))))
+    tail = [("주의할 점" if not has(r"주의할 점") else "더 알아 둘 것", ls(d[4]))] * bool(d[4])
+    n = 2 if len(sec) > 1 and re.search(r"^왜", sec[1][0]) else 1
+    return [*sec[:n], *new, *sec[n:], *tail]
+
+
+def of_recipe(rid: str) -> str:
+    """설정서와 짝인 설명서의 제목"""
+    return next((x["title"] for x in IDX.items if x.get("rcp") and rid in x.get("of", ())), "")
+
+
+def exact(q: str, items: list) -> tuple[str, list]:
+    """설정서 이름을 그대로 부르며 뜻을 물었으면('SSH 접속이 뭐야', '포트 설정 특징') 그 설명서와 물은 항목. '설정' 이 든 이름이라 명령을 물은 것으로 보이기 쉬운 것까지"""
+    if len(q) > 60 or not ABOUT.search(q) or ASK_SYM.search(q) or ASK_CMD.search(q):
+        return "", []
+    if _CALL["of"] is not items:
+        _CALL.update(of=items, d={_BARE.sub("", m).lower(): x["id"] for x in sorted(items, key=lambda y: y["id"].startswith("base:gd-")) if x["id"].startswith(("base:gd-", "base:wd-")) for r in [*x.get("said", {}).values(), [k.strip() for k in x["keys"].split(",")]] for n in r for m in (_ASKED.sub(" ", _ASKED.sub(" ", n)), n) if len(m.strip()) > 2})
+    names = _CALL["d"]
+    r, asp = aspects(re.sub(r"(?:가|이) 뭐", " 뭐", q))
+    for c in (q, r):
+        c = _BARE.sub("", _ASKED.sub(" ", _ASKED.sub(" ", c))).lower()
+        for t in (c, re.sub(r"(?:이란|이라는|란|은|는|이|가|을|를)$", "", c)):
+            if t in names:
+                return names[t], asp[:1] if len(asp) == 1 else []
+    return "", []
+
+
+def asks_only(q: str) -> bool:
+    """묻는 말뿐이고 무엇을 묻는지는 없나: '뭐야?', '왜 써?', '특징은?' """
+    return not re.search(r"[가-힣A-Za-z0-9]", _ASKED.sub(" ", _ASKED.sub(" ", aspects(q)[0])))
+
+
+def named(q: str) -> bool:
+    """설정서 이름을 부르며 뜻을 물었나. '초기 설정 알려줘' 는 명령을 달라는 말이므로 아님"""
+    return bool(exact(chat(q), IDX.items)[0])
 
 
 def _guides() -> list[dict]:
     """guides/*.md: '@ id | 제목 | 부르는 이름들 | 설정 예시 카드 | 명령어 카드 | 함께 볼 카드' 와 '= 항목 이름' 으로 나눈 본문"""
     out = []
+    p = KDIR / "guides" / "traits.txt"
+    tr = {c[0]: c[1:] for ln in (p.read_text(encoding="utf-8").splitlines() if p.exists() else []) if ln.strip() and ln[0] != "#" for c in [[x.strip() for x in (ln + " |").split("|")][:4]]}
+    deep = _deep()
+    of: dict = {}      # 설정서에 적어 둔 이름들. '음성 vlan 이 뭐야' 처럼 설정서 이름으로 뜻을 물어도 설명서가 답하게
+    p = KDIR / "guides" / "of.map"
+    for ln in p.read_text(encoding="utf-8").splitlines() if p.exists() else []:
+        if ":" in ln and ln[0] != "#":
+            a, b = (x.strip() for x in ln.split(":"))
+            of.setdefault(b, []).append(a)
+    rn = {}
+    for f in sorted((KDIR / "recipes").glob("*.txt")):
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if ln.startswith("= ") and ln.count(" | ") >= 2:
+                a, b, c = (x.strip() for x in ln[2:].split("|")[:3])
+                rn[a] = [b, *re.split(r"\(|\)", b)[:1], *c.split(",")]
     for f in sorted((KDIR / "guides").glob("*.md")):
         for c in re.split(r"(?m)^@ ", f.read_text(encoding="utf-8"))[1:]:
             h, body = c.split("\n", 1)
             i, t, k, conf, cmd, more = (x.strip() for x in (h.split("|") + [""] * 5)[:6])
             sec = [tuple(x.strip("\n").split("\n", 1)) for x in re.split(r"(?m)^= ", body)[1:]]
-            out.append({"id": "base:gd-" + i, "kind": "base", "title": t, "keys": k, "text": "\n".join(f"{a}\n{b}" for a, b in sec).strip(), "ref": {}, "mk": makers(t), "sec": sec, "conf": conf, "cmd": cmd, "more": more.split()})
+            sec = _wide(_traits(sec, tr.pop(i, None)), deep.pop("gd:" + i, None))
+            al = _calls(of.get(i, []), rn)
+            out.append({"id": "base:gd-" + i, "kind": "base", "title": t, "keys": k, "text": "\n".join(f"{a}\n{b}" for a, b in sec).strip(), "ref": {}, "mk": makers(t), "sec": sec, "conf": conf, "cmd": cmd, "more": more.split(), "also": al, "rcp": next(iter(of.get(i, [])), ""), "of": of.get(i, []), "said": {r: [n.strip() for n in rn.get(r, []) if len(n.strip()) > 2] for r in of.get(i, [])}})
+    have = {_squash(n) for x in out for n in x["keys"].split(",")}
     p = KDIR / "guides" / "terms.txt"      # 용어 사전: 한 줄에 용어 하나
     for ln in p.read_text(encoding="utf-8").splitlines() if p.exists() else []:
         if ln.strip() and ln[0] != "#":
             k, t, a, b, more = (x.strip() for x in ln.split(" | "))
-            out.append({"id": "base:wd-" + re.sub(r"[^a-z0-9가-힣]+", "-", t.lower()).strip("-"), "kind": "base", "title": t, "keys": k, "text": f"{a}\n{b}", "ref": {}, "mk": makers(t), "sec": [("한마디로", a), ("실무에서", b)], "conf": "", "cmd": "", "more": more.split()})
+            # 찾는 데 쓰는 text 는 짧게 둠. 길면 엉뚱한 질문의 낱말까지 품어 '모르는 질문' 을 못 가림
+            sec = _wide([("한마디로", a), ("실무에서", b)], deep.pop(k.split(",")[0].strip(), None))
+            out.append({"id": "base:wd-" + re.sub(r"[^a-z0-9가-힣]+", "-", t.lower()).strip("-"), "kind": "base", "title": t, "keys": k, "text": f"{a}\n{b}", "ref": {}, "mk": makers(t), "sec": sec, "conf": "", "cmd": "", "more": more.split()})
+    for k, t, a, d in NEW:
+        sec = _wide([("한마디로", a)], d)
+        out.append({"id": "base:wd-" + re.sub(r"[^a-z0-9가-힣]+", "-", t.lower()).strip("-"), "kind": "base", "title": t, "keys": k, "text": f"{a}\n{d[0]}", "ref": {}, "mk": makers(t), "sec": sec, "conf": "", "cmd": "", "more": []})
+    have |= {_squash(n) for x in out if x["id"].startswith("base:wd-") for n in x["keys"].split(",")}
+    for x in out:      # 다른 설명서나 용어의 이름과 겹치는 것은 그쪽이 먼저
+        x["also"] = [n for n in x.get("also", []) if _squash(n) not in have]
     return out
 
 
 def guide_md(it: dict, by: dict, first: list = ()) -> str:
     """설명서 하나를 글로. 설정 예시와 확인 명령은 이미 있는 카드에서 가져와 붙이고, 물어본 항목을 앞으로"""
-    S = [(a, article(b)) for a, b in it["sec"]]
+    S = [(a, told(article(b), it.get("mk"))) for a, b in it["sec"]]
     has = lambda r: any(re.search(r, a) for a, _ in S)
     add = []
+    cfg = not has(r"^설정|^기본 설정|적는 (?:방법|요령)|켜기|설정 순서")
+    chk = not has(r"확인하는 법|자주 쓰는 명령|매일 쓰는|상태 보기")
+    if it.get("rcp"):      # 같은 기술의 설정서가 있으면 그것을. 줄마다 설명이 붙고 확인 명령에 무엇이 보여야 하는지까지 있음
+        import recipes as R
+        if e := R.sample(it["rcp"]):
+            add += [("설정 예시", e[0])] * cfg + [("확인 명령", e[1])] * chk
+            cfg = chk = False
     c = by.get("base:" + it["conf"]) if it["conf"] else None
-    if c and not has(r"^설정|^기본 설정|적는 (?:방법|요령)|켜기|설정 순서"):
-        add.append(("설정 예시", article(c["text"])))
+    if c and cfg:
+        add.append(("설정 예시", told(article(c["text"]), c.get("mk"))))
     c = by.get("base:" + it["cmd"]) if it["cmd"] else None
-    if c and not has(r"확인하는 법|자주 쓰는 명령|매일 쓰는|상태 보기"):
+    if c and chk:
         rows, on = [], True
-        for ln in article(c["text"]).split("\n"):
+        for ln in told(article(c["text"]), c.get("mk")).split("\n"):
             if ln.startswith("### "):
                 on = not rows or bool(re.search(r"확인|상태|보기", ln))
-            elif on and re.match(r"`.+` :: .", ln) and re.match(r"`(?:show|display|get|diagnose|test|ping|ip|ss|ipconfig|esxcli|kubectl|docker|nslookup|Get-|Test-)", ln):
+            elif on and re.match(r"`.+` :: .", ln) and re.match(r"`(?:show|display|get|diagnose|test|ping|ip (?:a|r|-|link|neigh)|ss|ipconfig|esxcli|kubectl|docker|nslookup|Get-|Test-)", ln):
                 rows.append(ln)
         if len(rows) > 1:
             add.append(("확인 명령", "\n".join(rows[:8])))
@@ -535,9 +733,9 @@ def article(text: str) -> str:
     lst = lambda x: re.match(r"\s*(?:- |\d+[.)] )", x)
     while i < len(L):
         ln = L[i]
-        if ln.strip() == "```":      # 통째로 복사할 스크립트. 닫는 줄까지 그대로
+        if ln.strip() in ("```", "```cfg"):      # 통째로 복사할 것. 닫는 줄까지 그대로. ```cfg 는 '명령 :: 설명'
             j = next((k for k in range(i + 1, len(L)) if L[k].strip() == "```"), len(L) - 1)
-            out += L[i:j + 1]
+            out += [ln.strip(), *(x.replace(" :: ", "\t", 1) if len(ln) > 3 else x for x in L[i + 1:j]), L[j]]
             i = j + 1
             continue
         if ln.startswith("|"):      # 비교표는 그대로
@@ -552,8 +750,8 @@ def article(text: str) -> str:
             ann = [m for m in map(_ROWS.match, g) if m]
             if ann and (len(ann) * 2 >= len(g) or (len(ann) * 4 >= len(g) and not any(x[0] == " " for x in g))):
                 out += [f"`{m[1].strip()}` :: {m[2]}" if (m := _ROWS.match(x)) else f"`{x.strip()}` :: " for x in g]
-            else:      # 설정은 통째로 복사할 수 있게 한 묶음으로 두고, 줄 설명은 아래에 따로
-                out += ["```", *(x.split(" :: ")[0].rstrip() for x in g), "```", *(f"- `{m[1].strip()}`: {m[2]}" for m in ann)]
+            else:      # 설정은 통째로 복사할 수 있게 한 묶음으로 두고, 적어 둔 설명은 그 줄 옆에
+                out += ["```cfg" if ann else "```", *(f"{m[1].rstrip()}\t{m[2]}" if (m := _ROWS.match(x)) else x.rstrip() for x in g), "```"]
             continue
         nx = L[i + 1] if i + 1 < len(L) else ""
         if nx and len(ln) <= 46 and not lst(ln) and not re.search(r"[.다요]$", ln) and " :: " not in ln and (_code(nx) or lst(nx)) and ": " not in ln:
@@ -753,7 +951,7 @@ class Index:
         for w in dtoks(it.get("keys", "")):
             tf[w] += 3
         tt = about(it["title"]) if it["kind"] == "base" else frozenset()
-        return {**it, "gn": names(it["keys"].replace(" / ", ", ")) if it.get("sec") else None, "vs": names(it["keys"]) if it["id"].startswith("base:v-") else None, "low": (it["title"] + it["text"]).lower() if it["id"].startswith("base:v-") else "", "tf": tf, "len": sum(tf.values()) or 1, "head": frozenset(dtoks(it["title"] + " " + it.get("keys", ""))), "tt": tt, "ta": tt | frozenset(qtoks(it["title"]))}
+        return {**it, "gn": names(", ".join([it["keys"].replace(" / ", ", "), *it.get("also", [])])) if it.get("sec") else None, "vs": names(it["keys"]) if it["id"].startswith("base:v-") else None, "low": (it["title"] + it["text"]).lower() if it["id"].startswith("base:v-") else "", "tf": tf, "len": sum(tf.values()) or 1, "head": frozenset(dtoks(it["title"] + " " + it.get("keys", ""))), "tt": tt, "ta": tt | frozenset(qtoks(it["title"]))}
 
     def build(self) -> None:
         tok = A.F.CTX_USER.set(None)                    # 색인은 전체 자료로 만들고, 찾을 때 사용자 권한으로 거름
@@ -771,7 +969,7 @@ class Index:
         self.checked = now
         if st == self.stamp:
             return
-        ks = tuple((p.name, p.stat().st_mtime_ns) for p in (KDIR / "network.md", KDIR / "asks.txt", *sorted((KDIR / "topics").glob("*.md")), *sorted((KDIR / "guides").glob("*.*"))) if p.exists())
+        ks = tuple((p.name, p.stat().st_mtime_ns) for p in (KDIR / "network.md", KDIR / "asks.txt", *sorted((KDIR / "topics").glob("*.md")), *sorted((KDIR / "guides").glob("*.*")), *sorted((KDIR / "recipes").glob("*.txt"))) if p.exists())
         if self.base_cache is None or self.base_cache[0] != ks:      # 카드와 질문 예시는 파일이 바뀔 때만 다시 준비 (기록이 하나 늘 때마다 하면 2초씩 걸림)
             E0 = _examples()
             ex = [(frozenset(qtoks(q)), makers(q), ids) for q, ids in E0]
@@ -832,6 +1030,8 @@ class Index:
         for w in dtoks(extra):                      # 용어 사전에서 온 말
             qt[w] = max(qt[w], 0.9)
         gd, first = guide(q, self.items) if whole and (not kinds or "base" in kinds) and not versus(q, self.items) else ("", [])
+        if gd and any(i.startswith("base:qa-") for i in (self.same.get(_same(raw)) or self.same.get(_same(q)) or ())):      # 사람이 정해 둔 짧은 질문과 똑같음
+            gd, first = "", []
         if not (qt or gd) or not self.items:
             return []
         N, out = len(self.items), []
@@ -854,6 +1054,8 @@ class Index:
         said = self.same.get(_same(raw), ()) or self.same.get(_same(q), ())      # 질문 예시와 글자까지 같은 질문. 사람이 정해 둔 카드가 하나면 그것이 먼저 (명령어 모음은 사전이 더 콕 집어 답하므로 뺌)
         said = said if len(said) == 1 and (not (i := next(iter(said))).startswith("base:q-") or i in ("base:q-linadm", "base:q-winadm")) else ()
         vs = versus(q, self.items) if not kinds or "base" in kinds else {}
+        if any(i.startswith("base:qa-") for i in said):      # 똑같은 질문을 사람이 정해 두었으면 그 카드
+            vs = {}
         best = min(vs, key=lambda i: vs[i]) if vs else ""
         for it in self.items:
             if kinds and it["kind"] not in kinds:
@@ -877,6 +1079,8 @@ class Index:
             s *= 1.35 if past and kd in ("inc", "case", "chg", "note") else 1.0
             s *= 0.45 if kd == "cfg" and not confq else 1.0
             s *= 1.15 if kd in ("inc", "doc") else 1.0
+            if kd == "base" and it["id"].startswith("base:qa-") and it["id"] not in said:      # 짧은 문답은 비슷하게 물었을 때만 앞으로. 장애나 명령을 물으면 뒤로
+                s *= 0.5 if ask in ("sym", "cmd", "cfg") else 0.8
             if kd == "base":      # 물어본 장비의 항목을 먼저, 다른 제조사 항목은 뒤로
                 m = it["mk"]
                 s *= _want(it["id"][5:], ask)
@@ -913,7 +1117,7 @@ class Index:
         res, per = [], Counter()
         for s, it, cv, bm in out:
             rel = s / (top * 1.3)
-            if rel < (0.03 if loose else 0.12) or (res and s < res[0]["raw"] * (0.12 if loose else 0.5)):      # 겨우 겹치는 자료는 넣지 않음 (엉뚱한 근거 방지)
+            if rel < (0.03 if loose else 0.09 if past and it["kind"] != "base" else 0.12) or (res and s < res[0]["raw"] * (0.12 if loose else 0.5)):      # 겨우 겹치는 자료는 넣지 않음 (엉뚱한 근거 방지)
                 break
             src = it["id"].split("#")[0]
             if per[src] >= 2:
@@ -944,7 +1148,50 @@ def cards_by(ids: list) -> dict:
 def md(c: dict) -> str:
     """카드 하나를 화면에 보일 글로"""
     it = cards_by([c["id"]]).get(c["id"]) if c["id"].startswith(("base:gd-", "base:wd-")) else None
-    return guide_md(it, cards_by(["base:" + it["conf"], "base:" + it["cmd"]]), c.get("first") or ()) if it else article(c["text"])
+    return guide_md(it, cards_by(["base:" + it["conf"], "base:" + it["cmd"]]), c.get("first") or ()) if it else told(article(c["text"]), c.get("mk") or (cards_by([c["id"]]).get(c["id"]) or {}).get("mk"))
+
+
+# 카드에 적힌 제조사 → 명령 풀이의 장비. 제조사가 없으면 명령의 꼴로 짐작
+_OSOF = {"nexus": "nxos", "juniper": "junos", "arista": "eos", "aruba": "aoscx", "huawei": "huawei", "h3c": "h3c", "fortinet": "fortios", "paloalto": "panos", "asa": "asa", "ftd": "asa", "iosxr": "iosxr", "wlc": "wlc", "mds": "mds", "linux": "linux", "docker": "linux", "nginx": "linux", "windows": "windows", "checkpoint": "checkpoint", "extreme": "exos", "vmware": "esxi", "aci": "aci", "sdwan": "sdwan"}
+
+
+def _which(L: list[str], mk) -> list[str]:
+    a = "\n".join(L)
+    g = ["fortios"] if re.search(r"(?m)^\s*(?:config (?:system|firewall|router|vpn|user|log|wireless)|diagnose |execute |get (?:system|router|vpn))", a) else ["huawei", "h3c"] if re.search(r"(?m)^\s*(?:display|undo|system-view|sysname) ?", a) else ["junos", "panos", "srx"] if re.search(r"(?m)^\s*set [a-z]", a) else []
+    return list(dict.fromkeys([*g, *(_OSOF[m] for m in ("nexus", *sorted(mk or ())) if m in (mk or ()) and m in _OSOF), "iosxe", "nxos", "linux", "windows"]))
+
+
+def told(md: str, mk=()) -> str:
+    """카드에서 뜻을 적지 않은 명령에, 장비마다의 명령 풀이를 붙임. 절반도 모르는 묶음은 그대로 둠"""
+    import cmds as C
+    import gloss as G
+    L, out, i = md.split("\n"), [], 0
+    while i < len(L):
+        if L[i] in ("```", "```cfg"):
+            j = next((k for k in range(i + 1, len(L)) if L[k] == "```"), len(L))
+            g = L[i + 1:j]
+            raw = [x.split("\t")[0] for x in g]
+            real = [n for n, x in enumerate(raw) if x.strip() and x.strip()[0] not in "!#;"]
+            best: list = []
+            for o in _which(raw, mk):
+                d = [e for _, e in G.block(o, raw)]
+                d = [e or (C.see(o, raw[n]) if n in real and re.match(r"\s*(?:show|display|get|diagnose) ", raw[n]) else "") for n, e in enumerate(d)]
+                d = ["" if C._VAGUE.match(e) else e for e in d]
+                if sum(map(bool, d)) > sum(map(bool, best)):
+                    best = d
+            if best and sum(map(bool, best)) * 2 >= len(real) or L[i] == "```cfg":
+                out += ["```cfg", *(x if "\t" in x or not (best and best[n]) else f"{x}\t{best[n]}" for n, x in enumerate(g)), "```"]
+            else:
+                out += [L[i], *g, "```"]
+            i = j + 1
+            continue
+        if m := re.match(r"`(.+)` :: *$", L[i]):
+            e = next((e for o in _which([m[1]], mk) if (e := C.see(o, m[1]))), "")
+            out.append(f"`{m[1]}` :: {e}")
+        else:
+            out.append(L[i])
+        i += 1
+    return "\n".join(out)
 
 
 def beside(c: dict) -> list[dict]:

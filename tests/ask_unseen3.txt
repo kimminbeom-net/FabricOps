@@ -70,7 +70,7 @@ asa 원격 근무자용 vpn 만들기 | c-asavpn
 무료로 웹서버 두 대 로드밸런싱 | c-haproxy
 내부 웹 주소 https로 바꾸기 | c-nginx c-ca
 인터넷이 통신사끼리 어떻게 연결돼? | b-bgp b-as
-오에스피에프에서 dr이 왜 필요해 | b-ospf ospf-dr
+오에스피에프에서 dr이 왜 필요해 | b-ospf ospf-dr wd-dr-과-bdr qa-ospfdr
 라우터끼리 경로 주고받는 방식 뭐뭐 있어 | b-igpcmp b-routing
 스위치끼리 두 줄 연결했는데 한 줄은 왜 막혀 | b-stpstate b-stphow
 서버가 rst 보냈다는데 | b-tcphand
@@ -82,7 +82,7 @@ aes256이 뭐야 | b-crypto
 ca가 뭐하는 데야 | b-pki gd-pki
 컴퓨터 100대면 마스크 몇으로 해 | b-subnettable subnet-calc
 snmp로 cpu 값 가져오려면 번호가 뭐야 | b-mib
-회사에서 자기 as 가지려면 | b-as te-as
+회사에서 자기 as 가지려면 | b-as te-as qa-asneed
 메일이 상대방 스팸함에 들어가 설정 뭐 봐 | b-mail f-mail
 전화는 울리는데 받으면 조용해 | b-voip f-voip
 윈도우에서 어디까지 가다 끊기는지 | q-win t-mtr read-trace

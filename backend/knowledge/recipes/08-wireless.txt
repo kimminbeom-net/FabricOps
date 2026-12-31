@@ -213,7 +213,7 @@ end
 ~ end
 * 내부(internal)로 가는 정책을 만들지 않으면 저절로 막힙니다.
 
-= lb | 부하분산(가상 서버) | 로드밸런서, 로드 밸런싱, 부하분산, 부하 분산, l4 스위치, load balancer, virtual server, 버추얼 서버, 가상 서버, pool 만들기, 풀 멤버, health monitor, 헬스 체크 | 주소 하나로 온 접속을 서버 여러 대로 나눔 | | s-lb
+= lb | 부하분산(가상 서버) | 로드밸런서, 로드 밸런싱, 부하분산, 부하 분산, l4 스위치, load balancer, virtual server, 버추얼 서버, 가상 서버, pool 만들기, 풀 멤버 | 주소 하나로 온 접속을 서버 여러 대로 나눔 | | s-lb
 @ f5
 create ltm monitor https MON-WEB { send "GET /health HTTP/1.1\r\nHost: www.corp.kr\r\nConnection: close\r\n\r\n" recv "200 OK" interval 5 timeout 16 }
 create ltm pool POOL-WEB { members add { 10.1.50.11:443 { address 10.1.50.11 } 10.1.50.12:443 { address 10.1.50.12 } } monitor MON-WEB load-balancing-mode least-connections-member }

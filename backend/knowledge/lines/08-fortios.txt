@@ -1,0 +1,675 @@
+% fortios
+next :: 이 항목을 저장하고 다음 항목으로
+end :: 이 구역을 저장하고 나감. 이때 바로 적용됨
+get ** :: 지금 값을 확인
+show ** :: 지금 설정을 확인
+config system interface :: 인터페이스를 설정하는 곳
+[system interface / secondaryip] edit * :: 보조 IP {1}번 항목
+[system interface / vrrp] edit * :: VRRP 그룹 {1}
+[ip6-prefix-list] edit * :: 광고할 IPv6 대역 {1}
+[router ospf / area / range] edit * :: 묶을 대역 {1}번 항목
+[router ospf / area] edit * :: OSPF 영역 {1}
+[router ospf / network] edit * :: OSPF 에 넣을 대역 {1}번 항목
+[router ospf / ospf-interface / md5-keys] edit * :: 인증 열쇠 {1}번
+[router ospf / ospf-interface] edit * :: OSPF 포트 설정 {1}
+[router rip / network] edit * :: RIP 에 넣을 대역 {1}번 항목
+[router prefix-list / rule] edit * :: 목록의 {1}번 줄
+[router route-map / rule] edit * :: 규칙의 {1}번 줄
+[router prefix-list] edit * :: 대역 목록 {1}
+[router route-map] edit * :: 라우팅 규칙 {1}
+[router bgp / neighbor] edit * :: BGP 이웃 {1}
+[router bgp / network] edit * :: BGP 로 알릴 대역 {1}번 항목
+[router bgp / aggregate-address] edit * :: 묶어 알릴 대역 {1}번 항목
+[router static] edit * :: 정적 경로 {1}번 항목
+[router policy] edit * :: 정책 라우팅 {1}번 항목
+[router multicast / pim-sm-global / rp-address] edit * :: RP {1}번 항목
+[router multicast / interface] edit * :: 멀티캐스트를 켤 포트 {1}
+[system interface] edit * :: {1} 인터페이스를 고르거나 새로 만듦
+[system link-monitor] edit * :: 회선 감시 {1}
+[system zone] edit * :: 포트 묶음(존) {1}
+[system admin] edit * :: 관리자 계정 {1}
+[system accprofile] edit * :: 관리자 권한 틀 {1}
+[system api-user / trusthost] edit * :: API 를 쓸 수 있는 곳 {1}번 항목
+[system api-user] edit * :: API 계정 {1}
+[system dhcp server / ip-range] edit * :: 나눠 줄 범위 {1}번 항목
+[system dhcp server / reserved-address] edit * :: 고정 할당 {1}번 항목
+[system dhcp server / options] edit * :: DHCP 옵션 {1}번 항목
+[system dhcp server] edit * :: DHCP 서버 {1}번 항목
+[system ntp / ntpserver] edit * :: 시각 서버 {1}번 항목
+[system snmp user] edit * :: SNMPv3 사용자 {1}
+[system snmp community / hosts] edit * :: SNMP 로 물어볼 서버 {1}번 항목
+[system snmp community] edit * :: SNMP 커뮤니티 {1}번 항목
+[system ha / ha-mgmt-interfaces] edit * :: 장비마다 따로 쓸 관리 포트 {1}번 항목
+[system sdwan / zone] edit * :: SD-WAN 존 {1}
+[system sdwan / members] edit * :: 회선 {1}번
+[system sdwan / health-check / sla] edit * :: 품질 기준 {1}번
+[system sdwan / health-check] edit * :: 회선 품질 시험 {1}
+[system sdwan / service / sla] edit * :: 쓸 품질 시험 {1}
+[system sdwan / service] edit * :: 회선 고르기 규칙 {1}번
+[system gre-tunnel] edit * :: GRE 터널 {1}
+[user tacacs+] edit * :: TACACS+ 서버 {1}
+[user radius] edit * :: RADIUS 서버 {1}
+[user ldap] edit * :: AD(LDAP) 서버 {1}
+[user group / match] edit * :: AD 그룹과 짝짓기 {1}번 항목
+[user group] edit * :: 사용자 묶음 {1}
+[user local] edit * :: 사용자 {1}
+[firewall addrgrp] edit * :: 주소 묶음 {1}
+[firewall address] edit * :: 주소 {1}
+[firewall policy] edit 0 :: 새 규칙을 만듦. 0 을 치면 빈 번호를 저절로 줌
+[firewall policy] edit * :: 방화벽 규칙 {1}번을 고름
+[firewall multicast-policy] edit * :: 멀티캐스트 규칙 {1}번
+[firewall ippool] edit * :: 나갈 때 쓸 공인 IP 묶음 {1}
+[firewall vip / realservers] edit * :: 나눠 받을 서버 {1}번
+[firewall vip] edit * :: 포트포워딩(VIP) {1}
+[firewall ldb-monitor] edit * :: 서버 확인 방법 {1}
+[firewall service custom] edit * :: 직접 만드는 서비스 {1}
+[firewall schedule recurring] edit * :: 되풀이되는 시간 틀 {1}
+[firewall shaper traffic-shaper] edit * :: 속도 틀 {1}
+[firewall shaper per-ip-shaper] edit * :: 한 사람마다의 속도 틀 {1}
+[firewall shaping-policy] edit * :: 속도 틀을 적용할 규칙 {1}번
+[firewall ssl-ssh-profile / ssl-exempt] edit * :: 풀어 보지 않을 곳 {1}번 항목
+[firewall ssl-ssh-profile] edit * :: 암호 통신 검사 틀 {1}
+[firewall DoS-policy / anomaly] edit * :: 공격 종류 {1}
+[firewall DoS-policy] edit * :: 공격 방어 규칙 {1}번
+[vpn ipsec phase1-interface] edit * :: VPN {1} 의 1단계(서로 확인하고 열쇠 나누기)
+[vpn ipsec phase2-interface] edit * :: VPN {1} 의 2단계(데이터 암호화)
+[webfilter profile / ftgd-wf / filters] edit * :: 분류 규칙 {1}번
+[webfilter profile] edit * :: 웹 필터 {1}
+[wireless-controller vap] edit * :: 무선랜(SSID) 설정 {1}
+[wireless-controller wtp-profile] edit * :: AP 설정 틀 {1}
+[wireless-controller wtp] edit * :: AP {1} (일련번호)
+[vdom] edit * :: 가상 방화벽(VDOM) {1}
+edit * :: {1} 항목을 고르거나 새로 만듦
+[router static] delete * :: 정적 경로 {1}번을 지움
+[router policy] delete * :: 정책 라우팅 {1}번을 지움
+[firewall policy] delete * :: 방화벽 규칙 {1}번을 지움
+[system interface] delete * :: {1} 인터페이스를 지움
+[system admin] delete * :: 관리자 계정 {1:을} 지움
+[router bgp / neighbor] delete * :: BGP 이웃 {1:을} 지움
+[vdom] delete * :: 가상 방화벽 {1:을} 지움
+delete * :: {1} 항목을 지움
+
+config secondaryip :: 보조 IP 를 넣는 곳
+config ipv6 :: IPv6 를 설정하는 곳
+config ip6-prefix-list :: 단말에 광고할 IPv6 대역을 적는 곳
+config vrrp :: 가상 IP(VRRP)를 설정하는 곳
+[system interface / secondaryip] set ip * * :: 보조 IP {1}, 마스크 {2}
+[system interface / secondaryip] set allowaccess ** :: 보조 IP 로 받을 접속 {1}
+[system interface / vrrp] set vrip * :: 함께 쓸 가상 IP {1}. PC 의 게이트웨이
+[system interface / vrrp] set priority * :: 우선순위 {1}. 큰 쪽이 일함
+[system interface / vrrp] set preempt enable :: 살아나면 다시 맡음
+[system interface / ipv6] set ip6-address * :: IPv6 주소 {1}
+[system interface / ipv6] set ip6-allowaccess ** :: IPv6 로 받을 접속 {1}
+[system interface / ipv6] set ip6-send-adv enable :: 라우터 광고를 보냄. 단말이 주소를 스스로 만들 수 있음
+[ip6-prefix-list] set autonomous-flag enable :: 단말이 이 대역으로 주소를 스스로 만들게 함
+[ip6-prefix-list] set onlink-flag enable :: 이 대역은 바로 옆에 있다고 알림
+[system interface] set vdom * :: 가상 방화벽 {1} 에 넣음. 나누지 않았으면 root
+[system interface] set interface * :: 이 가상 인터페이스를 {1} 포트 위에 얹음
+[system interface] set vlanid * :: VLAN 번호 {1}
+[system interface] set ip * * :: IP 주소 {1}, 마스크 {2}
+[system interface] set allowaccess ** :: 이 포트로 받을 관리 접속: {1}. 적지 않은 것은 막힘
+[system interface] set type aggregate :: 여러 포트를 하나로 묶는 종류
+[system interface] set type loopback :: 꺼지지 않는 가상 포트
+[system interface] set type * :: 종류는 {1}
+[system interface] set member ** :: 묶을 포트 {1}
+[system interface] set lacp-mode active :: LACP 신호를 먼저 보내 묶음을 맞춤
+[system interface] set lacp-mode * :: LACP 방식 {1}
+[system interface] set mtu-override enable :: MTU 를 직접 정하게 함. 켜야 아래 값이 먹음
+[system interface] set mtu * :: 한 번에 보내는 크기를 {1}바이트로
+[system interface] set lldp-reception enable :: 옆 장비의 LLDP 를 받음
+[system interface] set lldp-transmission enable :: 내 정보를 LLDP 로 알림
+[system interface] set lldp-reception * :: LLDP 받기 {1}
+[system interface] set lldp-transmission * :: LLDP 보내기 {1}
+[system interface] set alias * :: 알아보기 쉬운 이름 {1}
+[system interface] set description ** :: 설명 {1}
+[system interface] set speed auto :: 속도를 저절로 맞춤
+[system interface] set speed * :: 속도를 {1:로} 고정. 상대도 똑같이
+[system interface] set status up :: 포트를 켬
+[system interface] set status down :: 포트를 끔
+[system interface] set vrf * :: 라우팅 표(VRF) {1}번에 넣음
+[system interface] set mode static :: IP 를 직접 정함
+[system interface] set mode dhcp :: IP 를 DHCP 로 받음
+[system interface] set mode pppoe :: 통신사에 PPPoE 로 접속
+[system interface] set netflow-sampler * :: 트래픽 기록(NetFlow)을 남길 방향 {1}
+[system interface] set dhcp-relay-service enable :: DHCP 요청을 다른 서버로 넘김
+[system interface] set dhcp-relay-ip ** :: 넘길 DHCP 서버 {1}
+[system interface] set role * :: 포트의 역할 {1}. 화면에 보이는 항목이 달라짐
+[system interface] set remote-ip * * :: 터널 저쪽의 IP {1}
+[system interface] set username ** :: 통신사가 준 아이디
+[system interface] set password ** :: 통신사가 준 비밀번호
+[system interface] set tcp-mss * :: 지나가는 TCP 조각 크기를 {1}바이트로 줄임
+[system interface] set defaultgw enable :: 통신사가 준 게이트웨이를 기본 경로로 씀
+[system interface] set outbandwidth * :: 나가는 속도를 {1}Kbps 로 맞춤
+[system interface] set secondary-IP enable :: 보조 IP 를 넣을 수 있게 함
+[system interface] set secondary-IP disable :: 보조 IP 를 쓰지 않음
+[system interface] set dedicated-to management :: 관리 전용 포트로 씀
+[system interface] set trust-ip-1 * * :: 관리 접속을 {1} (마스크 {2})에서만 받음
+unset member :: 묶인 포트를 모두 뺌
+unset interface :: 묶인 포트를 모두 뺌
+unset trust-ip-1 :: 관리 접속을 받을 곳 제한을 풂
+
+config router static :: 정적 경로를 적는 곳
+config router static6 :: IPv6 정적 경로를 적는 곳
+[router static] set gateway * :: 다음으로 넘길 곳 {1}
+[router static] set device * :: {1} 포트로 내보냄
+[router static] set distance * :: 순위 {1}. 작을수록 먼저 씀(기본 10)
+[router static] set priority * :: 순위가 같을 때의 차례 {1}. 작을수록 먼저
+[router static] set dst * * :: 목적지 대역 {1}, 마스크 {2}. 이 줄이 없으면 기본 경로
+[router static] set dst * :: 목적지 대역 {1}
+[router static] set blackhole enable :: 이 대역으로 가는 것을 버림
+[router static] set sdwan-zone * :: SD-WAN 존 {1} 이 회선을 골라 보냄
+config system link-monitor :: 회선이 살았는지 지켜보는 곳
+[system link-monitor] set srcintf * :: 지켜볼 회선 {1}
+[system link-monitor] set server ** :: 핑을 보낼 곳 {1}
+[system link-monitor] set gateway-ip * :: 이 회선의 게이트웨이 {1}
+[system link-monitor] set interval * :: {1}밀리초마다 확인
+[system link-monitor] set failtime * :: {1}번 잇달아 실패하면 끊긴 것으로 봄
+[system link-monitor] set recoverytime * :: {1}번 잇달아 되면 살아난 것으로 봄
+[system link-monitor] set update-static-route enable :: 끊기면 그 회선의 정적 경로를 뺌
+
+config router ospf :: OSPF 를 설정하는 곳
+config area :: OSPF 영역을 적는 곳
+config range :: 영역의 경로를 묶어 알릴 대역을 적는 곳
+config ospf-interface :: 포트마다의 OSPF 값을 적는 곳
+config md5-keys :: 이웃과 맞출 열쇠를 적는 곳
+config redistribute * :: {1} 경로를 넘겨 받아 알리는 설정
+[router ospf / network] set prefix * * :: {1} (마스크 {2}) 대역의 포트에서 OSPF 를 켬
+[router ospf / network] set area * :: 영역 {1} 에 넣음
+[router ospf / ospf-interface / md5-keys] set key-string ** :: 이웃과 맞춘 비밀번호
+[router ospf / ospf-interface] set interface * :: 이 설정을 쓸 포트 {1}
+[router ospf / ospf-interface] set network-type point-to-point :: 1:1 링크로 봐서 대표를 뽑지 않음
+[router ospf / ospf-interface] set authentication * :: 이웃을 {1:로} 확인. 양쪽이 같아야 함
+[router ospf / ospf-interface] set cost * :: 이 길의 비용 {1}. 작을수록 먼저 씀
+[router ospf / area / range] set prefix * * :: {1} (마스크 {2}) 하나로 묶어 알림
+[router ospf / area] set type * :: 영역 종류를 {1:로}
+[router ospf / redistribute] set status enable :: 넘겨 받아 알리기를 켬
+[router ospf / redistribute] set status disable :: 넘겨 받아 알리기를 끔
+[router ospf / redistribute] set routemap * :: 규칙 {1} 에 맞는 것만 알림
+[router ospf] set router-id * :: 이 라우터의 고유 번호 {1}
+[router ospf] set passive-interface ** :: {1} 에서는 알리기만 하고 이웃은 맺지 않음
+[router ospf] set default-information-originate enable :: 내 기본 경로를 이웃들에게도 알림
+[router ospf] set default-information-originate * :: 기본 경로 알리기 {1}
+[router ospf] set bfd enable :: 이웃이 죽은 것을 BFD 로 빨리 알아챔
+[router ospf] set auto-cost-ref-bandwidth * :: 비용 계산의 기준 속도 {1}Mbps. 모든 장비가 같아야 함
+unset passive-interface :: 이웃 맺기를 막아 둔 것을 풂
+config router rip :: RIP 를 설정하는 곳
+[router rip] set version 2 :: 마스크를 함께 보내는 버전 2 를 씀
+[router rip / network] set prefix * * :: {1} (마스크 {2}) 대역의 포트에서 RIP 를 켬
+config router prefix-list :: 대역 목록을 만드는 곳
+config router route-map :: 라우팅 규칙을 만드는 곳
+config rule :: 줄을 적는 곳
+[router prefix-list / rule] set prefix * * :: 대역 {1}, 마스크 {2}
+unset ge :: 더 잘게 쪼갠 대역을 허용하지 않음(최소 길이 없음)
+unset le :: 더 잘게 쪼갠 대역을 허용하지 않음(최대 길이 없음)
+[router route-map / rule] set set-local-preference * :: 우선순위를 {1:로}. 클수록 먼저 씀
+[router route-map / rule] set match-ip-address * :: 대역 목록 {1} 에 있는 경로면
+[router route-map / rule] set set-aspath ** :: 우리 AS 를 여러 번 붙여 이 길이 멀어 보이게 함
+config router bgp :: BGP 를 설정하는 곳
+config neighbor :: BGP 이웃을 적는 곳
+config aggregate-address :: 묶어 알릴 대역을 적는 곳
+[router bgp / neighbor] set remote-as * :: 상대 AS 번호 {1}
+[router bgp / neighbor] set description ** :: 이웃 설명 {1}
+[router bgp / neighbor] set prefix-list-out * :: 대역 목록 {1} 에 있는 것만 알림. 남의 대역이 새지 않게 함
+[router bgp / neighbor] set prefix-list-in * :: 대역 목록 {1} 에 있는 것만 받음
+[router bgp / neighbor] set soft-reconfiguration enable :: 받은 경로를 따로 간직해 규칙을 바꿔도 안 끊기게 함
+[router bgp / neighbor] set route-map-in * :: 받은 경로에 규칙 {1:을} 적용
+[router bgp / neighbor] set route-map-out * :: 보낼 경로에 규칙 {1:을} 적용
+[router bgp / neighbor] set bfd enable :: 이웃이 죽은 것을 BFD 로 빨리 알아챔
+[router bgp / neighbor] set shutdown * :: 이 이웃 끄기 {1}
+[router bgp / neighbor] set timers * * :: {1}초마다 확인하고 {2}초 동안 없으면 끊음
+[router bgp / neighbor] unset route-map-in :: 받을 때 규칙을 뗌
+[router bgp / neighbor] unset route-map-out :: 보낼 때 규칙을 뗌
+[router bgp / neighbor] unset prefix-list-out :: 보낼 대역 제한을 풂
+[router bgp / network] set prefix * * :: 우리 대역 {1} (마스크 {2})을 알림
+[router bgp / aggregate-address] set prefix * * :: {1} (마스크 {2}) 하나로 묶음
+[router bgp / aggregate-address] set summary-only enable :: 안쪽의 잘게 쪼갠 대역은 알리지 않음
+[router bgp] set as * :: 우리 AS 번호 {1}
+[router bgp] set router-id * :: 이 라우터의 고유 번호 {1}
+[router bgp] set ebgp-multipath enable :: 다른 회사로 가는 비용이 같은 길을 함께 씀
+[router bgp] set ibgp-multipath enable :: 우리 회사 안의 비용이 같은 길을 함께 씀
+[router bgp] set ebgp-multipath disable :: 길 하나만 씀(다른 회사)
+[router bgp] set ibgp-multipath disable :: 길 하나만 씀(우리 회사 안)
+execute router clear bgp ip * soft ** :: 이웃 {1:과} 끊지 않고 규칙만 다시 적용
+execute router clear bgp all soft ** :: 모든 이웃과 끊지 않고 규칙만 다시 적용
+config router policy :: 정책 라우팅을 적는 곳
+[router policy] set input-device ** :: {1:로} 들어온 것
+[router policy] set src ** :: 출발지 {1}
+[router policy] set dst ** :: 목적지 {1}
+[router policy] set gateway * :: {1:로} 넘김
+[router policy] set output-device * :: {1} 포트로 내보냄
+config system settings :: 이 방화벽의 동작을 정하는 곳
+[system settings] set bfd enable :: 빠른 장애 감지(BFD)를 켬
+[system settings] set bfd disable :: 빠른 장애 감지(BFD)를 끔
+[system settings] set v4-ecmp-mode * :: 비용이 같은 길에 나누는 기준 {1}
+unset v4-ecmp-mode :: 나누는 기준을 기본값으로 되돌림
+config router multicast :: 멀티캐스트 라우팅을 설정하는 곳
+config pim-sm-global :: PIM 전체 값을 적는 곳
+config rp-address :: 멀티캐스트가 모이는 곳(RP)을 적는 곳
+config interface :: 포트마다의 값을 적는 곳
+[router multicast] set multicast-routing enable :: 멀티캐스트 라우팅을 켬
+[router multicast] set multicast-routing disable :: 멀티캐스트 라우팅을 끔
+[router multicast / pim-sm-global / rp-address] set ip-address * :: RP 는 {1}
+[router multicast / interface] set pim-mode sparse-mode :: 신청이 있을 때만 보내는 방식(PIM-SM)
+
+config system admin :: 관리자 계정을 만드는 곳
+[system admin] set trusthost* * * :: 이 계정은 {2} (마스크 {3})에서만 접속
+[system admin] set accprofile * :: 권한은 {1}
+[system admin] set password ** :: 비밀번호를 정함
+[system admin] set vdom ** :: 다룰 수 있는 가상 방화벽 {1}
+[system admin] set remote-auth enable :: 비밀번호를 인증 서버에 물음
+[system admin] set wildcard enable :: 인증 서버에 있는 사람 모두가 이 계정의 권한으로 들어옴
+[system admin] set remote-group * :: 확인할 사용자 묶음 {1}
+[system admin] set two-factor * :: 두 번째 확인(OTP)을 {1:로}
+[system admin] unset trusthost* :: 접속을 받을 곳 제한을 풂
+[system admin] unset two-factor :: 두 번째 확인을 끔
+unset trusthost* :: 접속을 받을 곳 제한을 풂
+config system accprofile :: 관리자 권한 틀을 만드는 곳
+[system accprofile] set netgrp * :: 네트워크 설정 권한 {1}
+[system accprofile] set fwgrp * :: 방화벽 정책 권한 {1}
+[system accprofile] set sysgrp * :: 시스템 설정 권한 {1}
+[system accprofile] set * * :: {1} 권한을 {2:로}
+config system api-user :: API 계정을 만드는 곳
+config trusthost :: API 를 쓸 수 있는 곳을 적는 곳
+[system api-user / trusthost] set ipv4-trusthost * * :: {1} (마스크 {2})에서만 API 를 씀
+[system api-user] set accprofile * :: 권한은 {1}
+[system api-user] set vdom ** :: 다룰 수 있는 가상 방화벽 {1}
+execute api-user generate-key * :: {1} 계정의 API 열쇠를 만듦. 한 번만 보이니 바로 적어 둠
+config user tacacs+ :: TACACS+ 서버를 등록하는 곳
+[user tacacs+] set server * :: 서버 주소 {1}
+[user tacacs+] set key ** :: 서버와 맞춘 비밀 열쇠
+[user tacacs+] set authorization enable :: 권한도 서버에서 받음
+config user radius :: RADIUS 서버를 등록하는 곳
+[user radius] set server * :: 서버 주소 {1}
+[user radius] set secret ** :: 서버와 맞춘 비밀 열쇠
+[user radius] set auth-type * :: 확인 방식 {1}
+[user radius] set source-ip * :: 물을 때 {1} 주소로 보냄. 서버에 이 주소를 등록
+[user radius] set nas-ip * :: 서버에 알릴 이 장비의 주소 {1}
+config user ldap :: AD(LDAP) 서버를 등록하는 곳
+[user ldap] set server * :: 서버 주소 {1}
+[user ldap] set cnid * :: 아이디로 볼 항목 {1}
+[user ldap] set dn ** :: 사용자를 찾기 시작할 위치 {1}
+[user ldap] set type regular :: 읽기용 계정으로 먼저 들어가 사용자를 찾는 방식
+[user ldap] set username ** :: AD 를 읽을 계정 {1}
+[user ldap] set password ** :: 그 계정의 비밀번호
+[user ldap] set secure ldaps :: 암호화해서 물음
+[user ldap] set port * :: 포트 {1}
+config user group :: 사용자 묶음을 만드는 곳
+config match :: AD 의 어떤 그룹을 넣을지 적는 곳
+[user group / match] set server-name * :: 물어볼 서버 {1}
+[user group / match] set group-name ** :: 넣을 AD 그룹 {1}
+[user group] set member ** :: 넣을 사용자나 서버 {1}
+config user local :: 사용자를 직접 만드는 곳
+[user local] set type password :: 비밀번호로 확인하는 사용자
+[user local] set passwd ** :: 비밀번호를 정함
+[user local] set two-factor * :: 두 번째 확인(OTP)을 {1:로}
+[user local] set fortitoken * :: 이 사용자의 OTP 기기 {1}
+config system global :: 장비 전체 값을 정하는 곳
+[system global] set admin-https-ssl-versions ** :: 웹 관리에 안전한 버전 {1} 만 씀
+[system global] set admin-lockout-threshold * :: 비밀번호를 {1}번 틀리면 잠금
+[system global] set admin-lockout-duration * :: {1}초 동안 잠가 둠
+[system global] set admintimeout * :: {1}분 동안 아무것도 안 하면 로그아웃
+[system global] set strong-crypto enable :: 약한 암호 방식을 쓰지 않음
+[system global] set hostname * :: 장비 이름을 {1:로}
+[system global] set timezone * :: 시간대를 {1:로}
+[system global] set admin-sport * :: 웹 관리 포트를 {1}번으로
+[system global] set revision-backup-on-logout enable :: 로그아웃할 때마다 설정을 장비 안에 보관
+[system global] set vdom-mode multi-vdom :: 방화벽 한 대를 여러 대로 나눠 쓰게 함
+[system global] set vdom-mode no-vdom :: 다시 한 대로 씀
+[system global] set pre-login-banner enable :: 로그인하기 전에 경고문을 보임
+[system global] set pre-login-banner disable :: 로그인 경고문을 끔
+unset admin-https-ssl-versions :: 웹 관리 버전을 기본값으로
+unset admin-lockout-threshold :: 잠그는 횟수를 기본값으로
+unset admin-lockout-duration :: 잠그는 시간을 기본값으로
+unset admintimeout :: 자동 로그아웃을 기본값으로
+config system password-policy :: 비밀번호 규칙을 정하는 곳
+[system password-policy] set status enable :: 비밀번호 규칙을 켬
+[system password-policy] set status disable :: 비밀번호 규칙을 끔
+[system password-policy] set min-number * :: 숫자를 {1}개 이상 넣게 함
+[system password-policy] set minimum-length * :: 길이를 {1}자 이상으로
+config system dns :: DNS 서버를 정하는 곳
+[system dns] set primary * :: 첫째 DNS 서버 {1}
+[system dns] set secondary * :: 둘째 DNS 서버 {1}
+[system dns] set domain * :: 이름 뒤에 붙일 도메인 {1}
+unset domain :: 붙일 도메인을 지움
+config system ntp :: 시각 맞추기를 정하는 곳
+config ntpserver :: 시각 서버를 적는 곳
+[system ntp / ntpserver] set server * :: 시각 서버 {1}
+[system ntp] set ntpsync enable :: 시각을 서버에 맞춤
+[system ntp] set type custom :: 직접 적은 서버를 씀
+[system ntp] set type fortiguard :: 제조사의 시각 서버를 씀
+[system ntp] set syncinterval * :: {1}분마다 맞춤
+config log syslogd setting :: 로그 서버를 정하는 곳
+config log syslogd filter :: 어떤 로그를 보낼지 정하는 곳
+[log syslogd setting] set status enable :: 로그 서버로 보냄
+[log syslogd setting] set status disable :: 로그 서버로 보내지 않음
+[log syslogd setting] set server * :: 로그 서버 {1}
+[log syslogd setting] set port * :: 포트 {1}
+[log syslogd setting] set facility * :: 로그에 붙일 분류 {1}
+[log syslogd setting] set source-ip * :: 보낼 때 {1} 주소를 씀
+[log syslogd filter] set severity * :: {1} 단계보다 급한 것까지 보냄
+config system snmp sysinfo :: SNMP 의 장비 정보를 적는 곳
+config system snmp user :: SNMPv3 사용자를 만드는 곳
+config system snmp community :: SNMP v1/v2c 암호를 정하는 곳
+config hosts :: 물어볼 수 있는 서버를 적는 곳
+[system snmp sysinfo] set status enable :: SNMP 를 켬
+[system snmp sysinfo] set status disable :: SNMP 를 끔
+[system snmp sysinfo] set location ** :: 장비가 있는 곳 {1}
+[system snmp user] set security-level auth-priv :: 비밀번호 확인과 암호화를 모두 함
+[system snmp user] set auth-proto * :: 비밀번호 확인 방식 {1}
+[system snmp user] set auth-pwd ** :: 확인용 비밀번호
+[system snmp user] set priv-proto * :: 암호화 방식 {1}
+[system snmp user] set priv-pwd ** :: 암호화용 비밀번호
+[system snmp user] set notify-hosts ** :: 문제가 생기면 알릴 서버 {1}
+[system snmp community / hosts] set ip * * :: {1} (마스크 {2})에서만 받음
+[system snmp community] set name ** :: 커뮤니티(암호) {1}
+config system netflow :: 트래픽 기록(NetFlow)을 보낼 곳을 정하는 곳
+[system netflow] set collector-ip * :: 모으는 서버 {1}
+[system netflow] set collector-port * :: UDP 포트 {1}
+[system netflow] set source-ip * :: 보낼 때 {1} 주소를 씀
+unset collector-ip :: 모으는 서버를 지움
+config system dhcp server :: DHCP 서버를 설정하는 곳
+config ip-range :: 나눠 줄 범위를 적는 곳
+config reserved-address :: 늘 같은 IP 를 줄 기기를 적는 곳
+config options :: DHCP 옵션을 적는 곳
+[system dhcp server / ip-range] set start-ip * :: {1} 부터
+[system dhcp server / ip-range] set end-ip * :: {1} 까지 나눠 줌
+[system dhcp server / reserved-address] set mac * :: 기기의 MAC {1}
+[system dhcp server / reserved-address] set ip * :: 늘 {1:을} 줌
+[system dhcp server / reserved-address] set description ** :: 설명 {1}
+[system dhcp server / options] set code * :: 옵션 번호 {1}
+[system dhcp server / options] set type * :: 값의 종류 {1}
+[system dhcp server / options] set ip ** :: 알려 줄 주소 {1}
+[system dhcp server] set interface * :: {1} 쪽 PC 에 나눠 줌
+[system dhcp server] set default-gateway * :: PC 에 알려 줄 게이트웨이 {1}
+[system dhcp server] set netmask * :: PC 에 알려 줄 마스크 {1}
+[system dhcp server] set dns-service specify :: DNS 서버를 직접 적음
+[system dhcp server] set dns-server* * :: PC 에 알려 줄 DNS {2}
+[system dhcp server] set lease-time * :: 주소를 {1}초 동안 빌려줌
+config system zone :: 포트 여러 개를 한 존으로 묶는 곳
+[system zone] set interface ** :: 이 존에 넣을 포트 {1}
+[system zone] set intrazone deny :: 같은 존 안의 포트끼리도 막음
+[system zone] set intrazone * :: 같은 존 안의 포트끼리 {1}
+config system central-management :: 중앙 관리 서버를 정하는 곳
+[system central-management] set type fortimanager :: FortiManager 로 관리
+[system central-management] set type none :: 중앙 관리를 쓰지 않음
+[system central-management] set type * :: 관리하는 방식 {1}
+[system central-management] set fmg * :: FortiManager 주소 {1}
+unset fmg :: FortiManager 주소를 지움
+
+config firewall address :: 정책에 쓸 주소를 만드는 곳
+[firewall address] set subnet * * :: 대역 {1}, 마스크 {2}
+[firewall address] set type fqdn :: 이름(도메인)으로 정하는 주소
+[firewall address] set type iprange :: 범위로 정하는 주소
+[firewall address] set type geography :: 나라로 정하는 주소
+[firewall address] set fqdn * :: 이름 {1}. 방화벽이 DNS 로 주소를 찾음
+[firewall address] set start-ip * :: {1} 부터
+[firewall address] set end-ip * :: {1} 까지
+[firewall address] set country * :: 나라 코드 {1}
+config firewall addrgrp :: 주소를 묶는 곳
+[firewall addrgrp] set member ** :: 묶을 주소 {1}
+config firewall service custom :: 서비스(포트)를 직접 만드는 곳
+[firewall service custom] set tcp-portrange ** :: TCP {1}번 포트
+[firewall service custom] set udp-portrange ** :: UDP {1}번 포트
+config firewall schedule recurring :: 되풀이되는 시간을 만드는 곳
+[firewall schedule recurring] set day ** :: 요일 {1}
+[firewall schedule recurring] set start * :: {1} 부터
+[firewall schedule recurring] set end * :: {1} 까지
+config firewall policy :: 방화벽 규칙을 적는 곳. 위에서부터 차례로 봄
+[firewall policy] set name ** :: 규칙 이름 {1}
+[firewall policy] set srcintf ** :: 들어오는 쪽 포트 {1}
+[firewall policy] set dstintf ** :: 나가는 쪽 포트 {1}
+[firewall policy] set srcaddr ** :: 출발지 {1}
+[firewall policy] set dstaddr ** :: 목적지 {1}
+[firewall policy] set action accept :: 허용
+[firewall policy] set action deny :: 막음
+[firewall policy] set schedule * :: 켜져 있을 시간 {1}
+[firewall policy] set service ** :: 허용할 서비스 {1}
+[firewall policy] set nat enable :: 나갈 때 공인 IP 로 바꿈(NAT)
+[firewall policy] set nat disable :: 주소를 바꾸지 않음
+[firewall policy] set logtraffic all :: 모든 통신을 기록
+[firewall policy] set logtraffic * :: 기록할 것 {1}
+[firewall policy] set ippool enable :: 나가는 주소를 직접 정한 묶음에서 고름
+[firewall policy] set poolname ** :: 쓸 공인 IP 묶음 {1}
+[firewall policy] set utm-status enable :: 보안 검사를 켬. 켜야 아래 검사가 먹음
+[firewall policy] set utm-status disable :: 보안 검사를 끔
+[firewall policy] set ssl-ssh-profile * :: 암호 통신을 어디까지 볼지: {1}
+[firewall policy] set av-profile * :: 악성코드 검사 {1}
+[firewall policy] set ips-sensor * :: 침입 막기(IPS) {1}
+[firewall policy] set webfilter-profile * :: 웹 필터 {1}
+[firewall policy] set application-list * :: 앱 막기 {1}
+[firewall policy] set match-vip enable :: 포트포워딩으로 들어온 통신에도 이 막는 규칙을 적용
+[firewall policy] set groups ** :: 이 사용자 묶음만: {1}
+[firewall policy] set status disable :: 이 규칙을 끔. 지우지 않고 지켜볼 때
+[firewall policy] set status enable :: 이 규칙을 켬
+[firewall policy] set comments ** :: 메모 {1}
+[firewall policy] set tcp-mss-sender * :: 보내는 쪽 TCP 조각 크기를 {1}바이트로 줄임
+[firewall policy] set tcp-mss-receiver * :: 받는 쪽 TCP 조각 크기를 {1}바이트로 줄임
+[firewall policy] unset groups :: 사용자 묶음 제한을 풂
+[firewall policy] unset webfilter-profile :: 웹 필터를 뗌
+[firewall policy] unset * :: {1} 값을 뗌
+[firewall policy] move * before * :: 규칙 {1}번을 {2}번 앞으로 옮김
+[firewall policy] move * after * :: 규칙 {1}번을 {2}번 뒤로 옮김
+config firewall ippool :: 나갈 때 쓸 공인 IP 묶음을 만드는 곳
+[firewall ippool] set startip * :: {1} 부터
+[firewall ippool] set endip * :: {1} 까지
+config firewall vip :: 밖에서 온 접속을 안쪽 서버로 넘기는 설정(VIP)
+config realservers :: 나눠 받을 서버를 적는 곳
+[firewall vip / realservers] set ip * :: 서버 주소 {1}
+[firewall vip / realservers] set port * :: 서버 포트 {1}
+[firewall vip] set extip * :: 밖에서 보이는 공인 IP {1}
+[firewall vip] set extintf * :: 밖에서 들어오는 포트 {1}
+[firewall vip] set mappedip ** :: 넘겨줄 안쪽 서버 {1}
+[firewall vip] set portforward enable :: 정한 포트만 넘김
+[firewall vip] set protocol * :: {1} 통신
+[firewall vip] set extport * :: 밖에서 들어오는 포트 번호 {1}
+[firewall vip] set mappedport * :: 안쪽 서버의 포트 번호 {1}
+[firewall vip] set type server-load-balance :: 서버 여러 대에 나눠 주는 종류
+[firewall vip] set server-type * :: 나눌 통신의 종류 {1}
+[firewall vip] set monitor ** :: 서버가 살았는지 {1:로} 확인
+[firewall vip] set ldb-method * :: 나누는 방법 {1}
+config firewall ldb-monitor :: 서버가 살았는지 확인하는 방법을 만드는 곳
+[firewall ldb-monitor] set type * :: {1:로} 확인
+[firewall ldb-monitor] set interval * :: {1}초마다 확인
+config firewall multicast-policy :: 멀티캐스트를 지나가게 할 규칙을 적는 곳
+[firewall multicast-policy] set srcintf ** :: 들어오는 쪽 포트 {1}
+[firewall multicast-policy] set dstintf ** :: 나가는 쪽 포트 {1}
+[firewall multicast-policy] set srcaddr ** :: 출발지 {1}
+[firewall multicast-policy] set dstaddr ** :: 목적지 {1}
+[firewall multicast-policy] set action accept :: 허용
+config firewall shaper traffic-shaper :: 속도 틀을 만드는 곳
+[firewall shaper traffic-shaper] set guaranteed-bandwidth * :: {1} 만큼은 늘 보장
+[firewall shaper traffic-shaper] set maximum-bandwidth * :: {1} 까지만 씀
+[firewall shaper traffic-shaper] set bandwidth-unit * :: 단위는 {1}
+[firewall shaper traffic-shaper] set priority * :: 막힐 때의 순서 {1}
+config firewall shaper per-ip-shaper :: 한 사람마다의 속도 틀을 만드는 곳
+[firewall shaper per-ip-shaper] set max-bandwidth * :: 한 IP 가 {1} 까지만 씀
+[firewall shaper per-ip-shaper] set bandwidth-unit * :: 단위는 {1}
+config firewall shaping-policy :: 속도 틀을 어떤 통신에 쓸지 적는 곳
+[firewall shaping-policy] set service ** :: 서비스 {1}
+[firewall shaping-policy] set srcintf ** :: 들어오는 쪽 포트 {1}
+[firewall shaping-policy] set dstintf ** :: 나가는 쪽 포트 {1}
+[firewall shaping-policy] set srcaddr ** :: 출발지 {1}
+[firewall shaping-policy] set dstaddr ** :: 목적지 {1}
+[firewall shaping-policy] set traffic-shaper * :: 나갈 때 속도 틀 {1} 적용
+[firewall shaping-policy] set traffic-shaper-reverse * :: 돌아올 때 속도 틀 {1} 적용
+[firewall shaping-policy] set per-ip-shaper * :: 한 사람마다 속도 틀 {1} 적용
+config firewall ssl-ssh-profile :: 암호 통신 검사 틀을 만드는 곳
+config https :: HTTPS 를 어떻게 볼지 정하는 곳
+config ssl-exempt :: 풀어 보지 않을 곳을 적는 곳
+[firewall ssl-ssh-profile / https] set ports ** :: 볼 포트 {1}
+[firewall ssl-ssh-profile / https] set status deep-inspection :: 암호를 풀어 내용까지 검사
+[firewall ssl-ssh-profile / ssl-exempt] set fortiguard-category * :: 분류 {1}번은 풀지 않음(은행 등)
+[firewall ssl-ssh-profile] set caname * :: 다시 암호화할 때 쓸 인증서 {1}. PC 에 이 인증서를 깔아야 함
+config firewall DoS-policy :: 쏟아지는 공격을 막는 규칙을 적는 곳
+config anomaly :: 공격 종류마다의 기준을 적는 곳
+[firewall DoS-policy / anomaly] set status enable :: 이 공격을 지켜봄
+[firewall DoS-policy / anomaly] set log enable :: 기록을 남김
+[firewall DoS-policy / anomaly] set action block :: 기준을 넘으면 막음
+[firewall DoS-policy / anomaly] set action pass :: 기준을 넘어도 막지 않고 기록만
+[firewall DoS-policy / anomaly] set threshold * :: 기준은 1초에 {1}개
+[firewall DoS-policy] set interface * :: 지킬 포트 {1}
+[firewall DoS-policy] set srcaddr ** :: 출발지 {1}
+[firewall DoS-policy] set dstaddr ** :: 목적지 {1}
+[firewall DoS-policy] set service ** :: 서비스 {1}
+config webfilter profile :: 웹 필터를 만드는 곳
+config ftgd-wf :: 제조사 분류로 막는 설정
+config filters :: 분류마다 할 일을 적는 곳
+[webfilter profile / ftgd-wf / filters] set category * :: 사이트 분류 {1}번
+[webfilter profile / ftgd-wf / filters] set action block :: 막음
+[webfilter profile / ftgd-wf / filters] set action * :: 할 일 {1}
+
+config vpn ipsec phase1-interface :: VPN 1단계(서로 확인하고 열쇠 나누기)를 설정하는 곳
+config vpn ipsec phase2-interface :: VPN 2단계(데이터 암호화)를 설정하는 곳
+[vpn ipsec phase1-interface] set interface * :: {1} 포트로 상대와 맺음
+[vpn ipsec phase1-interface] set ike-version 2 :: IKEv2 를 씀. 양쪽이 같아야 함
+[vpn ipsec phase1-interface] set ike-version * :: IKE 버전 {1}. 양쪽이 같아야 함
+[vpn ipsec phase1-interface] set peertype any :: 상대가 대는 이름은 따지지 않음
+[vpn ipsec phase1-interface] set net-device * :: 상대마다 터널 포트를 따로 만들지: {1}
+[vpn ipsec phase1-interface] set proposal ** :: 1단계 암호 방식 {1}. 양쪽이 같아야 함
+[vpn ipsec phase1-interface] set dhgrp ** :: 열쇠를 나누는 DH 그룹 {1}. 양쪽이 같아야 함
+[vpn ipsec phase1-interface] set remote-gw * :: 상대의 공인 IP {1}
+[vpn ipsec phase1-interface] set psksecret ** :: 상대와 미리 정한 비밀번호
+[vpn ipsec phase1-interface] set dpd on-idle :: 조용하면 상대가 살았는지 확인
+[vpn ipsec phase1-interface] set dpd * :: 상대가 살았는지 확인하는 방식 {1}
+[vpn ipsec phase1-interface] set dpd-retryinterval * :: {1}초마다 확인
+[vpn ipsec phase1-interface] set type dynamic :: 상대의 IP 가 정해지지 않음(여러 사람이나 지사)
+[vpn ipsec phase1-interface] set type static :: 상대의 IP 가 정해져 있음
+[vpn ipsec phase1-interface] set mode-cfg enable :: 접속한 사람에게 IP 를 나눠 줌
+[vpn ipsec phase1-interface] set eap enable :: 아이디와 비밀번호로 사람을 확인
+[vpn ipsec phase1-interface] set eap-identity send-request :: 아이디를 물어봄
+[vpn ipsec phase1-interface] set authusrgrp * :: 접속할 수 있는 사용자 묶음 {1}
+[vpn ipsec phase1-interface] set ipv4-start-ip * :: 나눠 줄 IP 는 {1} 부터
+[vpn ipsec phase1-interface] set ipv4-end-ip * :: 나눠 줄 IP 는 {1} 까지
+[vpn ipsec phase1-interface] set ipv4-netmask * :: 나눠 줄 IP 의 마스크 {1}
+[vpn ipsec phase1-interface] set dns-mode manual :: DNS 를 직접 정해 줌
+[vpn ipsec phase1-interface] set ipv4-dns-server1 * :: 알려 줄 DNS {1}
+[vpn ipsec phase1-interface] set ipv4-split-include * :: {1:로} 가는 것만 VPN 으로 보냄. 인터넷은 직접 나감
+[vpn ipsec phase1-interface] set add-route * :: 상대 대역의 경로를 저절로 넣을지: {1}
+[vpn ipsec phase1-interface] set auto-discovery-sender enable :: 지사끼리 바로 터널을 맺도록 알려 줌(ADVPN 본사)
+[vpn ipsec phase1-interface] set auto-discovery-receiver enable :: 지사끼리 바로 터널을 맺음(ADVPN 지사)
+[vpn ipsec phase1-interface] set mode main :: 신원을 감추고 맺는 방식(IKEv1)
+[vpn ipsec phase2-interface] set phase1name * :: 1단계 {1:을} 씀
+[vpn ipsec phase2-interface] set proposal ** :: 데이터 암호 방식 {1}. 양쪽이 같아야 함
+[vpn ipsec phase2-interface] set pfs enable :: 열쇠를 바꿀 때마다 새로 계산(PFS)
+[vpn ipsec phase2-interface] set pfs disable :: 열쇠를 새로 계산하지 않음. 상대에 맞출 때만
+[vpn ipsec phase2-interface] set dhgrp ** :: 그때 쓸 DH 그룹 {1}. 양쪽이 같아야 함
+[vpn ipsec phase2-interface] set auto-negotiate enable :: 통신을 기다리지 않고 바로 맺음
+[vpn ipsec phase2-interface] set src-subnet * * :: 암호화할 우리 대역 {1} (마스크 {2}). 상대와 거울처럼 맞아야 함
+[vpn ipsec phase2-interface] set dst-subnet * * :: 암호화할 상대 대역 {1} (마스크 {2})
+[vpn ipsec phase2-interface] set keylifeseconds * :: {1}초마다 열쇠를 바꿈
+config system gre-tunnel :: GRE 터널을 만드는 곳
+[system gre-tunnel] set interface * :: {1} 포트로 터널을 맺음
+[system gre-tunnel] set remote-gw * :: 터널 저쪽 끝 {1}
+[system gre-tunnel] set local-gw * :: 터널 이쪽 끝 {1}
+[system gre-tunnel] set keepalive-interval * :: {1}초마다 상대가 살았는지 확인
+config system ha :: 이중화(HA)를 설정하는 곳
+config ha-mgmt-interfaces :: 장비마다 따로 쓸 관리 포트를 적는 곳
+[system ha / ha-mgmt-interfaces] set interface * :: 따로 쓸 관리 포트 {1}
+[system ha / ha-mgmt-interfaces] set gateway * :: 관리 포트의 게이트웨이 {1}
+[system ha] set group-id * :: 짝 번호 {1}. 두 대가 같아야 하고 옆의 다른 짝과는 달라야 함
+[system ha] set group-name * :: 짝 이름 {1}. 두 대가 같아야 함
+[system ha] set mode a-p :: 한 대가 일하고 한 대는 대기
+[system ha] set mode a-a :: 두 대가 함께 일함
+[system ha] set mode standalone :: 이중화를 풀고 혼자 씀
+[system ha] set password ** :: 짝끼리 맞출 비밀번호
+[system ha] set hbdev ** :: 두 대가 살았는지 확인하는 선과 우선순위 {1}. 두 줄이 안전
+[system ha] set session-pickup enable :: 접속 상태까지 맞춰 넘어갈 때 끊기지 않게 함
+[system ha] set override disable :: 고장 났던 장비가 살아나도 바로 되찾지 않음
+[system ha] set override enable :: 우선순위가 높은 장비가 살아나면 되찾음
+[system ha] set priority * :: 우선순위 {1}. 큰 쪽이 일함
+[system ha] set monitor ** :: 이 포트가 끊기면 상대로 넘김: {1}
+[system ha] set ha-mgmt-status enable :: 장비마다 관리 포트를 따로 씀
+unset ha-mgmt-interfaces :: 따로 쓰던 관리 포트를 지움
+config system sdwan :: SD-WAN 을 설정하는 곳
+config zone :: 회선을 묶을 존을 적는 곳
+config members :: 묶을 회선을 적는 곳
+config health-check :: 회선 품질 시험을 적는 곳
+config sla :: 품질 기준을 적는 곳
+config service :: 어떤 통신을 어느 회선으로 보낼지 적는 곳
+[system sdwan / members] set interface * :: 회선 {1}
+[system sdwan / members] set zone * :: 존 {1} 에 넣음
+[system sdwan / members] set gateway * :: 이 회선의 게이트웨이 {1}
+[system sdwan / health-check / sla] set latency-threshold * :: 지연이 {1}밀리초 안이어야 함
+[system sdwan / health-check / sla] set jitter-threshold * :: 흔들림이 {1}밀리초 안이어야 함
+[system sdwan / health-check / sla] set packetloss-threshold * :: 손실이 {1}% 안이어야 함
+[system sdwan / health-check] set server ** :: 시험할 곳 {1}
+[system sdwan / health-check] set protocol * :: {1:로} 시험
+[system sdwan / health-check] set interval * :: {1}밀리초마다 시험
+[system sdwan / health-check] set failtime * :: {1}번 잇달아 실패하면 끊긴 것으로 봄
+[system sdwan / health-check] set recoverytime * :: {1}번 잇달아 되면 살아난 것으로 봄
+[system sdwan / health-check] set members ** :: 시험할 회선 {1}번
+[system sdwan / service / sla] set id * :: 그 시험의 기준 {1}번을 씀
+[system sdwan / service] set name ** :: 규칙 이름 {1}
+[system sdwan / service] set mode sla :: 품질 기준을 지키는 회선으로 보냄
+[system sdwan / service] set mode * :: 회선을 고르는 방식 {1}
+[system sdwan / service] set dst ** :: 목적지 {1}
+[system sdwan / service] set src ** :: 출발지 {1}
+[system sdwan / service] set internet-service enable :: 목적지를 앱 이름으로 고름
+[system sdwan / service] set internet-service-name ** :: 이 앱이면: {1}
+[system sdwan / service] set priority-members ** :: 먼저 쓸 회선 차례 {1}
+[system sdwan] set status enable :: SD-WAN 을 켬
+[system sdwan] set status disable :: SD-WAN 을 끔
+config vdom :: 가상 방화벽(VDOM) 안으로 들어가는 곳
+config global :: 장비 전체 설정으로 들어가는 곳
+config wireless-controller vap :: 무선랜(SSID)을 만드는 곳
+config wireless-controller wtp-profile :: AP 설정 틀을 만드는 곳
+config wireless-controller wtp :: AP 를 등록하는 곳
+config radio-1 :: 첫째 무선(보통 2.4GHz) 설정
+config radio-2 :: 둘째 무선(보통 5GHz) 설정
+[wireless-controller vap] set ssid * :: 보이는 무선 이름 {1}
+[wireless-controller vap] set security wpa2-only-personal :: 비밀번호로 접속(WPA2)
+[wireless-controller vap] set security wpa2-only-enterprise :: 사람마다 아이디로 접속(WPA2, 802.1X)
+[wireless-controller vap] set security wpa3-sae :: 비밀번호로 접속(WPA3)
+[wireless-controller vap] set security * :: 접속 방식 {1}
+[wireless-controller vap] set passphrase ** :: 무선 비밀번호
+[wireless-controller vap] set schedule * :: 켜져 있을 시간 {1}
+[wireless-controller vap] set portal-type * :: 접속할 때 보일 화면 {1}
+[wireless-controller vap] set intra-vap-privacy enable :: 같은 무선에 붙은 기기끼리 통신하지 못하게 함
+[wireless-controller vap] set auth radius :: RADIUS 서버로 사람을 확인
+[wireless-controller vap] set radius-server * :: 확인할 서버 {1}
+[wireless-controller vap] set dynamic-vlan enable :: 서버가 정해 준 VLAN 에 넣음
+[wireless-controller wtp-profile] set vap-all manual :: 내보낼 무선을 직접 고름
+[wireless-controller wtp-profile] set vaps ** :: 내보낼 무선 {1}
+[wireless-controller wtp-profile] set channel-bonding * :: 채널 폭 {1}
+[wireless-controller wtp-profile] set darrp enable :: 덜 붐비는 채널을 저절로 고름
+[wireless-controller wtp-profile] set auto-power-level enable :: 전파 세기를 저절로 맞춤
+[wireless-controller wtp-profile] set auto-power-low * :: 가장 약하게는 {1}dBm
+[wireless-controller wtp-profile] set auto-power-high * :: 가장 세게는 {1}dBm
+[wireless-controller wtp-profile] unset * :: {1} 값을 기본으로 되돌림
+[wireless-controller wtp] set admin enable :: 이 AP 를 쓰도록 허락
+[wireless-controller wtp] set admin * :: 이 AP 의 허락 상태 {1}
+[wireless-controller wtp] set name * :: AP 이름 {1}
+[wireless-controller wtp] set wtp-profile * :: 설정 틀 {1:을} 씀
+
+execute factoryreset :: 설정을 모두 지우고 공장 상태로. 되돌릴 수 없음
+execute backup config tftp * * :: 지금 설정을 {2} 서버에 {1:로} 보관
+execute restore config tftp * * :: {2} 서버의 {1} 설정을 불러옴. 저절로 재부팅됨
+execute revision revert config * :: 장비 안에 보관한 {1}번 설정으로 되돌림
+execute restore image tftp * * :: {2} 서버의 새 OS {1:을} 설치. 저절로 재부팅됨
+execute set-next-reboot secondary :: 다음 부팅 때 예비 자리의 OS(전 버전)를 씀
+execute reboot :: 장비를 재부팅
+execute update-now :: 백신과 IPS 목록을 지금 새로 받음
+execute ** :: 작업을 실행: {1}
+diagnose sys flash list :: 두 자리에 든 OS 버전을 확인
+diagnose sniffer packet * * * ** :: {1} 포트에서 {2} 에 맞는 패킷을 봄. 끝내려면 Ctrl+C
+diagnose debug reset :: 켜 둔 디버그를 모두 초기화
+diagnose debug flow filter addr * :: {1:과} 오가는 것만 봄
+diagnose debug flow filter port * :: 포트 {1}번만 봄
+diagnose debug flow show function-name enable :: 어느 단계에서 처리했는지도 보임
+diagnose debug flow trace start * :: 패킷 {1}개를 따라가 봄. 왜 막혔는지 나옴
+diagnose debug flow trace stop :: 따라가기를 멈춤
+diagnose debug enable :: 디버그를 화면에 보이게 함
+diagnose debug disable :: 디버그를 화면에 보이지 않게 함
+diagnose vpn ike gateway clear name * :: VPN {1:을} 끊고 다시 맺음
+diagnose firewall iprope show * * :: 규칙 {2}번에 맞은 횟수를 봄
+diagnose ** :: 상태를 자세히 봄: {1}
+config network :: 넣을 대역을 적는 곳
+config ** :: {1} 설정으로 들어감
+[system interface] append allowaccess * :: 받을 관리 접속에 {1:을} 더함
+[router ospf] set bfd disable :: OSPF 가 BFD 를 쓰지 않음
+[system interface] set dhcp-relay-service disable :: DHCP 넘기기를 끔
+[firewall policy] set ippool disable :: 나가는 포트의 IP 를 그대로 씀
+[wireless-controller wtp-profile] set auto-power-level disable :: 전파 세기를 저절로 맞추지 않음
+unset mtu-override :: MTU 를 기본값으로
+unset dedicated-to :: 관리 전용 포트를 풂
+unset tcp-mss :: TCP 조각 크기 조정을 끔

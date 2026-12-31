@@ -1,4 +1,4 @@
-% junos | Juniper Junos(EX, QFX, MX) | juniper, junos, 주니퍼, 주노스, ex2300, ex3400, ex4300, ex4400, qfx, qfx5120, 주니퍼 스위치, 주니퍼 라우터
+% junos | Juniper Junos(EX, QFX, MX) | juniper, junos, 주니퍼, 쥬니퍼, 쥬니퍼 스위치, jupiter, 주피터, 주노스, ex2300, ex3400, ex4300, ex4400, qfx, qfx5120, 주니퍼 스위치, 주니퍼 라우터
 # basic | 기본 조작과 커밋 | 모드 커밋 commit 설정 저장 취소 비교 되돌리기
 configure :: 설정 모드. 바꾼 내용은 commit 전까지 적용되지 않음 @cfg.enter
 configure exclusive :: 다른 사람이 못 바꾸게 혼자 설정

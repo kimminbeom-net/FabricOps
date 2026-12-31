@@ -1,4 +1,4 @@
-% aoscx | HPE Aruba AOS-CX | aruba cx, 아루바 cx, hpe cx, 아루바cx, aos-cx, aoscx, aruba, 아루바, cx6300, cx 6300, cx6200, cx 6200, cx6400, cx8360, 아루바 스위치, cx8325
+% aoscx | HPE Aruba AOS-CX | aruba cx, 아루바 cx, hpe cx, 아루바cx, aos-cx, aoscx, aruba, 아루바, hpe, 에이치피이, hpe 스위치, hpe networking, cx6300, cx 6300, cx6200, cx 6200, cx6400, cx8360, 아루바 스위치, cx8325
 # basic | 기본 조작과 상태 | 모드 저장 체크포인트 되돌리기 버전 시리얼 cpu
 configure terminal :: 설정 모드 @cfg.enter
 show running-config :: 지금 설정 @sys.config

@@ -1,4 +1,4 @@
-@ virtualization | 서버 가상화 | 가상화, 서버 가상화, 가상 머신, 가상머신, VM, 하이퍼바이저, hypervisor, virtualization | | | v-hyper12 v-esxi-hyperv v-vm-container vs-esxtop vs-snapshot
+@ virtualization | 서버 가상화 | 가상화, 서버 가상화, 가상 머신, 가상머신, VM, 하이퍼바이저, hypervisor, virtualization |  |  | v-hyper12 v-esxi-hyperv v-vm-container vs-esxtop vs-snapshot
 = 한마디로
 가상화는 서버 한 대를 여러 대처럼 나눠 쓰는 기술입니다. 나눠 주는 프로그램을 하이퍼바이저, 나뉜 컴퓨터를 가상 머신(VM)이라고 합니다.
 = 왜 쓰나
@@ -27,7 +27,7 @@ VM 에 CPU 를 많이 주면 오히려 느려집니다. 2개로 시작해 늘립
 - AD, DNS 두 대를 같은 호스트에 둠. 함께 죽음
 - 백업 서버를 같은 저장소에 둠
 
-@ vsphere | VMware vSphere(ESXi, vCenter) | vSphere, 브이스피어, VMware, 브이엠웨어, ESXi, 이에스엑스아이, vCenter, 브이센터 | | q-vmware | vs-install vs-ha vs-vmotion vs-snapshot vs-mgmt-lost vs-patch v-esxi-vcenter
+@ vsphere | VMware vSphere(ESXi, vCenter) | vSphere, 브이스피어, VMware, 브이엠웨어, ESXi, 이에스엑스아이, vCenter, 브이센터 |  | q-vmware | vs-install vs-ha vs-vmotion vs-snapshot vs-mgmt-lost vs-patch v-esxi-vcenter
 = 한마디로
 vSphere 는 VMware 의 서버 가상화 제품 묶음입니다. ESXi 가 서버에서 VM 을 돌리고, vCenter 가 여러 ESXi 를 묶어 관리합니다.
 = 구성 요소
@@ -58,7 +58,7 @@ vCenter 를 먼저, 그다음 ESXi 를 한 대씩(유지보수 모드), 마지�
 | 호스트가 응답 없음 | 관리 네트워크, 저장소가 끊겨 멈춤 |
 | 갑자기 느림 | 스냅샷, 저장소 지연(20ms 넘으면 느낌) |
 
-@ vsan | vSAN 과 HCI | vSAN, 브이산, HCI, 하이퍼컨버지드, hyper-converged | | | vsan-basic vsan-maint vsan-disk vsan-shutdown
+@ vsan | vSAN 과 HCI | vSAN, 브이산, HCI, 하이퍼컨버지드, hyper-converged |  |  | vsan-basic vsan-maint vsan-disk vsan-shutdown
 = 한마디로
 vSAN 은 서버마다 꽂힌 디스크를 네트워크로 묶어 하나의 공유 저장소처럼 쓰는 VMware 기술입니다. 이렇게 서버와 저장소를 한 상자로 합친 구조를 HCI 라고 합니다.
 = 왜 쓰나
@@ -86,7 +86,7 @@ vSAN 은 서버마다 꽂힌 디스크를 네트워크로 묶어 하나의 공�
 - 부품은 호환 목록(HCL)에 있는 것만 씁니다.
 - 전체를 끌 때는 vCenter 의 클러스터 종료 기능을 씁니다. 그냥 끄면 켤 때 고생합니다.
 
-@ nsx | VMware NSX | NSX, 엔에스엑스, NSX-T, 마이크로 세그멘테이션, 마이크로세그멘테이션, micro-segmentation | | | v-underover v-vlan-vxlan b-planes
+@ nsx | VMware NSX | NSX, 엔에스엑스, NSX-T |  |  | v-underover v-vlan-vxlan b-planes
 = 한마디로
 NSX 는 VMware 의 네트워크 가상화 제품입니다. 스위치, 라우터, 방화벽을 소프트웨어로 만들어 VM 마다 바로 붙입니다.
 = 가장 많이 쓰는 이유: 분산 방화벽
@@ -114,7 +114,7 @@ NSX 는 VMware 의 네트워크 가상화 제품입니다. 스위치, 라우터,
 - vCenter 와 NSX Manager 를 분산 방화벽 제외 목록에 넣습니다. 정책 실수로 관리 화면까지 막히는 사고를 막습니다.
 - 문제가 나면 물리 네트워크 담당과 가상화 담당이 함께 봐야 합니다. 누가 무엇을 맡는지 미리 정합니다.
 
-@ container | 도커와 컨테이너 | 도커, Docker, 컨테이너, container, 도커 컨테이너 | | | b-dockernet docker-net docker-subnet docker-disk v-vm-container v-docker-k8s
+@ container | 도커와 컨테이너 | 도커, Docker, 컨테이너, container, 도커 컨테이너 |  |  | b-dockernet docker-net docker-subnet docker-disk v-vm-container v-docker-k8s
 = 한마디로
 컨테이너는 앱과 필요한 파일을 한 묶음으로 싸서 어느 서버에서나 똑같이 돌리는 기술이고, 도커는 그것을 만들고 돌리는 대표 도구입니다.
 = 핵심 용어
@@ -144,7 +144,7 @@ docker system df :: 용량
 - 로그 크기를 제한합니다(max-size). 안 하면 디스크가 찹니다.
 - 이미지 태그를 latest 로 두지 않고 버전을 적습니다.
 
-@ k8s | 쿠버네티스 | 쿠버네티스, 쿠버, Kubernetes, k8s, 파드, pod, 인그레스, ingress | | q-docker | k8s-pod k8s-svc k8s-node v-docker-k8s
+@ k8s | 쿠버네티스 | 쿠버네티스, 쿠버, Kubernetes, k8s, 파드, pod, 인그레스, ingress |  | q-docker | k8s-pod k8s-svc k8s-node v-docker-k8s
 = 한마디로
 쿠버네티스는 여러 서버에 컨테이너를 나눠 띄우고, 죽으면 다시 살리고, 필요하면 늘리는 관리 시스템입니다.
 = 핵심 용어
@@ -178,7 +178,7 @@ kubectl get endpoints <서비스> :: 비어 있으면 서비스와 파드의 라
 | ImagePullBackOff | 이미지 이름, 레지스트리 접속 |
 | CrashLoopBackOff | 앱이 계속 죽음. 로그 확인 |
 
-@ loadbalancer | 로드밸런서 | 로드밸런서, 로드 밸런서, 로드밸런싱, L4 스위치, L7 스위치, ADC, load balancer, load balancing, F5, HAProxy, SLB, GSLB | c-haproxy | q-l4 | b-lb lb-down k-piolink d-srvha v-l4l7
+@ loadbalancer | 로드밸런서 | 로드밸런서, 로드 밸런서, 로드밸런싱, L4 스위치, L7 스위치, ADC, load balancer, load balancing, HAProxy, SLB | c-haproxy | q-l4 | b-lb lb-down k-piolink d-srvha v-l4l7
 = 한마디로
 로드밸런서는 서버 여러 대 앞에 대표 주소(VIP) 하나를 두고 접속을 나눠 주는 장비입니다. 서버가 죽으면 자동으로 빼 줍니다.
 = L4 와 L7
@@ -211,7 +211,7 @@ kubectl get endpoints <서비스> :: 비어 있으면 서비스와 파드의 라
 | 같은 대역에서만 접속이 안 됨 | 답이 로드밸런서를 거치지 않음. SNAT 필요 |
 | 가끔 로그아웃됨 | 세션 유지 없음, 시간이 짧음 |
 
-@ proxy | 프록시와 CDN | 프록시, 프록시 서버, 리버스 프록시, proxy, reverse proxy, CDN, 씨디엔, nginx, 엔진엑스 | c-nginx | | b-cdnproxy v-proxy ts-onesite
+@ proxy | 프록시와 CDN | 프록시, 프록시 서버, 리버스 프록시, proxy, reverse proxy, CDN, 씨디엔, nginx, 엔진엑스 | c-nginx |  | b-cdnproxy v-proxy ts-onesite
 = 한마디로
 프록시는 중간에서 대신 통신해 주는 서버입니다. 사용자 쪽에 서면 포워드 프록시, 서버 쪽에 서면 리버스 프록시, 전 세계에 흩어 놓으면 CDN 입니다.
 = 비교
@@ -239,7 +239,7 @@ kubectl get endpoints <서비스> :: 비어 있으면 서비스와 파드의 라
 | 413 | 올리는 파일이 큼(nginx 기본 1MB) |
 | 무한 이동 | 프록시는 HTTPS, 서버는 HTTP 로 알고 서로 돌림. X-Forwarded-Proto |
 
-@ ad | 액티브 디렉터리(AD) | AD, 액티브 디렉터리, 액티브 디렉토리, Active Directory, 도메인 컨트롤러, LDAP, 커버로스, Kerberos, 그룹 정책, GPO | | q-win | win-ad-login win-gpo win-lockout win-ad-repl win-adsetup b-ldap v-ad-ldap
+@ ad | 액티브 디렉터리(AD) | AD, 액티브 디렉터리, 액티브 디렉토리, Active Directory, 도메인 컨트롤러, LDAP, 커버로스, Kerberos, 그룹 정책, GPO |  | q-win | win-ad-login win-gpo win-lockout win-ad-repl win-adsetup b-ldap v-ad-ldap
 = 한마디로
 AD 는 윈도우 환경에서 계정, PC, 권한을 한 곳에서 관리하는 마이크로소프트의 서비스입니다. AD 가 멈추면 로그인, 파일 서버, VPN, 무선이 함께 멈춥니다.
 = 하는 일
@@ -314,7 +314,7 @@ netplan try :: 120초 안에 확인하지 않으면 되돌아감. 원격에서�
 5. firewall-cmd --list-all, ufw status
 6. SELinux 가 막았는지: ausearch -m avc -ts recent
 
-@ cloudnet | 클라우드 네트워크(VPC) | 클라우드 네트워크, 클라우드 VPC, AWS 네트워크, AWS VPC, VNet, Azure 네트워크, 보안 그룹, 가상 사설 클라우드 | | | cl-vpc cl-azure aws-sg aws-nat cl-hybrid v-sg-nacl
+@ cloudnet | 클라우드 네트워크(VPC) | 클라우드 네트워크, 클라우드 VPC, AWS 네트워크, AWS VPC, VNet, Azure 네트워크, 보안 그룹, 가상 사설 클라우드 |  |  | cl-vpc cl-azure aws-sg aws-nat cl-hybrid v-sg-nacl
 = 한마디로
 VPC(Azure 는 VNet)는 클라우드 안에 만드는 우리 회사만의 네트워크입니다. IP 대역, 서브넷, 라우팅, 방화벽을 직접 정합니다.
 = 구성 요소
@@ -344,7 +344,7 @@ Reachability Analyzer 가 어디서 막히는지 알려 줍니다.
 = Azure 에서 다른 점
 서브넷이 가용 영역에 묶이지 않고, NSG 하나를 서브넷과 서버 양쪽에 걸 수 있으며, 허용과 차단을 모두 적습니다.
 
-@ hybrid | 하이브리드 클라우드 연결 | 하이브리드 클라우드, 클라우드 연결, Direct Connect, 다이렉트 커넥트, ExpressRoute, 익스프레스라우트, 클라우드 전용선 | | | cl-hybrid aws-vpn bgp-notadv v-onprem-cloud
+@ hybrid | 하이브리드 클라우드 연결 | 하이브리드 클라우드, 클라우드 연결, Direct Connect, 다이렉트 커넥트, ExpressRoute, 익스프레스라우트, 클라우드 전용선 |  |  | cl-hybrid aws-vpn bgp-notadv v-onprem-cloud
 = 한마디로
 사내망과 클라우드를 하나의 네트워크처럼 잇는 구성입니다. 방법은 크게 VPN 과 전용선 두 가지입니다.
 = 비교
@@ -372,7 +372,7 @@ VPN 으로 시작해 양이 늘면 전용선으로 옮기고, VPN 을 예비로 
 | 큰 파일만 멈춤 | VPN MTU, MSS 1379 안팎으로 조정 |
 | 이름으로 안 됨 | DNS 전달 설정 |
 
-@ power | 전산실 전원과 UPS | UPS, 무정전 전원 장치, 무정전전원장치, 전산실 전원, 이중 전원, PDU, 전산실 전력 | | | dc-power dc-shutdown f-poweron v-ups-gen v-pdu-ups
+@ power | 전산실 전원과 UPS | UPS, 무정전 전원 장치, 무정전전원장치, 전산실 전원, 이중 전원, PDU, 전산실 전력 |  |  | dc-power dc-shutdown f-poweron v-ups-gen v-pdu-ups
 = 한마디로
 UPS 는 정전 순간부터 배터리로 버텨 서버가 갑자기 꺼지지 않게 하는 장치입니다. 대개 몇 분에서 수십 분이며, 그사이 발전기가 켜지거나 서버를 안전하게 끕니다.
 = UPS 종류
@@ -396,7 +396,7 @@ UPS 는 정전 순간부터 배터리로 버텨 서버가 갑자기 꺼지지 �
 - 해마다 실제로 차단기를 내려 시험합니다.
 - UPS 는 냉방을 못 합니다. 정전이 길면 온도 때문에 먼저 꺼야 합니다.
 
-@ cooling | 전산실 냉방 | 전산실 냉방, 전산실 온도, 항온항습기, 핫 아일, 콜드 아일, 냉각, 전산실 환경 | | | dc-cool dc-rack ios-env
+@ cooling | 전산실 냉방 | 전산실 냉방, 전산실 온도, 항온항습기, 핫 아일, 콜드 아일, 냉각, 전산실 환경 |  |  | dc-cool dc-rack ios-env
 = 한마디로
 서버가 쓰는 전기는 거의 모두 열이 됩니다. 전산실 냉방은 찬 공기가 장비 앞으로 들어가고 더운 공기가 뒤로 빠져 섞이지 않게 하는 일입니다.
 = 기준
@@ -423,7 +423,7 @@ UPS 는 정전 순간부터 배터리로 버텨 서버가 갑자기 꺼지지 �
 - 일반 에어컨은 겨울에 멈추거나 어는 경우가 있어 전산실용인지 확인합니다.
 - 필터 청소와 실외기 점검을 여름 전에 합니다.
 
-@ gateway | 기본 게이트웨이 | 게이트웨이, 기본 게이트웨이, 디폴트 게이트웨이, default gateway, gateway | c-svi | | arp-gw b-path v-gw-router
+@ gateway | 기본 게이트웨이 | 게이트웨이, 기본 게이트웨이, 디폴트 게이트웨이, default gateway, gateway | c-svi |  | arp-gw b-path v-gw-router
 = 한마디로
 게이트웨이는 다른 네트워크로 나가는 문입니다. PC 는 목적지가 같은 대역이 아니면 무조건 게이트웨이로 보냅니다.
 = 누가 맡나

@@ -1,4 +1,4 @@
-@ osi | OSI 7계층 | OSI, OSI 7계층, OSI 7 계층, OSI 모델, 7계층, osi 7 layer, 네트워크 계층 | | | b-osi b-path v-osi-tcpip v-layer-pdu err-order
+@ osi | OSI 7계층 | OSI, OSI 7계층, OSI 7 계층, OSI 모델, 7계층, osi 7 layer, 네트워크 계층 |  |  | b-osi b-path v-osi-tcpip v-layer-pdu err-order
 = 한마디로
 OSI 7계층은 통신을 일곱 단계로 나눠 설명하는 모델입니다. 실제 장비는 TCP/IP 로 움직이지만, 어디가 문제인지 말할 때는 이 번호를 씁니다.
 = 계층별 정리
@@ -22,7 +22,7 @@ OSI 7계층은 통신을 일곱 단계로 나눠 설명하는 모델입니다. �
 5. 7계층: DNS, 인증서, 프로그램 로그
 핑이 되면 3계층까지는 괜찮다는 뜻입니다. 그다음은 4계층부터 봅니다.
 
-@ tcpip | TCP/IP | TCP/IP, TCPIP, 티씨피 아이피, 인터넷 프로토콜, internet protocol | | | b-path b-frame b-tcpudp v-osi-tcpip
+@ tcpip | TCP/IP | TCP/IP, TCPIP, 티씨피 아이피, 인터넷 프로토콜, internet protocol |  |  | b-path b-frame b-tcpudp v-osi-tcpip
 = 한마디로
 TCP/IP 는 인터넷과 사내망에서 실제로 쓰는 통신 규칙 묶음입니다. IP 가 목적지까지 길을 찾고, TCP 가 빠짐없이 도착하게 합니다.
 = 네 계층
@@ -47,7 +47,7 @@ TCP/IP 는 인터넷과 사내망에서 실제로 쓰는 통신 규칙 묶음입
 | DNS | IP 로는 되고 이름으로는 안 됨 |
 ipconfig /all :: 윈도우에서 네 가지를 한 번에 확인
 
-@ ipaddr | IP 주소와 서브넷 | IP 주소, 아이피 주소, 아이피주소, 서브넷, 서브넷 마스크, 서브네팅, subnet, subnetting, subnet mask, CIDR, 넷마스크, IPv4, IP 클래스, IP 주소 클래스, A클래스 | | | b-subnettable b-private b-wildcard b-vlsm f-ipplan v-pubpriv
+@ ipaddr | IP 주소와 서브넷 | IP 주소, 아이피 주소, 아이피주소, 서브넷, 서브넷 마스크, 서브네팅, subnet, subnetting, subnet mask, CIDR, 넷마스크, IPv4, IP 클래스, IP 주소 클래스, A클래스 |  |  | b-subnettable b-private b-wildcard b-vlsm f-ipplan v-pubpriv
 = 한마디로
 IP 주소는 네트워크에서 장비를 찾는 32비트 주소이고, 서브넷 마스크는 그중 어디까지가 동네(네트워크)이고 어디부터가 집 번호(호스트)인지 나누는 값입니다.
 = 읽는 법
@@ -83,7 +83,7 @@ A(0~127, /8), B(128~191, /16), C(192~223, /24), D(224~239, 멀티캐스트)로 �
 | 됐다 안 됐다 함 | IP 충돌 |
 | VPN 만 연결하면 안 됨 | 집과 회사 대역이 겹침 |
 
-@ arp | ARP | ARP, 알프, 에이알피, Address Resolution Protocol | | q-mac | b-arp read-arp f-ipconflict b-garp dai v-arp-mac
+@ arp | ARP | ARP, 알프, 에이알피, Address Resolution Protocol |  | q-mac | b-arp read-arp f-ipconflict b-garp dai v-arp-mac
 = 한마디로
 ARP 는 IP 주소를 아는 상대의 MAC 주소를 알아내는 프로토콜입니다. 같은 네트워크 안에서는 IP 가 아니라 MAC 으로 보내기 때문에 꼭 필요합니다.
 = 동작 방식
@@ -109,7 +109,7 @@ clear ip arp 10.10.20.15 :: Cisco 에서 하나만 지우기
 = 보안
 ARP 는 답을 그대로 믿습니다. 공격자가 게이트웨이인 척하면 통신을 가로챌 수 있습니다. 액세스 스위치에서 DHCP Snooping 과 DAI(Dynamic ARP Inspection)로 막습니다.
 
-@ icmp | ICMP(핑) | ICMP, 핑, ping, traceroute, 트레이스라우트, tracert | | | b-icmp ping-meaning read-trace ts-noping v-ping-trace
+@ icmp | ICMP(핑) | ICMP, 핑, ping, traceroute, 트레이스라우트, tracert |  |  | b-icmp ping-meaning read-trace ts-noping v-ping-trace
 = 한마디로
 ICMP 는 네트워크의 상태와 오류를 알려 주는 프로토콜입니다. ping 과 traceroute 가 이것을 씁니다(IP 프로토콜 1, 포트 번호 없음).
 = 주요 메시지
@@ -134,7 +134,7 @@ ping -f -l 1472 8.8.8.8 :: 윈도우. 1500 바이트가 쪼개지지 않고 가�
 = 보안
 ICMP 를 모두 막으면 MTU 문제가 생겼을 때 접속이 멈춘 듯 보이고 원인을 찾기 어렵습니다. Echo 는 필요한 곳만 열고, 3번(코드 4)과 11번은 통과시킵니다.
 
-@ tcp | TCP | TCP, 티씨피, Transmission Control Protocol, 3-way handshake, 3way handshake, 쓰리웨이 핸드셰이크 | | | b-tcphand b-tcpstate b-window fw-timeout v-tcp-udp
+@ tcp | TCP | TCP, 티씨피, Transmission Control Protocol, 3-way handshake, 3way handshake, 쓰리웨이 핸드셰이크 |  |  | b-tcphand b-tcpstate b-window fw-timeout v-tcp-udp
 = 한마디로
 TCP 는 데이터가 빠짐없이 순서대로 도착하게 하는 전송 프로토콜입니다. 보내기 전에 연결을 맺고, 못 받은 것은 다시 보냅니다(IP 프로토콜 6).
 = 연결 맺기와 끊기
@@ -161,7 +161,7 @@ Test-NetConnection 10.10.30.10 -Port 443 :: 윈도우 PowerShell
 netstat -ano :: 지금 연결과 상태
 ss -tnp :: 리눅스
 
-@ udp | UDP | UDP, 유디피, User Datagram Protocol | | | v-tcp-udp b-ports b-quic
+@ udp | UDP | UDP, 유디피, User Datagram Protocol |  |  | v-tcp-udp b-ports b-quic
 = 한마디로
 UDP 는 연결도 확인도 없이 바로 보내는 전송 프로토콜입니다. 빠지거나 순서가 바뀔 수 있지만 가볍고 빠릅니다(IP 프로토콜 17, 헤더 8바이트).
 = 왜 쓰나
@@ -221,7 +221,7 @@ ipconfig /renew
 = 보안
 액세스 스위치에 DHCP Snooping 을 켜면 허용한 포트의 서버만 답할 수 있어 공유기 사고를 막습니다. 업링크와 서버 포트를 trust 로 지정하는 것을 잊지 않습니다.
 
-@ dns | DNS | DNS, 디엔에스, 네임서버, 네임 서버, 도메인 네임, Domain Name System | | | b-dnshow b-dnsrec win-dns ts-dnsslow f-dnschange v-dns-rec
+@ dns | DNS | DNS, 디엔에스, 네임서버, 네임 서버, 도메인 네임, Domain Name System |  |  | b-dnshow b-dnsrec win-dns ts-dnsslow f-dnschange v-dns-rec
 = 한마디로
 DNS 는 www.example.com 같은 이름을 IP 주소로 바꿔 주는 서비스입니다. DNS 가 멈추면 인터넷이 멀쩡해도 사용자는 전부 안 된다고 느낍니다(UDP, TCP 53).
 = 동작 방식
@@ -255,7 +255,7 @@ ipconfig /flushdns :: PC 기억 지우기
 = 바꿀 때 요령
 IP 를 옮기기 하루 전에 TTL 을 300초로 낮춥니다. 옮긴 뒤 며칠 지나 되돌립니다. 큰 응답은 TCP 53 을 쓰므로 방화벽에서 UDP 만 열지 않습니다.
 
-@ nat | NAT | NAT, 나트, 주소 변환, PAT, NAPT, Network Address Translation, 포트 포워딩, 포트포워딩, port forwarding | c-pat | q-nat | b-nat nat-fail fw-hairpin v-nat-pat v-snat-dnat
+@ nat | NAT | NAT, 나트, 주소 변환, NAPT, Network Address Translation | c-pat | q-nat | b-nat nat-fail fw-hairpin v-nat-pat v-snat-dnat
 = 한마디로
 NAT 는 패킷이 지나갈 때 IP 주소를 다른 주소로 바꾸는 기술입니다. 사설 IP 를 쓰는 회사가 인터넷에 나가고, 밖에서 사내 서버로 들어오게 합니다.
 = 종류
@@ -311,7 +311,7 @@ VLAN 하나에는 늘 /64 를 줍니다. 회사는 보통 /48 을 받아 65,536�
 = 안 쓰는 회사도 볼 것
 윈도우와 휴대폰은 IPv6 가 켜져 있습니다. 누군가 가짜 RA 를 보내면 통신이 그쪽으로 갑니다. 액세스 포트에 RA Guard 를 걸어 둡니다.
 
-@ mtu | MTU 와 MSS | MTU, 엠티유, MSS, 점보 프레임, 점보프레임, jumbo frame, 단편화, fragmentation, Path MTU, PMTUD | | | mtu-jumbo vti-mtu ts-pingweb v-mtu-mss
+@ mtu | MTU 와 MSS | MTU, 엠티유, 점보 프레임, 점보프레임, jumbo frame, 단편화, fragmentation, Path MTU, PMTUD |  |  | mtu-jumbo vti-mtu ts-pingweb v-mtu-mss
 = 한마디로
 MTU 는 한 번에 보낼 수 있는 IP 패킷의 최대 크기입니다. 이더넷 기본값은 1500 바이트이고, 터널을 쓰면 겉포장만큼 줄어듭니다.
 = 왜 문제가 되나
@@ -369,7 +369,7 @@ show ntp associations :: * 표시가 지금 따르는 서버. reach 가 377 이�
 | 9시간 차이 | 시간대 설정 누락 |
 | VRF 에서 안 됨 | ntp server vrf 지정 누락 |
 
-@ multicast | 멀티캐스트 | 멀티캐스트, multicast, IGMP, PIM, IGMP Snooping, IGMP 스누핑, PIM Sparse Mode, RP | c-mcast | q-mcast | r-mcast igmp-snoop pim-basic v-igmp-pim v-cast
+@ multicast | 멀티캐스트 | 멀티캐스트, multicast, RP | c-mcast | q-mcast | r-mcast igmp-snoop pim-basic v-igmp-pim v-cast
 = 한마디로
 멀티캐스트는 한 번 보낸 데이터를 신청한 여러 장비가 함께 받는 방식입니다. 받는 사람이 100명이어도 보내는 쪽은 한 번만 보냅니다.
 = 어디에 쓰나
@@ -399,7 +399,7 @@ IPTV, CCTV 분배, 증권 시세, 여러 PC 한꺼번에 설치하기, VXLAN 의
 | 스위치 전체가 느려짐 | Snooping 이 꺼져 모든 포트로 퍼짐 |
 | 다른 VLAN 에서 안 보임 | PIM 누락, RP 불일치, RPF 실패, 방송 TTL 이 1 |
 
-@ https | HTTPS 와 TLS | HTTPS, HTTP, TLS, SSL, 에스에스엘, TLS 핸드셰이크 | c-ca | | b-tls b-pki ts-onesite v-http-https v-ssl-tls
+@ https | HTTPS 와 TLS | HTTPS, HTTP, TLS, SSL, 에스에스엘, TLS 핸드셰이크 | c-ca |  | b-tls b-pki ts-onesite v-http-https v-ssl-tls
 = 한마디로
 HTTPS 는 웹 통신(HTTP)을 TLS 로 암호화한 것입니다. 내용을 숨기고, 바뀌지 않았는지 확인하고, 접속한 서버가 진짜인지 인증서로 증명합니다(TCP 443).
 = 연결되는 과정
@@ -462,7 +462,7 @@ line vty 0 15
 show ip ssh :: 버전과 켜짐 여부
 show ssh :: 지금 접속한 사람
 
-@ ftp | 파일 전송(FTP, SFTP, TFTP) | FTP, 에프티피, SFTP, TFTP, SCP, FTPS, 파일 전송 | | | b-ftp ts-tftpfail v-ftp v-sftp-ftps
+@ ftp | 파일 전송(FTP, SFTP, TFTP) | FTP, 에프티피, SFTP, TFTP, SCP, FTPS, 파일 전송 |  |  | b-ftp ts-tftpfail v-ftp v-sftp-ftps
 = 한마디로
 파일을 옮기는 프로토콜들입니다. 새로 만들면 SFTP 나 SCP 를 쓰고, FTP 는 옛 시스템, TFTP 는 장비 부팅과 펌웨어용으로만 남깁니다.
 = 비교
@@ -486,7 +486,7 @@ TFTP 는 큰 파일에서 느리고 잘 끊깁니다. 지연이 큰 회선으로
 | SCP 가 거절됨 | 장비가 서버일 때 ip scp server enable 누락 |
 | 용량 부족 | show flash: 로 옛 이미지 정리 |
 
-@ mail | 메일(SMTP) | 메일, 이메일, SMTP, 메일 서버, IMAP, POP3, SPF, DKIM, DMARC | | | b-mail f-mail
+@ mail | 메일(SMTP) | 메일, 이메일, SMTP, 메일 서버, IMAP, POP3, SPF, DKIM, DMARC |  |  | b-mail f-mail
 = 한마디로
 메일은 SMTP 로 보내고 IMAP 이나 POP3 로 받습니다. 보내는 서버가 상대 도메인의 MX 레코드를 DNS 에서 찾아 직접 전달합니다.
 = 오가는 과정
@@ -545,7 +545,7 @@ interface GigabitEthernet1/0/5
 | 등록 안 됨 | 음성 VLAN, DHCP 옵션(150, 66), 교환기 주소 |
 방화벽의 SIP ALG 는 도움보다 문제를 일으킬 때가 많아, 이상하면 꺼 보고 비교합니다.
 
-@ fiber | 광케이블과 광모듈 | 광케이블, 광 케이블, 광섬유, 광모듈, 광 모듈, SFP, SFP+, 트랜시버, transceiver, 싱글모드, 멀티모드 | | q-hw | b-optic read-light h-fiber log-sfp v-smmm v-sfp
+@ fiber | 광케이블과 광모듈 | 광케이블, 광 케이블, 광섬유, 광모듈, 광 모듈, SFP, SFP+, 트랜시버, transceiver, 싱글모드, 멀티모드 |  | q-hw | b-optic read-light h-fiber log-sfp v-smmm v-sfp
 = 한마디로
 광케이블은 빛으로 신호를 보내는 선이고, 광모듈(SFP)은 스위치의 전기 신호를 빛으로 바꾸는 부품입니다. 멀리, 빠르게 보내고 전기 잡음과 낙뢰의 영향을 받지 않습니다.
 = 케이블 고르기
@@ -572,7 +572,7 @@ show interfaces transceiver detail 에서 Rx Power 를 봅니다. 10G SR, LR 은
 | 장비가 모듈을 거부 | 호환 목록 확인 |
 커넥터는 먼지가 가장 큰 적입니다. 꽂기 전에 클리너로 닦고, 안 쓸 때는 마개를 씌웁니다. 켜진 광 단면을 눈으로 들여다보지 않습니다.
 
-@ utp | 랜 케이블(UTP) | UTP, 랜선, 랜 케이블, 랜케이블, LAN 케이블, CAT6, CAT5e, CAT6A, UTP 케이블, 네트워크 케이블, 케이블 | | q-intf | b-cat h-rj45 ts-link100 v-cat v-utp-fiber
+@ utp | 랜 케이블(UTP) | UTP, 랜선, 랜 케이블, 랜케이블, LAN 케이블, CAT6, CAT5e, CAT6A, UTP 케이블, 네트워크 케이블, 케이블 |  | q-intf | b-cat h-rj45 ts-link100 v-cat v-utp-fiber
 = 한마디로
 UTP 는 꼰 구리선 네 쌍으로 된 랜선입니다. 100m 까지 쓸 수 있고 전기(PoE)도 함께 보냅니다. 더 멀거나 건물 사이면 광케이블을 씁니다.
 = 등급

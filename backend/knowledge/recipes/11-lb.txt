@@ -1,0 +1,1208 @@
+# 부하분산 장비(F5, Radware Alteon, HAProxy). '+ id' 는 앞 파일에 있는 설정서에 장비를 더함
++ lb
+@ alteon
+! 1. 서버 등록
+/cfg/slb/real 1/rip 10.1.50.11
+/cfg/slb/real 1/ena
+/cfg/slb/real 2/rip 10.1.50.12
+/cfg/slb/real 2/ena
+! 2. 서버를 그룹으로 묶고, 나누는 방법과 확인 방법 정하기
+/cfg/slb/group 1/add 1
+/cfg/slb/group 1/add 2
+/cfg/slb/group 1/metric leastconns
+/cfg/slb/group 1/health tcp
+! 3. 밖에 보이는 주소(VIP)와 서비스
+/cfg/slb/virt 1/vip 203.0.113.10
+/cfg/slb/virt 1/ena
+/cfg/slb/virt 1/service 443/group 1
+! 4. 사용자가 들어오는 포트와 서버가 붙은 포트
+/cfg/slb/port 1/client ena
+/cfg/slb/port 2/server ena
+/cfg/slb/on
+diff
+apply
+save
+? /info/slb/dump :: 서버마다 up, 가상 서버 아래에 그룹과 서버가 보임
+? /info/slb/virt 1 :: 서비스 443 과 서버 상태
+~ /cfg/slb/virt 1/del
+~ /cfg/slb/group 1/del
+~ apply
+~ save
+* 서버의 게이트웨이는 Alteon 이어야 합니다. 서버의 답이 Alteon 을 거치지 않으면 접속이 맺어지지 않습니다.
+* 서버와 사용자가 같은 대역이거나 게이트웨이를 바꿀 수 없으면 프록시 IP(client NAT)를 함께 씁니다.
+* 한 포트로 사용자와 서버가 모두 오가면(원암) 그 포트에 client 와 server 를 둘 다 켭니다.
+* apply 를 치기 전에는 바뀌지 않고, save 를 하지 않으면 재부팅할 때 사라집니다.
+
+= lbhealth | 서버 상태 확인(헬스 체크) | 헬스 체크 설정, 헬스체크 설정, health check, 서버 상태 확인 설정, http 헬스 체크, 모니터 설정, health monitor 설정, 서버 살았는지 확인, 웹 페이지로 상태 확인 | 서버가 정말 답하는지 확인해, 죽은 서버로는 보내지 않음 | lb | s-lb
+@ f5
+! 주소를 열어 정해 둔 글이 돌아오는지 확인. 포트만 보는 것보다 정확함
+create ltm monitor http MON-HTTP { send "GET /health HTTP/1.1\r\nHost: www.corp.kr\r\nConnection: close\r\n\r\n" recv "200 OK" interval 5 timeout 16 }
+modify ltm pool POOL-WEB monitor MON-HTTP
+save sys config
+? show ltm pool POOL-WEB members :: 서버마다 available. down 이면 어떤 확인이 실패했는지 나옴
+? list ltm monitor http MON-HTTP :: 보내는 글과 기다리는 글
+~ modify ltm pool POOL-WEB monitor tcp
+~ delete ltm monitor http MON-HTTP
+* timeout 은 interval 의 3배에 1초를 더한 값이 보통입니다(5초면 16초). 세 번 놓치면 뺀다는 뜻입니다.
+* HTTPS 서버면 http 대신 https 로 만듭니다.
+@ alteon
+/cfg/slb/group 1/health http
+/cfg/slb/group 1/content "/health"
+/cfg/slb/real 1/inter 5
+/cfg/slb/real 1/retry 3
+/cfg/slb/real 2/inter 5
+/cfg/slb/real 2/retry 3
+apply
+save
+? /info/slb/dump :: 서버마다 up
+? /info/slb/real 1 :: 서버 하나의 상태와 확인 방법
+~ /cfg/slb/group 1/health tcp
+~ apply
+~ save
+* 버전이 새것이면 확인 방법을 따로 만들어(/cfg/slb/advhc) 그룹에 붙이기도 합니다. 화면에 나오는 항목을 `?` 로 확인하세요.
+@ linux
+! HAProxy: /etc/haproxy/haproxy.cfg 의 backend 안
+cat >> /etc/haproxy/haproxy.cfg <<'EOF'
+backend WEB
+    balance leastconn
+    option httpchk GET /health
+    http-check expect status 200
+    server web1 10.1.50.11:443 check ssl verify none inter 5s fall 3 rise 2
+    server web2 10.1.50.12:443 check ssl verify none inter 5s fall 3 rise 2
+EOF
+haproxy -c -f /etc/haproxy/haproxy.cfg
+systemctl reload haproxy
+? echo "show stat" | socat stdio /var/lib/haproxy/stats :: 서버마다 UP 과 L7OK
+* fall 3 은 세 번 실패하면 빼고, rise 2 는 두 번 되면 다시 넣는다는 뜻입니다.
+@ fortios
+config firewall ldb-monitor
+    edit "MON-HTTP"
+        set type http
+        set port 80
+        set http-get "/health"
+        set http-match "OK"
+        set interval 10
+    next
+end
+config firewall vip
+    edit "VS-WEB"
+        set monitor "MON-HTTP"
+    next
+end
+? diagnose firewall vip realserver list :: 서버마다 살았는지와 접속 수
+~ config firewall vip
+~     edit "VS-WEB"
+~         unset monitor
+~     next
+~ end
+
+= lbpersist | 같은 서버로 계속 보내기(세션 유지) | 세션 유지, 세션 고정, 퍼시스턴스, persistence, sticky session, 스티키 세션, 스티키, 쿠키 고정, 로그인 풀림 l4, 같은 서버로, source ip persistence | 한 사용자의 접속을 처음 간 서버로 계속 보내 로그인이 풀리지 않게 함 | lb | s-lb
+@ f5
+! 1. 출발지 IP 로 기억하는 방법. 회사 전체가 공인 IP 하나로 오면 한 서버에 몰림
+create ltm persistence source-addr PERS-SRC { timeout 1800 }
+! 2. 쿠키로 기억하는 방법. HTTP 를 볼 수 있을 때(http 프로필이 붙은 가상 서버) 더 고르게 나뉨
+create ltm persistence cookie PERS-CK { method insert expiration 0 }
+modify ltm virtual VS-WEB persist replace-all-with { PERS-CK { default yes } } fallback-persistence PERS-SRC
+save sys config
+? show ltm persistence persist-records :: 어느 사용자가 어느 서버로 갔는지
+? list ltm virtual VS-WEB persist :: 붙은 방법
+~ modify ltm virtual VS-WEB persist none fallback-persistence none
+~ delete ltm persistence cookie PERS-CK
+~ delete ltm persistence source-addr PERS-SRC
+* HTTPS 를 풀지 않고 그대로 넘기는 가상 서버는 쿠키를 볼 수 없습니다. 출발지 IP 방식을 쓰거나 SSL 을 이 장비에서 풉니다.
+@ alteon
+! 출발지 IP 로 기억
+/cfg/slb/virt 1/service 443/pbind clientip
+/cfg/slb/virt 1/service 443/tmout 30
+apply
+save
+? /info/slb/sess/cip 10.1.10.5 :: 이 PC 의 접속이 늘 같은 서버로 감
+~ /cfg/slb/virt 1/service 443/pbind disable
+~ apply
+~ save
+* pbind 뒤에는 clientip, cookie, sslid 가 옵니다. 쿠키는 HTTP 서비스에서만 됩니다.
+@ linux
+! HAProxy: 쿠키로 기억. backend 안에 적음
+cat >> /etc/haproxy/haproxy.cfg <<'EOF'
+backend WEB
+    balance leastconn
+    cookie SRV insert indirect nocache
+    server web1 10.1.50.11:80 check cookie web1
+    server web2 10.1.50.12:80 check cookie web2
+EOF
+haproxy -c -f /etc/haproxy/haproxy.cfg
+systemctl reload haproxy
+? curl -vk https://www.corp.kr/ :: 응답에 Set-Cookie: SRV=web1 이 보임
+@ fortios
+config firewall vip
+    edit "VS-WEB"
+        set persistence http-cookie
+    next
+end
+? diagnose firewall vip realserver list :: 서버마다 접속 수
+~ config firewall vip
+~     edit "VS-WEB"
+~         set persistence none
+~     next
+~ end
+* server-type 이 http 나 https 일 때만 쿠키 방식을 고를 수 있습니다.
+
+= ssloffload | HTTPS 를 L4 에서 풀기(SSL 오프로드) | ssl 오프로드, ssl offload, ssl offloading, 오프로딩, ssl 종료, ssl termination, client ssl, 인증서 l4 에 넣기, l4 인증서, tls 오프로드 | 암호를 푸는 일을 부하분산 장비가 맡아, 서버 부담을 줄이고 인증서를 한곳에서 관리함 | lb | s-cert
+@ f5
+! 1. 인증서와 개인 키 올리기(미리 /var/tmp 에 옮겨 둔 파일)
+install sys crypto key www.corp.kr from-local-file /var/tmp/www.key
+install sys crypto cert www.corp.kr from-local-file /var/tmp/www.crt
+install sys crypto cert CHAIN from-local-file /var/tmp/chain.crt
+! 2. 사용자 쪽 암호를 푸는 틀
+create ltm profile client-ssl SSL-WWW { cert-key-chain add { WWW { cert www.corp.kr key www.corp.kr chain CHAIN } } defaults-from clientssl }
+! 3. 가상 서버에 붙이기. 서버로는 80번으로 보냄
+create ltm pool POOL-WEB80 { members add { 10.1.50.11:80 10.1.50.12:80 } monitor http }
+modify ltm virtual VS-WEB { profiles add { http { } SSL-WWW { context clientside } } pool POOL-WEB80 }
+save sys config
+? list sys crypto cert www.corp.kr :: 만료일
+? show ltm profile client-ssl SSL-WWW :: 맺은 수와 TLS 버전
+~ modify ltm virtual VS-WEB { profiles delete { SSL-WWW } pool POOL-WEB }
+~ save sys config
+* 인증서 묶음(체인)을 빼먹으면 PC 브라우저는 되는데 휴대폰이나 프로그램에서만 오류가 납니다.
+* 서버까지 다시 암호화하려면 server-ssl 프로필을 serverside 로 하나 더 붙입니다.
+@ alteon
+! 1. 암호 정책
+/cfg/slb/ssl/sslpol WWW-POL/cipher high
+/cfg/slb/ssl/sslpol WWW-POL/ena
+! 2. 인증서. 키와 인증서는 /cfg/slb/ssl/certs/import 로 올림(묻는 대로 답함)
+/cfg/slb/ssl/certs/import
+/cfg/slb/ssl/on
+! 3. HTTPS 서비스에 붙이기. 서버로는 80번으로 보냄
+/cfg/slb/virt 1/service 443 https/group 1
+/cfg/slb/virt 1/service 443 https/rport 80
+/cfg/slb/virt 1/service 443 https/ssl/srvrcert cert WWW
+/cfg/slb/virt 1/service 443 https/ssl/sslpol WWW-POL
+apply
+save
+? /cfg/slb/ssl/certs/cur :: 올린 인증서와 만료일
+? /info/slb/virt 1 :: 443 서비스가 up
+~ /cfg/slb/virt 1/service 443/del
+~ apply
+~ save
+* 인증서를 갱신할 때는 새 이름으로 올린 뒤 srvrcert 만 바꾸면 되돌리기 쉽습니다.
+* 버전에 따라 srvrcert 뒤에 묻는 순서가 다릅니다. 값을 빼고 치면 장비가 하나씩 물어봅니다.
+@ linux
+! HAProxy: 인증서, 체인, 개인 키를 차례로 이어 붙인 pem 하나가 필요함
+cat /etc/ssl/www.crt /etc/ssl/chain.crt /etc/ssl/www.key > /etc/haproxy/www.pem
+chmod 600 /etc/haproxy/www.pem
+cat >> /etc/haproxy/haproxy.cfg <<'EOF'
+frontend HTTPS
+    bind 10.1.50.10:443 ssl crt /etc/haproxy/www.pem ssl-min-ver TLSv1.2
+    http-request set-header X-Forwarded-Proto https
+    default_backend WEB
+EOF
+haproxy -c -f /etc/haproxy/haproxy.cfg
+systemctl reload haproxy
+? openssl s_client -connect www.corp.kr:443 -servername www.corp.kr :: 인증서가 우리 것이고 Verify return code: 0
+
+= lbdrain | 서버 한 대 빼고 넣기(점검) | 서버 빼기, 서버 점검 l4, 풀에서 빼기, 풀 멤버 빼기, 서버 넣기 빼기, drain, 드레인, 서버 제외, l4 서버 내리기, 무중단 점검 서버 | 점검할 서버에 새 접속을 보내지 않고, 있던 접속이 끝난 뒤에 끔 | lb | s-lb
+@ f5
+! 1. 새 접속만 막기. 이미 접속한 사람은 끝날 때까지 유지됨
+modify ltm pool POOL-WEB members modify { 10.1.50.11:443 { session user-disabled } }
+! 2. 접속 수가 0 에 가까워지면 완전히 빼기
+show ltm pool POOL-WEB members
+modify ltm pool POOL-WEB members modify { 10.1.50.11:443 { state user-down } }
+! 3. 점검이 끝나면 다시 넣기
+modify ltm pool POOL-WEB members modify { 10.1.50.11:443 { state user-up session user-enabled } }
+save sys config
+? show ltm pool POOL-WEB members :: 뺀 서버는 disabled, 접속 수(Current Connections)가 줄어듦
+* 세션 유지(persistence)를 쓰면 이미 기억된 사용자는 막아도 계속 들어옵니다. 바로 빼야 하면 state user-down 까지 칩니다.
+@ alteon
+! 1. 새 접속만 막기. 뒤의 n 은 기억해 둔 사용자도 받지 않는다는 뜻(p 면 받음)
+/oper/slb/dis 1 n
+! 2. 남은 접속 확인
+/stat/slb/real 1
+! 3. 점검이 끝나면 다시 넣기
+/oper/slb/ena 1
+? /info/slb/dump :: 뺀 서버가 disabled
+* /oper 로 뺀 것은 재부팅하면 풀립니다. 오래 뺄 때는 /cfg/slb/real 1/dis 뒤에 apply 를 칩니다.
+@ linux
+! HAProxy: 관리 소켓으로 바로 바꿈. 설정 파일은 그대로
+echo "set server WEB/web1 state drain" | socat stdio /var/lib/haproxy/stats
+echo "set server WEB/web1 state maint" | socat stdio /var/lib/haproxy/stats
+echo "set server WEB/web1 state ready" | socat stdio /var/lib/haproxy/stats
+? echo "show stat" | socat stdio /var/lib/haproxy/stats :: DRAIN, MAINT, UP 가운데 지금 상태
+* 소켓에 level admin 이 있어야 됩니다(stats socket /var/lib/haproxy/stats level admin).
+@ fortios
+config firewall vip
+    edit "VS-WEB"
+        config realservers
+            edit 1
+                set status standby
+            next
+        end
+    next
+end
+? diagnose firewall vip realserver list :: 뺀 서버의 접속 수가 줄어듦
+~ config firewall vip
+~     edit "VS-WEB"
+~         config realservers
+~             edit 1
+~                 set status active
+~             next
+~         end
+~     next
+~ end
+* standby 는 다른 서버가 모두 죽었을 때만 쓰는 상태입니다. 아예 쓰지 않으려면 disable 로 합니다.
+
+= lbha | 부하분산 장비 이중화 | l4 이중화, 엘포 이중화, f5 이중화, f5 ha, alteon 이중화, 알테온 이중화, ltm 이중화, config sync, device group, 로드밸런서 이중화, 부하분산기 이중화 | 두 대 가운데 한 대가 죽어도 가상 서버 주소가 그대로 살아 있게 함 | lb | s-lb
+@ f5
+! 1. 두 대 모두: 서로 이야기할 주소
+modify cm device lb1.corp.local configsync-ip 10.255.1.1 unicast-address { { ip 10.255.1.1 } { ip 10.1.99.21 } } mirror-ip 10.255.1.1
+! 2. 1번에서만: 상대를 믿음 목록에 넣고 묶음 만들기
+modify cm trust-domain Root ca-devices add { 10.1.99.22 } name lb2.corp.local username admin password <비밀번호>
+create cm device-group DG-HA devices add { lb1.corp.local lb2.corp.local } type sync-failover network-failover enabled
+! 3. 설정을 상대에게 보내기
+run cm config-sync to-group DG-HA
+save sys config
+? show cm sync-status :: In Sync
+? show cm failover-status :: 한 대는 ACTIVE, 한 대는 STANDBY
+~ delete cm device-group DG-HA
+* 새 버전은 믿음 목록을 이렇게 넣습니다: modify cm trust-domain Root add-device { ca-device true device-ip 10.1.99.22 device-name lb2.corp.local username admin password 비밀번호 }
+* 두 대가 함께 쓰는 주소(플로팅 self IP)는 traffic-group-1 에 넣어야 넘어갑니다. 서버의 게이트웨이를 이 주소로 합니다.
+* 설정을 바꾼 뒤에는 반드시 config-sync 를 합니다. 방향을 거꾸로 하면 새 설정이 옛 설정으로 덮입니다.
+@ alteon
+! 1번(평소에 일하는 장비). 2번은 if 주소와 prio 100 만 다름
+/cfg/l3/vrrp/on
+/cfg/l3/vrrp/vr 1/vrid 25
+/cfg/l3/vrrp/vr 1/if 1
+/cfg/l3/vrrp/vr 1/addr 203.0.113.10
+/cfg/l3/vrrp/vr 1/prio 101
+/cfg/l3/vrrp/vr 1/share dis
+/cfg/l3/vrrp/vr 1/ena
+/cfg/l3/vrrp/vr 2/vrid 35
+/cfg/l3/vrrp/vr 2/if 2
+/cfg/l3/vrrp/vr 2/addr 10.1.50.1
+/cfg/l3/vrrp/vr 2/prio 101
+/cfg/l3/vrrp/vr 2/share dis
+/cfg/l3/vrrp/vr 2/ena
+! 가상 라우터들이 따로 넘어가지 않게 하나로 묶음
+/cfg/l3/vrrp/group/vrid 60
+/cfg/l3/vrrp/group/if 1
+/cfg/l3/vrrp/group/prio 101
+/cfg/l3/vrrp/group/share dis
+/cfg/l3/vrrp/group/ena
+apply
+save
+? /info/l3/vrrp :: 1번은 master, 2번은 backup
+~ /cfg/l3/vrrp/off
+~ apply
+~ save
+* VIP(203.0.113.10)도 가상 라우터 주소로 넣어야 상대가 이어받습니다.
+* 서버의 게이트웨이는 가상 주소(10.1.50.1)로 합니다.
+* 새 버전은 /cfg/l3/ha 로 하는 이중화도 있습니다. 두 방식을 섞지 마세요.
+@ linux
+! HAProxy 두 대에 keepalived. 2번은 state BACKUP, priority 100
+cat > /etc/keepalived/keepalived.conf <<'EOF'
+vrrp_script CHK {
+    script "/usr/bin/killall -0 haproxy"
+    interval 2
+    weight -20
+}
+vrrp_instance LB {
+    state MASTER
+    interface eth0
+    virtual_router_id 50
+    priority 110
+    advert_int 1
+    virtual_ipaddress {
+        10.1.50.10/24
+    }
+    track_script {
+        CHK
+    }
+}
+EOF
+systemctl enable --now keepalived
+? ip addr show eth0 :: 일하는 쪽에만 10.1.50.10 이 보임
+~ systemctl disable --now keepalived
+
++ init
+@ alteon
+! 1. 관리 포트 주소
+/cfg/sys/mmgmt/addr 10.1.99.21
+/cfg/sys/mmgmt/mask 255.255.255.0
+/cfg/sys/mmgmt/gw 10.1.99.1
+/cfg/sys/mmgmt/ena
+! 2. 장비 이름과 관리자 비밀번호(치면 옛 비밀번호부터 물어봄)
+/cfg/sys/ssnmp/name "ALT-1"
+/cfg/sys/access/user/admpw
+! 3. 텔넷 대신 SSH
+/cfg/sys/access/sshd/on
+/cfg/sys/access/tnet dis
+/cfg/sys/idle 10
+apply
+save
+? /info/sys/general :: 이름, 버전, 관리 주소
+? /cfg/sys/access/cur :: SSH 는 켜지고 텔넷은 꺼짐
+* 관리 포트가 따로 없는 모델은 /cfg/l3/if 로 주소를 넣습니다.
+* sshd 와 관리 포트 설정은 콘솔에서 하는 것이 안전합니다.
+@ f5
+! tmsh 안에서
+modify sys global-settings hostname lb1.corp.local gui-setup disabled
+create sys management-ip 10.1.99.21/24
+create sys management-route default gateway 10.1.99.1
+modify sys dns name-servers add { 10.1.100.10 } search add { corp.local }
+modify sys ntp servers add { 10.1.100.5 } timezone Asia/Seoul
+modify auth password admin
+save sys config
+? list sys management-ip :: 관리 주소
+? show sys version :: 버전
+* 라이선스를 넣고 LTM 을 켠 뒤에(provision) 가상 서버를 만들 수 있습니다: modify sys provision ltm level nominal
+@ checkpoint
+set hostname FW1
+set interface Mgmt ipv4-address 10.1.99.31 mask-length 24
+set interface Mgmt state on
+set static-route default nexthop gateway address 10.1.99.1 on
+set dns primary 10.1.100.10
+set timezone Asia / Seoul
+set ntp active on
+set ntp server primary 10.1.100.5 version 4
+set user admin password
+save config
+? show configuration :: 지금 설정 전체
+? show version all :: Gaia 버전
+* clish 에서 칩니다. 처음 켰을 때는 웹(https://관리IP)의 첫 설정 마법사로 역할(게이트웨이, 관리 서버)을 먼저 고릅니다.
++ vlan
+@ alteon
+/cfg/l2/vlan 10/name "WEB"
+/cfg/l2/vlan 10/add 3
+/cfg/l2/vlan 10/ena
+apply
+save
+? /info/l2/vlan :: VLAN 10 과 든 포트
+? /info/port :: 포트마다 VLAN(PVID)
+~ /cfg/l2/vlan 10/del
+~ apply
+~ save
+* 태그가 없는 포트를 새 VLAN 에 넣으면 원래 VLAN 에서 옮길지 물어봅니다. y 로 답합니다.
+@ f5
+create net vlan WEB tag 10 interfaces add { 1.1 { untagged } }
+create net vlan DB tag 20 interfaces add { 1.2 { tagged } }
+save sys config
+? list net vlan :: VLAN 번호와 포트
+~ delete net vlan DB
+~ delete net vlan WEB
+@ icx
+configure terminal
+vlan 10 name SALES by port
+ untagged ethernet 1/1/1 to 1/1/12
+ exit
+write memory
+? show vlan 10 :: Untagged Ports 에 포트가 보임
+~ no vlan 10
+@ dellos
+configure terminal
+interface vlan 10
+ description SALES
+ exit
+interface range ethernet 1/1/1-1/1/12
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+ end
+write memory
+? show vlan 10 :: 포트 앞에 A 가 붙으면 액세스
+~ interface range ethernet 1/1/1-1/1/12
+~  no switchport access vlan
+~  exit
+~ no interface vlan 10
++ trunk
+@ alteon
+/cfg/port 1/tag ena
+/cfg/l2/vlan 10/add 1
+/cfg/l2/vlan 20/add 1
+apply
+save
+? /info/port :: 1번 포트의 Tag 가 y, VLAN 10 과 20
+~ /cfg/l2/vlan 20/rem 1
+~ apply
+~ save
+@ f5
+modify net vlan WEB interfaces add { 1.1 { tagged } }
+modify net vlan DB interfaces add { 1.1 { tagged } }
+save sys config
+? list net vlan :: 1.1 이 두 VLAN 에 tagged 로 보임
+~ modify net vlan DB interfaces delete { 1.1 }
+@ icx
+configure terminal
+vlan 10
+ tagged ethernet 1/2/1
+ exit
+vlan 20
+ tagged ethernet 1/2/1
+ exit
+write memory
+? show vlan :: Tagged Ports 에 1/2/1
+? show interfaces ethernet 1/2/1 :: Member of 2 L2 VLANs 처럼 VLAN 수가 보임
+~ vlan 20
+~  no tagged ethernet 1/2/1
+@ dellos
+configure terminal
+interface ethernet 1/1/49
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+ no shutdown
+ end
+write memory
+? show vlan :: 트렁크 포트는 T 로 보임
+~ interface ethernet 1/1/49
+~  no switchport trunk allowed vlan 30
++ svi
+@ alteon
+/cfg/l3/if 10/addr 10.1.50.1
+/cfg/l3/if 10/mask 255.255.255.0
+/cfg/l3/if 10/vlan 10
+/cfg/l3/if 10/ena
+/cfg/l3/frwd/on
+apply
+save
+? /info/l3/dump :: 인터페이스 10 이 up
+~ /cfg/l3/if 10/del
+~ apply
+~ save
+@ f5
+create net self SELF-WEB address 10.1.50.2/24 vlan WEB allow-service none
+create net self FLOAT-WEB address 10.1.50.1/24 vlan WEB traffic-group traffic-group-1 allow-service none
+save sys config
+? list net self :: 주소와 VLAN
+~ delete net self FLOAT-WEB
+~ delete net self SELF-WEB
+* 플로팅 주소(traffic-group-1)는 이중화한 두 대가 함께 씁니다. 서버의 게이트웨이로 이것을 줍니다.
+@ icx
+configure terminal
+vlan 10
+ router-interface ve 10
+ exit
+interface ve 10
+ ip address 10.1.10.1 255.255.255.0
+ exit
+write memory
+? show ip interface :: Ve 10 이 up
+~ no interface ve 10
+~ vlan 10
+~  no router-interface ve 10
+* 라우팅용 OS(파일 이름이 SPR 로 시작)여야 합니다. show version 으로 확인하세요.
+@ dellos
+configure terminal
+interface vlan 10
+ ip address 10.1.10.1/24
+ no shutdown
+ end
+write memory
+? show ip interface brief :: Vlan 10 이 up/up
+~ interface vlan 10
+~  no ip address
++ lag
+@ alteon
+! LACP. 두 포트의 adminkey 가 같으면 한 묶음이 됨
+/cfg/l2/lacp/port 1/mode active
+/cfg/l2/lacp/port 1/adminkey 100
+/cfg/l2/lacp/port 2/mode active
+/cfg/l2/lacp/port 2/adminkey 100
+apply
+save
+? /cfg/l2/lacp/cur :: 포트마다 active 와 adminkey 100
+? /info/link :: 두 포트가 up
+~ /cfg/l2/lacp/port 1/mode off
+~ /cfg/l2/lacp/port 2/mode off
+~ apply
+~ save
+* 상대 스위치도 LACP(active)로 맞춥니다. 고정 묶음은 /cfg/l2/trunk 1/add 1 처럼 합니다.
+@ f5
+create net trunk UPLINK interfaces add { 1.1 1.2 } lacp enabled lacp-mode active
+save sys config
+? show net trunk :: UPLINK 가 up, 두 포트가 working member
+~ delete net trunk UPLINK
+* VLAN 에는 포트 대신 묶음 이름을 넣습니다: interfaces add { UPLINK { tagged } }
+@ checkpoint
+add bonding group 1
+set interface eth2 state on
+set interface eth3 state on
+add bonding group 1 interface eth2
+add bonding group 1 interface eth3
+set bonding group 1 mode 8023AD
+set bonding group 1 lacp-rate fast
+set interface bond1 ipv4-address 10.1.10.1 mask-length 24
+save config
+? show bonding group 1 :: mode 8023AD 와 두 포트
+? cat /proc/net/bonding/bond1 :: 두 포트 모두 MII Status: up (expert)
+~ delete bonding group 1 interface eth3
+~ delete bonding group 1 interface eth2
+~ delete bonding group 1
+* 묶을 포트에 IP 가 있으면 들어가지 않습니다. 먼저 지웁니다.
+@ icx
+configure terminal
+lag UPLINK dynamic id 1
+ ports ethernet 1/2/1 to 1/2/2
+ exit
+write memory
+? show lag brief :: Deployed Y, 포트 2개
+~ no lag UPLINK dynamic id 1
+* 옛 버전(08.0.61 앞)은 lag 안에서 primary-port 1/2/1 과 deploy 까지 쳐야 켜집니다.
+@ dellos
+configure terminal
+interface range ethernet 1/1/49-1/1/50
+ channel-group 10 mode active
+ no shutdown
+ exit
+interface port-channel 10
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+ no shutdown
+ end
+write memory
+? show port-channel summary :: 포트 뒤에 (P)
+~ interface range ethernet 1/1/49-1/1/50
+~  no channel-group
+~  exit
+~ no interface port-channel 10
++ static
+@ alteon
+! 기본 경로
+/cfg/l3/gw 1/addr 203.0.113.1
+/cfg/l3/gw 1/ena
+! 지점 대역
+/cfg/l3/route/ip4/add 10.2.0.0 255.255.0.0 10.0.0.2
+apply
+save
+? /info/l3/gw :: 게이트웨이 1 이 up
+? /info/l3/route/dump :: 0.0.0.0 과 10.2.0.0 이 보임
+~ /cfg/l3/route/ip4/rem 10.2.0.0 255.255.0.0
+~ apply
+~ save
+* 게이트웨이는 핑으로 살았는지 확인합니다. 상대가 핑을 막으면 down 으로 보이니 /cfg/l3/gw 1/arp ena 로 바꿉니다.
+@ f5
+create net route DEFAULT network default gw 203.0.113.1
+create net route BRANCH network 10.2.0.0/16 gw 10.0.0.2
+save sys config
+? show net route :: 두 경로가 보임
+~ delete net route BRANCH
+* 관리 포트의 기본 경로는 따로입니다(sys management-route).
+@ checkpoint
+set static-route default nexthop gateway address 203.0.113.1 on
+set static-route 10.2.0.0/16 nexthop gateway address 10.0.0.2 on
+save config
+? show route static :: S 로 두 경로
+~ set static-route 10.2.0.0/16 off
+~ save config
+@ icx
+configure terminal
+ip route 0.0.0.0/0 10.1.99.1
+ip route 10.2.0.0/16 10.0.0.2
+write memory
+? show ip route :: S 로 두 경로
+~ no ip route 10.2.0.0/16 10.0.0.2
+@ dellos
+configure terminal
+ip route 0.0.0.0/0 10.1.99.1
+ip route 10.2.0.0/16 10.0.0.2
+end
+write memory
+? show ip route static :: 두 경로
+~ no ip route 10.2.0.0/16 10.0.0.2
++ ntp
+@ alteon
+/cfg/sys/ntp/prisrv 10.1.100.5
+/cfg/sys/ntp/tzone +9:00
+/cfg/sys/ntp/intrval 60
+/cfg/sys/ntp/on
+apply
+save
+? /cfg/sys/ntp/cur :: 서버 주소와 시간대
+~ /cfg/sys/ntp/off
+~ apply
+~ save
+* 관리 포트로 물어야 하면 /cfg/sys/mmgmt/ntp mgmt 를 칩니다.
+@ f5
+modify sys ntp servers add { 10.1.100.5 } timezone Asia/Seoul
+save sys config
+? list sys ntp :: 서버와 시간대
+? run util bash -c "ntpq -np" :: 주소 앞에 * 가 붙으면 맞춰진 것
+~ modify sys ntp servers delete { 10.1.100.5 }
+* 이중화한 두 대의 시각이 다르면 설정 맞추기(config-sync)가 실패합니다.
+@ checkpoint
+set timezone Asia / Seoul
+set ntp active on
+set ntp server primary 10.1.100.5 version 4
+set ntp server secondary 10.1.100.11 version 4
+save config
+? show ntp active :: Yes
+? show ntp current :: 지금 따르는 서버
+~ set ntp active off
+~ save config
+@ icx
+configure terminal
+clock timezone gmt GMT+09
+ntp
+ server 10.1.100.5
+ exit
+write memory
+? show ntp associations :: 주소 앞에 *
+? show clock :: 한국 시각
+~ ntp
+~  no server 10.1.100.5
+@ dellos
+configure terminal
+clock timezone Asia/Seoul
+ntp server 10.1.100.5
+end
+write memory
+? show ntp associations :: 주소 앞에 *
+~ no ntp server 10.1.100.5
+* 관리 포트의 VRF 로 물을 때는 ntp server vrf management 를 한 줄 더 칩니다.
+@ exos
+configure timezone 540 noautodst
+configure sntp-client primary 10.1.100.5 vr VR-Mgmt
+enable sntp-client
+save configuration
+? show sntp-client :: 켜졌는지와 마지막으로 맞춘 시각
+~ disable sntp-client
++ syslog
+@ alteon
+/cfg/sys/syslog/host 10.1.100.6
+/cfg/sys/syslog/sever 5
+/cfg/sys/syslog/facil 7
+apply
+save
+? /cfg/sys/syslog/cur :: 서버 주소와 단계
+~ /cfg/sys/syslog/host 0.0.0.0
+~ apply
+~ save
+* 관리 포트로 보내야 하면 /cfg/sys/mmgmt/syslog mgmt 를 칩니다.
+@ f5
+modify sys syslog remote-servers add { LOG1 { host 10.1.100.6 remote-port 514 } }
+save sys config
+? list sys syslog remote-servers :: 서버 주소
+~ modify sys syslog remote-servers delete { LOG1 }
+@ checkpoint
+add syslog log-remote-address 10.1.100.6 level info
+save config
+? show syslog log-remote-addresses :: 서버 주소
+~ delete syslog log-remote-address 10.1.100.6 level info
+~ save config
+* 이것은 OS(Gaia) 로그입니다. 방화벽이 막고 허용한 기록은 관리 서버에서 Log Exporter(cp_log_export)로 보냅니다.
+@ icx
+configure terminal
+logging host 10.1.100.6
+logging buffered 1000
+write memory
+? show logging :: 서버 주소와 쌓인 로그
+~ no logging host 10.1.100.6
+@ dellos
+configure terminal
+logging server 10.1.100.6 severity log-notice
+end
+write memory
+? show running-configuration logging :: 서버 주소
+~ no logging server 10.1.100.6
+@ exos
+configure syslog add 10.1.100.6:514 vr VR-Mgmt local7
+enable log target syslog 10.1.100.6:514 vr VR-Mgmt local7
+enable syslog
+save configuration
+? show log configuration target syslog :: 서버 주소와 켜짐
+~ configure syslog delete 10.1.100.6:514 vr VR-Mgmt local7
++ snmp
+@ alteon
+/cfg/sys/access/snmp read
+/cfg/sys/ssnmp/snmpv3/usm 5/name "nmsuser"
+/cfg/sys/ssnmp/snmpv3/usm 5/auth md5
+/cfg/sys/ssnmp/snmpv3/usm 5/authpw
+/cfg/sys/ssnmp/snmpv3/usm 5/priv des
+/cfg/sys/ssnmp/snmpv3/usm 5/privpw
+/cfg/sys/ssnmp/snmpv3/access 5/name "nmsgrp"
+/cfg/sys/ssnmp/snmpv3/access 5/level authPriv
+/cfg/sys/ssnmp/snmpv3/access 5/rview "iso"
+/cfg/sys/ssnmp/snmpv3/group 5/uname nmsuser
+/cfg/sys/ssnmp/snmpv3/group 5/gname nmsgrp
+apply
+save
+? snmpwalk -v3 -l authPriv -u nmsuser -a MD5 -A 비밀번호 -x DES -X 비밀번호 10.1.99.21 sysDescr :: 감시 서버에서 답이 옴
+~ /cfg/sys/ssnmp/snmpv3/usm 5/del
+~ /cfg/sys/ssnmp/snmpv3/access 5/del
+~ /cfg/sys/ssnmp/snmpv3/group 5/del
+~ apply
+~ save
+* 새 버전은 sha 와 aes 도 고를 수 있습니다. auth 와 priv 뒤에 `?` 를 쳐서 되는 가장 센 것을 고르세요.
+@ f5
+modify sys snmp allowed-addresses add { 10.1.100.7 }
+modify sys snmp users add { nmsuser { username nmsuser security-level auth-privacy auth-protocol sha auth-password <비밀번호> privacy-protocol aes privacy-password <비밀번호> access ro oid-subset .1 } }
+save sys config
+? list sys snmp :: 허용한 주소와 사용자
+~ modify sys snmp users delete { nmsuser }
+~ modify sys snmp allowed-addresses delete { 10.1.100.7 }
+@ checkpoint
+set snmp agent on
+set snmp agent-version v3-Only
+add snmp usm user nmsuser security-level authPriv auth-pass-phrase <비밀번호> privacy-pass-phrase <비밀번호> privacy-protocol AES authentication-protocol SHA256
+save config
+? show snmp usm users :: nmsuser, authPriv
+~ delete snmp usm user nmsuser
+~ save config
+* 방화벽 정책에서 감시 서버(10.1.100.7)가 이 장비로 오는 SNMP 를 허용해야 합니다.
++ snmp2c
+@ alteon
+/cfg/sys/access/snmp read
+/cfg/sys/ssnmp/rcomm <문자열>
+/cfg/sys/ssnmp/trap1 10.1.100.7
+apply
+save
+? /cfg/sys/ssnmp/cur :: 커뮤니티와 알림 서버
+~ /cfg/sys/access/snmp dis
+~ apply
+~ save
+@ f5
+modify sys snmp allowed-addresses add { 10.1.100.7 }
+modify sys snmp communities add { NMS { community-name <문자열> source 10.1.100.7 access ro } }
+save sys config
+? list sys snmp communities :: 커뮤니티와 허용한 곳
+~ modify sys snmp communities delete { NMS }
+@ checkpoint
+set snmp agent on
+add snmp community <문자열> read-only
+save config
+? show snmp community <문자열> :: read-only
+~ delete snmp community <문자열>
+~ save config
+@ icx
+configure terminal
+snmp-server community <문자열> ro
+snmp-server host 10.1.100.7 version v2c <문자열>
+write memory
+? show snmp server :: 커뮤니티와 알림 서버
+~ no snmp-server community <문자열> ro
+@ dellos
+configure terminal
+snmp-server community <문자열> ro
+snmp-server host 10.1.100.7 traps version 2c <문자열>
+end
+write memory
+? show snmp community :: 커뮤니티와 권한
+~ no snmp-server community <문자열> ro
+@ exos
+configure snmp delete community readonly public
+configure snmp add community readonly <문자열>
+enable snmp access snmp-v1v2c
+save configuration
+? show management :: SNMP access 가 Enabled
+~ configure snmp delete community readonly <문자열>
+@ aoss
+configure
+snmp-server community "<문자열>" operator restricted
+snmp-server host 10.1.100.7 community "<문자열>"
+no snmp-server community "public"
+exit
+write memory
+? show snmp-server :: 커뮤니티와 알림 서버
+~ no snmp-server community "<문자열>"
++ user
+@ alteon
+/cfg/sys/access/user/uid 1/name "netadmin"
+/cfg/sys/access/user/uid 1/cos admin
+/cfg/sys/access/user/uid 1/pswd
+/cfg/sys/access/user/uid 1/ena
+apply
+save
+? /cfg/sys/access/user/cur :: 계정과 등급
+~ /cfg/sys/access/user/uid 1/del
+~ apply
+~ save
+* 등급은 보기만 되는 user 부터 slboper, l4oper, oper, slbadmin, l4admin, admin 까지 있습니다. pswd 를 치면 비밀번호를 물어봅니다.
+@ f5
+create auth user netadmin password <비밀번호> partition-access add { all-partitions { role admin } } shell tmsh
+create auth user viewer password <비밀번호> partition-access add { all-partitions { role guest } }
+save sys config
+? list auth user :: 계정과 역할
+~ delete auth user viewer
+@ checkpoint
+add user netadmin uid 0 homedir /home/netadmin
+set user netadmin password
+add rba user netadmin roles adminRole
+add user viewer uid 0 homedir /home/viewer
+set user viewer password
+add rba user viewer roles monitorRole
+save config
+? show users :: 계정 목록
+? show rba users :: 계정마다 역할
+~ delete user viewer
+~ save config
+@ icx
+configure terminal
+username netadmin privilege 0 password <비밀번호>
+username viewer privilege 5 password <비밀번호>
+aaa authentication login default local
+aaa authentication web-server default local
+write memory
+? show users :: 계정과 권한
+~ no username viewer
+* ICX 는 0 이 모든 권한, 4 가 포트 설정, 5 가 읽기 전용입니다. Cisco 와 반대입니다.
+@ dellos
+configure terminal
+username netadmin password <비밀번호> role sysadmin
+username viewer password <비밀번호> role netoperator
+end
+write memory
+? show running-configuration users :: 계정과 역할
+~ no username viewer
+@ exos
+create account admin netadmin
+create account user viewer
+save configuration
+? show accounts :: 계정과 권한(R/W, RO)
+~ delete account viewer
+* 비밀번호는 create account 를 치면 두 번 물어봅니다.
++ ssh
+@ alteon
+/cfg/sys/access/sshd/hkeygen
+/cfg/sys/access/sshd/on
+/cfg/sys/access/tnet dis
+apply
+save
+? /cfg/sys/access/cur :: sshd on, telnet disabled
+~ /cfg/sys/access/sshd/off
+~ apply
+~ save
+@ icx
+configure terminal
+ip dns domain-list corp.local
+crypto key generate rsa modulus 2048
+username admin password <비밀번호>
+aaa authentication login default local
+no telnet server
+write memory
+? show ip ssh config :: SSH server Enabled
+~ crypto key zeroize
+@ dellos
+configure terminal
+ip ssh server enable
+no ip telnet server enable
+end
+write memory
+? show ip ssh :: SSH Server: Enabled
+~ ip telnet server enable
+@ checkpoint
+set ssh server cipher aes256-ctr on
+set inactivity-timeout 10
+save config
+? show ssh server cipher enabled :: 켜진 암호 방식
+* 암호 방식을 고르는 명령은 R81.10 부터 있습니다. SSH 는 처음부터 켜져 있습니다. 누가 들어올 수 있는지는 allowed-client 로 정합니다.
++ vtyacl
+@ alteon
+/cfg/sys/access/mgmt/add 10.1.99.0 255.255.255.0
+apply
+save
+? /cfg/sys/access/mgmt/cur :: 허용한 대역
+~ /cfg/sys/access/mgmt/rem 10.1.99.0 255.255.255.0
+~ apply
+~ save
+* 지금 접속한 PC 의 대역이 빠지면 바로 끊깁니다. 콘솔을 붙여 두고 하세요. 옛 버전은 mnet, mmask 로 적습니다.
+@ f5
+modify sys sshd allow replace-all-with { 10.1.99.0/24 }
+modify sys httpd allow replace-all-with { 10.1.99.0/24 }
+save sys config
+? list sys sshd allow :: 10.1.99.0/24
+~ modify sys sshd allow replace-all-with { ALL }
+~ modify sys httpd allow replace-all-with { ALL }
+* 지금 접속한 PC 가 이 대역에 없으면 바로 끊깁니다.
+@ checkpoint
+add allowed-client network ipv4-address 10.1.99.0 mask-length 24
+delete allowed-client host any-host
+save config
+? show allowed-client all :: 10.1.99.0/24 만 보임
+~ add allowed-client host any-host
+~ save config
+* any-host 를 지우기 전에 내 PC 의 대역이 들어 있는지 꼭 확인하세요.
+@ icx
+configure terminal
+access-list 10 permit 10.1.99.0 0.0.0.255
+ssh access-group 10
+web access-group 10
+write memory
+? show access-list all :: 10.1.99.0
+~ no ssh access-group 10
+~ no web access-group 10
+@ dellos
+configure terminal
+ip access-list MGMT
+ permit ip 10.1.99.0/24 any
+ exit
+line vty
+ ip access-class MGMT
+ end
+write memory
+? show running-configuration line :: access-class MGMT
+~ line vty
+~  no ip access-class MGMT
++ radius
+@ alteon
+/cfg/sys/radius/prisrv 10.1.100.20
+/cfg/sys/radius/secret
+/cfg/sys/radius/port 1812
+/cfg/sys/radius/on
+apply
+save
+? /cfg/sys/radius/cur :: 서버 주소와 켜짐
+~ /cfg/sys/radius/off
+~ apply
+~ save
+* 서버가 죽었을 때 들어갈 길을 남겨 두세요: /cfg/sys/radius/bckdoor ena
+@ f5
+create auth radius-server system_auth_name1 server 10.1.100.20 secret <비밀번호>
+create auth radius system-auth servers add { system_auth_name1 }
+modify auth remote-user default-role guest default-partition all remote-console-access tmsh
+modify auth source type radius
+save sys config
+? list auth source :: type radius
+~ modify auth source type local
+~ save sys config
+* default-role 은 서버가 역할을 알려 주지 않을 때의 권한입니다. guest(보기만)로 두는 것이 안전합니다.
+@ checkpoint
+add aaa radius-servers priority 1 host 10.1.100.20 port 1812 prompt-secret timeout 3
+save config
+? show aaa radius-servers list :: 서버 주소
+~ delete aaa radius-servers priority 1
+~ save config
+@ icx
+configure terminal
+radius-server host 10.1.100.20 auth-port 1812 acct-port 1813 default key <비밀번호>
+aaa authentication login default radius local
+write memory
+? show radius servers :: 서버 상태
+~ no aaa authentication login default radius local
+~ no radius-server host 10.1.100.20
+@ dellos
+configure terminal
+radius-server host 10.1.100.20 key <비밀번호>
+aaa authentication login default group radius local
+aaa authentication login console local
+end
+write memory
+? show running-configuration radius-server :: 서버 주소
+~ aaa authentication login default local
+~ no radius-server host 10.1.100.20
+@ exos
+configure radius mgmt-access primary server 10.1.100.20 1812 client-ip 10.1.99.51 vr VR-Mgmt
+configure radius mgmt-access primary shared-secret <비밀번호>
+enable radius mgmt-access
+save configuration
+? show radius mgmt-access :: 서버 주소와 켜짐
+~ disable radius mgmt-access
++ tacacs
+@ alteon
+/cfg/sys/tacacs/prisrv 10.1.100.20
+/cfg/sys/tacacs/secret
+/cfg/sys/tacacs/on
+apply
+save
+? /cfg/sys/tacacs/cur :: 서버 주소와 켜짐
+~ /cfg/sys/tacacs/off
+~ apply
+~ save
+@ f5
+create auth tacacs system-auth servers add { 10.1.100.20 } secret <비밀번호> service ppp protocol ip
+modify auth remote-user default-role guest default-partition all remote-console-access tmsh
+modify auth source type tacacs
+save sys config
+? list auth source :: type tacacs
+~ modify auth source type local
+~ save sys config
+@ checkpoint
+add aaa tacacs-servers priority 1 server 10.1.100.20 key <비밀번호> timeout 5
+set aaa tacacs-servers state on
+save config
+? show aaa tacacs-servers list :: 서버 주소
+~ set aaa tacacs-servers state off
+~ save config
+@ icx
+configure terminal
+tacacs-server host 10.1.100.20
+tacacs-server key <비밀번호>
+aaa authentication login default tacacs+ local
+write memory
+? show aaa :: 서버와 물은 수
+~ no aaa authentication login default tacacs+ local
+~ no tacacs-server host 10.1.100.20
+@ dellos
+configure terminal
+tacacs-server host 10.1.100.20 key <비밀번호>
+aaa authentication login default group tacacs+ local
+aaa authentication login console local
+end
+write memory
+? show running-configuration tacacs-server :: 서버 주소
+~ aaa authentication login default local
+~ no tacacs-server host 10.1.100.20
++ backup
+@ alteon
+! 화면으로 받기. 글을 통째로 저장해 두면 그대로 다시 넣을 수 있음
+/cfg/dump
+! 서버로 보내기. 주소와 파일 이름을 차례로 물어봄
+/cfg/ptcfg
+? diff :: 적용하지 않은 변경이 없는지
+~ /cfg/gtcfg
+~ apply
+~ save
+* SSH(SCP)를 켰으면 PC 에서 받을 수 있습니다: scp 장비주소:getcfg alteon.cfg
+* 인증서의 개인 키는 따로 물어봅니다. 넣지 않으면 되돌렸을 때 HTTPS 서비스가 안 됩니다.
+@ f5
+save sys ucs BEFORE passphrase <비밀번호>
+? list sys ucs :: 백업 파일 목록. 파일은 /var/local/ucs 에 있음
+~ load sys ucs BEFORE passphrase <비밀번호>
+* 다른 장비에 넣을 때는 no-license 를 붙입니다. 붙이지 않으면 옛 장비의 라이선스가 덮어써집니다.
+* 파일을 꼭 밖으로 옮겨 두세요. 장비가 고장 나면 함께 사라집니다.
+@ checkpoint
+add backup local
+add snapshot BEFORE desc before-work
+? show backup status :: 끝났는지
+? show snapshots :: 스냅숏 목록과 크기
+~ set backup restore local backup_파일이름.tgz
+* backup 은 설정만, snapshot 은 디스크 전체입니다. 업그레이드 전에는 snapshot 을 만듭니다.
+@ icx
+copy running-config tftp 10.1.100.6 ICX-3F.cfg
+write memory
+? show configuration :: 저장된 설정
+~ copy tftp running-config 10.1.100.6 ICX-3F.cfg
+* tftp 에서 running-config 로 불러오면 지금 설정에 더해집니다. 통째로 바꾸려면 startup-config 로 넣고 재부팅합니다.
+@ dellos
+copy running-configuration startup-configuration
+copy running-configuration tftp://10.1.100.6/DELL-TOR1.cfg
+? show diff running-configuration startup-configuration :: 아무것도 나오지 않으면 같음
+~ copy tftp://10.1.100.6/DELL-TOR1.cfg startup-configuration
+~ reload
+@ exos
+save configuration primary
+upload configuration 10.1.100.6 EXOS-3F.xsf vr VR-Mgmt
+? show configuration :: 지금 설정
+~ download configuration 10.1.100.6 EXOS-3F.xsf vr VR-Mgmt
++ upgrade
+@ alteon
+! 1. 백업부터
+/cfg/dump
+! 2. 새 OS 를 안 쓰는 자리(image2)에 받기. 자리, 서버 주소, 파일 이름을 차례로 물어봄
+/boot/gtimg
+! 3. 다음 부팅 때 쓸 자리 고르기
+/boot/image image2
+! 4. 재부팅
+/boot/reset
+? /info/sys/general :: 새 버전
+? /boot/cur :: 다음에 쓸 자리
+~ /boot/image image1
+~ /boot/reset
+* 이중화한 두 대면 예비 장비부터 올리고, 넘긴 뒤 나머지를 올립니다.
+* 버전마다 자리 고르는 방법이 다릅니다. 릴리스 노트의 순서를 먼저 확인하세요.
+@ f5
+! 1. 백업
+save sys ucs BEFORE-UPG
+! 2. /shared/images 에 옮겨 둔 ISO 를 안 쓰는 자리에 설치
+install sys software image BIGIP-17.1.1.iso volume HD1.2 create-volume
+show sys software status
+! 3. 그 자리로 재부팅
+reboot volume HD1.2
+? show sys software status :: HD1.2 가 complete, 재부팅 뒤 Active yes
+? show sys version :: 새 버전
+~ reboot volume HD1.1
+* 라이선스의 Service check date 가 새 버전의 기준일보다 오래되면 올린 뒤 설정이 읽히지 않습니다. 먼저 재활성화하세요.
+* 이중화면 예비 장비부터 합니다.
+@ checkpoint
+installer check-for-updates
+show installer packages available-for-download
+installer download 1
+installer verify 1
+installer install 1
+? show installer packages installed :: 설치된 것
+? cpinfo -y all :: 핫픽스 목록
+~ installer uninstall 1
+* 먼저 add snapshot 으로 되돌릴 지점을 만듭니다. 클러스터는 예비부터 올립니다.
+@ icx
+! 안 쓰는 자리(secondary)에 받고 그 자리로 재부팅
+copy tftp flash 10.1.100.6 SPR09010h.bin secondary
+show flash
+write memory
+boot system flash secondary
+? show version :: 새 버전
+~ boot system flash primary
+* 버전에 따라 부트 코드도 함께 올리라고 할 때가 있습니다. 릴리스 노트를 먼저 보세요.
+@ dellos
+image download tftp://10.1.100.6/PKGS_OS10-Enterprise.bin
+image install image://PKGS_OS10-Enterprise.bin
+show image status
+boot system standby
+write memory
+reload
+? show boot detail :: Active 쪽이 새 버전
+~ boot system standby
+~ reload
+* VLT 한 쌍이면 secondary 부터 올립니다.
++ span
+@ alteon
+/cfg/pmirr/mirror ena
+/cfg/pmirr/monport 8/add 1 both
+apply
+save
+? /cfg/pmirr/cur :: 복사할 포트와 보낼 포트
+~ /cfg/pmirr/mirror dis
+~ apply
+~ save
+@ icx
+configure terminal
+mirror-port ethernet 1/1/48
+interface ethernet 1/1/5
+ monitor ethernet 1/1/48 both
+ exit
+? show monitor :: 복사할 포트와 보낼 포트
+~ interface ethernet 1/1/5
+~  no monitor ethernet 1/1/48 both
+~  exit
+~ no mirror-port ethernet 1/1/48
+@ dellos
+configure terminal
+monitor session 1
+ source interface ethernet 1/1/5 both
+ destination interface ethernet 1/1/48
+ no shutdown
+ end
+? show monitor session 1 :: State true
+~ no monitor session 1
++ factory
+@ alteon
+/boot/conf factory
+/boot/reset
+? /info/sys/general :: 처음 상태
+* 설정이 모두 사라집니다. /cfg/dump 로 먼저 받아 두세요. 콘솔을 붙이고 합니다.
+@ f5
+load sys config default
+save sys config
+? list ltm virtual :: 아무것도 없음
+* 관리 IP 와 admin 비밀번호는 남습니다. 라이선스도 남습니다.
+@ checkpoint
+set fcd revert <공장 이미지 이름>
+? show fcd list :: 되돌릴 수 있는 이미지
+* 설정과 로그가 모두 사라지고 재부팅됩니다.
+@ icx
+erase startup-config
+reload
+? show running-config :: 처음 상태
+@ dellos
+delete startup-configuration
+reload
+? show running-configuration :: 처음 상태
++ capture
+@ f5
+! bash 에서. 0.0 은 모든 VLAN, :nnn 은 어떻게 처리했는지까지 담으라는 뜻
+tcpdump -ni 0.0:nnn -s0 -w /var/tmp/cap.pcap host 10.1.10.5 and port 443
+? ls -lh /var/tmp/cap.pcap :: 파일이 커지는지
+~ rm /var/tmp/cap.pcap
+* 끝에 p 를 붙이면(:nnnp) 짝이 되는 서버 쪽 연결까지 함께 담깁니다.
+* 부하가 있으니 host 와 port 로 꼭 좁히세요.
+@ checkpoint
+tcpdump -nni eth1 -w /var/log/cap.pcap host 10.1.10.5 and port 443
+fw monitor -F "10.1.10.5,0,10.1.50.10,443,0"
+? ls -lh /var/log/cap.pcap :: 파일이 생겼는지
+~ rm /var/log/cap.pcap
+* fw monitor 는 방화벽을 지나는 네 지점(i, I, o, O)을 보여 줍니다. I 까지 보이고 o 가 없으면 정책이나 라우팅에서 막힌 것입니다.

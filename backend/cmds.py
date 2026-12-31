@@ -16,6 +16,7 @@ import threading
 import time
 from collections import Counter
 
+import gloss as G
 import kb as K
 
 DIR = K.KDIR / "commands"
@@ -147,7 +148,7 @@ def which(q: str) -> tuple[list[str], str]:
                 q = rx.sub(lambda m: " " * len(m[0]), q)
             hit.setdefault(i, set()).add(x)
     if len(hit) > 1:
-        for i, g, o in (("iosxe", {"cisco", "시스코", "ios"}, CISCO), ("aoscx", {"aruba", "아루바"}, ARUBA)):      # 'cisco nexus' 는 넥서스
+        for i, g, o in (("iosxe", {"cisco", "시스코", "ios"}, CISCO), ("aoscx", {"aruba", "아루바", "hpe"}, ARUBA | {"h3c", "bmc"})):      # 'cisco nexus' 는 넥서스
             if i in hit and hit[i] <= g and o & set(hit):
                 hit.pop(i)
         if "checkpoint" in hit and {re.sub(r"[ -]", "", x) for x in hit["checkpoint"]} <= {"checkpoint", "체크포인트"} and len(hit) == 2 and re.search(r"(?i)checkpoint|체크포인트", q0) and {"nxos", "aoscx"} & set(hit):      # NX-OS 의 checkpoint 명령
@@ -405,6 +406,47 @@ def same(r: Row, only: list[str] | None = None) -> list[Row]:
         return []
     out = [o["key"][r.key] for i, o in BOOK.load().items() if i != r.os and r.key in o["key"] and (not only or i in only)]
     return out
+
+
+_VAGUE = re.compile(r"^(?:상태를 확인|상태를 자세히 봄|지금 (?:값|설정)을 확인|쌓인 기록이나 상태를 비움|작업을 실행)")
+_PIPE = re.compile(r"\s\|\s+(include|inc|i|exclude|exc|section|sec|begin|match|grep|find|last|tail|except|findstr|count|no-more|head)\b\s*(.*)$", re.I)
+_SAW: dict = {}
+
+
+def see(os_: str, cmd: str) -> str:
+    """확인하는 명령 한 줄이 무엇을 보여 주는지. 명령 풀이(lines)에 있으면 그것, 없으면 사전에서 같은 명령의 뜻. 모르면 빈 글"""
+    k = (os_, cmd, G.BOOK.sig, BOOK.stamp)
+    if k in _SAW:
+        return _SAW[k]
+    a = cmd.strip()
+    m = _PIPE.search(a)
+    b = a[:m.start()].strip() if m else a
+    if m and " | " in b:
+        b = b.split(" | ")[0].strip()
+    g = G.line(os_, b) or G.line(os_, a)
+    if g and _VAGUE.match(g):
+        g = ""
+    if not g:
+        r = lookup(b.split(), [os_])
+        g = re.sub(r"\s*\([^()]{1,30}\)$", "", meaning(r[0][1])) if r and r[0][0] >= 0.9 else ""
+    if g and m:
+        w, v = m[1].lower(), m[2].strip().strip('"')
+        v = ", ".join(x.strip() for x in v.split("|") if x.strip())[:60]
+        g = re.sub(r"[.\s]+$", "", g)
+        if w in ("last", "tail"):
+            g += f". 마지막 {re.sub(r'[^0-9]', '', v) or '몇'}줄만"
+        elif w == "head":
+            g += ". 앞부분만"
+        elif v and w in ("exclude", "exc", "except"):
+            g += f". {v} 줄은 빼고 봄"
+        elif v and w in ("section", "sec", "begin"):
+            g += f". {v} 부분만 봄"
+        elif v:
+            g += f". {v} {G.josa(v, '이')} 든 줄만 봄"
+    if len(_SAW) > 5000:
+        _SAW.clear()
+    _SAW[k] = g
+    return g
 
 
 def _table(L: list[Row]) -> str:

@@ -1,0 +1,152 @@
+% linux
+dnf install -y ** :: {1} 프로그램을 설치
+apt install -y ** :: {1} 프로그램을 설치
+systemctl enable --now * :: {1:을} 지금 켜고 부팅할 때도 저절로 켜지게 함
+systemctl disable --now * :: {1:을} 지금 끄고 부팅할 때도 켜지지 않게 함
+systemctl restart * :: {1:을} 다시 시작해 바뀐 설정을 읽게 함
+systemctl reload * :: 접속을 끊지 않고 {1} 의 설정만 다시 읽음
+systemctl stop * :: {1:을} 멈춤
+systemctl start * :: {1:을} 시작
+firewall-cmd --reload :: 서버 방화벽에 바꾼 것을 적용
+firewall-cmd --permanent --add-service=* :: 서버 방화벽에서 {1:을} 허용
+firewall-cmd --permanent --remove-service=* :: 서버 방화벽의 {1} 허용을 지움
+firewall-cmd --permanent --add-port=* :: 서버 방화벽에서 {1} 포트를 엶
+firewall-cmd --permanent --remove-port=* :: 서버 방화벽의 {1} 포트를 닫음
+firewall-cmd --permanent --add-rich-rule=** :: 서버 방화벽에 자세한 규칙을 더함
+firewall-cmd --permanent --add-rich-rule=* ** :: 서버 방화벽에 자세한 규칙을 더함
+firewall-cmd --permanent --zone=* --change-interface=* :: {2} 랜카드를 방화벽 구역 {1} 에 넣음
+firewall-cmd --permanent --zone=* --add-masquerade :: {1} 쪽으로 나갈 때 이 서버의 IP 로 바꿔 보냄(NAT)
+firewall-cmd --permanent --zone=* --remove-masquerade :: 나갈 때 주소 바꾸기를 끔
+firewall-cmd ** :: 서버 방화벽 설정: {1}
+ufw allow ** :: 서버 방화벽에서 {1} 을 허용
+ufw ** :: 서버 방화벽: {1}
+nmcli con add type bond con-name * ifname * bond.options * :: 랜카드 묶음 {1:을} 만듦. {3}
+nmcli con add type ethernet ifname * master * :: 랜카드 {1:을} 묶음 {2} 에 넣음
+nmcli con add type vlan con-name * ifname * dev * id * ipv4.method manual ipv4.addresses * :: {3} 위에 VLAN {4} 랜카드를 만들고 IP {5:을} 넣음
+nmcli con add type bridge con-name * ifname * ** :: 가상 스위치(브리지) {1:을} 만듦
+nmcli con add type bridge-slave ifname * master * :: 랜카드 {1:을} 브리지 {2} 에 붙임
+nmcli con mod * ipv4.method manual ipv4.addresses * ipv4.gateway * :: {1} 의 IP 를 {2}, 게이트웨이를 {3:로}
+nmcli con mod * 802-3-ethernet.mtu * :: {1} 의 MTU 를 {2:로}
+nmcli con mod * ** :: {1} 의 값을 바꿈: {2}
+nmcli con up * :: {1:을} 켜서 바뀐 값을 적용
+nmcli con down * :: {1:을} 끔
+nmcli con del * :: {1:을} 지움
+ip link set dev * mtu * :: {1} 의 MTU 를 {2:로}. 재부팅하면 사라짐
+ip link set * up :: {1:을} 켬
+ip link set * up mtu * :: {1:을} 켜고 MTU 를 {2:로}
+ip link set * master * :: {1:을} {2} 에 넣음
+ip link add * type vrf table * :: 라우팅 표 {2:을} 쓰는 VRF {1:을} 만듦
+ip link add ** :: 가상 랜카드를 만듦: {1}
+ip link del * :: {1:을} 지움
+ip addr add * dev * :: {2} 에 IP {1:을} 넣음. 재부팅하면 사라짐
+ip -6 addr add * dev * :: {2} 에 IPv6 {1:을} 넣음
+ip route add table * default via * :: 라우팅 표 {1} 의 기본 경로를 {2:로}
+ip route add * via * dev * :: {1} 대역은 {3:로} {2} 에 보냄. 재부팅하면 사라짐
+ip route add * dev * :: {1} 대역은 {2:로} 보냄
+ip -6 route add * dev * :: {1} 대역은 {2:로} 보냄
+ip route del ** :: 경로를 지움: {1}
+ip tunnel add * mode gre local * remote * ttl * :: 이쪽 {2}, 저쪽 {3} 으로 GRE 터널 {1:을} 만듦
+ip tunnel add * mode sit remote * local * ttl * :: IPv6 를 IPv4 에 싸는 터널 {1:을} {2} 쪽으로 만듦
+ip tunnel del * :: 터널 {1:을} 지움
+sysctl -w net.ipv4.ip_forward=1 :: 이 서버가 패킷을 다른 곳으로 넘기게(라우터 노릇) 함
+sysctl -w ** :: 커널 값을 바꿈: {1}
+sysctl --system :: 커널 값 파일을 다시 읽음
+echo 'net.ipv4.ip_forward=1' > * :: 재부팅해도 라우터 노릇을 하게 {1} 에 적어 둠
+echo '*.info > * :: 로그를 서버로 보내는 규칙을 {1} 에 적음
+echo * > * :: {1} 내용을 {2} 파일에 적음
+echo ** :: 글을 파일에 적음
+tc qdisc add dev * root tbf rate * ** :: {1} 로 나가는 속도를 {2:로} 제한
+tc qdisc del dev * root :: {1} 의 속도 제한을 지움
+tcpdump ** :: 패킷을 봄: {1}
+rm ** :: {1} 파일을 지움
+sshd -t :: SSH 설정에 틀린 곳이 없는지 검사
+sed -i * /etc/ssh/sshd_config :: SSH 로 root 가 바로 들어오지 못하게 설정 파일을 고침
+sed -i ** :: 설정 파일의 글자를 바꿈
+timedatectl set-timezone * :: 시간대를 {1:로}
+logger ** :: 시험용 로그를 남김
+net-snmp-create-v3-user ** :: 읽기 전용 SNMPv3 사용자를 만듦
+crontab -e :: 예약 작업을 고침
+( crontab ** :: 예약 작업에 한 줄을 더함
+umask 077 :: 지금부터 만드는 파일은 나만 읽게 함. 열쇠 파일을 지키려고
+wg genkey ** :: 서버의 비밀 열쇠와 공개 열쇠를 만듦
+cat > * <<'EOF' :: 아래 내용으로 {1} 파일을 만듦. EOF 가 나올 때까지
+cat >> * <<'EOF' :: 아래 내용을 {1} 파일 끝에 붙임. EOF 가 나올 때까지
+EOF :: 파일 내용 끝
+} :: 묶음 끝
+}; :: 묶음 끝
+vtysh :: 라우팅 프로그램(FRR)의 명령 창으로 들어감
+router ospf :: OSPF 를 켬 :: OSPF
+ospf router-id * :: 이 라우터의 고유 번호 {1} :: 라우터 ID
+ip ospf area * :: 이 랜카드를 영역 {1} 에 넣음 :: 랜카드의 OSPF
+no bgp ebgp-requires-policy :: 규칙이 없어도 바깥 이웃과 경로를 주고받게 함
+swanctl --load-all :: 바꾼 VPN 설정을 불러옴
+swanctl --terminate --ike * :: {1} VPN 을 끊음
+swanctl ** :: VPN 상태나 동작: {1}
+haproxy -c -f * :: 설정 파일에 틀린 곳이 없는지 검사
+named-checkconf :: DNS 설정에 틀린 곳이 없는지 검사
+named-checkzone * * :: {1} 도메인 파일에 틀린 곳이 없는지 검사
+iptables -t mangle -A FORWARD ** :: 지나가는 TCP 의 조각 크기를 길에 맞게 줄임
+iptables -t mangle -D FORWARD ** :: 조각 크기 줄이기 규칙을 지움
+iptables ** :: 서버 방화벽 규칙: {1}
+[Interface] :: 이 서버의 WireGuard 값
+[Peer] :: 접속할 상대의 값
+Address = * :: VPN 안에서 쓸 이 서버의 IP {1}
+ListenPort = * :: UDP {1}번 포트로 받음
+PrivateKey = ** :: 이 서버의 비밀 열쇠. 밖에 보이면 안 됨
+PublicKey = ** :: 상대의 공개 열쇠
+AllowedIPs = ** :: 이 상대가 쓸 수 있는 주소 {1}
+Endpoint = ** :: 상대의 공인 주소와 포트 {1}
+PersistentKeepalive = * :: {1}초마다 신호를 보내 NAT 를 열어 둠
+vrrp_instance * { :: 가상 IP 묶음 {1}
+[vrrp_instance] state * :: 처음 상태 {1}
+[vrrp_instance] interface * :: {1} 랜카드에서 신호를 주고받음
+virtual_router_id * :: 그룹 번호 {1}. 짝끼리 같고 남과는 달라야 함
+[vrrp_instance] priority * :: 우선순위 {1}. 큰 쪽이 일함
+advert_int * :: {1}초마다 신호를 보냄
+virtual_ipaddress { :: 함께 쓸 가상 IP
+[virtual_ipaddress] * :: 가상 IP {1}
+connections { :: VPN 연결 목록
+secrets { :: VPN 비밀번호 목록
+[connections] version = 2 :: IKEv2 를 씀
+local_addrs = * :: 이쪽 공인 IP {1}
+remote_addrs = * :: 상대 공인 IP {1}
+proposals = * :: 1단계 암호 방식 {1}
+esp_proposals = * :: 2단계 암호 방식 {1}
+local { auth = psk :: 우리를 비밀번호로 밝힘
+remote { auth = psk :: 상대를 비밀번호로 확인
+id = * } :: 이름은 {1}
+id = * :: 상대 이름 {1}
+children { :: 실제 데이터가 다닐 터널
+local_ts = * :: 이쪽 대역 {1}
+remote_ts = * :: 상대 대역 {1}
+start_action = start :: 켜지면 바로 연결
+secret = ** :: 상대와 맞춘 비밀번호
+ike-* { :: 상대 {1} 의 비밀번호
+[connections] * { :: 연결 이름 {1}
+frontend * :: 접속을 받는 쪽 {1}
+backend * :: 서버 묶음 {1}
+listen * :: 상태 화면 {1}
+bind *:* :: {1} 의 {2}번 포트로 받음
+bind * :: {1:로} 받음
+[frontend] mode tcp :: TCP 그대로 넘김
+mode tcp :: TCP 그대로 넘김
+mode http :: 웹(HTTP)으로 이해하고 처리
+default_backend * :: 받은 접속을 서버 묶음 {1:로} 보냄
+balance * :: 나누는 방식 {1} (leastconn 은 접속이 가장 적은 서버로)
+option tcp-check :: 포트가 열려 있는지로 서버 상태를 확인
+server * * check :: 서버 {1} ({2}). 살았는지 계속 확인
+stats enable :: 상태 화면을 켬
+stats uri * :: 상태 화면 주소 {1}
+zone * IN { :: 도메인 {1} 을 이 서버가 맡음
+type master; :: 원본을 가진 서버
+file ** :: 도메인 내용은 {1} 파일에 있음
+$TTL * :: 답을 {1}초 동안 기억해도 됨
+@ IN SOA ** :: 이 도메인의 주인과 일련번호. 고칠 때마다 번호를 올림
+IN NS * :: 이 도메인의 DNS 서버 {1}
+* IN A * :: {1} 이름은 {2}
+nmcli con mod * +ipv4.routes ** :: {1} 에 정적 경로를 더함(목적지 대역, 게이트웨이 차례): {2}
+nmcli con mod * -ipv4.routes ** :: {1} 에서 정적 경로를 지움: {2}
+nmcli con mod * ipv4.method manual ipv4.addresses * ipv4.gateway * ipv4.dns ** :: {1} 의 IP 를 {2}, 게이트웨이를 {3}, DNS 를 {4:로} 직접 정함
+firewall-cmd --permanent --zone=* --add-forward-port=port=*:proto=*:toaddr=*:toport=* :: 밖에서 {2}번({3})으로 오면 안쪽 {4} 의 {5}번으로 넘김
+firewall-cmd --permanent --zone=* --remove-forward-port=port=*:proto=*:toaddr=*:toport=* :: {2}번을 {4} 로 넘기던 포트포워딩을 지움
+[Peer] :: 여기부터 접속할 상대를 적음

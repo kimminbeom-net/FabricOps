@@ -60,7 +60,7 @@ for f, least in (("ask_talk.txt", 0.96), ("ask_talk2.txt", 0.88)):
 print("-- 설명서가 나오면 안 되는 질문")
 for q, want in (("VLAN 만드는 명령어가 뭐였지 근데", "cmd"), ("근데 넥서스에서 vpc 상태 보는 명령어 뭐였지", "cmd"), ("OSPF 이웃 확인하는 명령어 까먹었어", "cmd"),
                 ("trunk 허용 vlan 추가 명령어 기억이 안 나", "cmd"), ("BGP 이웃이 안 붙는데 뭐지", "bgp-idle"), ("BGP 이웃이 자꾸 끊기는데 왜 그래", "bgp-flap"),
-                ("OSPF 인증 설정 어떻게 하더라", "c-ospfarea"), ("BGP 커뮤니티가 뭐였지", "wd-bgp-커뮤니티"), ("BGP랑 OSPF 차이가 뭐였지 근데", "v-ospf-bgp"),
+                ("OSPF 인증 설정 어떻게 하더라", "c-ospfarea"), ("BGP 커뮤니티가 뭐였지", "gd-bgpcomm"), ("BGP랑 OSPF 차이가 뭐였지 근데", "v-ospf-bgp"),
                 ("근데 HSRP하고 VRRP 정확히 뭐가 달라?", "v-hsrp-vrrp"), ("BGP 우선 순위 뭐였지", "b-bgpattr"), ("스위치 CPU가 높은데 뭐야", "cpu-high"),
                 ("케이블에 뭐라고 적어 붙여", "dc-cable"), ("고장난 스위치 새걸로 교체하는 절차", "f-swreplace")):
     r = first(q)

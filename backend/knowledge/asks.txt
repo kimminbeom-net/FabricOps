@@ -2519,3 +2519,108 @@ GPU 서버 스위치는 뭘 써 | ai-net
 무선 AP 하나에 몇 명까지 | w-design
 망분리 환경에서 윈도우 업데이트 | win-update
 가상 스위치에 VLAN 태그 넣는 법 | vs-vswitch
+# 47-basic-qa: 짧은 기본 질문
+vlan 몇 개까지 만들 수 있어 / vlan 최대 개수 / vlan 번호 범위가 어떻게 돼 / vlan 4094개 넘게 필요하면 | qa-vlanmax
+l3 스위치로 라우터 대신 써도 돼 / l3 스위치 있으면 라우터 필요 없어 / 라우터 없이 l3 스위치만으로 인터넷 돼 | qa-l3asrouter
+게이트웨이 없으면 어떻게 돼 / 게이트웨이 안 넣으면 / 게이트웨이 잘못 적으면 어떻게 되나 | qa-nogw
+acl은 in에 걸어야돼 out에 걸어야돼 / acl in out 차이 / acl 방향 어떻게 정해 / svi에 acl 걸 때 in이야 out이야 | qa-aclinout
+ospf hello 타이머 다르면 어떻게 돼 / ospf 타이머 안 맞으면 / 헬로 데드 값 다르면 이웃 맺어져 | qa-ospftimer
+bgp 유지 시간 기본값 얼마야 / bgp keepalive hold 기본값 / bgp 타이머 몇 초야 / bgp 홀드타임 | qa-bgptimer
+이더채널 포트 속도 다르면 묶여 / 1g랑 10g 같이 묶을 수 있어 / 속도 다른 포트 lacp | qa-lagspeed
+방화벽 이중화할 때 뭐 필요해 / 방화벽 ha 하려면 뭐가 있어야 해 / 방화벽 이중화 준비물 | qa-fwhaneed
+stp 루트 브리지 어떻게 정해져 / 루트 브리지 선출 방법 / 누가 루트 브리지가 돼 | qa-stproot
+ospf 이웃 맺는 조건 / ospf 네이버 조건이 뭐야 / ospf 이웃 맺으려면 뭐가 같아야 해 | qa-ospfneigh
+ospf dr은 왜 뽑아 / dr bdr 왜 필요해 / ospf 대표 라우터 왜 있어 | qa-ospfdr
+vlan 1 쓰면 안되는 이유 / vlan 1 왜 쓰지 말라고 해 / 기본 vlan 그대로 쓰면 안 돼 | qa-vlan1
+포트패스트 어디에 걸어야해 / portfast 어느 포트에 해 / 업링크에 포트패스트 걸어도 돼 | qa-portfastwhere
+lacp 설정했는데 한 포트만 올라와 / 이더채널 하나만 묶여 / 포트채널에 한쪽만 P로 나와 | qa-laghalf
+sfp 다른 회사꺼 써도 돼 / 타사 sfp 호환 돼 / 비정품 광모듈 써도 되나 | qa-3rdsfp
+멀티모드 케이블 최대 거리 / 싱글모드 몇 km까지 가 / 10g sr 거리 / 광케이블 몇 미터까지 돼 | qa-mmdist
+poe 전력 부족하면 어떻게 돼 / poe 와트 모자라면 / 스위치 poe 용량 넘으면 | qa-poeshort
+방화벽 정책 순서 중요해 / 방화벽 룰 순서 상관있어 / 정책 위아래 순서 바꾸면 달라져 | qa-policyorder
+snmp v2 써도 돼 / snmp v2c 위험해 / snmp 꼭 v3 써야 해 | qa-snmpv2
+컨트롤러 없이 ap 쓸 수 있어 / 무선 컨트롤러 꼭 필요해 / ap 몇 대부터 컨트롤러가 필요해 | qa-apnocontroller
+l2 확장은 왜 위험해 / 데이터센터끼리 vlan 이으면 안 좋은 이유 / l2 연장 단점 | qa-l2ext
+vni랑 vlan 관계 / vlan이랑 vni 어떻게 연결돼 / vni가 vlan이랑 뭐가 달라 | qa-vnivlan
+cos dscp 차이 / cos랑 dscp 뭐가 달라 | qa-cosdscp
+nat이랑 vpn 같이 쓸 때 주의할 점 / vpn 쓸 때 nat 어떻게 해야 해 | qa-natvpn
+라우터가 경로 고르는 순서 / 같은 목적지 경로 여러 개면 뭘 써 / 라우팅 우선순위 어떻게 정해져 | qa-longroute
+서브넷 마스크별 호스트 수 / 24비트면 몇 대까지 돼 / 서브넷마다 아이피 몇 개 쓸 수 있어 | qa-hostcount
+네이티브 vlan 꼭 바꿔야 해 / 트렁크 네이티브 vlan 1 그대로 두면 안 돼 / 트렁크 포트에 네이티브 vlan 꼭 바꿔야돼 | qa-vlan1
+stp 꺼도 돼 / 스패닝트리 안 쓰면 안돼 / stp 비활성화해도 되나 | qa-stpoff
+sfp+ 포트에 1g 꽂아도 돼 / 10g 포트에 1g 모듈 넣어도 되나 / sfp랑 sfp+ 호환돼 | qa-sfpplus1g
+업링크 두 개 다 쓰려면 어떻게 해 / 업링크 하나가 막혀 있는데 둘 다 쓰고 싶어 / 업링크 두 가닥 모두 사용 | qa-twouplink
+라우터 두 대면 게이트웨이 어떻게 해 / l3 스위치 두 대일 때 게이트웨이 ip / 게이트웨이 두 대로 하려면 | qa-twogw
+방화벽이랑 스위치 어느게 먼저 와야해 / 방화벽 어디에 놔야 해 / 장비 연결 순서가 어떻게 돼 | qa-fworder
+스위치 스택 몇대까지 돼 / 스택 최대 몇 대 | qa-stackmax
+재분배할 때 루프 왜 생겨 / 양방향 재분배 왜 위험해 | qa-redistloop
+as 번호 꼭 받아야 해 / 우리 회사도 as 번호 필요해 | qa-asneed
+이중화하면 속도 두배 돼 / 포트 두 개 묶으면 2배 빨라져 | qa-doublespeed
+hsrp active가 두개면 어떻게 돼 / 둘 다 active로 나와 hsrp / vrrp master가 둘이야 | qa-hsrpdual
+vrrp preempt 켜야해 / hsrp preempt 꼭 넣어야 해 | qa-preempt
+ikev1 써도 돼 / ikev1 아직 써도 괜찮아 | qa-ikev1
+인증서 만료되면 어떻게 돼 / ssl 인증서 기한 지나면 | qa-certexp
+802.1x 안되는 장비는 어떻게 해 / mac 인증 안전해 / 프린터는 802.1x 어떻게 해 / mab 써도 안전해 | qa-no8021x
+dhcp 서버 두대면 어떻게 돼 / dhcp 두 개면 충돌나 | qa-twodhcp
+서브넷 다르면 통신 안돼 / 대역이 다르면 왜 통신이 안 돼 | qa-diffsubnet
+스위치 cpu 높으면 뭐가 문제야 / 장비 cpu 100%면 어떻게 돼 | qa-cpuhigh
+ntp 안맞으면 뭐가 문제야 / 장비 시간 틀리면 뭐가 안 좋아 / 시간 왜 맞춰야 해 | qa-ntpwhy
+qos 꼭 해야해 / qos 안 해도 돼 / qos는 언제 필요해 | qa-qosneed
+5ghz가 왜 빨라 / 5기가가 왜 더 빠른거야 | qa-5ghz
+채널 겹치면 어떻게 돼 / 와이파이 채널 겹치면 느려져 | qa-chanoverlap
+poe 스위치랑 일반 스위치 차이 / poe 스위치에 피시 꽂아도 돼 | qa-poeswitch
+업그레이드하다 전원 꺼지면 / 펌웨어 올리다가 정전되면 어떻게 돼 | qa-upgpower
+설정 저장 안하면 어떻게 돼 / write memory 안 하면 | qa-nosave
+방화벽 any any 왜 위험해 / 전부 허용 정책 두면 안 돼 | qa-anyany
+ips 켜면 느려져 / 방화벽 기능 다 켜면 속도 떨어져 | qa-ipsslow
+제로트러스트 우리회사도 해야해 / 작은 회사도 제로 트러스트 필요해 | qa-ztneed
+백업 얼마나 자주 해 / 백업 주기 어떻게 정해 | qa-backupfreq
+raid면 백업 안해도 돼 / 레이드 있으면 백업 필요 없지 | qa-raidbackup
+클라우드랑 온프레미스 뭐가 싸 / 클라우드가 더 비싸 | qa-cloudcost
+vpc peering이 뭐야 / vpc 피어링이 뭐야 / vpc 두 개 연결하는 법 aws | qa-vpcpeer
+ipv6 써야해 / ipv6 주소 왜 이렇게 길어 / 사내망에 ipv6 필요해 | qa-ipv6need
+https는 왜 443이야 / 왜 443 포트야 | qa-https443
+공인 ip 여러개 있으면 어떻게 써 / 공인 아이피 5개 받았는데 어떻게 나눠 | qa-manyip
+스위치랑 라우터 뭐가 먼저야 / 네트워크 뭐부터 배워야 해 | qa-learnorder
+구성도 어떻게 그려 / 네트워크 구성도 그리는 방법 / 네트워크 도면에 뭘 넣어야 해 | qa-diagram
+ip 충돌나면 어떻게 돼 / 같은 ip 두 대가 쓰면 | f-ipconflict
+ddos 오면 어떻게 해 / 디도스 맞으면 뭐부터 해야 해 | gd-ddos
+액세스 포트에 vlan 두개 줄 수 있어 / 한 포트에 vlan 여러 개 pc | qa-access2
+스위치에 ip 왜 넣어 / l2 스위치에 아이피 꼭 필요해 | qa-switchip
+0.0.0.0/0이 무슨 뜻이야 / 0.0.0.0 0.0.0.0 뜻 | qa-quad0
+정적 라우팅만으로 충분할까 / 언제부터 동적 라우팅을 써야 해 | qa-staticenough
+ospf 코스트 어떻게 계산해 / ospf cost 계산법 / ospf 비용 계산 | qa-ospfcost
+ospf area 나누는 기준 / 에어리어 몇 개로 나눠야 해 / ospf 영역 언제 나눠 | qa-ospfarea
+방화벽에서 nat 먼저야 정책 먼저야 / 방화벽 정책에 공인 ip 적어 사설 ip 적어 | qa-natorder
+gre 터널만 쓰면 안전해 / ipsec 안쓰고 gre만 써도 돼 / gre는 암호화 안돼 | qa-greonly
+evpn 없이 vxlan만 써도 돼 / vxlan에 evpn 꼭 필요해 | qa-vxlannoevpn
+lacp fast slow 차이 / lacp rate fast 해야 해 | qa-lacprate
+포트 시큐리티 위반하면 어떻게 돼 / violation shutdown restrict 차이 | qa-psviolate
+acl 마지막에 왜 deny any야 / acl 끝에 자동으로 막혀 | qa-acldeny
+ssid 여러 개 만들면 안좋아 / ssid 몇 개까지 괜찮아 | qa-manyssid
+ap 채널 자동으로 둬도 돼 / 무선 채널 고정이 나아 자동이 나아 | qa-autochannel
+span 포트 하나로 여러 포트 볼 수 있어 / 미러링 여러 포트 동시에 | qa-spanmany
+cat5e로 2.5기가 돼 / 랜선 최대 길이 / 랜선 몇 미터까지 돼 / cat6로 10기가 몇 미터 | qa-cablespeed
+광모듈 lr sr 섞어 써도 돼 / 싱글모드 케이블에 멀티모드 모듈 꽂으면 / 양쪽 광모듈 달라도 돼 | qa-fibermix
+10g 연결했는데 1g로 떠 / 10기가인데 1기가로 잡혀 | qa-10gto1g
+핑 손실 1% 괜찮아 / 지연시간 얼마가 정상이야 / 핑 몇 ms가 정상이야 | qa-pingnormal
+대역폭 얼마나 필요해 / 100명 사무실 인터넷 몇 메가 필요해 / 회선 속도 어떻게 정해 | qa-bwneed
+시스코랑 아루바 뭐가 나아 / 시스코 말고 아루바 써도 돼 | qa-ciscoaruba
+라이선스 만료되면 장비 멈춰 / 방화벽 라이선스 끝나면 어떻게 돼 | qa-licexp
+zabbix 말고 뭐 써 / 모니터링 툴 추천 | qa-stackzbx
+dhcp snooping 켜면 뭐가 좋아 / dhcp 스누핑 왜 해야 해 | qa-snoopgood
+표준 acl이랑 확장 acl 각각 어디에 걸어 / 표준 acl은 어디에 걸어야 해 | qa-aclwhere
+ntp 서버는 몇 대가 좋아 / 시각 서버 몇 개 둬야 해 | qa-ntpcount
+vrrp랑 hsrp 섞어서 쓸 수 있어 / 시스코랑 다른 회사 장비로 게이트웨이 이중화 돼 | qa-hsrpvrrpmix
+storm control 몇 퍼센트로 해 / 스톰 컨트롤 값 얼마가 적당해 | qa-stormlevel
+rsa 키 몇 비트로 만들어 / ssh 키 길이 얼마로 해 | qa-rsabits
+dns ttl 짧게 하면 뭐가 좋아 / dns ttl 몇 초로 해 | qa-dnsttl
+nat 세션 부족하면 어떻게 돼 / nat 포트 고갈되면 | qa-natsess
+wifi 6이랑 wifi 7 뭐 사야해 / 와이파이 7로 지금 바꿔야 해 | qa-wifi67
+poe af at bt 차이 / poe+랑 poe++ 뭐가 달라 | qa-poestd
+l3 링크 /30이랑 /31 뭐 써 / 라우터 사이 서브넷 뭘로 해 | qa-p2pmask
+망분리 할 때 vlan으로만 해도 돼 / vlan만 나누면 망분리야 | qa-vlansep
+route reflector 몇 대 둬야해 / rr 한 대만 있으면 안 돼 | qa-rrcount
+https 검사 켜면 문제 생겨 / ssl 복호화 켜면 뭐가 안 돼 | qa-httpsinspect
+스위치 포트에 불이 주황색인데 왜 그래 / 스위치 led 주황색 뜻 / 포트 불이 노란색이야 | qa-portled
+trunk allowed vlan 빼먹으면 어떻게 돼 / 트렁크 허용 vlan 빠뜨리면 | qa-allowmiss

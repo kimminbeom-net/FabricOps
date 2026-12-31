@@ -72,7 +72,7 @@ Tandem NonStop 재시작 | none
 Lotus Notes 메일 이관 | none
 Novell NetWare 접속 | none
 COBOL 배치 오류 | none
-토큰링 네트워크 설정 | none
+테크노링 네트워크 설정 | none
 Salesforce 연동 오류 | none
 포토샵 설치 오류 | none
 Oracle EBS 패치 | none

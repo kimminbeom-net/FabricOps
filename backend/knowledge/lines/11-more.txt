@@ -1,0 +1,546 @@
+% alteon
+/cfg/l3/vrrp/vr */del :: 가상 라우터 {1:을} 지움
+/cfg/l3/if */relay ena :: 인터페이스 {1} 의 DHCP 요청을 다른 서버로 넘김
+/cfg/l3/bootp/addr * :: 넘길 DHCP 서버 {1}
+/cfg/l3/bootp/on :: DHCP 넘기기를 켬
+/cfg/l3/bootp/off :: DHCP 넘기기를 끔
+% icx
+access-list * permit * * :: 접근 목록 {1}: {2} (범위 {3})에서 오는 것 허용
+port security :: 이 포트의 포트 보안 설정으로 들어감 :: 포트 보안
+spanning-tree 802-1w :: 이 VLAN 에서 빠른 STP(RSTP)를 켬 :: STP
+spanning-tree 802-1w priority * :: STP 우선순위 {1}. 작을수록 루트 :: STP 우선순위
+spanning-tree 802-1w admin-edge-port :: PC 포트라 기다리지 않고 바로 열음 :: 바로 여는 포트
+stp-bpdu-guard :: 이 포트에 스위치가 꽂히면 닫음 :: BPDU 보호
+jumbo :: 큰 패킷(점보)을 받게 함. 스위치 전체에 켜지고 재부팅해야 적용 :: 점보 프레임
+lldp enable ports ethernet ** :: {1} 포트에서 옆 장비 알아보기(LLDP)를 켬
+port-name * :: 포트 설명 '{1}' :: 포트 설명
+speed-duplex 1000-full-master :: 속도를 1G 전이중으로 고정 :: 속도
+speed-duplex auto :: 속도를 상대와 저절로 맞춤 :: 속도
+inline power priority * :: 이 포트로 전기를 보냄. 모자랄 때의 순서 {1} (1 이 먼저) :: PoE
+router vrrp :: VRRP 기능을 켬 :: VRRP
+router ospf :: OSPF 를 켜고 설정으로 들어감 :: OSPF
+area * :: OSPF 영역 {1:을} 만듦 :: OSPF 영역
+ip vrrp vrid * :: VRRP 그룹 {1} 의 설정으로 들어감 :: VRRP
+backup priority * :: 가상 IP 를 나눠 맡고, 우선순위는 {1}. 큰 쪽이 일함 :: 우선순위
+ip-address * :: 함께 쓸 가상 IP {1}. PC 의 게이트웨이 :: 가상 IP
+activate :: 이 그룹을 실제로 켬 :: 켜기
+secure-mac-address * :: 허용할 MAC {1} :: 허용 MAC
+violation restrict :: 어기면 버리고 기록 :: 어겼을 때 할 일
+violation shutdown :: 어기면 포트를 닫음 :: 어겼을 때 할 일
+dhcp snooping trust :: 이 포트에는 진짜 DHCP 서버가 있으니 믿음 :: 믿는 포트
+arp inspection trust :: 이 포트의 ARP 는 믿음 :: 믿는 포트
+ip helper-address * * :: DHCP 요청을 {2} 서버로 넘김({1}번째 서버) :: DHCP 서버 주소
+loop-detection :: 이 포트에서 루프를 찾음. 찾으면 포트를 닫음 :: 루프 감지
+% dellos
+spanning-tree rstp priority * :: STP 우선순위 {1}. 작을수록 루트 :: STP 우선순위
+spanning-tree port type edge :: 서버나 PC 포트라 바로 열음 :: 바로 여는 포트
+lldp enable :: 옆 장비 알아보기(LLDP)를 켬 :: LLDP
+remote-as * :: 상대 AS 번호 {1} :: 상대 AS
+activate :: 이 이웃과 이 종류의 경로를 주고받기 시작 :: 경로 주고받기
+vrrp-group * :: VRRP 그룹 {1} 의 설정으로 들어감 :: VRRP
+virtual-address * :: 함께 쓸 가상 IP {1}. PC 의 게이트웨이 :: 가상 IP
+seq * permit tcp any host * eq * :: {1}번 줄: {2} 의 TCP {3} 포트로 가는 것 허용
+seq * permit udp any host * eq * :: {1}번 줄: {2} 의 UDP {3} 포트로 가는 것 허용
+seq * permit ip any any :: {1}번 줄: 나머지는 모두 허용
+seq * deny ip any * ** :: {1}번 줄: {2} 로 가는 것을 막고 기록
+seq * ** :: {1}번 줄: {2}
+% exos
+unconfigure ports * display-string :: {1}번 포트의 설명을 지움
+% aoss
+web-management ssl :: 웹 관리를 HTTPS 로 켬 :: 웹 관리
+oobm :: 관리 전용 포트의 설정으로 들어감 :: 관리 포트
+mirror * remote ip * * * :: 미러링 {1}: 복사한 것을 {2} 에서 {4} 스위치로 실어 보냄(UDP {3}) :: 원격 미러링
+mirror endpoint ip * * * port * :: {1} 스위치가 보낸 것을 받아 {4}번 포트로 내보냄 :: 원격 미러링
+area * stub * no-summary :: 영역 {1} 에는 기본 경로 하나만 내려 줌(비용 {2}) :: Stub 영역
+area * range * type summary :: 영역 {1} 의 경로를 {2} 하나로 묶어 알림 :: 영역 요약
+key-chain * :: 열쇠 꾸러미 {1:을} 만듦 :: 열쇠 꾸러미
+key-chain * key * key-string ** :: 꾸러미 {1} 의 {2}번 열쇠를 정함. 양쪽이 같아야 함 :: 열쇠
+ip rip :: 이 VLAN 에서 RIP 를 켬 :: RIP
+ipv6 ra-guard ports * ** :: {1} 포트로 오는 가짜 IPv6 라우터 광고를 막음 :: RA Guard
+password minimum-length * :: 비밀번호를 {1}자 이상으로 :: 비밀번호 길이
+password configuration-control :: 비밀번호 규칙을 쓰게 함 :: 비밀번호 규칙
+console inactivity-timer * :: {1}분 동안 아무것도 안 하면 로그아웃 :: 자동 로그아웃
+rest-interface :: 프로그램으로 설정하는 통로(REST)를 켬 :: REST
+ip dns server-address priority * * :: DNS 서버 {2} ({1}순위) :: DNS 서버
+ip dns domain-name * :: 이름 뒤에 붙일 도메인 {1} :: 도메인
+ip ssh listen oobm :: SSH 를 관리 전용 포트에서만 받음 :: SSH 받는 곳
+[oobm] disable :: 관리 전용 포트를 끔
+spanning-tree bpdu-protection-timeout * :: BPDU 때문에 닫힌 포트를 {1}초 뒤 다시 엶 :: 다시 여는 시간
+ip authorized-managers * * access manager :: {1} (마스크 {2})에서만 관리 접속을 받음 :: 관리 접속 제한
+% vrp
+next-hop ip * :: 시험 패킷을 {1} 회선으로 내보냄 :: 내보낼 곳
+port link-mode route :: 스위치 포트를 라우터 포트로 바꿈. IP 를 직접 넣을 수 있음 :: 포트 방식
+port link-mode bridge :: 라우터 포트를 스위치 포트로 되돌림 :: 포트 방식
+device-role host :: PC 포트라 라우터 광고를 받지 않음 :: 포트 역할
+password-control enable :: 비밀번호 규칙을 켬 :: 비밀번호 규칙
+password-control length * :: 비밀번호를 {1}자 이상으로 :: 비밀번호 길이
+password-control login-attempt * exceed lock-time * :: {1}번 틀리면 {2}분 동안 잠금 :: 로그인 잠금
+boot-loader file * all main :: 다음 부팅 때 {1} OS 를 씀
+scheduler job * :: 할 일 {1:을} 만듦 :: 할 일
+command * ** :: {1}번째로 '{2}' 명령을 실행 :: 명령
+scheduler schedule * :: 언제 할지 {1} 일정을 만듦 :: 일정
+job * :: 이 일정에 할 일 {1:을} 넣음 :: 할 일
+time repeating at * :: 날마다 {1} 에 실행 :: 시각
+restful https enable :: 프로그램으로 설정하는 통로(REST)를 HTTPS 로 켬 :: REST
+mirroring-group * remote-source :: 원격 미러링 {1} 의 보내는 쪽으로 정함 :: 원격 미러링
+mirroring-group * remote-destination :: 원격 미러링 {1} 의 받는 쪽으로 정함 :: 원격 미러링
+mirroring-group * reflector-port * :: 복사한 것을 VLAN 에 싣는 데 쓸 빈 포트 {2} :: 싣는 포트
+mirroring-group * remote-probe vlan * :: 복사한 것을 VLAN {2} 에 실어 보냄 :: 미러링 VLAN
+#
+Authorized access only :: 화면에 보일 글(여기서는 허락된 사람만 접속하라는 경고)
+interface Tunnel* mode gre :: GRE 터널 {1:을} 만들고 설정 :: 터널
+ipv6 nd raguard policy * :: 가짜 라우터 광고를 막는 규칙 {1} :: RA Guard 규칙
+ipv6 nd raguard apply policy * :: 이 VLAN 에 규칙 {1:을} 적용 :: RA Guard 적용
+apply community * additive :: 커뮤니티(꼬리표) {1:을} 더함 :: 커뮤니티
+packet-filter ipv6 * inbound :: 들어오는 IPv6 에 접근 목록 {1:을} 적용 :: IPv6 접근 목록 적용
+acl ipv6 advanced * :: 출발지, 목적지, 포트까지 보는 IPv6 접근 목록 {1} :: IPv6 접근 목록
+link-aggregation global load-sharing mode ** :: 묶인 선들에 나눠 보내는 기준: {1} :: 나누는 기준
+lacp period short :: 1초마다 신호를 보내 죽은 선을 빨리 뺌 :: LACP 주기
+ntp-service authentication enable :: 시각 서버를 열쇠로 확인하게 함 :: NTP 인증
+ntp-service authentication-keyid * authentication-mode ** :: NTP 열쇠 {1}번을 만듦. 서버와 같아야 함 :: NTP 열쇠
+ntp-service reliable authentication-keyid * :: {1}번 열쇠를 믿음 :: 믿을 열쇠
+scp server enable :: PC 에서 SCP 로 파일을 넣고 뺄 수 있게 함 :: SCP
+% checkpoint
+set router-id * :: 이 장비의 고유 번호 {1}
+set ospf area backbone on :: OSPF 중심 영역(Area 0)을 켬
+set ospf interface * area backbone on :: {1:을} OSPF 중심 영역에 넣음
+set ospf interface * area backbone off :: {1:을} OSPF 에서 뺌
+set ospf interface * cost * :: {1} 길의 비용 {2}. 작을수록 먼저 씀
+set bootp interface * on :: {1} 의 DHCP 요청을 다른 서버로 넘김
+set bootp interface * off :: {1} 의 DHCP 넘기기를 끔
+set bootp interface * relay-to * on :: {1} 의 DHCP 요청을 {2} 서버로 넘김
+mgmt_cli add host name * ip-address * ** :: 서버 객체 {1}({2})를 만들고 공인 IP 와 1대1 로 짝지음
+mgmt_cli add access-rule layer * position * name * ** :: 허용 규칙 {3:을} 맨 위에 넣음: {4}
+mgmt_cli delete access-rule layer * name * ** :: 규칙 {2:을} 지움
+mgmt_cli delete host name * ** :: 서버 객체 {1:을} 지움
+% eos
+anycast-rp * * :: RP 주소 {1:을} 함께 맡을 장비 {2} :: 함께 맡는 RP
+ipv6 access-group * in :: 이 인터페이스로 들어오는 IPv6 에 접근 목록 {1:을} 적용 :: IPv6 접근 목록 적용
+ipv6 access-group * out :: 이 인터페이스에서 나가는 IPv6 에 접근 목록 {1:을} 적용 :: IPv6 접근 목록 적용
+tcp mss ceiling ipv4 * :: 지나가는 TCP 조각 크기를 {1}바이트로 줄임 :: TCP MSS 조정
+cd /mnt/flash :: 설정과 OS 가 든 저장 공간으로 감
+mv startup-config startup-config.old :: 저장된 설정의 이름을 바꿔, 켜질 때 읽지 않게 함
+reboot :: 장비를 재부팅
+% aoscx
+access-list ipv6 * :: IPv6 접근 목록 {1:을} 만듦 :: IPv6 접근 목록
+apply access-list ipv6 * routed-in :: 이 VLAN 에서 라우팅되어 들어오는 IPv6 에 접근 목록 {1:을} 적용 :: IPv6 접근 목록 적용
+static-bind ip * mac * :: MAC {2} 에는 늘 {1:을} 줌 :: 고정 할당
+hash l3-src-dst :: 묶인 선들에 출발지와 목적지 IP 로 나눠 보냄 :: 나누는 기준
+% junos
+set switch-options redundant-trunk-group group * interface * primary :: 예비 묶음 {1} 에서 {2:을} 평소에 쓰는 선으로
+set switch-options redundant-trunk-group group * interface * :: 예비 묶음 {1} 에서 {2:을} 예비 선으로
+delete switch-options redundant-trunk-group group * :: 예비 묶음 {1:을} 지움
+% ios
+mac address-table static * vlan * interface * :: MAC {1:을} VLAN {2} 의 {3} 에 고정 :: MAC 고정
+mac address-table static * vlan * interface ethernet * :: MAC {1:을} VLAN {2} 의 {3}번 포트에 고정 :: MAC 고정
+mac address-table static * vlan * drop :: VLAN {2} 에서 MAC {1} 의 통신을 버림 :: MAC 차단
+mac address-table aging-time * :: 조용한 MAC 을 {1}초 동안 기억 :: MAC 표 시간
+arp * * arpa :: IP {1} 의 MAC 은 {2:로} 고정 :: ARP 고정
+ip arp * * :: IP {1} 의 MAC 은 {2:로} 고정 :: ARP 고정
+arp timeout * :: ARP 표를 {1}초마다 새로 확인 :: ARP 시간
+ip arp timeout * :: ARP 표를 {1}초마다 새로 확인 :: ARP 시간
+spanning-tree vlan * cost * :: VLAN {1} 에서 이 길의 비용 {2}. 큰 쪽이 막힘 :: STP 비용
+spanning-tree cost * :: 이 길의 비용 {1}. 큰 쪽이 막힘 :: STP 비용
+seq * permit 0.0.0.0/0 :: 기본 경로(0.0.0.0/0)만 고름 :: 목록
+link state track * :: 링크 추적 묶음 {1:을} 켬 :: 링크 추적
+link state group * upstream :: 이 포트는 묶음 {1} 의 위쪽(업링크) :: 링크 추적
+link state group * downstream :: 위쪽이 모두 끊기면 이 포트도 내림(묶음 {1}) :: 링크 추적
+access-list * permit udp host * any eq 9 :: 접근 목록 {1}: {2} 서버가 보낸 WOL 신호(UDP 9)만 허용
+ip directed-broadcast * :: 밖에서 온 방송 신호를 이 대역에 퍼뜨림. 목록 {1} 에 맞는 것만 :: 방송 넘기기
+ip directed-broadcast :: 밖에서 온 방송 신호를 이 대역에 퍼뜨림 :: 방송 넘기기
+% eos
+arp aging timeout * :: ARP 표를 {1}초마다 새로 확인 :: ARP 시간
+link tracking group * :: 링크 추적 묶음 {1:을} 만듦 :: 링크 추적
+link tracking group * upstream :: 이 포트는 묶음 {1} 의 위쪽(업링크) :: 링크 추적
+link tracking group * downstream :: 위쪽이 모두 끊기면 이 포트도 내림(묶음 {1}) :: 링크 추적
+% aoscx
+static-mac * vlan * port * :: MAC {1:을} VLAN {2} 의 {3} 포트에 고정 :: MAC 고정
+mac-address-table age-time * :: 조용한 MAC 을 {1}초 동안 기억 :: MAC 표 시간
+arp ipv4 * mac * :: IP {1} 의 MAC 은 {2:로} 고정 :: ARP 고정
+[vrrp] address * secondary :: 함께 쓸 가상 주소 {1} :: 가상 주소
+% aoss
+spanning-tree * path-cost auto :: {1}번 포트의 STP 비용을 속도에 맞춰 저절로
+spanning-tree * path-cost * :: {1}번 포트의 STP 비용 {2}. 큰 쪽이 막힘 :: STP 비용
+reload after * :: {1}분 뒤 재부팅을 예약
+no reload :: 예약한 재부팅을 취소
+vlan * name * :: VLAN {1:을} {2} 이름으로 만듦 :: VLAN
+% icx
+reload after * :: 정한 시간({1}, 일:시:분) 뒤 재부팅을 예약
+reload cancel :: 예약한 재부팅을 취소
+% vrp
+stp cost * :: 이 길의 STP 비용 {1}. 큰 쪽이 막힘 :: STP 비용
+mac-address static * * vlan * :: MAC {1:을} VLAN {3} 의 {2} 포트에 고정 :: MAC 고정
+mac-address static * interface * vlan * :: MAC {1:을} VLAN {3} 의 {2} 포트에 고정 :: MAC 고정
+mac-address blackhole * vlan * :: VLAN {2} 에서 MAC {1} 의 통신을 버림 :: MAC 차단
+mac-address aging-time * :: 조용한 MAC 을 {1}초 동안 기억 :: MAC 표 시간
+mac-address timer aging * :: 조용한 MAC 을 {1}초 동안 기억 :: MAC 표 시간
+arp static * * vid * interface * :: IP {1} 의 MAC 은 {2:로} 고정(VLAN {3}, {4}) :: ARP 고정
+arp static * * * * :: IP {1} 의 MAC 은 {2:로} 고정(VLAN {3}, {4}) :: ARP 고정
+arp expire-time * :: ARP 표를 {1}초마다 새로 확인 :: ARP 시간
+arp timer aging * :: ARP 표를 {1}분마다 새로 확인 :: ARP 시간
+vrrp6 vrid * virtual-ip * link-local :: IPv6 가상 게이트웨이의 링크 로컬 주소 {2} :: 가상 주소
+vrrp6 vrid * virtual-ip * :: 함께 쓸 IPv6 가상 주소 {2} :: 가상 주소
+vrrp6 vrid * priority * :: 우선순위 {2}. 큰 쪽이 일함 :: 우선순위
+vrrp6 vrid * :: IPv6 VRRP 그룹 {1} :: IPv6 VRRP
+vrrp ipv6 vrid * virtual-ip * link-local :: IPv6 가상 게이트웨이의 링크 로컬 주소 {2} :: 가상 주소
+vrrp ipv6 vrid * virtual-ip * :: 함께 쓸 IPv6 가상 주소 {2} :: 가상 주소
+vrrp ipv6 vrid * priority * :: 우선순위 {2}. 큰 쪽이 일함 :: 우선순위
+vrrp ipv6 vrid * :: IPv6 VRRP 그룹 {1} :: IPv6 VRRP
+schedule reboot delay * :: {1}분 뒤 재부팅을 예약
+scheduler reboot delay * :: {1}분 뒤 재부팅을 예약
+undo schedule reboot :: 예약한 재부팅을 취소
+undo scheduler reboot :: 예약한 재부팅을 취소
+display schedule reboot :: 예약한 재부팅과 남은 시간
+display scheduler reboot :: 예약한 재부팅과 남은 시간
+monitor-link group * :: 링크 추적 묶음 {1:을} 만듦 :: 링크 추적
+port * uplink :: {1:은} 이 묶음의 위쪽(업링크) :: 위쪽 포트
+port * downlink * :: 위쪽이 끊기면 {1:을} 내림 :: 아래쪽 포트
+port * downlink :: 위쪽이 끊기면 {1:을} 내림 :: 아래쪽 포트
+timer recover-time * :: 위쪽이 살아나면 {1}초 기다렸다가 아래쪽을 켬 :: 되살리는 시간
+ip forward-broadcast acl * :: 밖에서 온 방송 신호를 이 대역에 퍼뜨림. 접근 목록 {1} 에 맞는 것만 :: 방송 넘기기
+ip forward-broadcast :: 밖에서 온 방송 신호를 이 대역에 퍼뜨림 :: 방송 넘기기
+% junos
+set system arp aging-timer * :: ARP 표를 {1}분마다 새로 확인
+set interfaces * unit * family inet address * arp * mac * :: IP {4} 의 MAC 은 {5:로} 고정
+set vlans * switch-options interface * static-mac * :: MAC {3:을} VLAN {1} 의 {2} 에 고정
+set protocols l2-learning global-mac-table-aging-time * :: 조용한 MAC 을 {1}초 동안 기억
+set protocols rstp interface * cost * :: {1} 길의 STP 비용 {2}. 큰 쪽이 막힘
+set interfaces * unit * family inet6 address * vrrp-inet6-group * virtual-inet6-address * :: 함께 쓸 IPv6 가상 주소 {5} (그룹 {4})
+set interfaces * unit * family inet6 address * vrrp-inet6-group * virtual-link-local-address * :: 가상 게이트웨이의 링크 로컬 주소 {5}
+set interfaces * unit * family inet6 address * vrrp-inet6-group * priority * :: 우선순위 {5}. 큰 쪽이 일함
+set protocols router-advertisement interface * virtual-router-only :: 일하는 장비만 라우터 광고를 보냄
+wildcard range set interfaces * unit 0 family ethernet-switching vlan members * :: {1} 포트를 한꺼번에 VLAN {2} 에 넣음
+wildcard range set interfaces * disable :: {1} 포트를 한꺼번에 끔
+wildcard range delete interfaces * disable :: {1} 포트를 한꺼번에 다시 켬
+set protocols uplink-failure-detection group * link-to-monitor * :: {2:은} 지켜볼 위쪽 포트(묶음 {1})
+set protocols uplink-failure-detection group * link-to-disable * :: 위쪽이 모두 끊기면 {2:을} 내림
+delete protocols uplink-failure-detection group * :: 링크 추적 묶음 {1:을} 지움
+set interfaces * unit * family inet targeted-broadcast forward-only :: 밖에서 온 방송 신호를 이 대역에 퍼뜨림
+delete interfaces * unit * family inet targeted-broadcast :: 방송 넘기기를 끔
+delete interfaces * unit * family inet6 address * vrrp-inet6-group * :: IPv6 가상 주소 그룹 {4:을} 지움
+delete interfaces * unit * family inet address * arp * :: IP {4} 의 고정한 짝을 지움
+delete vlans * switch-options interface * static-mac * :: 고정한 MAC {3:을} 지움
+delete protocols l2-learning global-mac-table-aging-time :: MAC 표 시간을 기본값으로
+delete protocols rstp interface * cost :: {1} 의 STP 비용을 기본값으로
+delete system arp aging-timer :: ARP 시간을 기본값으로
+% fortios
+config system arp-table :: IP 와 MAC 의 짝을 손으로 적는 곳
+[system arp-table] edit * :: {1}번 항목
+[system arp-table] set interface * :: {1} 쪽
+[system arp-table] set ip * :: IP {1}
+[system arp-table] set mac * :: 의 MAC 은 {1:로} 고정
+[system global] set cfg-save revert :: 확정하지 않은 설정은 되돌아가게 함
+[system global] set cfg-revert-timeout * :: {1}초 안에 확정하지 않으면 재부팅하며 되돌림
+[system global] set cfg-save automatic :: 치는 대로 바로 저장(기본)
+[router bgp / neighbor] unset prefix-list-in :: 받을 대역 제한을 풂
+execute cfg save :: 지금까지 바꾼 것을 확정
+% linux
+ip neigh replace * lladdr * dev * nud permanent :: IP {1} 의 MAC 은 {2:로} 고정({3})
+ip neigh del * dev * :: IP {1} 의 고정한 짝을 지움
+shutdown -r +* :: {1}분 뒤 재부팅을 예약
+shutdown -c :: 예약한 재부팅을 취소
+kea-dhcp4 -t * :: 설정에 틀린 곳이 없는지 먼저 검사
+"this-server-name" ** :: 이 서버의 이름. 둘째 서버에서는 dhcp2
+"heartbeat-delay" ** :: 10초(10000ms)마다 상대가 살았는지 확인
+"mode" ** :: 한 대가 나눠 주고 한 대는 대기
+"peers" ** :: 짝이 되는 두 서버
+"hooks-libraries" ** :: 이중화에 쓸 덧붙임 모듈
+"parameters" ** :: 이중화 값
+{ "library" : * }, :: 나눠 준 기록을 주고받는 모듈
+{ "library" : * , :: 이중화를 맡는 모듈
+{ "name" : "dhcp1" ** :: 첫째 서버의 주소. 평소에 IP 를 나눠 줌
+{ "name" : "dhcp2" ** :: 둘째 서버의 주소. 첫째가 죽으면 이어받음
+] ** :: 괄호 닫기
+% windows
+New-NetNeighbor ** :: IP 와 MAC 의 짝을 손으로 고정: {1}
+Remove-NetNeighbor ** :: 고정한 짝을 지움
+Add-DhcpServerv4Failover ** :: 두 DHCP 서버를 짝으로 묶고, 어느 대역을 어떤 비율로 나눌지 정함
+Invoke-DhcpServerv4FailoverReplication ** :: 예약과 옵션을 상대 서버에 복제
+Remove-DhcpServerv4Failover ** :: DHCP 이중화를 풂
+% ios
+neighbor * :: BGP 이웃 {1:을} 고름. 아래에 그 이웃의 값을 적음 :: BGP 이웃
+key-string ** :: 양쪽이 똑같이 가질 열쇠 글자 :: 열쇠
+% icx
+interface ethernet ** :: {1} 포트를 설정 :: 포트
+ip ospf area * :: 이 포트를 OSPF 영역 {1} 에 넣음 :: 포트의 OSPF
+ip ospf passive :: 알리기만 하고 이웃은 맺지 않음 :: 이웃 맺기 막기
+no inline power :: 이 포트로 전기를 보내지 않음
+no enable :: 이 포트의 포트 보안을 끔
+ntp :: 시각 맞추기 설정으로 들어감 :: NTP
+% dellos
+interface ethernet ** :: {1} 포트를 설정 :: 포트
+interface port-channel * :: 묶음 포트 {1:을} 설정 :: 묶음 포트
+% aoss
+ip ospf md5-auth-key-chain * :: 이웃을 열쇠 꾸러미 {1:로} 확인. 양쪽이 같아야 함 :: OSPF 인증
+no web-management plaintext :: 암호화 없는 웹 관리를 끔
+% vrp
+undo track * :: 감시 {1:을} 지움
+% exos
+configure stpd * ports edge-safeguard disable * :: {2}번 포트의 BPDU 보호를 끔
+configure jumbo-frame-size * :: 큰 패킷(점보)의 크기를 {1}바이트로
+configure lldp ports all advertise system-name :: 옆 장비에 내 이름도 알려 줌
+configure ports * display-string * :: {1}번 포트의 설명 '{2}'
+configure ports * auto on :: {1}번 포트의 속도를 상대와 저절로 맞춤
+configure radius mgmt-access primary server * * client-ip * vr * :: 로그인을 확인할 RADIUS 서버 {1}, UDP {2}. {3} 주소로 물음
+configure radius mgmt-access primary shared-secret ** :: 서버와 맞춘 비밀 열쇠
+configure timezone 540 noautodst :: 시간대를 UTC 보다 540분(9시간) 앞으로. 서머타임은 쓰지 않음
+configure sntp-client primary * vr * :: 시각을 {1} 서버에 맞춤. {2:로} 물음
+configure syslog add *:* vr * * :: 로그를 {1} 서버의 UDP {2}번으로 보냄
+configure syslog delete ** :: 로그 서버를 지움
+% fortios
+config interface :: 포트마다의 설정을 적는 곳
+% exos
+configure banner before-login save-to-configuration :: 로그인 전 안내 글을 입력하고 설정에 저장함
+configure dns-client add name-server * vr * :: 이름을 물어볼 DNS 서버 {1}. {2} 가상 라우터로 나감
+configure dns-client add domain-suffix * :: 짧은 이름 뒤에 붙일 도메인 {1}
+configure dns-client delete name-server * vr * :: DNS 서버 {1:을} 뺌
+configure dns-client delete domain-suffix * :: 뒤에 붙이던 도메인 {1:을} 뺌
+configure snmp delete community readonly * :: 읽기 전용 SNMP 커뮤니티 {1:을} 지움
+configure snmp add community readonly * :: 읽기만 되는 SNMP 커뮤니티 {1:을} 만듦
+configure vlan * dhcp-address-range * - * :: {1} VLAN 의 PC 에 나눠 줄 IP 범위 {2} ~ {3}
+configure vlan * dhcp-options code * ipaddress * :: DHCP 로 옵션 {2} 에 주소 {3:을} 함께 알려 줌
+configure vlan * dhcp-options delete * :: DHCP 로 알려 주던 옵션 {2:을} 뺌
+% junos
+set protocols rstp interface * disable :: {1} 포트에서 RSTP 를 끔. 고리가 없는 포트에서만
+set policy-options community * members * :: 경로에 붙일 꼬리표(커뮤니티) {1} = {2}
+delete security ipsec vpn * :: IPsec 터널 {1:을} 지움. 그 VPN 이 끊김
+delete security ike gateway * :: VPN 상대 {1} 의 정보를 지움
+% nxos
+mac address-table static * vlan * :: MAC {1:을} VLAN {2} 에 손으로 등록 :: 손으로 등록한 MAC
+% eos
+mac address-table static * vlan * :: MAC {1:을} VLAN {2} 에 손으로 등록 :: 손으로 등록한 MAC {1}
+arp * :: {1} 의 ARP 를 손으로 등록 :: 손으로 등록한 {1} 의 ARP
+tcp mss ceiling :: TCP 한 조각의 크기 한도 :: TCP 크기 한도
+% vrp
+arp * :: {1} 의 ARP 를 손으로 등록 :: 손으로 등록한 {1} 의 ARP
+peer * prefix-list * import :: 이웃 {1:이} 주는 경로 가운데 목록 {2} 에 있는 것만 받음 :: 받는 경로 목록
+peer * prefix-list * export :: 이웃 {1} 에게 목록 {2} 에 있는 경로만 알림 :: 알리는 경로 목록
+% aoscx
+ntp authentication :: 시각 서버가 진짜인지 열쇠로 확인하게 함 :: NTP 인증
+% aoss
+interface loopback * :: 항상 켜져 있는 가상 인터페이스 loopback {1:을} 설정
+% linux
+ufw allow from * to any port * proto * :: {1} 에서 오는 {3} {2} 포트만 허용
+ufw allow * :: 서버 방화벽에서 {1} 포트를 엶
+ufw status numbered :: 서버 방화벽 규칙을 번호와 함께 봄. 지울 때 이 번호를 씀
+% ios
+logging * :: 로그를 {1} 서버로 보냄 :: {1} 로그 서버
+logging * severity * :: {2} 단계까지의 로그를 {1} 서버로 보냄 :: {1} 로그 서버
+logging * severity * vrf * :: {2} 단계까지의 로그를 VRF {3} 를 거쳐 {1} 서버로 보냄 :: {1} 로그 서버
+logging * vrf * severity * :: {3} 단계까지의 로그를 VRF {2} 를 거쳐 {1} 서버로 보냄 :: {1} 로그 서버
+logging * udp severity * vrf * :: {2} 단계까지의 로그를 VRF {3} 를 거쳐 UDP 로 {1} 서버에 보냄 :: {1} 로그 서버
+logging server * * use-vrf * :: {2}단계까지의 로그를 VRF {3} 를 거쳐 {1} 서버로 보냄 :: {1} 로그 서버
+logging server * * use-vrf * facility * :: {2}단계까지의 로그를 VRF {3} 를 거쳐 {1} 서버로 보냄. 분류 이름은 {4} :: {1} 로그 서버
+logging server * severity * :: {2} 단계까지의 로그를 {1} 서버로 보냄 :: {1} 로그 서버
+logging vrf * host * :: 로그를 VRF {1} 를 거쳐 {2} 서버로 보냄 :: {2} 로그 서버
+logging vrf * source-interface * :: 로그를 보낼 때 {2} 의 주소를 씀(VRF {1}) :: 로그의 출발 주소
+logging timestamp :: 로그에 시각을 적음 :: 로그 시각
+logging timestamp milliseconds :: 로그의 시각을 1000분의 1초까지 적음 :: 로그 시각
+logging format timestamp high-resolution :: 로그의 시각을 초보다 잘게 적음 :: 로그 시각
+logging logfile * * size * :: {2}단계까지의 로그를 장비 안 {1} 파일에 남김. 최대 {3}바이트 :: 로그 파일
+logging facility * :: 로그 서버가 구분할 분류 이름 {1} :: 로그 분류
+logging severity * :: 어느 단계까지 보낼지: {1} :: 로그 단계
+logging device-id hostname :: 로그마다 이 장비의 이름을 넣음 :: 로그의 장비 이름
+logging monitor debugging :: 접속해 있는 화면에 디버그 로그까지 보여 줌 :: 화면 로그
+snmp-server host * traps version * priv * :: 알림을 {1} 서버로. SNMPv{2} 사용자 {3} 으로 암호화 :: {1} 알림 서버
+snmp-server host * use-vrf * :: {1} 로 가는 알림은 VRF {2} 를 거침 :: {1} 알림 서버의 VRF
+snmp-server host * vrf * version * priv * :: 알림을 VRF {2} 를 거쳐 {1} 서버로. SNMPv{3} 사용자 {4} 로 암호화 :: {1} 알림 서버
+snmp-server host * trap version * user * vrf * :: 알림을 VRF {4} 를 거쳐 {1} 서버로. SNMP{2} 사용자 {3} :: {1} 알림 서버
+snmp-server host * traps version 2c * :: 알림을 {1} 서버로. SNMPv2c 라 암호화는 안 됨 :: {1} 알림 서버
+snmp-server host * trap version v2c community * vrf * :: 알림을 VRF {3} 를 거쳐 {1} 서버로. SNMPv2c 라 암호화는 안 됨 :: {1} 알림 서버
+snmp-server host * version v2c * :: 알림을 {1} 서버로. SNMPv2c 라 암호화는 안 됨 :: {1} 알림 서버
+snmp-server host * community * :: 알림을 {1} 서버로. SNMPv2c 라 암호화는 안 됨 :: {1} 알림 서버
+snmp-server vrf * :: SNMP 를 VRF {1} 에서 받음 :: SNMP 의 VRF
+snmp-server system-location * :: 장비가 있는 곳 {1} :: 장비 위치
+snmp-server traps :: 문제가 생기면 알림을 보냄 :: SNMP 알림
+username * password * role network-admin :: {1} 계정. 모든 설정을 바꿀 수 있는 관리자 :: {1} 계정
+username * password * role network-operator :: {1} 계정. 보기만 됨 :: {1} 계정
+username * privilege * role * secret * :: {1} 계정. 권한 {2}, 역할 {3} :: {1} 계정
+username * password * privilege * :: {1} 계정. 권한 {3}(15 가 관리자) :: {1} 계정
+username * password * :: {1} 계정과 비밀번호를 만듦 :: {1} 계정
+monitor session * :: 패킷 복사(미러링) 묶음 {1:을} 설정 :: 미러링 묶음 {1}
+aaa authorization commands * group * local :: 명령을 칠 때마다 써도 되는지 {2} 서버에 물음. 서버가 죽으면 장비 계정의 권한으로 :: 명령 권한 확인
+ntp server * iburst :: 시각을 {1} 서버에 맞춤. 처음에 여러 번 물어 빨리 맞춤 :: {1} 시각 서버
+ntp server * iburst prefer :: 시각을 {1} 서버에 맞춤. 이 서버를 먼저 씀 :: {1} 시각 서버
+ntp server * use-vrf * :: 시각을 VRF {2} 를 거쳐 {1} 서버에 맞춤 :: {1} 시각 서버
+ntp server * prefer use-vrf * :: 시각을 VRF {2} 를 거쳐 {1} 서버에 맞춤. 이 서버를 먼저 씀 :: {1} 시각 서버
+ntp server * key * use-vrf * :: 시각을 VRF {3} 를 거쳐 {1} 서버에 맞춤. {2}번 열쇠로 진짜인지 확인 :: {1} 시각 서버
+ntp server * key-id * :: 시각을 {1} 서버에 맞춤. {2}번 열쇠로 진짜인지 확인 :: {1} 시각 서버
+ntp server vrf * * prefer :: 시각을 VRF {1} 를 거쳐 {2} 서버에 맞춤. 이 서버를 먼저 씀 :: {2} 시각 서버
+ntp server vrf * * key * prefer :: 시각을 VRF {1} 를 거쳐 {2} 서버에 맞춤. {3}번 열쇠로 진짜인지 확인 :: {2} 시각 서버
+ntp server * source * :: 시각을 {1} 서버에 맞춤. {2} 쪽으로 물음 :: {1} 시각 서버
+ntp server * source * prefer :: 시각을 {1} 서버에 맞춤. {2} 쪽으로 묻고 이 서버를 먼저 씀 :: {1} 시각 서버
+show crypto ikev2 sa :: VPN 상대와 1단계(IKEv2)가 맺어졌는지 봄. READY 가 정상
+show reload :: 예약해 둔 재부팅이 있는지 봄
+show interfaces status | include notconnect :: 선이 안 꽂혔거나 상대가 꺼진 포트만 봄
+show interfaces | include line protocol|Last input :: 포트마다 마지막으로 통신이 들어온 때를 봄
+permit icmp any any nd-ns :: IPv6 이웃 찾기(묻는 쪽)를 허용. 막으면 IPv6 통신이 안 됨
+permit icmp any any nd-na :: IPv6 이웃 찾기(답하는 쪽)를 허용. 막으면 IPv6 통신이 안 됨
+permit icmp any any router-solicitation :: IPv6 라우터를 찾는 신호를 허용
+% nxos
+snmp-server globalEnforcePriv :: 암호화하지 않은 SNMPv3 접속은 거절 :: SNMP 암호화 강제
+snmp-server user * * auth * * priv * * :: SNMPv3 사용자 {1}. 비밀번호 확인과 암호화를 함께 씀(역할 {2}) :: SNMP 사용자 {1}
+snmp-server community * group * :: SNMPv2c 암호(커뮤니티). 권한은 {2} :: SNMP 커뮤니티
+snmp-server community * use-ipv4acl * :: 이 암호는 목록 {2} 에 있는 서버만 쓸 수 있음 :: SNMP 를 받을 곳
+policy-map type qos * :: 들어온 통신에 표시를 붙이는 정책 {1} :: 표시 정책 {1}
+policy-map type queuing * :: 나갈 때 대역폭을 나누는 정책 {1} :: 대기열 정책 {1}
+show incompatibility-all nxos * :: 새 OS 에서 못 쓰는 설정이 있는지 미리 봄
+show file * sha256sum :: 파일이 깨지지 않았는지 볼 SHA-256 값을 냄. 제조사 값과 같아야 함
+show vpc brief :: vPC 가 맺어졌는지, 두 대의 설정이 맞는지 봄
+show license usage :: 쓰고 있는 라이선스를 봄
+show interface status | include notconn :: 선이 안 꽂혔거나 상대가 꺼진 포트만 봄
+% eos
+monitor session * source * both :: {2} 포트로 들고 나는 통신을 복사함 :: 미러링할 포트
+monitor session * source * rx :: {2} 포트로 들어오는 통신을 복사함 :: 미러링할 포트
+monitor session * destination * :: 복사한 것을 {2} 포트로 보냄. 분석 PC 를 여기에 꽂음 :: 미러링을 받을 포트
+monitor session * destination tunnel mode gre source * destination * :: 복사한 것을 터널로 {3} 까지 보냄. 출발 주소는 {2} :: 미러링을 받을 곳
+policy-map type pbr * :: 정책 라우팅 {1}. 분류마다 보낼 곳을 정함 :: 정책 라우팅 {1}
+policy-map type copp * :: 장비 자신에게 오는 통신의 양을 정하는 정책 {1} :: CoPP 정책
+snmp-server user * * v3 auth * * priv * * :: SNMPv3 사용자 {1}(묶음 {2}). 비밀번호 확인과 암호화를 함께 씀 :: SNMP 사용자 {1}
+show interfaces status notconnect :: 선이 안 꽂혔거나 상대가 꺼진 포트만 봄
+boot system * :: 다음에 켤 때 쓸 OS 파일은 {1} :: 부팅 파일
+% iosxr
+snmp-server user * * v3 auth * * priv * ** :: SNMPv3 사용자 {1}(묶음 {2}). 비밀번호 확인과 암호화를 함께 씀 :: SNMP 사용자 {1}
+show configuration commit list :: 언제 누가 무엇을 적용했는지 목록. 되돌릴 번호를 여기서 고름
+show install active summary :: 지금 쓰고 있는 OS 와 패키지를 봄
+set community (*) additive :: 커뮤니티 {1:을} 더함(기존 것은 둠)
+% asa
+aaa authorization exec authentication-server auto-enable :: 로그인하면 서버가 준 권한으로 바로 관리자 모드에 들어감 :: 권한 확인
+snmp-server host * * version 3 * :: {1} 쪽 {2} 서버만 SNMP 로 물어보고 알림을 받음. SNMPv3 사용자 {3} :: {2} SNMP 서버
+snmp-server host * * community * version 2c :: {1} 쪽 {2} 서버만 SNMP 로 물어보고 알림을 받음. SNMPv2c 라 암호화는 안 됨 :: {2} SNMP 서버
+snmp-server community * :: SNMPv2c 암호(커뮤니티) :: SNMP 커뮤니티
+boot system * :: 다음에 켤 때 쓸 OS 파일은 {1} :: 부팅 파일
+% aoscx
+boot system :: 장비를 재부팅. 어느 쪽 OS 로 켤지 물음
+boot system primary :: 주(primary) 자리의 OS 로 재부팅
+boot system secondary :: 보조(secondary) 자리의 OS 로 재부팅
+aaa authorization commands * group * local :: {1} 로 들어온 사람이 명령을 칠 때마다 {2} 서버에 물음. 서버가 죽으면 장비 계정의 권한으로 :: 명령 권한 확인
+% aoss
+radius-server host * dyn-authorization :: RADIUS 서버 {1:이} 접속 중인 기기를 끊거나 VLAN 을 바꾸게 함(CoA) :: RADIUS 의 접속 변경
+snmp-server community * operator restricted :: SNMPv2c 암호(커뮤니티). 보기만 됨 :: SNMP 커뮤니티
+show reload after :: 예약해 둔 재부팅까지 남은 시간을 봄
+% icx
+radius-server host * auth-port * acct-port * default key * :: RADIUS 서버 {1:을} 등록. 인증은 {2}번, 기록은 {3}번 포트 :: RADIUS 서버 {1}
+% dellos
+radius-server host * key * :: RADIUS 서버 {1:을} 등록하고 서로 맞춘 열쇠를 적음 :: RADIUS 서버 {1}
+boot system standby :: 다음에 켤 때 새 OS 가 있는 예비 자리로 켬 :: 부팅할 자리
+show image status :: OS 파일을 받고 설치하는 일이 끝났는지 봄
+% vrp
+display boot-loader :: 다음에 켤 때 쓸 OS 파일을 봄
+% panos
+show system info :: 모델, OS 버전, 관리 IP 를 한눈에 봄
+show rule-hit-count vsys vsys-name * rule-base security rules all :: 규칙마다 몇 번 맞았는지 봄. 0 이면 안 쓰는 규칙일 수 있음
+% f5
+create ltm monitor * * { ** :: 서버가 살아 있는지 {1} 로 물어보는 방법 {2:을} 만듦. send 를 보내 recv 의 글이 오면 정상
+create ltm pool * { ** :: 서버 묶음(풀) {1:을} 만듦. members 가 실제 서버들, monitor 가 상태 확인 방법
+create ltm virtual * { ** :: 사용자가 접속할 가상 서버 {1:을} 만듦. destination 이 접속 주소, pool 이 넘길 서버 묶음
+% mikrotik
+/ip firewall mangle add ** action=change-mss ** :: 지나가는 TCP 의 조각 크기(MSS)를 줄임. PPPoE 나 VPN 에서 큰 파일이 멈추는 것을 막음
+/ip firewall nat add chain=srcnat src-address=* dst-address=* action=accept ** :: {1} 에서 {2} 로 갈 때는 주소를 바꾸지 않음. VPN 으로 가는 통신이라서
+% aoscx
+logging * :: 로그를 {1} 서버로 보냄 :: {1} 로그 서버
+% aoss
+logging * :: 로그를 {1} 서버로 보냄 :: {1} 로그 서버
+% aoscx
+lease * :: 주소를 빌려주는 시간 {1}(일:시:분) :: 빌려주는 시간
+speed *-full :: 속도를 {1}Mbps 전이중으로 고정. 상대도 똑같이 고정해야 함 :: 속도 고정
+speed auto :: 속도를 상대와 저절로 맞춤 :: 속도
+% nxos
+vrrp * :: VRRP 그룹 {1:을} 설정 :: VRRP 그룹 {1}
+% ios
+ip ospf authentication :: 이 포트의 OSPF 이웃을 비밀번호로 확인 :: OSPF 인증
+ip ospf authentication ** :: 이 포트의 OSPF 이웃을 확인하는 방법 {1} :: OSPF 인증
+ip ospf authentication message-digest :: 이 포트의 OSPF 이웃을 MD5 열쇠로 확인 :: OSPF 인증
+ip ospf authentication key-chain * :: 이 포트의 OSPF 이웃을 열쇠 묶음 {1:로} 확인 :: OSPF 인증
+% exos
+lease time * days * hours * minutes :: 주소를 {1}일 {2}시간 {3}분 동안 빌려줌
+% dellos
+lease * * * :: 주소를 {1}일 {2}시간 {3}분 동안 빌려줌 :: 빌려주는 시간
+% icx
+lease * * * :: 주소를 {1}일 {2}시간 {3}분 동안 빌려줌 :: 빌려주는 시간
+% fortios
+set netflow-sampler disable :: 이 포트의 트래픽 기록(NetFlow)을 끔
+% ios
+lease * * :: 주소를 {1}일 {2}시간 동안 빌려줌 :: 빌려주는 시간
+ip route * * vrf * :: VRF {3} 에서 {1} 대역은 {2:로} 보냄 :: 정적 경로
+ip route 0.0.0.0/0 * vrf * :: VRF {2} 에서 모르는 곳은 모두 {1:로} 보냄(기본 경로) :: 정적 경로
+ip route * * name * :: {1} 대역은 {2:로} 보냄. 경로 이름은 {3} :: 정적 경로
+ip route 0.0.0.0/0 * name * :: 모르는 곳은 모두 {1:로} 보냄(기본 경로). 경로 이름은 {2} :: 정적 경로
+ip route * * track * :: {1} 대역은 {2:로} 보냄. 감시 {3:이} 실패하면 이 경로를 뺌 :: 정적 경로
+ip route 0.0.0.0/0 * track * :: 모르는 곳은 모두 {1:로} 보냄(기본 경로). 감시 {2:이} 실패하면 이 경로를 뺌 :: 정적 경로
+aaa authentication login * group * local :: {1} 로그인을 {2} 서버에 묻고, 답이 없으면 장비 계정으로 :: 로그인 확인
+aaa authentication login console local :: 콘솔 로그인은 장비에 만든 계정으로 :: 로그인 확인
+class-map type * match-any * :: 통신을 골라 묶는 분류 {2}. 아래 조건 가운데 하나만 맞아도 됨 :: 분류 {2}
+service-policy type * input * :: 이 포트로 들어오는 것에 정책 {2:을} 적용 :: 정책 적용
+encapsulation dot1q vlan * :: VLAN {1} 태그가 붙은 것을 이 서브인터페이스가 맡음 :: VLAN 태그
+ip name-server vrf * * :: 이름을 물어볼 DNS 서버 {2}. VRF {1} 를 거침 :: DNS 서버
+ip name-server * use-vrf * :: 이름을 물어볼 DNS 서버 {1}. VRF {2} 를 거침 :: DNS 서버
+destination * use-vrf * :: 기록을 보낼 서버 {1}. VRF {2} 를 거침 :: 받을 서버
+source interface ethernet * both :: {1} 포트로 들고 나는 통신을 복사함 :: 미러링할 포트
+lease time * days * hours * minutes :: 주소를 {1}일 {2}시간 {3}분 동안 빌려줌 :: 빌려주는 시간
+clear ip bgp * soft in :: BGP 를 끊지 않고 이웃 {1} 에게서 받는 쪽 정책만 다시 적용
+clear ip bgp * soft out :: BGP 를 끊지 않고 이웃 {1} 에게 보내는 쪽 정책만 다시 적용
+identity local address * :: 상대에게 나를 {1} 주소로 밝힘 :: 내 이름
+lifetime seconds * :: 열쇠를 {1}초마다 새로 만듦 :: 유효 시간
+class * priority * rate * burst * :: {1} 통신은 1초에 {3}개까지만 CPU 로 받음(우선순위 {2}) :: CPU 보호 분류
+% aoscx
+class * priority * rate * burst * :: {1} 통신은 1초에 {3}개까지만 CPU 로 받음(우선순위 {2}) :: CPU 보호 분류
+% aoss
+aaa authentication ssh login local :: SSH 로그인을 장비에 만든 계정으로 확인 :: SSH 로그인 확인
+aaa authentication ssh login tacacs local :: SSH 로그인을 TACACS+ 서버에 묻고, 답이 없으면 장비 계정으로 :: SSH 로그인 확인
+aaa authentication ssh enable tacacs local :: SSH 로 들어온 사람의 관리자 모드도 TACACS+ 서버에 묻고, 답이 없으면 장비 계정으로 :: SSH 관리자 확인
+% asa
+aaa authentication enable console LOCAL :: 관리자 모드(enable)로 갈 때도 장비에 만든 계정으로 확인 :: 관리자 확인
+% icx
+aaa authentication login default * local :: 로그인을 {1} 서버에 묻고, 답이 없으면 장비 계정으로 :: 로그인 확인
+aaa authentication web-server default local :: 관리 화면(웹) 로그인을 장비에 만든 계정으로 확인 :: 웹 로그인 확인
+interface ethernet * to * :: {1} 부터 {2} 까지의 포트를 한꺼번에 설정
+ports ethernet * to * :: {1} 부터 {2} 까지의 포트를 이 묶음에 넣음 :: 묶을 포트
+untagged ethernet * to * :: {1} 부터 {2} 까지의 포트를 이 VLAN 에 태그 없이 넣음(PC 포트) :: 태그 없는 포트
+lldp enable ports ethernet * to * :: {1} 부터 {2} 까지의 포트에서 옆 장비 알아보기(LLDP)를 켬 :: LLDP
+% iosxr
+address-family ipv4 * port * :: 정보를 받을 서버 {1}, 포트 {2} :: 받을 서버
+% exos
+enable bootprelay vlan * :: VLAN {1} 의 DHCP 요청을 다른 서버로 넘김
+disable bootprelay vlan * :: VLAN {1} 의 DHCP 넘기기를 끔
+enable dhcp ports * vlan * :: {2} VLAN 의 {1} 포트에서 DHCP 로 IP 를 나눠 줌
+enable log target syslog * vr * * :: {1} 로 로그 보내기를 켬({2} 가상 라우터, 분류 {3})
+save configuration primary :: 지금 설정을 주(primary) 자리에 저장. 재부팅하면 이 설정으로 켜짐
+% f5
+modify sys dns name-servers add { * } search add { * } :: 이름을 물어볼 DNS 서버 {1}, 짧은 이름 뒤에 붙일 도메인 {2}
+modify sys syslog remote-servers add { * { host * remote-port * } } :: 로그를 {2} 서버의 {3}번 포트로 보냄
+% fortios
+set add-route disable :: 상대 대역으로 가는 경로를 저절로 넣지 않음
+set default-information-originate disable :: 기본 경로를 이웃에게 알리지 않음
+set lldp-transmission disable :: 이 포트로는 내 정보(LLDP)를 보내지 않음
+set lldp-transmission enable :: 옆 장비에 내 정보(LLDP)를 보냄
+set net-device disable :: 상대마다 터널 포트를 따로 만들지 않음
+set netflow-sampler both :: 이 포트로 들고 나는 트래픽을 모두 기록(NetFlow)
+set authentication none :: 이웃을 비밀번호로 확인하지 않음
+% vrp
+static-bind ip-address * mask * hardware-address * :: MAC {3} 에는 늘 IP {1:을} 줌 :: 고정 할당
+m-lag keepalive ip destination * source * :: 상대({1})가 살았는지 피어 링크 말고 다른 길로도 확인. 내 주소는 {2} :: 상대 확인
+loopback-detection global enable vlan * to * :: VLAN {1}~{2} 에서 루프를 찾음 :: 루프 찾기
+interface range * to * :: {1} 부터 {2} 까지의 포트를 한꺼번에 설정
+port-group group-member * to * :: {1} 부터 {2} 까지의 포트를 한꺼번에 설정
+trunkport * to * :: {1} 부터 {2} 까지의 포트를 이 묶음에 넣음 :: 묶음 포트
+snmp-agent community read simple * acl * :: 읽기만 되는 SNMP 암호. 접근 목록 {2} 에 있는 서버만 쓸 수 있음 :: SNMP 커뮤니티
+snmp-agent community read cipher * acl * :: 읽기만 되는 SNMP 암호. 접근 목록 {2} 에 있는 서버만 쓸 수 있음 :: SNMP 커뮤니티
+info-center source default loghost level * :: {1} 단계까지의 로그를 서버로 보냄 :: 로그 단계
+info-center source default channel loghost log level * :: {1} 단계까지의 로그를 서버로 보냄 :: 로그 단계
+ntp-service unicast-server * preference :: 시각을 {1} 서버에 맞춤. 이 서버를 먼저 씀 :: 시각 서버
+import-route static type * cost * :: 손으로 적은 경로도 알림. 외부 경로 종류 {1}, 비용 {2} :: 정적 경로 알리기
+authentication login hwtacacs-scheme * local :: 관리자 로그인을 서버 묶음 {1} 에 묻고, 답이 없으면 장비 계정으로 :: 로그인 확인
+authorization login hwtacacs-scheme * local :: 관리자의 권한을 서버 묶음 {1} 에서 받고, 답이 없으면 장비 계정의 권한으로 :: 권한 확인
+accounting login hwtacacs-scheme * local :: 관리자가 들어오고 나간 것을 서버 묶음 {1} 에 기록 :: 접속 기록
+authentication-mode hwtacacs local :: 누구인지 HWTACACS 서버에 묻고, 답이 없으면 장비 계정으로 :: 확인 순서
+authorization-mode hwtacacs local :: 권한을 HWTACACS 서버에서 받고, 답이 없으면 장비 계정의 권한으로 :: 권한 순서
+reaction * checked-element probe-fail threshold-type consecutive * action-type trigger-only :: {2}번 잇달아 실패하면 감시(track)에 알림 :: 실패 기준
+% srx
+set system services web-management https interface * :: {1} 에서 HTTPS 관리 화면을 켬
+set security utm feature-profile web-filtering juniper-local profile * default permit :: 웹 필터 {1}: 목록에 없는 곳은 허용
+% panos
+set network virtual-router default protocol redist-profile * filter type static :: 넘길 경로 {1}: 손으로 적은 경로만
+set network tunnel gre * local-address interface * :: GRE 터널 {1} 의 이쪽 끝은 {2} 포트
+% dellos
+source interface ethernet * both :: {1} 포트로 들고 나는 통신을 복사함 :: 미러링할 포트

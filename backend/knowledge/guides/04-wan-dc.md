@@ -26,7 +26,7 @@ VPN 은 인터넷 같은 공용망 위에 암호화된 통로를 만들어 사�
 5. 큰 파일만 안 되면 MTU
 보낸 수만 늘고 받은 수가 0 이면 상대 쪽 경로나 정책 문제입니다.
 
-@ ipsec | IPsec VPN | IPsec, IPsec VPN, 아이피섹, IKE, IKEv1, IKEv2, 사이트 간 VPN, site-to-site VPN, 사이트 투 사이트 VPN | c-s2s | q-ipsec | ipsec-p1 ipsec-p2 ipsec-nat b-ipsec vpn-vti v-ike v-gre-ipsec
+@ ipsec | IPsec VPN | IPsec, IPsec VPN, 아이피섹, 사이트 간 VPN, site-to-site VPN, 사이트 투 사이트 VPN | c-s2s | q-ipsec | ipsec-p1 ipsec-p2 ipsec-nat b-ipsec vpn-vti v-ike v-gre-ipsec
 = 한마디로
 IPsec 은 IP 패킷을 암호화하고 변조를 막는 표준 기술 묶음입니다. 본사와 지점을 인터넷으로 안전하게 잇는 데 가장 많이 씁니다.
 = 구성 요소
@@ -150,7 +150,7 @@ DMVPN 은 본사(허브) 하나에 지점(스포크) 여러 곳을 붙이고, �
 | OSPF 가 불안정 | 허브가 DR 이 되도록 지점 우선순위를 0 으로 |
 지점이 많고 회선 품질까지 보며 고르고 싶으면 SD-WAN 을 검토합니다.
 
-@ mpls | MPLS | MPLS, 엠피엘에스, LDP, Multiprotocol Label Switching | c-l3vpn | q-mpls | b-mpls mpls-l3vpn mpls-ldp r-l2vpn v-mpls-sdwan
+@ mpls | MPLS | MPLS, 엠피엘에스, Multiprotocol Label Switching | c-l3vpn | q-mpls | b-mpls mpls-l3vpn mpls-ldp r-l2vpn v-mpls-sdwan
 = 한마디로
 MPLS 는 패킷에 짧은 번호표(라벨)를 붙이고, 중간 라우터는 IP 대신 라벨만 보고 넘기는 기술입니다. 통신사가 여러 고객의 망을 한 장비 위에서 나눠 주는 데 씁니다.
 = 왜 쓰나
@@ -209,7 +209,7 @@ FortiGate 는 별도 서버 없이 방화벽 안의 기능으로 됩니다.
 | 회선을 자꾸 옮겨 다님 | 기준값이 너무 빡빡함 |
 | 특정 앱만 이상함 | 두 회선의 NAT IP 가 달라 세션이 끊김. 앱을 한 회선에 고정 |
 
-@ leasedline | 전용선 | 전용선, 전용 회선, 전용회선, 메트로 이더넷, leased line | | | d-wan d-dualisp f-isp m-capacity v-line-vpn
+@ leasedline | 전용선 | 전용선, 전용 회선, 전용회선, leased line |  |  | d-wan d-dualisp f-isp m-capacity v-line-vpn
 = 한마디로
 전용선은 두 지점 사이를 우리만 쓰도록 통신사에서 빌리는 회선입니다. 속도와 품질이 일정하고, 비용은 거리와 속도에 따라 커집니다.
 = 종류
@@ -303,7 +303,7 @@ EVPN 이 없으면 모르는 MAC 을 찾으려고 모든 리프에 뿌려야 합
 | eBGP 언더레이에서 안 됨 | 스파인이 다음 홉을 바꿈. next-hop unchanged 필요 |
 | 타입 2 가 계속 바뀜 | 같은 MAC, IP 가 두 곳에 있음(충돌, 루프) |
 
-@ spineleaf | 스파인 리프 | 스파인 리프, 스파인리프, 리프 스파인, spine leaf, spine-leaf, 클로스 구조, clos, 데이터센터 네트워크 | c-vxlan | | d-spine b-ecmp dc-tor v-spine-3tier
+@ spineleaf | 스파인 리프 | 스파인 리프, 스파인리프, 리프 스파인, spine leaf, spine-leaf, 클로스 구조, clos, 데이터센터 네트워크 | c-vxlan |  | d-spine b-ecmp dc-tor v-spine-3tier
 = 한마디로
 스파인 리프는 모든 리프 스위치가 모든 스파인 스위치에 연결된 데이터센터 구조입니다. 어느 서버끼리든 같은 거리로 통신합니다.
 = 왜 쓰나
@@ -325,7 +325,7 @@ EVPN 이 없으면 모르는 MAC 을 찾으려고 모든 리프에 뿌려야 합
 = 언제 과한가
 랙이 두세 개고 서버가 수십 대면 스위치 두 대(vPC, 스택)가 싸고 단순합니다. 랙이 다섯을 넘거나 계속 늘 계획이면 처음부터 이 구조로 시작합니다.
 
-@ aci | ACI | ACI, 에이씨아이, Cisco ACI, APIC, Application Centric Infrastructure | | q-aci | aci-basic aci-trouble aci-l3out aci-backup v-nxos-aci
+@ aci | ACI | ACI, 에이씨아이, Cisco ACI, APIC, Application Centric Infrastructure |  | q-aci | aci-basic aci-trouble aci-l3out aci-backup v-nxos-aci
 = 한마디로
 ACI 는 Nexus 9000 스파인 리프를 APIC 라는 컨트롤러에서 정책으로 한꺼번에 다루는 Cisco 의 데이터센터 솔루션입니다. 스위치마다 설정하지 않습니다.
 = 핵심 개념
@@ -383,7 +383,7 @@ show running-config diff :: 저장 안 한 부분
 - 업그레이드는 vPC 쌍을 한 대씩 합니다. install all 이 호환성을 먼저 검사합니다.
 - ping 이 안 되면 vrf management 를 붙였는지 봅니다.
 
-@ san | SAN 과 FC | SAN, FC SAN, 파이버 채널, 파이버채널, fibre channel, FC 스위치, 조닝, zoning | | q-mds | b-san storage-san c-mpath dc-storagenet v-fc-iscsi v-san-nas
+@ san | SAN 과 FC | SAN, FC SAN, 파이버 채널, 파이버채널, fibre channel, FC 스위치 |  | q-mds | b-san storage-san c-mpath dc-storagenet v-fc-iscsi v-san-nas
 = 한마디로
 SAN 은 서버와 스토리지만 잇는 전용 네트워크입니다. 서버에는 네트워크 디스크가 아니라 자기 디스크처럼 보입니다. 대표 기술이 파이버 채널(FC)입니다.
 = 구성 요소
@@ -412,7 +412,7 @@ SAN 은 서버와 스토리지만 잇는 전용 네트워크입니다. 서버에
 | 경로가 절반만 보임 | 한쪽 패브릭 문제 |
 | 전체가 느려짐 | 느린 장비 하나가 막음(slow drain) |
 
-@ iscsi | iSCSI | iSCSI, 아이스카시 | c-mpath | | stor-iscsi vs-iscsi mtu-jumbo dc-storagenet v-fc-iscsi
+@ iscsi | iSCSI | iSCSI, 아이스카시 | c-mpath |  | stor-iscsi vs-iscsi mtu-jumbo dc-storagenet v-fc-iscsi
 = 한마디로
 iSCSI 는 디스크 명령을 이더넷으로 보내는 기술입니다. 전용 FC 장비 없이 일반 스위치로 서버에 디스크를 붙입니다(TCP 3260).
 = 핵심 용어
@@ -441,7 +441,7 @@ iSCSI 는 디스크 명령을 이더넷으로 보내는 기술입니다. 전용 
 | 디스크가 깨짐 | 두 서버가 같은 LUN 을 일반 파일 시스템으로 함께 씀 |
 마지막은 자료를 잃는 사고입니다. 여러 서버가 함께 쓰려면 VMFS 나 클러스터 파일 시스템이어야 합니다.
 
-@ nas | NAS(NFS, SMB) | NAS, 나스, NFS, SMB, CIFS, 파일 서버, 공유 폴더, 네트워크 스토리지 | | | ts-fileslow lin-nfs win-share win-smb1 v-san-nas v-share-ntfs
+@ nas | NAS(NFS, SMB) | NAS, 나스, NFS, SMB, CIFS, 파일 서버, 공유 폴더, 네트워크 스토리지 |  |  | ts-fileslow lin-nfs win-share win-smb1 v-san-nas v-share-ntfs
 = 한마디로
 NAS 는 네트워크로 폴더를 공유하는 저장 장비입니다. 윈도우는 SMB, 리눅스와 가상화는 NFS 로 접속합니다.
 = SMB 와 NFS
@@ -467,7 +467,7 @@ NAS 는 네트워크로 폴더를 공유하는 저장 장비입니다. 윈도우
 | 리눅스에서 멈춤 | 서버가 끊겨 기다리는 중. soft 와 hard 옵션 |
 | 파일이 잠겨 있음 | 다른 사람이 열어 둠. 서버에서 열린 파일 확인 |
 
-@ raid | RAID | RAID, 레이드, 디스크 이중화, 핫 스페어 | | | storage-raid stor-perf storage-gen v-raid56 v-raid110 v-raid510
+@ raid | RAID | RAID, 레이드, 디스크 이중화, 핫 스페어 |  |  | storage-raid stor-perf storage-gen v-raid56 v-raid110 v-raid510
 = 한마디로
 RAID 는 디스크 여러 개를 묶어 하나가 고장 나도 자료를 잃지 않게 하거나 속도를 높이는 기술입니다. 백업을 대신하지는 못합니다.
 = 종류
@@ -490,7 +490,7 @@ RAID 5 는 한 번 쓰려고 디스크를 4번(읽기 2, 쓰기 2), RAID 6 은 6
 4. 복구가 끝날 때까지 다른 디스크를 건드리지 않습니다.
 멀쩡한 디스크를 잘못 뽑으면 모두 잃을 수 있습니다. 두 사람이 함께 확인합니다.
 
-@ dci | 데이터센터 간 연결(DCI) | DCI, 데이터센터 간 연결, 멀티사이트, 멀티 사이트, multi-site, VXLAN Multi-Site, 재해복구센터, DR 센터 | | q-nxvxlan | d-evpn v-rto-rpo v-as-aa
+@ dci | 데이터센터 간 연결(DCI) | DCI, 데이터센터 간 연결, 멀티사이트, 멀티 사이트, multi-site, VXLAN Multi-Site, 재해복구센터, DR 센터 |  | q-nxvxlan | d-evpn v-rto-rpo v-as-aa
 = 한마디로
 DCI 는 떨어진 두 데이터센터를 잇는 기술입니다. 재해 복구, 서버 이동, 두 곳을 함께 쓰는 서비스에 필요합니다.
 = 먼저 정할 것

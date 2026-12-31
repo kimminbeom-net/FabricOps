@@ -197,7 +197,7 @@ nexus 처음 설정 | c-nxl3
 bgp가 뭐야 | b-bgp gd-bgp
 bgp 개념 설명해줘 | b-bgp gd-bgp
 bgp active 상태가 무슨 뜻이야 | b-bgpstate bgp-idle
-bgp 상태 종류 | b-bgpstate
+bgp 상태 종류 | b-bgpstate gd-bgp
 bgp 메시지 종류 | b-bgpstate
 bgp 속성 설명 | b-bgpattr gd-bgpattr
 local preference랑 med 차이 | b-bgpattr v-lp-med
@@ -206,10 +206,10 @@ ospf 동작 원리 | b-ospf gd-ospf
 ospf 상태 순서 설명 | b-ospfstate
 ospf 패킷 종류 | b-ospfstate
 eigrp가 뭐야 | b-eigrp gd-eigrp
-feasible successor 뜻 | b-eigrp
+feasible successor 뜻 | b-eigrp wd-eigrp-석세서와-피저블-석세서
 ospf랑 eigrp 차이 | b-igpcmp v-ospf-eigrp
 라우팅 프로토콜 비교 | b-igpcmp b-routing
-stp 포트 상태 설명 | b-stpstate
+stp 포트 상태 설명 | b-stpstate wd-stp-포트의-역할과-상태
 listening learning 뜻 | b-stpstate
 3way handshake 설명 | b-tcphand gd-tcp
 syn만 계속 보이고 응답이 없어 | b-tcphand
@@ -223,15 +223,15 @@ ecmp가 뭐야 | b-ecmp gd-ecmp
 l2 스위치 l3 스위치 차이 | b-l2l3 v-l2-l3
 라우터랑 스위치 차이 | b-l2l3 v-switch-router
 loopback 왜 써 | b-loopback gd-loopback
-gratuitous arp가 뭐야 | b-garp
-proxy arp 뜻 | b-garp
-slaac이 뭐야 | b-ipv6nd ipv6-basic
+gratuitous arp가 뭐야 | b-garp wd-gratuitous-arp-garp
+proxy arp 뜻 | b-garp wd-프록시-arp
+slaac이 뭐야 | b-ipv6nd ipv6-basic gd-dhcpv6
 언더레이 오버레이 차이 | b-planes v-underover
 sdn이 뭐야 | b-planes gd-sdn
 oid가 뭐야 | b-mib gd-snmp
 cpu oid 알려줘 | b-mib
 san nas 차이 | b-san v-san-nas
-wwpn이 뭐야 | b-san
+wwpn이 뭐야 | b-san wd-파이버-채널-fc-과-wwpn
 대칭키 비대칭키 차이 | b-crypto v-symasym
 인증서 체인이 뭐야 | b-pki
 pfx를 pem으로 변환 | b-pki q-openssl
@@ -250,14 +250,14 @@ spf dkim이 뭐야 | b-mail gd-mail
 ad 방화벽 포트 뭐 열어야 해 | b-ldap
 sip rtp 설명 | b-voip gd-voip
 dhcp 옵션 43 | b-dhcpopt wd-dhcp-옵션
-option 82가 뭐야 | b-dhcpopt
+option 82가 뭐야 | b-dhcpopt gd-dhcprelay
 가상머신 컨테이너 차이 | b-vmcont v-vm-container
 active standby active active 차이 | b-haact v-as-aa
 스플릿 브레인이 뭐야 | b-haact wd-스플릿-브레인
 vxlan이 뭐야 | b-vxlan vxlan-basic gd-vxlan
 mpls가 뭐야 | b-mpls gd-mpls
 vrf가 뭐야 | b-vrfwhat gd-vrf
-hsrp 동작 원리 | b-fhrpwhat gd-fhrp
+hsrp 동작 원리 | b-fhrpwhat gd-fhrp gd-hsrp
 mac 주소 제조사 찾기 | b-l2addr
 2진수 변환 방법 | b-binhex
 ospf 프로토콜 번호 | b-proto

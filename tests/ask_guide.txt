@@ -6,7 +6,7 @@ OSPF에 대해 체계적으로 설명해줘 | gd-ospf
 VXLAN이 뭐고 왜 써? | gd-vxlan
 AWS VPC가 뭐야 | gd-cloudnet
 vpc 동작 방식 | gd-vpc
-HSRP 우선순위 기본값 | gd-fhrp
+HSRP 우선순위 기본값 | gd-hsrp
 AD 값이 뭐야 | gd-adist
 AD가 뭐야 | gd-ad
 L4 스위치가 뭐야 | gd-loadbalancer
@@ -16,7 +16,7 @@ NAT 종류 | gd-nat
 제로데이가 뭐야 | wd-제로데이
 DTP가 뭐야 | wd-dtp
 랙이 뭐야 | wd-랙과-u
-OSPF 인증 | -
+OSPF 인증 | gd-ospfauth
 OSPF 이웃이 안 붙어 | -
 OSPF 명령어 | -
 OSPF 설정 방법 | -

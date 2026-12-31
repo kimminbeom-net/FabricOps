@@ -220,7 +220,13 @@ async def main():
             await pg.locator(".ai-a [data-aipre]").first.click()
             await pg.wait_for_timeout(400)
             c = await pg.evaluate("navigator.clipboard.readText()")
-            assert c.startswith("configure terminal") and "switchport trunk allowed vlan 10,20" in c and "확인" not in c, c
+            assert c.startswith("configure terminal") and "switchport trunk allowed vlan 10,20" in c and "확인" not in c and "\t" not in c and "트렁크로 정함" not in c, c      # 명령만 복사됨. 설명은 빠짐
+            f = pg.locator(".ai-a .ai-cf").first
+            assert "트렁크)로 정함" in await f.text_content() and await f.locator("pre").is_hidden()      # 줄마다 설명
+            await f.locator("[data-aiplain]").click()
+            assert await f.locator("pre").is_visible() and "트렁크로 정함" not in await f.inner_text()
+            await f.locator("[data-aiplain]").click()
+            assert await f.locator("pre").is_hidden()
             t = await press("화웨이")
             assert "port link-type trunk" in t, t[:300]
             t = await put("192.168.10.77/27 네트워크 주소랑 쓸 수 있는 IP")
@@ -255,7 +261,8 @@ async def main():
             await q("HSRP랑 VRRP랑 GLBP 차이")
             await shot("asst_versus3")
             t = await q("arp랑 dns 차이")
-            assert "ARP" in t and "DNS" in t and "하나씩 보여" in t, t[:200]
+            r = await pg.evaluate("[...document.querySelectorAll('.ai-a .ai-tb tr')].filter(r=>!r.closest('.ai-s')).map(r=>[...r.cells].map(c=>c.innerText.trim()))")
+            assert r[0] == ["비교", "ARP", "DNS"] and r[1][0] == "한마디로" and all(len(x) == 3 for x in r), t[:200]      # 비교 카드가 없으면 두 설명서를 나란히
             await shot("asst_versus2")
             await pg.click("#aiNew")
         async def guide():
@@ -281,11 +288,11 @@ async def main():
             assert s[:1] == ["동작 방식"], s
             await pg.click("#aiNew")
             s = await q("DTP가 뭐야")
-            assert s == ["한마디로", "실무에서"] and await pg.locator(".ai-a > .ai-toc").count() == 0, s
+            assert s[0] == "한마디로" and len(s) >= 4 and await pg.locator(".ai-a > .ai-toc button").count() == len(s), s
             await shot("asst_term")
             await pg.click("#aiNew")
         await step("기술 설명서: 항목별 설명 · 바로 가기 · 이어 묻기 · 용어 풀이", guide)
-        await step("A 와 B 차이: 비교표 · 표 복사 · 없으면 둘을 하나씩", versus)
+        await step("A 와 B 차이: 비교표 · 표 복사 · 카드가 없으면 둘을 나란히", versus)
 
         async def ask():
             await by_model("OSPF 네이버가 EXSTART에서 멈추는 원인을 알려줘")
