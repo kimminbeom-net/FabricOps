@@ -1,0 +1,289 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# % id | 이름 | 부르는 이름들 | 종류 | 한마디로 | 문서 이름 | 주소 | 확인한 때
+# = 항목 | 값          이 묶음의 모든 모델에 같은 값
+# @ 모델 | 칸 이름들   그 아래 줄이 모델별 값. 빈칸은 '-' (해당 없음)이나 '?' (데이터시트에서 확인하지 못함)
+# ! 살 때나 쓸 때 조심할 것
+
+% c9200 | Catalyst 9200 | 9200, c9200, 카탈리스트 9200 | 스위치 | 작은 사무실과 지점의 층 스위치. 업링크 모듈을 바꿀 수 있음 | Cisco Catalyst 9200 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html | 2026년 10월 판
+= 스택 | StackWise-160, 160Gbps, 8대까지
+= MAC 주소 | 32,000
+= IPv4 경로 | 14,000(직접 붙은 단말 10,000 + 배운 경로 4,000)
+= IPv6 경로 | 2,000
+= 멀티캐스트 경로 | 1,000
+= ACL | 1,600
+= 버퍼 | 6MB(1G 모델), 12MB(mGig 모델)
+= 메모리, 플래시 | 4GB, 4GB
+= VLAN, SVI | 4094, 512
+= 점보 프레임 | 9198바이트
+= 동작 온도 | 영하 5~45도(1500m 까지)
+@ 모델 | 포트 | 업링크 | 기본 전원 | PoE 전력(전원 1개 / 2개) | 스위칭 용량 | 전달 속도
+C9200-24T | 1G 24개 | 모듈 | 125W | - | 128Gbps | 95.23Mpps
+C9200-24P | 1G 24개, PoE+ | 모듈 | 600W | 370W / 740W | 128Gbps | 95.23Mpps
+C9200-24PB | 1G 24개, PoE+ | 모듈 | 600W | 370W / 740W | 128Gbps | 95.23Mpps
+C9200-24PXG | 10G까지 8개 + 1G 16개, PoE+ | 모듈 | 600W | 370W / 740W | 352Gbps | 261.90Mpps
+C9200-48T | 1G 48개 | 모듈 | 125W | - | 176Gbps | 130.95Mpps
+C9200-48P | 1G 48개, PoE+ | 모듈 | 1000W | 740W / 1440W | 176Gbps | 130.95Mpps
+C9200-48PL | 1G 48개, PoE+(전력 적음) | 모듈 | 600W | 370W / 740W | 176Gbps | 130.95Mpps
+C9200-48PB | 1G 48개, PoE+ | 모듈 | 1000W | 740W / 1440W | 176Gbps | 130.95Mpps
+C9200-48PXG | 10G까지 8개 + 1G 40개, PoE+ | 모듈 | 1000W | 740W / 1440W | 400Gbps | 297.61Mpps
+! C9200 과 C9200L 은 서로 스택으로 묶이지 않습니다.
+! 48PL 은 48포트에 모두 PoE+ 30W 를 줄 수 없습니다. 전원 한 개로 370W 입니다.
+
+% c9200l | Catalyst 9200L | 9200l, c9200l, 카탈리스트 9200l | 스위치 | 9200 보다 싼 모델. 업링크가 고정이고 스택이 절반 속도 | Cisco Catalyst 9200 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html | 2026년 10월 판
+= 스택 | StackWise-80, 80Gbps, 8대까지
+= MAC 주소 | 16,000
+= IPv4 경로 | 11,000(직접 붙은 단말 8,000 + 배운 경로 3,000)
+= IPv6 경로 | 1,500
+= 멀티캐스트 경로 | 1,000
+= ACL | 1,500
+= 버퍼 | 6MB(1G 모델), 12MB(mGig 모델)
+= 메모리, 플래시 | 2GB, 4GB
+= VLAN, SVI | 4094, 512
+= 점보 프레임 | 9198바이트
+= 동작 온도 | 영하 5~45도(1500m 까지)
+@ 모델 | 포트 | 업링크 | 기본 전원 | PoE 전력(전원 1개 / 2개) | 스위칭 용량 | 전달 속도
+C9200L-24T-4G | 1G 24개 | 1G 4개 | 125W | - | 56Gbps | 41.67Mpps
+C9200L-24P-4G | 1G 24개, PoE+ | 1G 4개 | 600W | 370W / 740W | 56Gbps | 41.67Mpps
+C9200L-48T-4G | 1G 48개 | 1G 4개 | 125W | - | 104Gbps | 77.38Mpps
+C9200L-48P-4G | 1G 48개, PoE+ | 1G 4개 | 1000W | 740W / 1440W | 104Gbps | 77.38Mpps
+C9200L-48PL-4G | 1G 48개, PoE+(전력 적음) | 1G 4개 | 600W | 370W / 740W | 104Gbps | 77.38Mpps
+C9200L-24T-4X | 1G 24개 | 10G 4개 | 125W | - | 128Gbps | 95.23Mpps
+C9200L-24P-4X | 1G 24개, PoE+ | 10G 4개 | 600W | 370W / 740W | 128Gbps | 95.23Mpps
+C9200L-48T-4X | 1G 48개 | 10G 4개 | 125W | - | 176Gbps | 130.95Mpps
+C9200L-48P-4X | 1G 48개, PoE+ | 10G 4개 | 1000W | 740W / 1440W | 176Gbps | 130.95Mpps
+C9200L-48PL-4X | 1G 48개, PoE+(전력 적음) | 10G 4개 | 600W | 370W / 740W | 176Gbps | 130.95Mpps
+C9200L-24PXG-4X | 10G까지 8개 + 1G 16개, PoE+ | 10G 4개 | 600W | 370W / 740W | 272Gbps | 214.28Mpps
+C9200L-48PXG-4X | 10G까지 12개 + 1G 36개, PoE+ | 10G 4개 | 1000W | 740W / 1440W | 392Gbps | 291.66Mpps
+C9200L-24PXG-2Y | 10G까지 8개 + 1G 16개, PoE+ | 25G 2개 | 600W | 370W / 740W | 292Gbps | 229.16Mpps
+C9200L-48PXG-2Y | 10G까지 8개 + 1G 40개, PoE+ | 25G 2개 | 1000W | 740W / 1440W | 340Gbps | 252.97Mpps
+! 업링크는 나중에 못 바꿉니다. 10G 를 쓸 계획이면 4X 를 삽니다.
+
+% c9200cx | Catalyst 9200CX | 9200cx, c9200cx, 컴팩트 스위치 | 스위치 | 팬이 없는 작은 스위치. 회의실, 매장, 책상 밑 | Cisco Catalyst 9200 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html | 2026년 10월 판
+= 스택 | 안 됨
+= MAC 주소 | 32,000
+= IPv4 경로 | 14,000(직접 붙은 단말 10,000 + 배운 경로 4,000)
+= IPv6 경로 | 2,000
+= ACL | 1,600
+= 버퍼 | 6MB
+= 메모리, 플래시 | 4GB, 8GB
+= VLAN, SVI | 4094, 512
+= 점보 프레임 | 9198바이트
+= 동작 온도 | 영하 5~45도(1500m 까지). 8UXG 모델은 40도까지
+@ 모델 | 포트 | 업링크 | 기본 전원 | PoE 전력 | 스위칭 용량 | 전달 속도
+C9200CX-12T-2X2G | 1G 12개 | 10G 2개 + 1G 2개 | 위 스위치의 PoE 나 80W 어댑터 | - | 70Gbps | 52.08Mpps
+C9200CX-12P-2X2G | 1G 12개, PoE+ | 10G 2개 + 1G 2개 | 315W 내장 | 240W | 68Gbps | 50.59Mpps
+C9200CX-8P-2X2G | 1G 8개, PoE+ | 10G 2개 + 1G 2개 | 315W 내장 | 240W | 60Gbps | 44.64Mpps
+C9200CX-8UXG-2X | 10G까지 4개 + 1G 4개, UPOE | 10G 2개 | 315W 내장 | 240W | 128Gbps | 95.23Mpps
+C9200CX-12P-2XGH | 1G 12개, PoE+ | 10G 2개 + 1G 2개 | 315W 내장(고압 직류도 됨) | 240W | 68Gbps | 50.59Mpps
+C9200CX-8P-2XGH | 1G 8개, PoE+ | 10G 2개 + 1G 2개 | 315W 내장(고압 직류도 됨) | 240W | 60Gbps | 44.64Mpps
+C9200CX-8UXG-2XH | 10G까지 4개 + 1G 4개, UPOE | 10G 2개 | 315W 내장(고압 직류도 됨) | 240W | 128Gbps | 95.23Mpps
+C9200CX-8PT-2G | 1G 8개, PoE+ | 1G 2개 | 바깥 전원 80W 나 150W | 180W / 240W | 20Gbps | 14.88Mpps
+
+% c9300 | Catalyst 9300 | 9300, c9300, 카탈리스트 9300 | 스위치 | 회사 층 스위치의 기본. 업링크 모듈을 바꾸고 StackPower 로 전원을 나눠 씀 | Cisco Catalyst 9300 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html | 2026년 10월 판
+= 스택 | StackWise-480, 480Gbps, 8대까지(접속 포트 448개)
+= MAC 주소 | 32,000
+= IPv4 경로 | 32,000(직접 붙은 단말 24,000 + 배운 경로 8,000)
+= IPv6 경로 | 16,000
+= 멀티캐스트 경로 | 8,000
+= ACL, QoS | 5,120, 5,120
+= 버퍼 | 모델에 따라 16MB 나 32MB
+= 메모리, 플래시 | 8GB, 16GB
+= VLAN, SVI | 4094, 1000
+= 점보 프레임 | 9198바이트
+= 동작 온도 | 영하 5~45도(1500m 까지)
+= 넣을 수 있는 전원 | 350W, 715W, 1100W, 1900W 교류와 715W 직류. 2개까지
+@ 모델 | 포트 | 업링크 | 기본 전원 | PoE 전력(기본 전원 1개) | 스위칭 용량 | 전달 속도
+C9300-24T | 1G 24개 | 모듈 | 350W | - | 208Gbps | 154.76Mpps
+C9300-48T | 1G 48개 | 모듈 | 350W | - | 256Gbps | 190.47Mpps
+C9300-24P | 1G 24개, PoE+ | 모듈 | 715W | 445W | 208Gbps | 154.76Mpps
+C9300-48P | 1G 48개, PoE+ | 모듈 | 715W | 437W | 256Gbps | 190.47Mpps
+C9300-24U | 1G 24개, UPOE | 모듈 | 1100W | 830W | 208Gbps | 154.76Mpps
+C9300-48U | 1G 48개, UPOE | 모듈 | 1100W | 822W | 256Gbps | 190.48Mpps
+C9300-24UX | 10G까지 24개, UPOE | 모듈 | 1100W | 560W | 640Gbps | 476.19Mpps
+C9300-48UXM | 2.5G 36개 + 10G까지 12개, UPOE | 모듈 | 1100W | 490W | 580Gbps | 431.54Mpps
+C9300-48UN | 5G 48개, UPOE | 모듈 | 1100W | 645W | 640Gbps | 476.19Mpps
+C9300-24H | 1G 24개, UPOE+(90W) | 모듈 | 1100W | 830W | 208Gbps | 154.76Mpps
+C9300-48H | 1G 48개, UPOE+(90W) | 모듈 | 1100W | 822W | 256Gbps | 190.48Mpps
+C9300-24S | 1G SFP 24개 | 모듈 | 715W | - | 208Gbps | 154.76Mpps
+C9300-48S | 1G SFP 48개 | 모듈 | 715W | - | 256Gbps | 190.47Mpps
+! 48P 는 기본 전원 하나로 437W 입니다. 48포트에 모두 30W 를 주려면 전원을 더 넣거나 큰 것으로 바꿉니다.
+! 업링크 모듈(NM)은 따로 삽니다. 모듈이 없으면 업링크가 없습니다.
+
+% c9300b | Catalyst 9300 고용량(B) | 9300b, 9300 high scale, 9300 고용량 | 스위치 | 버퍼와 표가 큰 9300. 단말이 많거나 순간 통신이 몰리는 곳 | Cisco Catalyst 9300 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html | 2026년 10월 판
+= 스택 | StackWise-480, 480Gbps, 8대까지
+= MAC 주소 | 64,000
+= IPv4 경로 | 112,000(직접 붙은 단말 48,000 + 배운 경로 64,000)
+= IPv6 경로 | 56,000
+= 멀티캐스트 경로 | 16,000
+= ACL, QoS | 18,000, 18,000
+= 메모리, 플래시 | 8GB, 16GB
+= VLAN, SVI | 4094, 1000
+= 점보 프레임 | 9198바이트
+@ 모델 | 포트 | 업링크 | 기본 전원 | PoE 전력(기본 전원 1개) | 스위칭 용량 | 전달 속도
+C9300-24UB | 1G 24개, UPOE | 모듈 | 1100W | 830W | 208Gbps | 154.76Mpps
+C9300-24UXB | 10G까지 24개, UPOE | 모듈 | 1100W | 560W | 640Gbps | 476.19Mpps
+C9300-48UB | 1G 48개, UPOE | 모듈 | 1100W | 822W | 256Gbps | 190.48Mpps
+
+% c9300x | Catalyst 9300X | 9300x, c9300x, 카탈리스트 9300x | 스위치 | 10G 단말과 25G, 100G 업링크용 9300. 스택이 1테라 | Cisco Catalyst 9300 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html | 2026년 10월 판
+= 스택 | StackWise-1T, 1Tbps, 8대까지. 9300 과 섞으면 480Gbps
+= MAC 주소 | 32,000
+= IPv4 경로 | 39,000(직접 붙은 단말 24,000 + 배운 경로 15,000)
+= IPv6 경로 | 19,500
+= 멀티캐스트 경로 | 8,000
+= ACL, QoS | 8,000, 4,000
+= 메모리, 플래시 | 16GB, 16GB
+= VLAN, SVI | 4094, 1000
+= 점보 프레임 | 9198바이트
+@ 모델 | 포트 | 업링크 | 기본 전원 | PoE 전력(기본 전원 1개) | 스위칭 용량 | 전달 속도
+C9300X-48HX | 10G까지 48개, UPOE+(90W) | 모듈 | 1100W | 590W | 1,760Gbps | 1309Mpps
+C9300X-48TX | 10G까지 48개 | 모듈 | 715W | - | 1,760Gbps | 1309Mpps
+C9300X-48HXN | 10G까지 8개 + 5G 40개, UPOE+ | 모듈 | 1100W | 690W | 960Gbps | 714.24Mpps
+C9300X-24HX | 10G까지 24개, UPOE+ | 모듈 | 1100W | 735W | 800Gbps | 654.72Mpps
+C9300X-12Y | 25G SFP28 12개 | 모듈 | 715W | - | 1,000Gbps | 744.04Mpps
+C9300X-24Y | 25G SFP28 24개 | 모듈 | 715W | - | 2,000Gbps | 1488Mpps
+
+% c9300l | Catalyst 9300L | 9300l, c9300l, 카탈리스트 9300l | 스위치 | 업링크가 고정인 9300. StackPower 없음 | Cisco Catalyst 9300 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html | 2026년 10월 판
+= 스택 | StackWise-320, 320Gbps, 8대까지. 스택 키트를 따로 삼
+= MAC 주소 | 32,000
+= IPv4 경로 | 32,000(직접 붙은 단말 24,000 + 배운 경로 8,000)
+= IPv6 경로 | 16,000
+= 멀티캐스트 경로 | 8,000
+= ACL, QoS | 5,120, 5,120
+= 메모리, 플래시 | 8GB, 16GB
+= VLAN, SVI | 4094, 1000
+= 점보 프레임 | 9198바이트
+@ 모델 | 포트 | 업링크 | 기본 전원 | PoE 전력(기본 전원 1개) | 스위칭 용량 | 전달 속도
+C9300L-24T-4G | 1G 24개 | 1G 4개 | 350W | - | 56Gbps | 41.66Mpps
+C9300L-24T-4X | 1G 24개 | 10G 4개 | 350W | - | 128Gbps | 95.23Mpps
+C9300L-48T-4G | 1G 48개 | 1G 4개 | 350W | - | 104Gbps | 77.38Mpps
+C9300L-48T-4X | 1G 48개 | 10G 4개 | 350W | - | 176Gbps | 130.95Mpps
+C9300L-24P-4G | 1G 24개, PoE+ | 1G 4개 | 715W | 505W | 56Gbps | 41.66Mpps
+C9300L-24P-4X | 1G 24개, PoE+ | 10G 4개 | 715W | 505W | 128Gbps | 95.23Mpps
+C9300L-48P-4G | 1G 48개, PoE+ | 1G 4개 | 715W | 505W | 104Gbps | 77.38Mpps
+C9300L-48P-4X | 1G 48개, PoE+ | 10G 4개 | 715W | 505W | 176Gbps | 130.95Mpps
+C9300L-48PF-4G | 1G 48개, PoE+ | 1G 4개 | 1100W | 890W | 104Gbps | 77.38Mpps
+C9300L-48PF-4X | 1G 48개, PoE+ | 10G 4개 | 1100W | 890W | 176Gbps | 130.95Mpps
+C9300L-24UXG-4X | 10G까지 8개 + 1G 16개, UPOE | 10G 4개 | 1100W | 880W | 272Gbps | 202.38Mpps
+C9300L-24UXG-2Q | 10G까지 8개 + 1G 16개, UPOE | 40G 2개 | 1100W | 722W | 352Gbps | 261.90Mpps
+C9300L-48UXG-4X | 10G까지 12개 + 1G 36개, UPOE | 10G 4개 | 1100W | 675W | 392Gbps | 291.66Mpps
+C9300L-48UXG-2Q | 10G까지 12개 + 1G 36개, UPOE | 40G 2개 | 1100W | 675W | 472Gbps | 351.19Mpps
+! 9300 과 9300L 은 서로 스택으로 묶이지 않습니다.
+
+% c9300lm | Catalyst 9300LM | 9300lm, c9300lm | 스위치 | 깊이가 짧은 9300. 25G 업링크 4개 고정 | Cisco Catalyst 9300 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html | 2026년 10월 판
+= 스택 | StackWise-320, 320Gbps, 8대까지. 스택 키트를 따로 삼
+= MAC 주소 | 32,000
+= IPv4 경로 | 32,000(직접 붙은 단말 24,000 + 배운 경로 8,000)
+= ACL, QoS | 5,120, 5,120
+= 메모리, 플래시 | 8GB, 16GB
+= VLAN, SVI | 4094, 1000
+@ 모델 | 포트 | 업링크 | 기본 전원 | PoE 전력(기본 전원 1개) | 스위칭 용량 | 전달 속도
+C9300LM-48UX-4Y | 10G까지 8개 + 1G 40개, UPOE | 25G 4개 | 1000W | 790W | 440Gbps | 327.36Mpps
+C9300LM-48U-4Y | 1G 48개, UPOE | 25G 4개 | 1000W | 790W | 296Gbps | 220.22Mpps
+C9300LM-24U-4Y | 1G 24개, UPOE | 25G 4개 | 600W | 420W | 248Gbps | 184.51Mpps
+C9300LM-48T-4Y | 1G 48개 | 25G 4개 | 600W | - | 296Gbps | 220.22Mpps
+
+% c9400 | Catalyst 9400 섀시 | 9400, c9400, 카탈리스트 9400 | 스위치 | 슬롯에 카드를 꽂는 큰 층 스위치. 머리(수퍼바이저)가 두 개 | Cisco Catalyst 9400 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9400-series-switches/nb-06-cat9400-ser-data-sheet-cte-en.html | 2026년 10월 판
+= 전원 모듈 | 3200W 교류(230V 에서 3190W, 115V 에서 1560W), 2100W 교류, 3200W 직류
+= 슬롯 하나의 PoE | 4,320W 까지
+@ 모델 | 슬롯 | 카드 자리 | 가장 많은 1G 포트 | 가장 많은 100G 포트 | 전원 자리 | 높이
+C9404R | 4 | 2(수퍼바이저 2, 3번) | 96 | 8 | 4 | 6U
+C9407R | 7 | 5(수퍼바이저 3, 4번) | 240 | 20 | 8 | 10U
+C9410R | 10 | 8(수퍼바이저 5, 6번) | 384 | 32 | 8 | 13U
+! 슬롯 속도는 섀시가 아니라 수퍼바이저가 정합니다. 카드를 사기 전에 수퍼바이저를 봅니다.
+! 115V 에서는 전원 모듈이 절반만 냅니다. 국내 220V 면 괜찮습니다.
+
+% c9400sup | Catalyst 9400 수퍼바이저 | 9400 supervisor, 9400 수퍼바이저, c9400 sup | 모듈 | 9400 의 머리. 슬롯 속도와 업링크를 정함 | Cisco Catalyst 9400 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9400-series-switches/nb-06-cat9400-ser-data-sheet-cte-en.html | 2026년 10월 판
+@ 모델 | 슬롯 속도 C9404R | 슬롯 속도 C9407R | 슬롯 속도 C9410R | 업링크
+C9400X-SUP-2XL | 480Gbps | 480Gbps | 480Gbps | 100G나 40G 4개 + 25G나 10G 4개
+C9400X-SUP-2 | 240Gbps | 240Gbps | 240Gbps | 100G나 40G 4개 + 25G나 10G 4개
+C9400-SUP-1XL-Y | 240Gbps | 120Gbps | 80Gbps | 25G 2개
+C9400-SUP-1XL | 240Gbps | 120Gbps | 80Gbps | 40G 2개, 10G 8개
+C9400-SUP-1 | 80Gbps | 80Gbps | 80Gbps | 40G 2개, 10G 8개
+
+% c9400lc | Catalyst 9400 라인 카드 | 9400 line card, 9400 라인카드, c9400 lc | 모듈 | 9400 에 꽂는 포트 카드 | Cisco Catalyst 9400 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9400-series-switches/nb-06-cat9400-ser-data-sheet-cte-en.html | 2026년 10월 판
+@ 모델 | 포트 | PoE
+C9400-LC-48T | 1G 48개 | -
+C9400-LC-48P | 1G 48개 | PoE+ 30W
+C9400-LC-48U | 1G 48개 | UPOE 60W
+C9400-LC-48H | 1G 48개 | UPOE+ 90W
+C9400-LC-48UX | 10G까지 24개 + 1G 24개 | UPOE 60W
+C9400-LC-48HN | 5G 48개 | UPOE+ 90W
+C9400-LC-48HX | 10G까지 48개 | UPOE+ 90W
+C9400-LC-48TX | 10G까지 48개 | -
+C9400-LC-24S | 1G SFP 24개 | -
+C9400-LC-48S | 1G SFP 48개 | -
+C9400-LC-24XS | 10G SFP+ 24개 | -
+C9400-LC-48XS | 10G SFP+ 48개 | -
+C9400-LC-24XY | 25G 20개 + 10G 4개 | -
+C9400-LC-12QC | 40G 12개 또는 100G 4개 + 40G 4개 | -
+
+% c9500 | Catalyst 9500 | 9500, c9500, 카탈리스트 9500 | 스위치 | 건물과 본사의 코어, 분배 스위치. 두 대를 StackWise Virtual 로 묶음 | Cisco Catalyst 9500 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html | 2026년 10월 판
+= 두 대 묶기 | StackWise Virtual 됨
+= VLAN | 4094
+@ 모델 | 포트 | 스위칭 용량 | 전달 속도 | 버퍼 | MAC 주소 | IPv4 경로
+C9500X-28C8D | 100G 28개 + 400G 8개 | 12Tbps | 8Bpps | 80MB + HBM 8GB | 256,000 | 2,000,000
+C9500X-60L4D | 50G 60개 + 400G 4개 | 9.2Tbps | 8Bpps | 80MB + HBM 8GB | ? | ?
+C9500-32C | 100G 32개 | 6.4Tbps | 2Bpps | ASIC 마다 36MB | 82,000 | 256,000
+C9500-32QC | 40G 32개 또는 100G 16개 | 3.2Tbps | 1Bpps | ASIC 마다 36MB | ? | ?
+C9500-48Y4C | 25G 48개 + 100G 4개 | 3.2Tbps | 1Bpps | ASIC 마다 36MB | ? | ?
+C9500-24Y4C | 25G 24개 + 100G 4개 | 2.0Tbps | 1Bpps | ASIC 마다 36MB | ? | ?
+C9500-16X | 10G 16개 | 480Gbps | 360Mpps | ? | 64,000 | 64,000
+! 9500X 의 StackWise Virtual 은 IOS XE 17.10.1(28C8D), 17.11.1(60L4D)부터입니다.
+! 표의 크기는 SDM 템플릿에 따라 달라집니다. 표의 값은 가장 크게 잡았을 때입니다.
+
+% n9300fx3 | Nexus 9300-FX3 | 9300-fx3, n9300 fx3, 93180yc-fx3, nexus 9300, 넥서스 9300 | 스위치 | 데이터센터 서버 랙 스위치(리프)의 기본 | Cisco N9300-FX3 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-744052.html | 2026년 10월 판
+= IPv4 경로(LPM) | 1,792,000
+= IPv6 경로(LPM) | 896,000
+= IPv4, IPv6 단말 | 각각 1,792,000
+= MAC 주소 | 512,000
+= 멀티캐스트 경로 | 128,000
+= VLAN | 4096(그중 327개는 장비가 씀)
+= VRF | 16,000
+= ECMP | 128갈래
+= 포트 채널 | 512개, 하나에 32개 포트
+= SPAN 세션 | 4
+= NAT | 1,023
+= STP | Rapid PVST+ 는 VLAN 3,967개, MST 는 64개
+= 버퍼 | 40MB
+= CPU | 4코어
+@ 모델 | 포트 | 업링크 | 대역폭 | 전달 속도 | 메모리 | 전력(보통 / 최대) | 전원
+N9K-C93180YC-FX3 | 25G 48개 | 100G 6개 | 3.6Tbps | 1.2Bpps | 16GB | 325W / 600W | 650W 교류
+N9K-C93108TC-FX3 | 10GBASE-T 48개 | 100G 6개 | 2.16Tbps | 1.2Bpps | 32GB | 420W / 464W | 500W 교류
+N9K-C93108TC-FX3P | 10G까지 mGig 48개 | 100G 6개 | 2.16Tbps | 1.2Bpps | 16GB | 360W / 530W | 1100W, 1900W 교류
+N9K-C9348GC-FX3 | 1GBASE-T 48개 | 25G 4개 + 100G 2개 | 696Gbps | 517Mpps | 32GB | 226W / 242W | 350W 교류
+N9K-C9348GC-FX3PH | 1GBASE-T 48개(8개는 반이중까지) | 25G 4개 + 100G 2개 | 696Gbps | 517Mpps | 32GB | 238W / 251W | 350W, 1900W 교류
+! 표의 크기는 라우팅 템플릿에 따라 나눠 씁니다. 모든 값을 한꺼번에 채울 수는 없습니다.
+! 바람 방향(포트 쪽 흡기, 배기)을 랙과 맞춰 주문합니다. 팬과 전원의 색으로 구별합니다.
+
+% c9350 | C9350 스마트 스위치 | 9350, c9350 | 스위치 | 9300 의 다음 세대 층 스위치(2025년). Silicon One 칩 | Cisco C9350 Series Smart Switches Data Sheet 와 하드웨어 설치 안내서 | https://www.cisco.com/site/us/en/products/collateral/networking/switches/c9350-series-smart-switches/c9350-series-smart-switches-ds.html | 2026년 12월에 확인
+= 스택 | StackWise-1.6T, 1.6Tbps
+= 업링크 | 모듈. 1G 부터 100G 까지
+= 넣을 수 있는 전원 | 500W, 850W, 1600W. 3개까지
+= 한 대의 PoE 한도 | PoE+ 1,440W, UPOE 2,880W, UPOE+ 4,320W
+@ 모델 | 포트 | PoE | 기본 전원 | PoE 전력(기본 전원 1개)
+C9350-24P | 1G 24개 | PoE+ | ? | ?
+C9350-48P | 1G 48개 | PoE+ | ? | ?
+C9350-48U | 1G 48개 | UPOE | 850W | 570W
+C9350-48TX | 10G까지 48개 | - | 500W | -
+C9350-48HX | 10G까지 48개 | UPOE+(90W) | 1600W | 1,120W(데이터시트에는 1,150W)
+C9350-48HXN | 10G까지 12개 + 5G 36개 | UPOE+(90W) | 850W | 470W
+C9350-48HXG | 10G까지 24개 + 1G 24개 | UPOE+(90W) | 850W | 450W
+! 9300 과 스택으로 묶이지 않습니다. 세대를 바꿀 때는 스택 통째로 바꿉니다.
+
+% n9300gx2 | Nexus 9300-GX2 | 9300-gx2, n9300 gx2, gx2, nexus 400g | 스위치 | 400G 스파인과 큰 리프 | Cisco N9300-GX2 Series Fixed Switches Data Sheet | https://www.cisco.com/site/us/en/products/collateral/networking/switches/nexus-9000-series-switches/nexus-9300-gx2-series-fixed-switches-data-sheet.html | 2026년 10월 판
+= CPU, 버퍼 | 6코어, 120MB
+= 멀티캐스트 경로 | 256,000
+= ECMP | 128갈래
+= 포트 나누기 | 400G 포트 하나를 200G 2개, 100G 4개, 50G, 25G, 10G 로
+@ 모델 | 포트 | 대역폭 | 전달 속도 | 메모리 | 전력(보통 / 최대) | 높이 | MACsec | IPv4 경로 | MAC 주소
+N9K-C9364D-GX2A | 400G 64개 | 51.2Tbps | 8.35Bpps | 32GB | 1380W / 3124W | 2U | 앞 16개 포트 | 1,000,000 | 500,000
+N9K-C9348D-GX2A | 400G 48개 | 38.4Tbps | 8.35Bpps | 32GB | 1380W / 3124W | 2U | 모든 포트 | 1,000,000 | 500,000
+N9K-C9332D-GX2B | 400G 32개 | 25.6Tbps | 4.17Bpps | 32GB | 638W / 1442W | 1U | 뒤 8개 포트 | 2,000,000 | 1,000,000
+
+% n9300fx | Nexus 9300-FX | 9300-fx, n9300 fx, 93180yc-fx | 스위치 | FX3 앞 세대의 서버 랙 스위치. FC 포트로도 씀 | Cisco N9300-FX Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-742284.html | 2026년 12월에 확인
+= 버퍼 | 40MB
+= SSD | 128GB
+@ 모델 | 포트 | 업링크 | CPU | 메모리
+N9K-C93180YC-FX | 25G 48개(FC 16G, 32G 도 됨) | 100G 6개 | 6코어 | 32GB 까지
+N9K-C93108TC-FX | 10GBASE-T 48개 | 100G 6개 | 4코어 | 24GB
+N9K-C9348GC-FXP | 1GBASE-T 48개 | 25G 4개 + 100G 2개 | 4코어 | 24GB

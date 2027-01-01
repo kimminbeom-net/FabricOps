@@ -1,0 +1,732 @@
+# 공식 설정 안내서를 훑어 사전에 없던 IOS-XE 명령을 더한 것. 설명은 직접 씀. '%+ os' 는 이미 있는 장비에 이어 붙임
+%+ iosxe
+# basic | 기본 조작과 모드 | -
+write terminal :: 지금 설정을 화면에 모두 보기. show running-config 와 같음
+{c} boot config flash:backup.cfg :: 켤 때 읽을 설정 파일을 다른 것으로 바꾸기
+{c} define interface-range ACCESS GigabitEthernet1/0/1 - 24 :: 포트 묶음에 이름 붙이기. interface range macro ACCESS 로 씀
+{c} service private-config-encryption :: 저장된 비밀 설정 파일을 암호화
+{c} enable password level 2 <비밀번호> :: 권한 2 단계용 비밀번호. 암호화가 약하니 secret 을 씀
+show parser encrypt file status :: 비밀 설정 파일이 암호화됐는지
+show running-config interface GigabitEthernet1/0/1 | begin service-policy :: 포트 설정에서 그 낱말이 나오는 곳부터 보기
+show debug :: 지금 켜 둔 디버그 목록
+# template | 템플릿과 자동 포트 설정 | 템플릿 template autoconf 오토컨프 인터페이스 템플릿 매크로 macro smartport 장비 인식 device classifier source template
+{c} template PC-PORT :: 인터페이스에 붙일 설정 묶음 만들기
+{if} source template PC-PORT :: 포트에 템플릿 붙이기
+show template binding target GigabitEthernet1/0/10 :: 이 포트에 붙은 템플릿
+show template interface binding all :: 모든 포트의 템플릿
+{c} autoconf enable :: 꽂힌 장비를 알아보고 템플릿을 저절로 붙이기
+{c} device classifier :: 꽂힌 장비의 종류 알아보기 켜기
+{c} macro auto global processing :: 장비에 맞는 매크로를 저절로 적용
+{if} no macro auto processing :: 이 포트는 자동 매크로에서 빼기
+{c} no macro auto global processing :: 자동 매크로 모두 끄기
+clear macro auto configuration all :: !자동 매크로가 넣은 설정 지우기
+show macro auto interface :: 포트마다 자동 매크로 상태
+{if} macro description UPLINK :: 포트에 적용한 매크로 이름 적어 두기
+# maint | 점검 모드(GIR) | 점검 모드 유지보수 모드 maintenance mode gir 통신을 미리 옮기기 start maintenance 스위치 빼기
+{c} maintenance-template MT1 :: 점검 모드에 들어갈 때 무엇을 뺄지 정하는 묶음
+start maintenance :: !점검 모드로. 라우팅 이웃에게 이 장비를 피하라고 알림
+stop maintenance :: 점검 모드 끝내고 되돌아오기
+show system mode :: 지금 점검 모드인지
+# hw | 하드웨어, CPU, 메모리, 온도 | -
+show env xps upgrade :: 외부 전원 장치의 펌웨어 올리기 상태
+power supply 2 slot A off :: !스택 2번의 A 전원 끄기
+{c} hw-module switch 2 upoe-plus :: !2번 스위치의 90W PoE 켜기. 다시 켜야 적용
+show onboard switch 1 clilog :: 1번 스위치에서 친 명령의 저장 기록
+show platform integrity sign :: 부트로더와 OS 가 진짜인지 서명으로 확인
+show platform software audit summary :: 보안 감사 기록 요약
+{c} diagnostic monitor interval module 1 test 1 00:30:00 0 0 :: 하드웨어 자가 시험을 30분마다
+show license all :: 라이선스 상태 모두
+show redundancy states :: 두 번째 제어 장치가 이어받을 준비가 됐는지
+{c} redundancy :: 이중화 설정으로 들어가기
+{red} mode sso :: 죽어도 통신이 거의 안 끊기는 이중화 방식
+# consist | 하드웨어 표 점검(Consistency) | consistency checker 일관성 점검 하드웨어 소프트웨어 표 불일치 mcast l2m l3m fed
+show consistency-checker mcast l2m start all :: L2 멀티캐스트의 소프트웨어 표와 칩의 표가 같은지 점검 시작
+show consistency-checker mcast l3m start all :: L3 멀티캐스트 표 점검 시작
+show consistency-checker objects l2m :: 점검 대상과 결과
+show consistency-checker run-id 2 detail :: 2번 점검의 자세한 결과
+# intfcfg | 인터페이스 설정 | -
+{if} ip unnumbered Loopback0 :: 따로 IP 를 주지 않고 루프백의 IP 를 빌려 씀
+{if} no ip directed-broadcast :: 서브넷 전체로 가는 브로드캐스트를 막기
+{if} no mop enabled :: 쓰지 않는 옛 DEC 프로토콜 끄기. 보안 점검 항목
+{if} no ip redirects :: 더 나은 길을 알려 주는 ICMP 끄기. 보안 점검 항목
+{if} negotiation auto :: 라우터 포트의 속도 자동 협상
+{if} udld port aggressive :: 한쪽 방향만 되는 광 링크를 찾아 포트 끄기
+{c} interface vasileft 1 :: 같은 장비의 두 VRF 를 잇는 가상 포트의 한쪽
+{c} interface vasiright 1 :: 그 반대쪽. 번호가 같으면 서로 이어짐
+{if} encapsulation dot1Q 20 second-dot1q 200 :: 태그가 두 겹인 통신 받기(QinQ)
+# evc | 서비스 인스턴스와 브리지 도메인(EVC) | evc service instance 서비스 인스턴스 bridge-domain 브리지 도메인 bdi efp 태그 벗기기 rewrite
+{if} service instance 10 ethernet :: 포트 안에서 태그마다 나눠 다루는 서비스 만들기
+{srv} encapsulation dot1q 10 :: 이 서비스가 받을 VLAN 태그
+{srv} rewrite ingress tag pop 1 symmetric :: 들어올 때 태그를 벗기고 나갈 때 다시 붙임
+{srv} bridge-domain 10 :: 같은 번호끼리 L2 로 잇기
+{c} interface BDI10 :: 브리지 도메인 10번의 게이트웨이 포트
+show bridge-domain 10 :: 브리지 도메인에 든 서비스와 배운 MAC
+show ethernet service instance detail :: 서비스마다 통신량과 상태
+# qinq | QinQ 와 L2 프로토콜 터널 | qinq dot1q-tunnel 이중 태그 l2protocol 터널 고객 vlan cdp stp 통과 사업자 vlan mapping
+{if} switchport mode dot1q-tunnel :: 고객 태그를 그대로 두고 우리 태그를 한 겹 더 씌우는 포트
+{if} l2protocol-tunnel cdp :: 고객의 CDP 를 그대로 통과
+{if} l2protocol-tunnel stp :: 고객의 STP 를 그대로 통과
+{if} l2protocol-tunnel vtp :: 고객의 VTP 를 그대로 통과
+{if} l2protocol-tunnel point-to-point pagp :: 고객의 PAgP 를 통과해 양쪽이 바로 묶이게
+{if} l2protocol-tunnel point-to-point lacp :: 고객의 LACP 를 통과
+{if} l2protocol-tunnel drop-threshold 1000 :: 1초에 1000개를 넘으면 나머지 버림
+show dot1q-tunnel :: QinQ 포트 목록
+show l2protocol-tunnel :: 통과시킨 L2 프로토콜 수
+{if} switchport vlan mapping 10 20 :: 들어온 VLAN 10 을 20 으로 바꾸기
+{if} switchport vlan mapping 100 dot1q-tunnel 300 :: 고객 VLAN 100 에만 300 태그를 덧씌우기
+show vlan mapping :: VLAN 바꾸기 규칙
+# pvlan | 사설 VLAN(Private VLAN) | private vlan pvlan 사설 vlan isolated community promiscuous 같은 vlan 통신 막기 격리
+{vlan} private-vlan primary :: 이 VLAN 을 대표(primary)로
+{vlan} private-vlan isolated :: 서로 통신 못 하는 VLAN 으로
+{vlan} private-vlan community :: 같은 묶음끼리만 되는 VLAN 으로
+{vlan} private-vlan association 101,102 :: 대표 VLAN 에 아래 VLAN 잇기
+{if} switchport mode private-vlan host :: 서버나 PC 가 꽂히는 포트
+{if} switchport private-vlan host-association 100 101 :: 대표 100, 아래 101 에 넣기
+{if} switchport mode private-vlan promiscuous :: 게이트웨이 쪽 포트. 모두와 통신
+{if} switchport private-vlan mapping 100 101,102 :: 이 포트와 통신할 아래 VLAN
+{if} switchport mode private-vlan trunk secondary :: 사설 VLAN 을 트렁크로 넘기기
+{if} private-vlan mapping 101,102 :: SVI 에서 아래 VLAN 의 통신도 받기
+show vlan private-vlan :: 사설 VLAN 짝과 종류
+# rep | 고리 이중화(REP) | rep 고리 이중화 링 ring resilient ethernet protocol segment edge 50ms 전환 공장 산업용
+{if} rep segment 1 edge primary :: 고리의 끝 포트. 정책을 정하는 쪽
+{if} rep segment 1 :: 고리 중간 포트
+{if} rep block port preferred vlan 1-100 :: VLAN 1~100 을 막을 자리 정하기
+{if} rep stcn stp :: 고리가 바뀌면 STP 쪽에도 알림
+show rep topology :: 고리 모양과 막힌 포트
+# lag | EtherChannel | -
+{if} lacp fast-switchover :: 묶음에서 한 선이 죽으면 기다리지 않고 바로 예비로
+{if} lacp max-bundle 1 :: 하나만 쓰고 나머지는 예비로
+show etherchannel auto :: 저절로 묶인 포트
+{c} port-channel auto :: 상대가 LACP 면 저절로 묶기
+# track | 추적(Track) | track 추적 object 포트 상태 감시 delay boolean sla hsrp 연동
+{c} track 10 interface GigabitEthernet1/0/1 line-protocol :: 포트가 살아 있는지 지켜보기
+{c} track 20 ip route 10.0.0.0 255.0.0.0 reachability :: 경로가 있는지 지켜보기
+{c} track 30 ip sla 1 reachability :: IP SLA 결과를 지켜보기
+{track} delay up 60 down 30 :: 살아나면 60초, 죽으면 30초 기다렸다가 반영
+{c} track 40 list boolean and :: 여러 추적을 모두 만족해야 살아 있는 것으로
+show track brief :: 추적 상태 한 줄씩
+# fhrp | HSRP, VRRP | -
+show standby neighbors :: HSRP 상대 장비
+{if} standby 10 preempt delay minimum 180 :: 켜진 뒤 180초 기다렸다가 주도권을 가져옴
+{if} standby 10 track 10 decrement 20 :: 추적이 죽으면 우선순위를 20 내림
+{if} standby use-bia :: 가상 MAC 대신 포트의 진짜 MAC 쓰기
+# route | 라우팅 표와 정적 경로 | -
+{c} ip routing protocol purge interface :: 포트가 죽으면 그 경로를 바로 지우기
+{c} ip route vrf BLUE 192.168.10.0 255.255.255.0 10.1.1.2 :: VRF 안에 고정 경로
+{c} ip cef :: 빠른 전달(CEF) 켜기. 처음부터 켜져 있음
+show ip cef 10.1.1.10 detail :: 이 주소로 갈 때 쓰는 길과 다음 장비
+show ip cef exact-route 10.1.1.1 10.2.2.2 :: 두 길 가운데 이 통신이 타는 길
+show cef interface GigabitEthernet1/0/1 :: 포트의 빠른 전달 상태
+show ipv6 cef :: IPv6 의 전달 표
+{c} router odr :: CDP 로 지점의 대역을 배우는 간단한 라우팅
+# rip | RIP | rip 립 거리 벡터 version 2 no auto-summary 옛 라우팅 rip 설정
+{c} router rip :: RIP 설정으로
+{rip} version 2 :: 버전 2. 서브넷 크기를 함께 알림
+{rip} network 10.0.0.0 :: 이 대역의 포트에서 RIP 켜기
+{rip} no auto-summary :: 클래스 단위로 묶지 않기
+{rip} passive-interface default :: 모든 포트에서 보내지 않기. 필요한 것만 no 로 풀기
+{rip} default-information originate :: 기본 경로 알리기
+{rip} offset-list 21 out 10 :: 내보내는 경로에 홉 10 더하기. 덜 쓰이게 함
+{if} ip rip authentication mode md5 :: RIP 인증을 MD5 로
+{if} ip rip authentication key-chain RIPKEY :: RIP 인증 키 묶음
+{if} ip summary-address rip 10.2.0.0 255.255.0.0 :: 이 포트로 요약해서 알리기
+show ip rip database :: RIP 이 아는 경로
+show ipv6 rip :: IPv6 RIP 상태
+# keychain | 키 묶음(Key Chain) | 키체인 key chain 라우팅 인증 키 교체 accept-lifetime send-lifetime key-string
+{c} key chain RTKEY :: 라우팅 인증에 쓸 키 묶음 만들기
+{kc} key 1 :: 1번 키
+{kckey} key-string <비밀번호> :: 키 값
+{kckey} cryptographic-algorithm hmac-sha-256 :: 계산 방식
+{kckey} accept-lifetime 00:00:00 Jan 1 2027 infinite :: 이때부터 이 키를 받아 줌
+{kckey} send-lifetime 00:00:00 Jan 1 2027 infinite :: 이때부터 이 키로 보냄
+show key chain :: 키 묶음과 지금 쓰는 키
+# ospf | OSPF | -
+{ospf} timers throttle spf 50 200 5000 :: 길 다시 계산하는 간격. 처음 50ms, 그다음 200ms 씩, 최대 5초
+{ospf} timers throttle lsa 0 200 5000 :: 바뀐 소식을 만드는 간격
+{ospf} timers lsa arrival 100 :: 같은 소식을 100ms 안에 또 받으면 무시
+{ospf} timers pacing flood 15 :: 소식을 내보내는 간격
+{ospf} fast-reroute per-prefix enable prefix-priority low :: 예비 길을 미리 계산해 두기(LFA)
+{ospf} fast-reroute per-prefix remote-lfa tunnel mpls-ldp :: 옆에 예비가 없으면 먼 장비까지 터널로
+{ospf} mpls ldp sync :: LDP 가 맺힐 때까지 이 링크로 안 보내기
+{ospf} mpls traffic-eng area 0 :: 이 영역에서 MPLS TE 정보 나르기
+{ospf} nsr :: 제어 장치가 바뀌어도 이웃을 유지
+{ospf} ispf :: 바뀐 부분만 다시 계산
+{ospf} distribute-list route-map FILTER in :: 배운 경로 가운데 표에 넣을 것 고르기
+{ospf} interface-id snmp-if-index :: 포트 번호를 SNMP 번호로 적기
+{if} ip ospf transmit-delay 1 :: 소식을 보내는 데 걸리는 시간 어림값
+{if} ip ospf authentication-key <비밀번호> :: 평문 인증 비밀번호. 쓰지 않는 편이 나음
+show ip ospf fast-reroute remote-lfa :: 원격 예비 길
+show ipv6 ospf database network adv-router 172.16.0.1 :: 이 라우터가 만든 IPv6 네트워크 소식
+# eigrp | EIGRP | -
+{c} router eigrp CORP :: 이름을 붙인 새 방식의 EIGRP
+{eigrp} address-family ipv4 unicast autonomous-system 100 :: IPv4, AS 100 으로
+{af} af-interface default :: 모든 포트에 같이 먹는 값
+{af} af-interface GigabitEthernet0/0/1 :: 포트 하나의 값
+{afif} authentication mode hmac-sha-256 <비밀번호> :: EIGRP 인증을 SHA 로
+{afif} authentication mode md5 :: EIGRP 인증을 MD5 로
+{afif} authentication key-chain RTKEY :: 인증 키 묶음
+{afif} add-paths 4 :: 같은 대역의 길을 4개까지 함께 알림. DMVPN 허브에
+{afif} hello-interval 5 :: Hello 간격
+{afif} passive-interface :: 이 포트로 이웃을 맺지 않기
+{afif} summary-address 10.1.0.0 255.255.0.0 :: 요약해서 알리기
+{af} topology base :: 기본 경로표의 설정으로
+{af} metric rib-scale 128 :: 큰 값을 경로표에 맞게 줄이는 비율
+{af} eigrp router-id 172.16.0.1 :: 라우터 ID
+{af} timers nsf converge 60 :: 제어 장치가 바뀐 뒤 이웃이 다시 모이는 시간
+{af} neighbor 10.1.1.2 maximum-prefix 1000 80 warning-only :: 이웃이 보내는 경로 수 제한
+{af} redistribute maximum-prefix 600 85 warning-only :: 넣어 줄 경로 수 제한
+{if} ip authentication mode eigrp 100 md5 :: 옛 방식의 EIGRP 인증 켜기
+{if} ip authentication key-chain eigrp 100 RTKEY :: 옛 방식의 인증 키
+{if} ip hello-interval eigrp 100 5 :: 옛 방식의 Hello 간격
+{if} ip hold-time eigrp 100 15 :: 15초 동안 소식이 없으면 끊음
+{if} ip bandwidth-percent eigrp 100 25 :: EIGRP 가 쓸 수 있는 회선 몫
+{eigrp} no eigrp log-neighbor-changes :: 이웃 변화 기록 끄기. 끄지 않는 편이 나음
+{eigrp} distance eigrp 90 170 :: 안쪽과 바깥 경로의 믿음 값
+{eigrp} default-metric 10000 100 255 1 1500 :: 다른 라우팅에서 넣어 줄 때의 기본 값
+{c} route-tag list TAG seq 3 permit 10.0.0.0 0.0.0.255 :: 경로 꼬리표로 고르는 목록
+show ip eigrp accounting :: 이웃마다 받은 경로 수
+show eigrp address-family ipv4 neighbors :: 이름 방식의 이웃
+# isis | IS-IS | -
+{isis} net 49.0001.0100.0100.0001.00 :: IS-IS 주소. 영역과 장비 번호
+{isis} is-type level-2-only :: 2단계만 쓰기
+{isis} metric-style wide :: 큰 비용 값 쓰기
+{isis} passive-interface Loopback0 :: 루프백은 알리기만 하고 이웃은 안 맺음
+{isis} set-overload-bit on-startup 300 :: 켜진 뒤 300초 동안은 지나가는 길로 쓰지 않게
+{isis} spf-interval 5 50 200 :: 길을 다시 계산하는 간격
+{isis} lsp-gen-interval 5 50 200 :: 소식을 만드는 간격
+{isis} nsf ietf :: 제어 장치가 바뀌어도 통신 유지
+{isis} microloop avoidance :: 길이 바뀌는 순간의 짧은 루프 막기
+{if} isis metric 10 :: 이 포트의 비용
+{if} isis network point-to-point :: 둘만 있는 링크로
+{if} isis tag 17 :: 이 포트의 경로에 꼬리표 17
+{if} isis authentication mode md5 :: Hello 인증
+{if} isis authentication key-chain RTKEY :: Hello 인증 키
+show isis database verbose :: IS-IS 지도를 자세히
+show isis spf-log :: 길을 다시 계산한 때와 까닭
+show isis ipv6 rib :: IS-IS 로 배운 IPv6 경로
+show clns neighbors :: IS-IS 이웃
+# bgp | BGP | -
+{bgp} template peer-session SES :: 여러 이웃이 함께 쓸 연결 설정 묶음
+{bgp} template peer-policy POL :: 여러 이웃이 함께 쓸 정책 묶음
+{bgp} neighbor 10.1.1.2 inherit peer-session SES :: 이웃에 연결 묶음 붙이기
+{bgp} bgp dampening :: 자꾸 오르내리는 경로를 한동안 쓰지 않기
+{bgp} bgp asnotation dot :: 4바이트 AS 번호를 1.10 처럼 적기
+{bgp} bgp graceful-shutdown all neighbors 600 local-preference 0 :: !점검 전에 모든 이웃에게 이 장비를 피하게 알림
+{bgp} bgp bestpath as-path multipath-relax :: AS 번호가 달라도 길이가 같으면 함께 쓰기
+{bgp} maximum-paths ibgp 4 :: iBGP 경로 4개까지 함께 쓰기
+{bgp} bgp listen range 10.1.0.0/16 peer-group SPOKES :: 이 대역에서 오는 이웃을 저절로 받기
+{bgp} address-family ipv4 flowspec :: 공격 차단 규칙을 BGP 로 나르기
+{bgp} address-family rtfilter unicast :: 상대가 필요한 RT 만 보내기
+{af} bgp additional-paths select all :: 한 대역에 길을 여러 개 알리기
+{af} bgp additional-paths send receive :: 여러 길 주고받기 켜기
+{af} bgp suppress-inactive :: 경로표에 못 들어간 경로는 알리지 않기
+{af} neighbor 10.1.1.2 maximum-prefix 10000 90 restart 60 :: 경로가 10000개를 넘으면 끊고 60분 뒤 다시
+{af} neighbor 10.1.1.2 filter-list 1 out :: AS 경로로 걸러서 보내기
+{bgp} bmp server 1 :: BGP 상태를 감시 서버로 보내기(BMP)
+{c} ip bgp-community new-format :: 커뮤니티를 65001:100 모양으로 보기
+{c} ip extcommunity-list 4 permit rt 65001:100 :: RT 값으로 경로 고르기
+{c} ip large-community-list 1 permit 65001:1:100 :: 큰 커뮤니티 값으로 고르기
+show ip bgp all summary :: 모든 주소 묶음의 이웃
+show ip bgp vpnv4 all :: 고객 VRF 의 BGP 경로 모두
+show bgp ipv4 flowspec :: 받은 공격 차단 규칙
+clear ip bgp flap-statistics :: 오르내림 기록 지우기
+clear bgp ipv6 unicast external soft in :: eBGP 이웃의 IPv6 경로를 끊지 않고 다시 받기
+# rmap | 라우트맵(route-map)과 정책 경로 | route-map 라우트맵 match set 정책 pbr 경로 바꾸기 태그 next-hop
+{c} route-map POLICY permit 10 :: 조건과 할 일을 차례로 적는 목록
+{rmap} match ip address ACL1 :: 이 ACL 에 맞으면
+{rmap} match ip address prefix-list PL1 :: 이 대역 목록에 맞으면
+{rmap} match tag 42 :: 경로 꼬리표가 42 면
+{rmap} match community 1 :: 이 커뮤니티가 있으면
+{rmap} match as-path 1 :: AS 경로가 맞으면
+{rmap} match metric 100 :: 비용이 100 이면
+{rmap} match route-type external type-2 :: OSPF 바깥 경로(E2)면
+{rmap} set ip next-hop 10.1.1.254 :: 다음 장비를 정함
+{rmap} set ip next-hop verify-availability 10.1.1.254 10 track 1 :: 살아 있을 때만 그쪽으로
+{rmap} set ip default next-hop 10.1.1.254 :: 경로표에 없을 때만 그쪽으로
+{rmap} set ip vrf BLUE next-hop 10.2.2.1 :: 다른 VRF 의 장비로 보내기
+{rmap} set tag 42 :: 꼬리표 붙이기
+{rmap} set metric-type type-1 :: 넣어 줄 때 E1 로
+{rmap} set local-preference 200 :: BGP 에서 나갈 때 더 선호하게
+{rmap} set as-path prepend 65001 65001 :: AS 를 더 붙여 덜 쓰이게
+{if} ip policy route-map POLICY :: 이 포트로 들어온 통신에 정책 경로 걸기
+{if} ipv6 policy route-map POLICY6 :: IPv6 정책 경로 걸기
+show route-map POLICY :: 줄마다 맞은 횟수
+# vrf | VRF | -
+{vrfaf} import map IMAP :: 가져올 경로를 route-map 으로 고르기
+{vrfaf} export map EMAP :: 내보낼 때 route-map 으로 손보기
+{vrfaf} maximum routes 1000 80 :: 경로 수 제한. 80% 에서 경고
+{vrfaf} mdt default 239.0.0.1 :: 멀티캐스트 VPN 의 기본 그룹
+{vrfaf} route-target both 65001:100 :: 내보내고 가져올 RT
+# acl | ACL | -
+{c} object-group network SERVERS :: 주소 묶음 만들기
+{c} object-group service WEBPORTS :: 포트 묶음 만들기
+{c} object-group security SG1 :: SGT 번호 묶음
+{c} time-range WORK :: 시간대 만들기
+{acl} permit udp any any time-range WORK :: 정한 시간에만 허용
+{c} ipv6 access-list V6-IN :: IPv6 ACL 만들기
+{acl6} permit icmp any any nd-ns :: IPv6 이웃 찾기 허용. 막으면 통신이 끊김
+{c} mac access-list extended MACL :: MAC 주소로 거르는 목록
+{c} vlan access-map VMAP 10 :: VLAN 안 통신까지 거르는 VACL 만들기
+{vmap} match ip address ACL1 :: VACL 의 조건
+{vmap} action drop :: 맞으면 버림
+{vmap} action forward :: 맞으면 통과
+{c} vlan filter VMAP vlan-list 10 :: VLAN 10 에 VACL 걸기. 걸면 바로 적용
+{c} access-list 10 permit 10.1.0.0 0.0.255.255 :: 번호 방식의 표준 ACL
+# nat | NAT | -
+{c} ip nat settings mode cgn :: 통신사용 큰 규모 NAT 방식으로. 밖에서 오는 상대는 기억하지 않음
+{c} ip nat log translations flow-export v9 udp destination 10.1.1.50 9995 :: NAT 기록을 수집 서버로
+{c} ip nat pool MYPOOL 203.0.113.10 203.0.113.20 prefix-length 24 :: 바깥 주소 묶음
+{c} no ip nat create flow-entries :: 포트 없는 일대일 NAT 의 세션 표를 만들지 않아 표를 아낌
+{c} no ip nat service sip udp port 5060 :: NAT 의 SIP 손보기(ALG) 끄기
+{c} ip nat inside source static network 10.1.1.0 203.0.113.0 /24 :: 대역 전체를 일대일로
+show ip nat bpa :: 묶음으로 나눠 준 포트 상태
+{if} ip virtual-reassembly :: 조각난 패킷을 모아서 검사
+# nat64 | NAT64 | nat64 ipv6 를 ipv4 로 stateful v6v4 map-t 64:ff9b
+{if} nat64 enable :: 이 포트에서 NAT64 켜기
+{c} nat64 prefix stateful 64:ff9b::/96 :: IPv4 주소를 넣을 IPv6 대역
+{c} nat64 v4 pool P4 203.0.113.10 203.0.113.10 :: 바깥으로 쓸 IPv4
+{c} nat64 v6v4 list V6ACL pool P4 overload :: 여럿이 IPv4 하나를 나눠 씀
+{c} nat64 v6v4 static 2001:db8::10 203.0.113.20 :: 한 대를 고정으로
+show nat64 translations :: 지금 바꾸고 있는 것
+show nat64 statistics :: 바꾼 수와 버린 수
+# dhcp | DHCP | -
+{c} ip dhcp pool RED-POOL :: DHCP 범위 만들기
+{dhcp} lease 8 :: 빌려 주는 기간 8일
+{dhcp} class C1 :: 단말 종류별로 다른 범위 주기
+{if} ip dhcp client client-id ascii BR01 :: 통신사에 보낼 식별 이름
+{c} ip dhcp compatibility suboption server-override standard :: 옵션 82 의 서버 ID 를 표준 번호로
+{if} ip dhcp relay information option server-id-override :: 단말의 연장 요청도 릴레이를 거치게
+{if} ip dhcp relay source-interface Loopback0 :: DHCP 를 넘길 때의 출발지
+show ipv6 dhcp relay binding :: IPv6 릴레이가 넘긴 대역
+# dns | 라우터의 DNS 기능 | dns view 나눠 답하기 split dns ip host dns server 라우터 dns
+{c} ip dns server :: 라우터가 DNS 서버 노릇
+{c} ip dns view INSIDE :: 안쪽용 답 묶음
+{c} ip dns view-list VL1 :: 답 묶음의 순서
+{c} ip host server1 10.1.1.10 :: 이름과 IP 를 손으로 적기
+show ip dns view-list VL1 :: 답 묶음과 쓰인 횟수
+# ipv6 | IPv6 | -
+{if} ipv6 nd prefix 2001:db8:1::/64 :: 단말에 알릴 대역
+{if} ipv6 nd ra dns server 2001:db8::53 :: 단말에 DNS 알리기
+{if} ipv6 nd ra suppress all :: 라우터 알림 보내지 않기
+{if} ipv6 nd managed-config-flag :: 주소는 DHCPv6 로 받으라고 알림
+{if} no ipv6 redirects :: IPv6 리다이렉트 끄기
+{c} ipv6 neighbor binding vlan 10 2001:db8::10 interface Gi1/0/5 :: 단말의 IPv6 와 자리를 손으로 적기
+{c} ipv6 nd raguard policy HOST :: 가짜 라우터 알림 막는 정책
+{if} ipv6 nd raguard attach-policy HOST :: 포트에 그 정책 걸기
+{c} ipv6 dhcp guard policy CLIENT :: 가짜 DHCPv6 서버 막는 정책
+{if} ipv6 source-guard attach-policy :: 등록된 주소만 보내게 하기
+{if} ipv6 destination-guard attach-policy :: 없는 단말로 가는 통신 막기
+{if} ipv6 snooping attach-policy POLICY1 :: 단말의 IPv6 주소를 기억하기
+{c} ipv6 mld snooping :: IPv6 멀티캐스트를 받는 포트로만 보내기
+{vlancfg} ipv6 nd dad-proxy :: 주소 겹침 확인에 스위치가 대신 답하기
+show ipv6 nd raguard policy HOST :: 정책 내용과 걸린 포트
+# sisf | 단말 추적(Device Tracking, SISF) | device-tracking 단말 추적 sisf ip mac 포트 바인딩 ip device tracking 단말 찾기 정책
+{c} device-tracking policy IPDT :: 단말 추적 정책 만들기
+{dtpol} security-level glean :: 기억만 하고 막지 않기
+{dtpol} tracking enable :: 아직 있는지 확인하기
+{dtpol} limit address-count 45 :: 포트 하나에 주소 45개까지
+{dtpol} trusted-port :: 다른 스위치로 가는 포트. 따로 확인하지 않음
+{if} device-tracking attach-policy IPDT :: 포트에 걸기
+{c} device-tracking binding reachable-lifetime 300 :: 살아 있다고 보는 시간
+{c} device-tracking binding max-entries 5000 :: 기억할 단말 수
+{c} device-tracking tracking auto-source :: 확인할 때 쓰는 출발지를 알맞게. 단말의 IP 충돌 오류를 막음
+show device-tracking database :: 단말의 IP, MAC, 포트, 상태
+show device-tracking database mac :: MAC 으로 모아 보기
+show device-tracking policies :: 걸린 정책
+clear device-tracking database mac 0011.2233.4455 :: 그 단말 기록 지우기
+# mcast | 멀티캐스트 | -
+{c} ip multicast-routing vrf BLUE :: VRF 에서 멀티캐스트 라우팅 켜기
+{c} ip pim vrf BLUE rp-address 10.1.1.1 :: VRF 의 모임 지점(RP)
+{c} ip pim bsr-candidate Loopback0 0 :: RP 를 알려 주는 장비 후보
+{c} ip pim rp-candidate Loopback0 :: RP 후보로 나서기
+{c} ip pim ssm default :: 232 대역은 보내는 곳을 지정해서 받기
+{c} ip msdp peer 10.0.0.2 connect-source Loopback0 :: 다른 RP 와 보내는 곳 정보 나누기
+{c} ip msdp sa-filter in 10.0.0.2 list 101 :: MSDP 로 받을 것 거르기
+{if} ip pim sparse-dense-mode :: RP 가 없으면 뿌리는 방식. 쓰지 않는 편이 나음
+{if} ip igmp static-group 239.1.1.1 :: 받는 단말이 없어도 이 그룹 받기
+{if} ip igmp version 3 :: 보내는 곳까지 고르는 IGMPv3
+{if} ip pim query-interval 5 :: PIM Hello 간격
+show ip pim rp mapping :: 그룹마다 모임 지점
+show ip mroute count :: 그룹마다 통신량
+# qos | QoS | -
+{cmap} match protocol http :: 앱 이름으로 고르기(NBAR)
+{cmap} match protocol attribute business-relevance business-relevant :: 업무에 필요한 앱 모두
+{cmap} match dscp ef :: EF 표시가 붙은 것
+{cmap} match ip precedence 5 :: 옛 방식의 우선순위 5
+{cmap} match cos 5 :: L2 의 CoS 값 5
+{cmap} match qos-group 10 :: 장비 안에서 붙인 번호
+{cmap} match vlan 100 :: VLAN 100 의 통신
+{cmap} match class-map C1 :: 다른 class-map 을 조건으로
+{pclass} bandwidth remaining ratio 10 :: 남은 대역폭을 비율로 나누기
+{pclass} bandwidth percent 30 :: 몰릴 때 30% 보장
+{pclass} priority level 1 :: 가장 먼저 내보내기
+{pclass} police cir percent 20 conform-action transmit exceed-action drop :: 회선의 20% 까지만
+{pclass} police rate 100000000 conform-action transmit exceed-action drop :: 100Mbps 까지만
+{pclass} police cir 1000000 bc 31250 conform-action transmit exceed-action set-dscp-transmit af11 :: 넘으면 버리지 않고 표시만 낮추기
+{pclass} shape average percent 50 :: 회선의 50% 에 맞춰 천천히 내보내기
+{pclass} random-detect dscp-based :: 꽉 차기 전에 덜 중요한 것부터 조금씩 버리기
+{pclass} random-detect dscp 10 percent 60 100 :: 큐가 60% 차면 버리기 시작
+{pclass} queue-limit 150 packets :: 큐에 담을 수
+{pclass} set qos-group 10 :: 장비 안에서만 쓰는 번호 붙이기
+{pclass} set cos 5 :: L2 표시 붙이기
+{pclass} service-policy CHILD :: 정책 안에 정책 넣기. 전체 속도를 정한 뒤 나누기
+{c} table-map T1 :: 표시 값을 다른 값으로 바꾸는 표
+{tmap} map from 0 to 8 :: 0 을 8 로
+{c} ip nbar custom MYAPP http host "*app.example.com*" :: 우리 회사 앱을 이름으로 알아보게
+{c} ip nbar port-map custom-01 tcp 9000 :: 포트로 앱 이름 붙이기
+show ip nbar protocol-discovery top-n 10 :: 이 장비에서 많이 쓰는 앱 10개
+{if} ip nbar protocol-discovery :: 이 포트의 앱 통계 켜기
+{c} platform qos port-channel-aggregate 1 :: 묶인 포트 전체에 정책을 하나로 걸기
+show policy-map multipoint :: DMVPN 지점별 QoS
+# wccp | WCCP(웹 프록시로 보내기) | wccp 프록시 리다이렉트 웹 캐시 캐시 서버 투명 프록시
+{c} ip wccp web-cache redirect-list 100 :: 웹 통신을 프록시로 넘길 대상
+{if} ip wccp web-cache redirect in :: 이 포트로 들어온 웹 통신을 프록시로
+{if} ip wccp redirect exclude in :: 프록시가 꽂힌 포트. 다시 돌리지 않음
+{c} ip wccp source-interface Loopback0 :: 프록시와 이야기할 때의 출발지
+show ip wccp :: 프록시 상태와 넘긴 수
+# sla | IP SLA, BFD, PBR | -
+{sla} udp-jitter 10.1.1.10 5000 codec g711alaw :: 음성 품질을 흉내 내어 재기
+{sla} tcp-connect 10.1.1.10 443 :: 그 포트가 열리는지 재기
+{sla} http get http://10.1.1.10/ :: 웹 서버가 답하는 시간 재기
+{sla} path-echo 10.1.1.10 :: 가는 길의 장비마다 재기
+{slaop} request-data-size 1400 :: 큰 패킷으로 재기
+{slaop} threshold 100 :: 100ms 를 넘으면 느린 것으로
+{slaop} vrf BLUE :: VRF 안에서 재기
+{slaop} tos 184 :: 음성과 같은 표시를 붙여 재기
+{slaop} history buckets-kept 15 :: 지난 결과 15개 남기기
+{c} ip sla responder :: 재는 상대가 되어 주기
+{c} ip sla reaction-configuration 1 react jitterAvg threshold-type immediate action-type trapOnly :: 흔들림이 크면 알람 보내기
+{c} ip sla group schedule 1 1-10 schedule-period 60 frequency 60 start-time now :: 열 개를 1분에 나눠 시작
+show ip sla application :: 잴 수 있는 종류와 한도
+{c} bfd-template single-hop BFD1 :: BFD 값을 묶어 두기
+{bfdt} interval min-tx 300 min-rx 300 multiplier 3 :: 300ms 마다, 3번 놓치면 끊김
+show bfd neighbors details :: BFD 이웃과 어느 프로토콜이 쓰는지
+# netflow | NetFlow | -
+{c} flow record REC1 :: 무엇을 기록할지
+{frec} match ipv4 source address :: 출발지로 나누기
+{frec} match ipv4 destination address :: 목적지로 나누기
+{frec} match ipv4 protocol :: 프로토콜로 나누기
+{frec} match transport source-port :: 출발지 포트로 나누기
+{frec} match transport destination-port :: 목적지 포트로 나누기
+{frec} match interface input :: 들어온 포트로 나누기
+{frec} collect counter bytes long :: 바이트 수 적기
+{frec} collect counter packets long :: 패킷 수 적기
+{frec} collect timestamp absolute first :: 처음 본 시각
+{frec} collect timestamp absolute last :: 마지막 본 시각
+{c} flow exporter EXP1 :: 어디로 보낼지
+{fexp} destination 10.1.1.50 :: 수집 서버
+{fexp} transport udp 2055 :: 수집 서버의 포트
+{fexp} export-protocol ipfix :: IPFIX 형식으로
+{fexp} source Loopback0 :: 보낼 때의 출발지
+{fexp} template data timeout 60 :: 형식 설명을 60초마다 다시 보냄. 수집 서버가 못 읽으면 줄임
+{c} flow monitor MON1 :: 위 둘을 묶기
+{fmon} record REC1 :: 무엇을 기록할지 붙이기
+{fmon} exporter EXP1 :: 어디로 보낼지 붙이기
+{fmon} cache timeout active 60 :: 긴 통신도 60초마다 보내기
+{fmon} cache entries 16000 :: 한꺼번에 기억할 수
+{if} ip flow monitor MON1 input :: 포트에서 켜기
+{if} ipv6 flow monitor MON6 input :: IPv6 도 켜기
+# mgmt | 계정, SSH, 인증 | -
+{c} aaa group server radius ISE :: RADIUS 서버 묶음
+{sg} server-private 10.1.1.1 auth-port 1812 acct-port 1813 key <비밀 키> :: 이 묶음에서만 쓰는 서버
+{sg} ip radius source-interface Loopback0 :: 물어볼 때의 출발지
+{rad} retransmit 2 :: 답이 없을 때 다시 묻는 횟수
+{rad} timeout 5 :: 기다리는 시간
+{rad} dtls :: RADIUS 를 암호화해서 보내기
+{c} radius-server dead-criteria time 5 tries 3 :: 서버가 죽었다고 보는 기준
+{c} aaa authorization commands 15 default group tacacs+ local :: 권한 15 명령마다 서버에 허락받기
+{c} aaa accounting commands 15 default start-stop group tacacs+ :: 친 명령을 서버에 기록
+{c} aaa accounting exec default start-stop group tacacs+ :: 들어오고 나간 기록
+{c} aaa authorization console :: 콘솔에도 권한 확인 적용
+{c} aaa authentication banner *관계자 외 접속 금지* :: 로그인할 때 보일 글
+{c} aaa authentication fail-message *로그인 실패* :: 실패했을 때 보일 글
+{c} aaa common-criteria policy PWPOL :: 비밀번호 규칙 만들기
+{cc} min-length 10 :: 10글자 이상
+{cc} numeric-count 1 :: 숫자 하나 이상
+{cc} special-case 1 :: 특수 문자 하나 이상
+{cc} lifetime month 3 :: 석 달마다 바꾸기
+show aaa common-criteria policy all :: 비밀번호 규칙 보기
+{c} ip ssh server algorithm encryption aes256-ctr aes256-gcm :: SSH 암호 방식을 강한 것만
+{c} ip ssh server algorithm mac hmac-sha2-256 :: SSH 무결성 방식을 강한 것만
+{c} ip ssh pubkey-chain :: SSH 를 공개 키로 로그인하게
+{c} ip ftp username backup :: 장비가 FTP 로 파일을 보낼 때의 계정
+{c} ip ftp password <비밀번호> :: 그 비밀번호
+ssh -l admin 10.1.1.3 :: 이 장비에서 다른 장비로 SSH
+ssh -l admin -vrf MGMT 10.1.1.3 :: 관리 VRF 로 SSH
+{c} parser view HELPDESK :: 역할별로 쓸 수 있는 명령 묶음
+{view} secret <비밀번호> :: 그 묶음의 비밀번호
+{view} commands exec include show interfaces :: 그 묶음에 명령 넣기
+# dot1x | 802.1X 와 포트 인증 | -
+{c} aaa server radius dynamic-author :: 인증 서버가 접속을 끊거나 바꿀 수 있게(CoA)
+{coa} client 10.1.1.1 server-key <비밀 키> :: CoA 를 받을 인증 서버
+{c} class-map type control subscriber match-all DOT1X_FAIL :: 인증 결과를 조건으로 만들기
+{c} policy-map type control subscriber PORT_AUTH :: 인증 순서를 적는 정책
+{if} service-policy type control subscriber PORT_AUTH :: 포트에 인증 정책 걸기
+{if} access-session port-control auto :: 인증해야 열리게
+{if} access-session host-mode multi-auth :: 단말마다 따로 인증
+{if} access-session closed :: 인증 전에는 아무것도 못 하게
+{if} dot1x timeout tx-period 7 :: 단말에게 다시 묻는 간격
+{c} ip admission name WEB proxy http :: 웹 화면으로 로그인하는 규칙
+{c} parameter-map type webauth global :: 웹 로그인 화면의 공통 값
+{c} vlan group ENG-DEPT vlan-list 10-15 :: VLAN 여러 개를 이름 하나로
+show access-session interface GigabitEthernet1/0/10 details :: 이 포트의 인증 결과와 받은 정책
+# trustsec | TrustSec(SGT) | trustsec sgt sgacl sxp cts 보안 그룹 태그 역할 기반 접근
+cts credentials id SW01 password <비밀번호> :: ISE 에 이 장비를 등록할 이름
+{c} cts role-based enforcement :: SGT 정책으로 실제로 막기 켜기
+{c} cts role-based enforcement vlan-list 10 :: VLAN 안에서도 막기
+{c} cts role-based sgt-map 10.10.1.1 sgt 77 :: IP 에 태그를 손으로 붙이기
+{c} cts role-based permissions from 6 to 7 SGACL1 :: 태그 6 에서 7 로 갈 때의 규칙
+{c} cts sxp enable :: IP 와 태그 짝을 다른 장비와 나누기(SXP)
+{c} cts sxp connection peer 10.10.1.1 password default mode local speaker :: 이쪽이 알려 주는 쪽
+{c} cts sxp default password <비밀번호> :: SXP 비밀번호
+{if} cts manual :: 이 링크에서 태그를 나르기
+{ctsm} policy static sgt 2 trusted :: 상대가 붙인 태그를 믿기
+{if} cts role-based enforcement :: 이 포트에서만 막기
+show cts sxp connections brief :: SXP 상대와 상태
+show cts role-based permissions :: 태그 사이의 규칙
+show cts role-based counters :: 규칙마다 맞은 수와 버린 수
+show cts role-based sgt-map all :: IP 마다 붙은 태그
+# pki | 인증서(PKI) | 인증서 pki trustpoint ca 발급 가져오기 만료 crl ocsp enrollment scep 신뢰 지점
+{c} crypto pki trustpoint CA1 :: 인증서를 다룰 자리 만들기
+{trust} enrollment url http://10.1.1.5:80 :: 인증 기관의 주소(SCEP)
+{trust} enrollment terminal :: 손으로 붙여 넣어 받기
+{trust} subject-name CN=rt01.corp.local,O=Corp :: 인증서에 적힐 이름
+{trust} subject-alternative-name rt01.corp.local :: 추가 이름. 요즘 브라우저는 이것을 봄
+{trust} rsakeypair RT01KEY 2048 :: 쓸 키
+{trust} revocation-check crl none :: 취소 목록을 보고, 못 받으면 통과
+{trust} revocation-check none :: 취소 확인 안 하기
+{trust} hash sha256 :: 서명 방식
+{trust} auto-enroll 80 regenerate :: 기간의 80% 가 지나면 저절로 새로 받기
+{trust} ip-address none :: 인증서에 IP 를 넣지 않기
+{trust} serial-number none :: 장비 시리얼을 넣지 않기
+{c} crypto pki authenticate CA1 :: 인증 기관의 인증서 받기
+{c} crypto pki enroll CA1 :: 내 인증서 신청
+{c} crypto pki import CA1 certificate :: 받은 인증서 붙여 넣기
+{c} crypto pki import CA1 pkcs12 flash:rt01.p12 password <비밀번호> :: 키와 인증서를 한꺼번에 넣기
+{c} crypto pki server MYCA :: 라우터를 인증 기관으로 쓰기
+show crypto pki certificates :: 인증서와 만료일
+show crypto pki trustpoints status :: 자리마다 받은 것과 상태
+show crypto key mypubkey rsa :: 장비에 있는 RSA 키
+debug crypto pki transactions :: 발급이 안 될 때 주고받는 내용
+# vpn | IPsec VPN | -
+{c} crypto ikev2 proposal PROP1 :: IKEv2 1단계 암호 묶음
+{ikprop} encryption aes-gcm-256 :: 암호
+{ikprop} prf sha384 :: 키를 만드는 방식. GCM 이면 꼭 적음
+{ikprop} group 20 :: 키 교환 그룹
+{c} crypto ikev2 policy POL1 :: 암호 묶음을 쓰겠다고 정함
+{c} crypto ikev2 keyring KR1 :: 상대마다의 비밀번호
+{ikkr} peer BR01 :: 상대 하나
+{ikpeer} address 203.0.113.2 :: 상대 주소
+{ikpeer} pre-shared-key <비밀번호> :: 미리 나눈 비밀번호
+{c} crypto ikev2 profile PROF1 :: 상대를 알아보고 인증하는 묶음
+{ikprof} match identity remote address 203.0.113.2 255.255.255.255 :: 이 주소의 상대
+{ikprof} authentication remote pre-share :: 상대 인증은 비밀번호로
+{ikprof} authentication local pre-share :: 내 인증도 비밀번호로
+{ikprof} keyring local KR1 :: 비밀번호 묶음
+{ikprof} pki trustpoint CA1 :: 인증서로 할 때 쓸 자리
+{ikprof} dpd 30 6 on-demand :: 상대가 죽었는지 확인
+{ikprof} lifetime 86400 :: 1단계 수명(초)
+{c} crypto ipsec transform-set TS1 esp-gcm 256 :: 2단계 암호 묶음
+{tset} mode tunnel :: 원래 IP 까지 감싸기
+{tset} mode transport :: 내용만 감싸기. GRE 나 DMVPN 과 함께
+{c} crypto ipsec profile IPSEC1 :: 터널 포트에 붙일 묶음
+{ipsprof} set transform-set TS1 :: 2단계 암호
+{ipsprof} set ikev2-profile PROF1 :: 1단계 묶음
+{ipsprof} set pfs group20 :: 2단계 키도 새로 교환
+{cmapv} set peer 203.0.113.2 :: crypto map 의 상대
+{cmapv} match address VPN-ACL :: 암호화할 통신
+{cmapv} set security-association lifetime seconds 3600 :: 2단계 수명
+{if} tunnel mode ipsec ipv4 :: 경로 방식 VPN 터널(VTI)
+{if} tunnel mode ipsec dual-overlay :: 터널 하나로 IPv4 와 IPv6 함께
+{c} crypto ipsec security-association replay window-size 512 :: 순서가 바뀐 패킷을 봐주는 폭. QoS 로 버려지면 키움
+{c} crypto ipsec df-bit clear :: 큰 패킷을 나눌 수 있게
+show crypto isakmp default policy :: 따로 정하지 않았을 때의 1단계 값
+show crypto ipsec default transform-set :: 따로 정하지 않았을 때의 2단계 값
+# getvpn | GETVPN(GDOI) | getvpn gdoi gkm 키 서버 key server 그룹 vpn 전용회선 암호화 group member
+{c} crypto gdoi group GET1 :: 그룹 VPN 만들기
+{gdoi} identity number 12345 :: 그룹 번호. 모두 같아야 함
+{gdoi} server local :: 이 장비가 키 서버
+{gdoi} server address ipv4 10.0.3.4 :: 그룹 장비에서 키 서버 주소
+{gdoi} client bypass-policy :: 관리 통신은 암호화에서 빼기
+crypto gdoi ks rekey :: !모든 장비에 새 키 보내기
+show crypto gdoi :: 그룹 상태와 남은 키 수명
+show crypto gdoi ks members :: 키 서버에 등록된 장비
+# tunnel | GRE, DMVPN | -
+{if} ip nhrp authentication <비밀번호> :: DMVPN 장비끼리의 비밀번호
+{if} ip nhrp holdtime 300 :: 등록을 기억하는 시간
+{if} ip nhrp registration no-unique :: 지점의 공인 IP 가 바뀌어도 다시 등록되게
+{if} ip nhrp redirect :: 허브에서, 지점끼리 바로 가라고 알림
+{if} ip nhrp shortcut :: 지점에서, 바로 가는 길을 쓰기
+{if} nhrp map group SPOKE-10M service-policy output SHAPE10M :: 지점 묶음마다 다른 속도 제한
+{if} if-state nhrp :: NHRP 가 안 되면 터널 포트를 내림
+{if} tunnel mode ipv6ip 6rd :: 통신사의 IPv4 위로 IPv6 보내기
+{if} tunnel vrf INTERNET :: 바깥 회선이 든 VRF
+show ip nhrp multicast :: 멀티캐스트를 보낼 상대
+show tunnel endpoints :: 여러 곳으로 가는 터널의 끝점
+# mpls | MPLS | -
+{c} mpls ldp neighbor 10.0.0.15 password <비밀번호> :: LDP 이웃 인증
+{c} mpls ldp neighbor 10.0.0.15 targeted ldp :: 바로 옆이 아닌 장비와 LDP
+{c} mpls ldp password required :: 비밀번호 없는 이웃은 받지 않기
+{c} mpls ldp graceful-restart :: 제어 장치가 바뀌어도 라벨 유지
+{c} mpls oam :: MPLS 시험 기능 설정으로
+{c} mpls static binding ipv4 10.0.0.0 255.0.0.0 55 :: 라벨을 손으로 정하기
+{if} mpls bgp forwarding :: BGP 로 라벨을 주고받는 포트에서 MPLS 켜기
+{if} mpls mtu 1512 :: 라벨 세 개만큼 큰 패킷 허용
+trace mpls ipv4 10.131.191.252/32 :: 라벨로 가는 길의 장비 보기
+ping mpls ipv4 10.131.191.252/32 :: 라벨 길이 끝까지 되는지
+show mpls label range :: 쓸 수 있는 라벨 범위
+show mpls forwarding-table detail :: 라벨 표와 붙는 라벨
+show mpls ldp discovery :: LDP 상대를 찾은 포트
+# te | MPLS TE | mpls traffic engineering te 터널 explicit-path fast reroute srlg rsvp 대역폭 예약
+{c} mpls traffic-eng tunnels :: MPLS TE 켜기
+{if} mpls traffic-eng tunnels :: 포트에서도 켜기
+{if} ip rsvp bandwidth 100000 :: 예약할 수 있는 대역폭(kbps)
+{if} tunnel mode mpls traffic-eng :: 터널을 TE 방식으로
+{if} tunnel mpls traffic-eng path-option 1 dynamic :: 길을 저절로 찾기
+{if} tunnel mpls traffic-eng path-option 1 explicit name PATH1 :: 정한 길로
+{if} tunnel mpls traffic-eng fast-reroute :: 링크가 죽으면 바로 예비로
+{if} mpls traffic-eng backup-path Tunnel100 :: 이 포트가 죽을 때 쓸 예비 터널
+{if} mpls traffic-eng srlg 5 :: 같은 관로를 쓰는 링크끼리 번호 붙이기
+{c} ip explicit-path name PATH1 enable :: 지나갈 장비를 손으로 적기
+{expath} next-address 10.1.1.2 :: 다음에 지날 장비
+show mpls traffic-eng tunnels brief :: TE 터널 상태
+show ip rsvp interface :: 포트마다 예약된 대역폭
+# l2vpn | L2VPN(AToM, VPLS) | xconnect pseudowire 수도와이어 vpls vfi l2vpn atom 센터 간 l2 전용선 점대점 l2
+{if} xconnect 10.0.0.1 100 encapsulation mpls :: 이 포트를 멀리 있는 장비의 포트와 전선처럼 잇기
+{c} pseudowire-class PW1 :: 가상 전선의 공통 값
+{pwc} control-word :: 순서를 지키는 값 넣기
+{pwc} interworking ethernet :: 양쪽 종류가 달라도 이더넷으로 맞추기
+{c} l2vpn vfi context VPLS1 :: 여러 지점을 스위치처럼 잇기(VPLS)
+{vfi} vpn id 100 :: 모든 지점이 같은 번호
+{vfi} member 10.0.0.2 encapsulation mpls :: 상대 지점
+{vfi} autodiscovery bgp signaling ldp :: 상대를 BGP 로 저절로 찾기
+{c} l2vpn xconnect context CON1 :: 새 방식의 점대점 연결
+{xcon} member GigabitEthernet0/0/2 service-instance 10 :: 이쪽 포트
+{xcon} member pseudowire 17 :: 저쪽으로 가는 가상 전선
+show xconnect all :: 가상 전선의 상태
+show l2vpn service all :: L2VPN 서비스 목록
+show l2vpn atom vc :: 가상 전선과 라벨
+show l2vpn vfi name VPLS1 :: VPLS 의 상대와 상태
+show mpls l2transport vc 100 detail :: 옛 방식에서 가상 전선 자세히
+# lisp | LISP(SD-Access 바탕) | lisp sd-access 패브릭 eid rloc 맵 서버 map-server instance-id locator-set edge border
+{c} router lisp :: LISP 설정으로
+{lisp} locator-table default :: 바깥(언더레이) 경로표
+{lisp} locator-set RLOC1 :: 이 장비의 바깥 주소 묶음
+{lisp} instance-id 3 :: 안쪽 망(VRF) 번호
+{lisp} service ipv4 :: IPv4 단말용
+{lisp} service ethernet :: L2 단말용
+show lisp site :: 등록된 단말과 어느 장비에 있는지
+show lisp instance-id 3 ipv4 map-cache :: 이 장비가 아는 상대 단말의 자리
+show lisp session :: 관리 장비와의 연결
+clear lisp instance-id 3 ipv4 map-cache :: 자리 기억 지우기. 다시 물어봄
+# macsec | MACsec | -
+{c} mka policy MKA1 :: MACsec 키 교환 정책
+{mka} macsec-cipher-suite gcm-aes-256 :: 암호 방식
+{mka} key-server priority 10 :: 키를 만드는 쪽. 작을수록 먼저
+{mka} confidentiality-offset 0 :: 처음부터 모두 암호화
+{if} mka policy MKA1 :: 포트에 정책 걸기
+{if} mka pre-shared-key key-chain MKAKEY :: 미리 나눈 키로
+{if} macsec network-link :: 스위치 사이 링크를 암호화
+{if} eapol destination-address broadcast-address :: 중간 통신사 장비가 키 교환을 막을 때 주소 바꾸기
+{kckey} cryptographic-algorithm aes-256-cmac :: MACsec 키의 계산 방식
+show mka policy :: 정책과 쓰는 포트
+show mka sessions detail :: 암호화 연결 상태
+show macsec interface TenGigabitEthernet1/1/1 :: 암호화한 수와 오류
+# zbf | 라우터 방화벽(ZBF) | -
+{c} zone security INSIDE :: 구역 만들기
+{if} zone-member security INSIDE :: 포트를 구역에 넣기. 넣는 순간 다른 구역과 끊김
+{c} class-map type inspect match-any CM-WEB :: 검사할 통신 고르기
+{c} policy-map type inspect PM-OUT :: 구역 사이의 정책
+{pmap} class type inspect CM-WEB :: 고른 통신에
+{pclass} inspect :: 통과시키고 돌아오는 것도 저절로 허용
+{pclass} pass :: 통과만. 돌아오는 것은 따로 허용해야 함
+{pclass} drop log :: 버리고 기록
+{c} zone-pair security IN-OUT source INSIDE destination OUTSIDE :: 방향 정하기
+{zpair} service-policy type inspect PM-OUT :: 그 방향에 정책 걸기
+{c} parameter-map type inspect PARAM1 :: 세션 시간과 한도 묶음
+{pinsp} tcp idle-time 3600 :: TCP 를 1시간 동안 기억
+{pinsp} sessions maximum 10000 :: 세션 수 제한
+{c} parameter-map type inspect-global :: 방화벽 전체의 공통 값
+show policy-firewall stats global :: 방화벽 전체의 세션과 버린 수
+show policy-firewall sessions platform :: 지금 세션
+show zone-pair security :: 방향마다 걸린 정책
+# rtrha | 라우터 방화벽, NAT 이중화 | redundancy application group 라우터 nat 이중화 세션 동기화 zbf 이중화 b2b
+{red} application redundancy :: 두 라우터가 NAT 와 방화벽 세션을 함께 쓰는 설정
+{redapp} group 1 :: 이중화 묶음
+{redgrp} preempt :: 살아나면 주도권을 되찾음
+{redgrp} control GigabitEthernet0/0/3 protocol 1 :: 상태를 주고받는 포트
+{redgrp} data GigabitEthernet0/0/4 :: 세션을 나르는 포트
+{redgrp} priority 150 failover threshold 100 :: 우선순위와 넘어가는 기준
+{redgrp} timers delay 30 reload 60 :: 켜진 뒤 기다리는 시간
+{if} redundancy group 1 ip 10.1.1.1 exclusive decrement 50 :: 포트의 대표 IP
+{if} redundancy rii 100 :: 두 장비의 같은 포트를 짝짓는 번호
+show redundancy application group 1 :: 이중화 상태
+# utd | 라우터 IPS 와 Umbrella | utd snort ips 웹 필터 umbrella 엄브렐라 라우터 보안 위협 탐지 threat-inspection
+{c} utd engine standard :: 라우터 안의 침입 탐지 엔진 설정
+{utd} threat-inspection :: 탐지와 차단 설정으로
+{utdt} threat protection :: 찾으면 막기
+{utdt} threat detection :: 알리기만
+{utdt} policy security :: 규칙 묶음. connectivity 는 적게, security 는 많이
+{utdt} logging level warning :: 이 등급부터 기록
+{c} utd :: 검사를 켤 곳 정하기
+{utdg} all-interfaces :: 모든 포트
+{utdg} engine standard :: 위 엔진을 씀
+{if} utd enable :: 이 포트만 검사
+{c} parameter-map type umbrella global :: Umbrella 로 DNS 를 보내는 설정
+{pumb} token <등록 토큰> :: Umbrella 화면에서 받은 값
+{pumb} local-domain DNS_BYPASS :: 사내 도메인은 보내지 않기
+{if} umbrella out :: 인터넷 쪽 포트
+{if} umbrella in BRANCH :: 사용자 쪽 포트와 이름
+show utd engine standard status :: 엔진 상태
+show utd engine standard logging events :: 잡은 것
+show umbrella deviceid :: 등록된 장비 번호
+show umbrella config :: Umbrella 설정과 상태
+# capture | 패킷 캡처와 SPAN | -
+monitor capture CAP interface GigabitEthernet1/0/1 both :: 이 포트의 통신 잡기 준비
+monitor capture CAP match ipv4 host 10.1.1.10 any :: 이 주소만
+monitor capture CAP limit duration 60 :: 60초만
+monitor capture CAP start :: 잡기 시작
+monitor capture CAP stop :: 멈추기
+monitor capture CAP export flash:cap.pcap :: 파일로 꺼내기
+show monitor capture CAP buffer brief :: 잡은 것 한 줄씩
+show monitor capture CAP parameter :: 어떻게 잡도록 했는지
+{c} monitor session 1 type erspan-source :: 멀리 있는 분석 장비로 보내는 미러링
+{erspan} source interface GigabitEthernet1/0/5 both :: 복사할 포트
+{erspan} destination :: 받는 곳 설정으로
+{erspand} ip address 10.1.1.200 :: 받는 장비
+{erspand} erspan-id 100 :: 받는 쪽과 맞출 번호
+{erspand} origin ip address 10.1.1.1 :: 보내는 쪽 주소
+{vlan} remote-span :: 다른 스위치로 미러링을 나르는 전용 VLAN
+# time | 시각과 로그 | -
+{c} ptp priority1 120 :: PTP 에서 기준 시계가 될 순위. 작을수록 먼저
+{if} no ptp enable :: 이 포트에서 PTP 끄기
+show ptp brief :: 포트마다 PTP 상태
+show ptp clock :: 기준 시계와의 차이
+show logging profile all :: 기능별로 모은 내부 로그
+# iox | 장비 안의 앱(가상 서비스) | iox app-hosting 가상 서비스 virtual-service 컨테이너 스위치 안에 앱 도커
+{c} iox :: 장비 안에서 앱을 돌리는 기능 켜기
+{c} app-hosting appid MYAPP :: 앱 하나의 설정
+app-hosting install appid MYAPP package flash:app.tar :: 앱 넣기
+app-hosting activate appid MYAPP :: 자원 잡기
+app-hosting start appid MYAPP :: 시작
+show app-hosting list :: 앱과 상태
+show virtual-service list :: 옛 방식의 가상 서비스
+# wanline | 시리얼, PPP, PPPoE, ATM | 시리얼 serial ppp hdlc pppoe dialer 다이얼러 atm pvc frame-relay 전용회선 옛 회선
+{if} encapsulation ppp :: 시리얼 회선을 PPP 로
+{if} encapsulation hdlc :: 시리얼 회선을 HDLC 로. 시스코끼리 처음 값
+{if} ppp authentication chap :: 상대를 CHAP 으로 인증
+{if} ppp multilink :: 회선 여러 개를 하나로
+{if} pppoe-client dial-pool-number 1 :: 이 포트에서 PPPoE 로 접속
+{c} interface Dialer1 :: PPPoE 의 가상 포트
+{if} dialer pool 1 :: 어느 포트로 나갈지 짝짓기
+{if} ip address negotiated :: 상대가 주는 IP 쓰기
+{if} ip mtu 1492 :: PPPoE 만큼 작은 크기
+{if} pvc 0/35 :: ATM 의 가상 회선
+show pppoe session :: PPPoE 접속 상태
+show atm pvc :: ATM 가상 회선
+show interfaces serial 0/1/0 :: 시리얼 회선 상태와 오류
+# cloudlog | 클라우드로 보내기 | stealthwatch s3 aws 암호화 통신 분석 eta 클라우드
+{c} stealthwatch-cloud-monitor :: 통신 기록을 시스코 클라우드 분석으로 보내는 설정
+{c} et-analytics :: 암호화된 통신을 풀지 않고 분석(ETA)
+{if} et-analytics enable :: 포트에서 켜기
+show platform software et-analytics global :: ETA 상태

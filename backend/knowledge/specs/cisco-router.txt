@@ -1,0 +1,38 @@
+% c8200 | Catalyst 8200 라우터 | 8200, c8200, 카탈리스트 8200 | 라우터 | 작은 지점용 라우터. ISR 4200, 4300 의 다음 | Cisco Catalyst 8200 Series Edge Platforms Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/catalyst-8200-series-edge-platforms/nb-06-cat8200-series-edge-plat-ds-cte-en.html | 2026년 10월 판
+= 높이, 슬롯 | 1U, NIM 1개와 PIM 1개
+= 암호화 없는 IPv4 전달(1400바이트) | 3.8Gbps
+= 방화벽 세션 | 512,000
+= ACL, VRF | 4,000, 4,000
+= 동작 온도 | 0~40도
+@ 모델 | 포트 | CPU | 메모리(기본 / 최대) | IPsec(1400바이트 / 섞인 크기) | SD-WAN IPsec | SD-WAN 터널 | NAT 세션 | IPv4 경로 | 보통 전력
+C8200-1N-4T | 1G 4개 | 8코어 | 8GB / 32GB | 1Gbps / 900Mbps | 1Gbps | 2,500 | 1,200,000 | 1,600,000 | 35W
+C8200L-1N-4T | 1G 4개 | 4코어 | 4GB / 32GB | 500Mbps / 400Mbps | 500Mbps | 1,500 | 600,000 | 800,000 | 33W
+! 속도는 라이선스 단계에도 막힙니다. 장비를 사도 라이선스가 낮으면 그 값까지만 나옵니다.
+
+% c8300 | Catalyst 8300 라우터 | 8300, c8300, 카탈리스트 8300 | 라우터 | 중간과 큰 지점용 라우터. ISR 4400 의 다음 | Cisco Catalyst 8300 Series Edge Platforms Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/catalyst-8300-series-edge-platforms/datasheet-c78-744088.html | 2026년 10월 판
+= 메모리(기본 / 최대) | 8GB / 32GB
+= 암호화 없는 IPv4 전달(1400바이트) | 19.7Gbps
+= SD-WAN 터널 | 6,000
+= NAT 세션 | 1,200,000(32GB 면 2,000,000)
+= 방화벽 세션 | 512,000
+= IPv4 경로 | 1,600,000(32GB 면 4,000,000)
+= IPv6 경로 | 1,500,000(32GB 면 4,000,000)
+= ACL, VRF, IPsec 터널 | 각각 4,000
+= 전원 | 두 개 기본
+= 동작 온도 | 0~40도
+@ 모델 | 포트 | 슬롯 SM / NIM / PIM | 높이 | IPsec(1400바이트 / 섞인 크기) | SD-WAN IPsec(1400바이트 / 섞인 크기)
+C8300-2N2S-4T2X | 10G 2개 + 1G 4개 | 2 / 2 / 1 | 2U | 18.9Gbps / 9.3Gbps | 18.8Gbps / 7.6Gbps
+C8300-1N1S-4T2X | 10G 2개 + 1G 4개 | 1 / 1 / 1 | 1U | 16.9Gbps / 6.6Gbps | 17Gbps / 6.3Gbps
+C8300-2N2S-6T | 1G 6개 | 2 / 2 / 1 | 2U | 1.9Gbps / 1.9Gbps | 2Gbps / 1.8Gbps
+C8300-1N1S-6T | 1G 6개 | 1 / 1 / 1 | 1U | 1.9Gbps / 1.9Gbps | 2Gbps / 1.8Gbps
+! 6T 모델은 IPsec 이 2Gbps 근처에서 막힙니다. 10G 회선이면 4T2X 를 삽니다.
+! 섞인 크기(평균 352바이트)가 실제 회사 통신에 가깝습니다. 용량은 이 값으로 잡습니다.
+
+% c8500 | Catalyst 8500 라우터 | 8500, c8500, 카탈리스트 8500 | 라우터 | 본사와 데이터센터의 큰 라우터. ASR 1000 의 다음 | Cisco Catalyst 8500 Series Edge Platforms Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/catalyst-8500-series-edge-platforms/datasheet-c78-744089.html | 2026년 10월 판
+= SD-WAN 터널 | 8,000(새 버전에서 10,000)
+= VRF, IPsec 터널 | 8,000, 4,000
+@ 모델 | 포트 | 높이 | 메모리(기본 / 최대) | 암호화 없는 전달 | IPsec(1400바이트) | SD-WAN IPsec(1400바이트 / 섞인 크기) | IPv4 경로 | NAT 세션 | 방화벽 세션
+C8500-20X6C | 10G 20개 + 100G 6개 | 3U | 64GB / 64GB | 500Gbps | 400Gbps | 350Gbps / 100Gbps | 7,000,000 | 32,000,000 | 32,000,000
+C8500-12X4QC | 10G 12개 + 40G 3개 + 100G 2개 | 1U | 16GB / 64GB | 197Gbps | 135Gbps | 96Gbps / 31.9Gbps | 4,000,000 | 16,000,000 | 6,000,000
+C8500-12X | 10G 12개 | 1U | 16GB / 64GB | 118Gbps | 84Gbps | 51Gbps / 22.6Gbps | 4,000,000 | 12,000,000 | 6,000,000
+C8500L-8S4X | 10G 4개 + 1G 8개 | 1U | ? | ? | 19Gbps | 19Gbps / 10Gbps | ? | ? | ?

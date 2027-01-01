@@ -747,7 +747,7 @@ async def api_chat(req: Request):
         adv, advt = False, ""
 
         def direct(r: dict, note: str = ""):      # 규칙으로 바로 낸 답 (출력 읽기, 계산, 설정 초안, 장애 좁히기)
-            sh = [{"n": 1, "kind": "base", "label": r["label"], "title": r["title"], "text": r["title"], "md": r["md"], "ref": {}, "view": "", "node": "", "t": "", "id": r.get("id", "")}]
+            sh = [{"n": 1, "kind": "base", "label": r["label"], "title": r["title"], "text": r["title"], "md": r["md"], "ref": r.get("ref", {}), "view": "", "node": "", "t": "", "id": r.get("id", "")}]
             sh += [{k: s.get(k, "") for k in ("kind", "title", "text", "ref")} | {"n": i, "label": K.KIND["base"], "view": "", "node": "", "t": "", "md": K.md(s)} for i, s in enumerate(r["cards"], 2)]
             yield _line({"type": "src", "src": sh, "terms": [], "more": []})
             yield _line({"type": "tok", "t": f"## {r['title']}\n{note}{r['md']}"})
@@ -784,6 +784,10 @@ async def api_chat(req: Request):
                 return
             may = A.F.allowed_topos(u)
             if rule and b.get("noguide") is not True and (r := await run_in_threadpool(QK.known, q, tid, may)):      # 전에 아는 사람이 답을 남긴 질문
+                for x in direct(r):
+                    yield x
+                return
+            if rule and b.get("noguide") is not True and (r := await run_in_threadpool(QK.spec, q, prev)):      # 'C9300-48P 사양', '9200L 이랑 9300L 차이'
                 for x in direct(r):
                     yield x
                 return
@@ -906,6 +910,8 @@ async def api_chat(req: Request):
             free = b.get("noguide") is not True and (not long or (b.get("long") is not True and bool(cards) and (cards[0]["vs"] or cards[0]["gd"]))) and (plain(q, src, cards, follow) or (follow and bool(cards) and cards[0]["gd"] and bool(K.aspects(q)[1])))
             if cm and cards and cards[0]["gd"] and not CM.ASK.search(q):      # 'area 0 이 뭐야', '카탈리스트가 뭐야' 처럼 명령이나 장비 이름이면서 기술 이름이면 설명부터
                 cm = {**cm, "sure": False, "cover": 0}
+            if cm and cards and cards[0].get("said") and cm["sure"] and cm["kind"] in ("one", "about") and not CM.ASK.search(q) and not (cm["rows"] and cm["rows"][0].cmd.lower().startswith(q.lower().strip())):      # 'vpn 512' 에 vpn-idle-timeout 처럼, 정해 둔 질문을 낱말만 겹친 명령이 가로채지 않음
+                cm = None
             if cm and cards and cards[0].get("said") and not cm["sure"]:      # 이 질문에 정해 둔 카드가 있으면, 어림잡은 명령보다 그것부터
                 cm = None
             if cm and b.get("long") is not True and free and cm["kind"] != "near" and cm.get("cover", 0) >= 0.6 and await run_in_threadpool(K.said, q) == "base:q-docker":      # '파드 재시작', '컨테이너 로그 보기' 는 증상 카드보다 콕 집은 명령부터

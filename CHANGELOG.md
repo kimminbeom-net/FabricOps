@@ -21,6 +21,12 @@
 - 새로 쓴 질문으로 처음 잰 점수는 묶음마다 43/90, 68/95, 45/99, 66/103, 45/68. 놓친 것을 보고 고친 뒤 다음 묶음을 새로 쓰는 식으로 했음. 숫자의 뜻은 [검증 기록](docs/VERIFICATION.md)
 - "지금 문제 있는 장비 있어?"처럼 우리 망의 상태를 묻는 말은 앞에서 무슨 이야기를 했든 관제 기록이 답함
 
+### 추가: Cisco 명령과 장비 사양 (2027-01-01)
+- 명령어 사전에 Cisco 명령 1,980개를 더함. IOS-XE 1,348개, NX-OS 250개, ASA 198개, 무선 컨트롤러 133개, SD-WAN 51개. 모두 8,566개
+- Catalyst 9300 명령 참고서의 명령 1,348개 가운데 1,323개가 사전에 있음
+- 장비 사양: 모델 번호나 제품 이름으로 물으면 포트, PoE, 속도, 표 크기를 답하고, 둘을 비교하거나 조건으로 모델을 찾음. Cisco 162개 모델
+- 정해 둔 질문을 낱말만 겹친 명령이 가로채던 것 수정
+
 ### 추가: 공식 문서를 요약해 사내 AI에 넣음 (2026-12-31)
 - Cisco와 VMware 공식 문서 54개에서 실무에 쓸 장을 골라 읽고 기술별로 다시 묶어 요약. 카드 244장, 용어 240개. ASA, FTD와 FMC, ISE, ACI, 무선 컨트롤러 9800, SD-WAN, Nexus, Catalyst 9300, 라우팅과 MPLS, VPN, QoS, vSphere, vSAN, NSX, VCF
 - PDF에 없던 제품은 제조사 웹 문서를 보고 17장 추가: Catalyst Center(장비 찾기, PnP, LAN 자동화, OS 올리기), Nexus Dashboard, UCS Intersight, Duo, Meraki, Secure Access, MDS, IOS XR, Brocade 장거리, Live Site Recovery, Avi, VeloCloud

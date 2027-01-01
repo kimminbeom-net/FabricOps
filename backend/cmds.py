@@ -6,7 +6,7 @@
   "sh ip int br 가 뭐야"           → 줄여 쓴 명령도 알아듣고 뜻과 영향, 다른 장비의 같은 명령
   "show vlan brief 를 주니퍼로"      → 다른 장비의 명령으로
 
-파일은 knowledge/commands/*.txt. '% id | 이름 | 부르는 이름들', '# 주제 | 제목 | 찾을 말', '{모드} 명령 :: 설명 @같은일' (설명이 ! 로 시작하면 조심할 명령)
+파일은 knowledge/commands/*.txt. '% id | 이름 | 부르는 이름들'('%+ id' 는 이미 있는 장비에 이어 붙임), '# 주제 | 제목 | 찾을 말', '{모드} 명령 :: 설명 @같은일' (설명이 ! 로 시작하면 조심할 명령)
 """
 from __future__ import annotations
 
@@ -36,6 +36,26 @@ MODE = {"c": ("설정 모드", ""), "if": ("인터페이스 설정", "interface 
         "vsan": ("VSAN 메뉴", "vsan database"), "ap": ("AP 설정", "ap <MAC>"), "wlan": ("WLAN 설정", "wlan <이름>"), "wpol": ("정책 프로파일 설정", "wireless profile policy <이름>"), "wtag": ("정책 태그 설정", "wireless tag policy <이름>"),
         "role": ("권한 묶음 설정", "role name <이름>"), "vlt": ("VLT 설정", "vlt-domain <번호>"), "lag": ("LAG 설정", "lag <이름> dynamic id <번호>"), "fgl": ("전체 설정", "config system global"), "fif": ("인터페이스 설정", "config system interface → edit <이름>"), "fpol": ("방화벽 정책 설정", "config firewall policy → edit <번호, 새로 만들 때는 0>"), "fvip": ("VIP 설정", "config firewall vip → edit <이름>"),
         "fst": ("정적 경로 설정", "config router static → edit <번호>"), "fadm": ("관리자 계정 설정", "config system admin → edit <이름>")}
+# 공식 안내서에서 더한 명령의 설정 메뉴. 이름과 그 메뉴로 들어가는 명령
+MODE |= {k: tuple(x.strip() for x in v.split("|")) for k, v in {
+    "red": "이중화 설정|redundancy", "srv": "서비스 인스턴스 설정|service instance <번호> ethernet", "track": "추적 설정|track <번호> ...", "rip": "RIP 설정|router rip", "kc": "키 묶음 설정|key chain <이름>", "kckey": "키 설정|key chain <이름> → key <번호>",
+    "afif": "EIGRP 포트 설정|address-family → af-interface <포트>", "vmap": "VACL 설정|vlan access-map <이름> 10", "acl6": "IPv6 ACL 설정|ipv6 access-list <이름>", "trust": "인증서 자리 설정|crypto pki trustpoint <이름> (ASA 는 crypto ca trustpoint)", "ikprop": "IKEv2 암호 묶음 설정|crypto ikev2 proposal <이름>",
+    "ikkr": "IKEv2 비밀번호 묶음 설정|crypto ikev2 keyring <이름>", "ikpeer": "IKEv2 상대 설정|crypto ikev2 keyring <이름> → peer <이름>", "ikprof": "IKEv2 프로필 설정|crypto ikev2 profile <이름>", "tset": "2단계 암호 묶음 설정|crypto ipsec transform-set <이름> ...", "ipsprof": "IPsec 프로필 설정|crypto ipsec profile <이름>",
+    "cmapv": "crypto map 설정|crypto map <이름> 10 ipsec-isakmp", "gdoi": "GETVPN 그룹 설정|crypto gdoi group <이름>", "expath": "TE 경로 설정|ip explicit-path name <이름>", "pwc": "가상 전선 설정|pseudowire-class <이름>", "vfi": "VPLS 설정|l2vpn vfi context <이름>", "xcon": "점대점 L2 연결 설정|l2vpn xconnect context <이름>",
+    "lisp": "LISP 설정|router lisp", "mka": "MACsec 정책 설정|mka policy <이름>", "zpair": "구역 짝 설정|zone-pair security <이름> ...", "pinsp": "방화벽 값 설정|parameter-map type inspect <이름>", "redapp": "라우터 이중화 설정|redundancy → application redundancy", "redgrp": "라우터 이중화 묶음 설정|redundancy → application redundancy → group 1",
+    "utd": "UTD 엔진 설정|utd engine standard", "utdt": "UTD 탐지 설정|utd engine standard → threat-inspection", "utdg": "UTD 켜는 곳 설정|utd", "pumb": "Umbrella 설정|parameter-map type umbrella global", "erspan": "ERSPAN 설정|monitor session 1 type erspan-source", "erspand": "ERSPAN 받는 곳 설정|monitor session 1 type erspan-source → destination",
+    "tmap": "table-map 설정|table-map <이름>", "slaop": "IP SLA 항목 설정|ip sla <번호> → udp-jitter ...", "bfdt": "BFD 템플릿 설정|bfd-template single-hop <이름>", "frec": "flow record 설정|flow record <이름>", "fexp": "flow exporter 설정|flow exporter <이름>", "fmon": "flow monitor 설정|flow monitor <이름>",
+    "sg": "인증 서버 묶음 설정|aaa group server radius <이름>", "cc": "비밀번호 규칙 설정|aaa common-criteria policy <이름>", "view": "역할별 CLI 설정|parser view <이름>", "coa": "CoA 설정|aaa server radius dynamic-author", "ctsm": "TrustSec 링크 설정|interface <포트> → cts manual", "dtpol": "단말 추적 정책 설정|device-tracking policy <이름>",
+    "pprof": "포트 묶음 설정(port-profile)|port-profile type ethernet <이름>", "ngld": "루프 감지 설정|ngoam loop-detection", "secg": "보안 그룹 설정|security-group <번호> name <이름>", "sqos": "전체 QoS 설정|system qos", "dlb": "DLB 설정|hardware profile dlb", "mvr": "MVR 설정|mvr", "xcvr": "광모듈 감시 설정|transceiver type all", "spwr": "전원 묶음 설정|stack-power stack <이름>", "spsw": "전원 묶음의 스위치 설정|stack-power switch <번호>", "netpol": "전화기 정책 설정|network-policy profile <번호>", "igmpp": "IGMP 그룹 목록 설정|ip igmp profile <번호>", "ctsps": "TrustSec 정책 서버 설정|cts policy-server name <이름>",
+    "ptpp": "PTP 묶음 설정|ptp property <이름>", "xconn": "가상 전선 설정|interface <포트> → xconnect ...", "samp": "sampler 설정|sampler <이름>", "stmpl": "인증 결과 묶음 설정|service-template <이름>", "cpol": "인증 순서 정책 설정|policy-map type control subscriber <이름>", "csub": "인증 조건 설정|class-map type control subscriber match-all <이름>",
+    "pweb": "웹 로그인 설정|parameter-map type webauth <이름>", "pregex": "글자 모양 목록 설정|parameter-map type regex <이름>", "mtpl": "점검 템플릿 설정|maintenance-template <이름>", "redm": "예비 장치 설정|redundancy → main-cpu", "dccond": "장비 인식 조건 설정|device classifier condition <이름>", "tmpl": "템플릿 설정|template <이름>", "ptptr": "PTP 상대 설정|ptp property <이름> → transport unicast ipv4 local Loopback0", "eta": "암호화 통신 분석 설정|et-analytics", "sshu": "SSH 사용자 키 설정|ip ssh pubkey-chain → username <이름>", "mdnsq": "mDNS 설정|mdns-sd gateway", "sensm": "mDNS 센서 목록 설정|device-sensor filter-list mdns list <이름>", "swc": "클라우드 분석 설정|stealthwatch-cloud-monitor", "vrrp3": "VRRPv3 설정|interface <포트> → vrrpv3 <번호> address-family ipv4",
+    "smlic": "스마트 라이선스 설정|license smart", "chome": "call-home 설정|call-home", "ctx": "가상 방화벽 설정|context <이름>", "rcls": "자원 등급 설정|class <이름>", "ogrp": "객체 묶음 설정|object-group ... <이름>", "umb": "Umbrella 설정|umbrella-global", "clu": "클러스터 설정|cluster group <이름>",
+    "ike2": "IKEv2 정책 설정|crypto ikev2 policy 10", "ipsprop": "2단계 암호 묶음 설정|crypto ipsec ikev2 ipsec-proposal <이름>", "tgi": "터널 그룹 IPsec 설정|tunnel-group <상대> ipsec-attributes", "wvpn": "webvpn 설정|webvpn", "gpol": "그룹 정책 설정|group-policy <이름> attributes", "tgg": "터널 그룹 공통 설정|tunnel-group <이름> general-attributes",
+    "tgw": "터널 그룹 접속 화면 설정|tunnel-group <이름> webvpn-attributes", "aaag": "인증 서버 묶음 설정|aaa-server <이름> protocol radius", "aaah": "인증 서버 설정|aaa-server <이름> (inside) host <IP>", "uattr": "계정 세부 설정|username <이름> attributes",
+    "apt": "AP 태그 설정|ap <AP 의 MAC>", "apf": "AP 태그 규칙 설정|ap filter name <이름>", "aprof": "AP 접속 프로필 설정|ap profile <이름>", "sitetag": "사이트 태그 설정|wireless tag site <이름>", "flexp": "Flex 프로필 설정|wireless profile flex <이름>", "flexv": "Flex VLAN 설정|wireless profile flex <이름> → vlan-name <이름>",
+    "rftag": "전파 태그 설정|wireless tag rf <이름>", "rrule": "로그 AP 규칙 설정|wireless wps rogue rule <이름> priority 1", "mdnsl": "mDNS 목록 설정|mdns-sd service-list <이름> IN", "meshp": "메시 프로필 설정|wireless profile mesh <이름>", "cal": "시간표 설정|wireless profile calendar-profile name <이름>",
+    "pol": "SD-WAN 정책 설정|policy", "slac": "SLA 기준 설정|policy → sla-class <이름>", "seq": "정책 줄 설정|policy → data-policy → vpn-list → sequence <번호>", "sdsys": "시스템 설정|system", "sdw": "SD-WAN 회선 설정|sdwan", "sdif": "SD-WAN 포트 설정|sdwan → interface <포트>", "sdtun": "터널 설정|sdwan → interface <포트> → tunnel-interface",
+    "trk": "회선 감시 설정|endpoint-tracker <이름>"}.items()}
 CISCOISH = {"iosxe", "nxos", "iosxr", "eos", "aoscx", "aoss", "asa", "wlc", "mds", "ise", "domestic", "sdwan", "dellos", "icx", "arubaos"}
 SEE = re.compile(r"^(?:show|display|get|diagnose(?! (?:sys session clear|user quarantine add|debug))|dir|ping|traceroute|tracert|pathping|moquery|acidiag (?:av|fnv|rv|ver)|test|verify|ls|cat|df|du|free|top|htop|ss|ip (?:-|a |route$|route get|neigh$)|ethtool|dig|nslookup|who|last|uptime|uname|Get-|Test-|Resolve-|ipconfig /(?:all|disp)|netstat|arp -a|tasklist|esxcli .*(?:list|get)$|esxtop|vmkping|docker (?:ps|logs|images|inspect|stats|top|port|version|info|events|history|system df|network (?:ls|ins)|volume (?:ls|ins))|kubectl (?:get|describe|logs|top|explain|api|version|cluster)|qm (?:list|config)|git (?:status|diff|log|branch)|SHOW|SELECT|.*show$|nmap|tshark|\w+\.\w+)", re.S)
 FAM_NO = {"junos": "set 대신 delete 를 쓰면 지워집니다", "srx": "set 대신 delete 를 쓰면 지워집니다", "panos": "set 대신 delete 를 쓰면 지워집니다", "huawei": "앞에 undo 를 붙이면 되돌려집니다", "h3c": "앞에 undo 를 붙이면 되돌려집니다"}
@@ -75,16 +95,22 @@ class Book:
     @staticmethod
     def _read() -> dict:
         out: dict = {}
-        for p in DIR.glob("*.txt"):
+        for p in sorted(DIR.glob("*.txt"), key=lambda p: ("+" in p.name, p.name)):
             o = t = None
             for ln in p.read_text(encoding="utf-8").splitlines():
+                if ln.startswith("%+ "):
+                    o, had = out.get(ln[3:].strip()), set()
+                    had = {(r.mode, r.cmd) for r in o["rows"]} if o else had
+                    continue
                 if ln.startswith("% "):
                     i, n, al = (x.strip() for x in ln[2:].split("|"))
                     o = out[i] = {"id": i, "name": n, "al": [x.strip() for x in al.split(",") if x.strip()], "topics": {}, "rows": [], "key": {}, "ready": False}
                 elif o and ln.startswith("# "):
                     a, b, c = (x.strip() for x in ln[2:].split(" | "))
-                    t = o["topics"][a] = {"id": a, "title": b, "words": c, "rows": []}
+                    t = o["topics"].get(a) or o["topics"].setdefault(a, {"id": a, "title": b, "words": c, "rows": []})
                 elif t and (m := re.match(r"(?:\{(\w+)\} )?(.+?) :: (!?)(.+?)(?: @([a-z0-9]+\.[a-z0-9]+))?$", ln)):
+                    if "+" in p.name and (m[1] or "", m[2]) in had:
+                        continue
                     r = Row(os=o["id"], tid=t["id"], topic=t["title"], mode=m[1] or "", cmd=m[2], desc=m[4], warn=bool(m[3]), key=m[5] or "", w=words(m[2]), at=len(o["rows"]), tf=None, dt=None)
                     o["rows"].append(r)
                     t["rows"].append(r)

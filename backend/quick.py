@@ -16,11 +16,12 @@ import draft as DR
 import kb as K
 import learn as LN
 import readout as RO
+import specs as SP
 import triage as TR
 import typo as TY
 
 MAX_PASTE = 20000
-LABEL = {"paste": "붙여 넣은 출력", "calc": "계산", "draft": "설정 초안", "diag": "장애 좁히기", "help": "안내", "ask": "모르는 질문", "qa": "사내 답변", "learn": "쉬운 설명", "recipe": "설정서", "scene": "장애 대응서"}
+LABEL = {"paste": "붙여 넣은 출력", "calc": "계산", "draft": "설정 초안", "diag": "장애 좁히기", "help": "안내", "ask": "모르는 질문", "qa": "사내 답변", "learn": "쉬운 설명", "recipe": "설정서", "scene": "장애 대응서", "spec": "장비 사양"}
 _HI = re.compile(r"(?:안녕(?:하세요|하십니까)?|하이|헬로|hi|hello|ㅎㅇ|반가워요?|고마워요?|감사합니다|감사해요|땡큐|thanks?|ㄱㅅ|수고(?:했어|하셨습니다|해)?|오케이|ok|[ㅋㅎㅠㅜ]+)[\s.!~?ㅎㅋ^]*", re.I)
 _WHAT = re.compile(r"(?:너는?|넌|네가|니가|여기서|이거|ai|에이아이)?\s*(?:뭐|뭘|무엇을?|무슨\s*일을?|어떤\s*(?:걸|것을?|질문을?))\s*(?:를|을)?\s*(?:할|해\s*줄|도와\s*줄|물어\s*볼|물어봐도|답할)\s*(?:수\s*)?(?:있어|있니|있나|있냐|있나요|있어요|있습니까|돼|되)\S*[\s?!.]*|(?:사용법|도움말|help|기능)\s*(?:알려\s*줘|좀|이?\s*뭐야)?[\s?!.]*", re.I)
 _KO = re.compile(r"[가-힣]")
@@ -159,6 +160,12 @@ def recipe(r: dict, q: str) -> dict:
 
 def unknown(q: str, why: str, cards: list, names: list, odd: list, box: dict | None) -> dict:
     return _out("ask", AB.reply(q, why, cards, names, odd, bool(box))) | {"box": (box or {}).get("id", "")}
+
+
+def spec(q: str, prev: str = "") -> dict | None:
+    """모델 번호나 제품 이름으로 사양을 물음"""
+    r = SP.answer(q, prev)
+    return _out("spec", r) | {"id": r["id"], "ref": r["ref"]} if r else None
 
 
 def found(L: list) -> dict:

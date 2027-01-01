@@ -1,0 +1,321 @@
+# 공식 설정 안내서를 훑어 사전에 없던 NX-OS 명령을 더한 것. 설명은 직접 씀
+%+ nxos
+# basic | 기본 조작과 모드 | -
+show running-config rpm :: route-map 과 정책만 모아 보기
+show running-config spanning-tree all :: 처음 값까지 모두 보기
+show processes log :: 죽었던 프로세스와 까닭
+show hosts :: DNS 와 손으로 적은 이름
+{c} ip domain-name corp.local :: 장비의 도메인
+{c} ip domain-list corp.local :: 이름을 찾을 때 붙여 볼 도메인
+{c} flush-routes :: 프로세스가 정상으로 꺼질 때 경로를 지우기
+# feature | 기능 켜기(feature) | -
+{c} feature ngoam :: VXLAN 용 ping, traceroute, 루프 감지 켜기
+{c} feature msdp :: MSDP 켜기
+{c} feature rip :: RIP 켜기
+{c} feature ngmvpn :: VXLAN 에서 L3 멀티캐스트 나르기 켜기
+{c} feature security-group :: VXLAN 그룹 정책(SGT) 켜기
+{c} feature imp :: 여러 서버가 나눠 가지는 통신 분산 기능 켜기
+# port | 포트 자원과 하드웨어 표 | tcam 하드웨어 표 나누기 라우팅 템플릿 routing mode 전원 psu 리로드 필요 hardware
+{c} hardware access-list tcam region ing-racl 1536 :: !ACL 칸을 나눠 주기. 저장하고 다시 켜야 적용
+{c} hardware access-list tcam label ing-racl 6 :: 같은 ACL 을 여러 포트가 나눠 쓰는 번호의 크기
+show hardware access-list tcam region :: 지금 칸 나눔
+{c} system routing template-lpm-heavy :: !경로를 많이 담는 배치로. 다시 켜야 적용
+{c} system routing template-internet-peering :: !인터넷 전체 경로를 담는 배치로. 다시 켜야 적용
+{c} system routing template-security-groups :: !SGT 정책용 배치로. 다시 켜야 적용
+show system routing mode :: 지금 쓰는 배치와 다음에 켤 때의 배치
+{c} hardware psu mode single :: 전원 하나의 용량까지만 쓰는 방식
+{c} hardware profile ecmp resilient :: 길 하나가 죽어도 나머지 통신은 그대로 두는 나눔
+show system vlan reserved :: 장비가 쓰느라 못 쓰는 VLAN 번호
+show routing memory estimate routes 5000 next-hops 2 :: 경로 5000개에 필요한 메모리
+install transceiver interface ethernet 1/31 download :: !광모듈 펌웨어 올리기
+show install transceiver interface ethernet 1/31 status :: 광모듈 펌웨어 올리기 상태
+# consist | 하드웨어 표 점검(Consistency) | consistency checker 일관성 점검 하드웨어 불일치 표 비교
+show consistency-checker l2 module 1 :: MAC 표와 칩의 표 비교
+show consistency-checker l3-interface module 1 :: L3 포트 설정과 칩 비교
+show consistency-checker forwarding ipv4 :: 경로표와 칩 비교. 통신이 일부만 안 될 때
+show consistency-checker vpc :: vPC 설정과 칩 비교
+show consistency-checker racl extended ingress ip module 1 :: ACL 과 칩 비교
+show forwarding ipv4 route 10.1.1.0/24 :: 칩에 들어간 경로
+show forwarding route summary :: 칩에 든 경로 수
+show forwarding distribution l2 multicast vlan 222 :: L2 멀티캐스트가 나가는 포트
+# intfcfg | 인터페이스 설정 | -
+{if} bandwidth 1000000 :: 라우팅이 계산에 쓸 속도(kbps). 실제 속도는 그대로
+{if} flowcontrol receive on :: 상대가 멈추라고 하면 멈추기
+{if} flowcontrol send on :: 내가 밀리면 상대에게 멈추라고 하기
+{if} ip unnumbered loopback0 :: 루프백의 IP 를 빌려 쓰기. 스파인과 리프 사이에
+{if} medium p2p :: 둘만 있는 링크로. ip unnumbered 를 쓰려면 필요
+{if} ip forward :: IP 없이도 IP 패킷을 넘기는 포트. VXLAN 의 L3VNI SVI 에
+{if} ipv6 address use-link-local-only :: IPv6 링크 로컬 주소만 쓰기
+{if} switchport host :: 단말 포트로 한 번에 맞추기(access, STP 엣지, 채널 안 함)
+{if} switchport mac-learn disable :: 이 포트에서 MAC 을 배우지 않기
+{if} switchport isolated :: 끼리끼리 통신 못 하게
+{c} system default switchport :: 새 포트의 처음 상태를 L2 로
+{c} no system default switchport shutdown :: 새 포트를 처음부터 켜진 상태로
+{c} port-profile type ethernet SERVER :: 포트 설정 묶음 만들기
+{pprof} state enabled :: 묶음 쓰기 시작
+{if} inherit port-profile SERVER :: 포트에 묶음 붙이기
+show port-profile :: 묶음과 쓰는 포트
+{c} link state group LSG1 :: 위 링크가 죽으면 아래 링크도 내리는 묶음
+{if} link state group LSG1 type uplink :: 이 포트를 위쪽으로
+{if} link state group LSG1 type downlink :: 이 포트를 아래쪽으로
+show link state group all :: 묶음과 상태
+{if} switchport backup interface ethernet 1/2 :: STP 없이 이 포트의 예비를 정하기
+{c} errdisable recovery cause all :: 저절로 꺼진 포트를 저절로 다시 켜기
+{c} errdisable detect cause all :: 오류를 찾으면 포트 끄기
+{if} unidirectional send-only :: 보내기만 하는 포트. 분석 장비로 가는 광 한 가닥
+# qinq | QinQ 와 L2 프로토콜 터널 | qinq dot1q-tunnel 이중 태그 l2protocol 고객 vlan 사업자 vlan mapping vlan 번호 바꾸기
+{if} switchport mode dot1q-tunnel :: 고객 태그 위에 우리 태그를 한 겹 더
+{if} l2protocol tunnel cdp :: 고객의 CDP 를 통과
+{if} l2protocol tunnel stp :: 고객의 STP 를 통과
+{if} l2protocol tunnel vtp :: 고객의 VTP 를 통과
+{if} l2protocol tunnel drop-threshold stp 1000 :: 1초에 1000개 넘으면 버림
+{if} switchport vlan mapping enable :: VLAN 번호 바꾸기 켜기
+{if} switchport vlan mapping 100 200 :: 들어온 100 을 200 으로
+{if} switchport vlan mapping all dot1q-tunnel 1002 :: 모든 VLAN 에 1002 를 덧씌우기
+show dot1q-tunnel :: QinQ 포트 목록
+show l2protocol tunnel :: 통과시킨 프로토콜과 수
+{c} vlan dot1q tag native :: 네이티브 VLAN 에도 태그 붙이기
+# pvlan | 사설 VLAN(Private VLAN) | private vlan pvlan 사설 vlan isolated community promiscuous 격리 같은 vlan 통신 막기
+{c} feature private-vlan :: 사설 VLAN 기능 켜기
+{vlan} private-vlan primary :: 대표 VLAN 으로
+{vlan} private-vlan isolated :: 서로 통신 못 하는 VLAN 으로
+{vlan} private-vlan community :: 같은 묶음끼리만 되는 VLAN 으로
+{vlan} private-vlan association 101,102 :: 대표에 아래 VLAN 잇기
+{if} switchport mode private-vlan host :: 단말 포트
+{if} switchport private-vlan host-association 100 101 :: 대표 100, 아래 101
+{if} switchport mode private-vlan promiscuous :: 게이트웨이 쪽 포트
+{if} switchport private-vlan mapping 100 101,102 :: 통신할 아래 VLAN
+{if} switchport mode private-vlan trunk secondary :: 사설 VLAN 을 트렁크로
+{if} private-vlan mapping 101,102 :: SVI 에서 아래 VLAN 도 받기
+show vlan private-vlan :: 짝과 종류
+# stp | STP | -
+{c} spanning-tree mode rapid-pvst :: VLAN 마다 빠른 STP
+{c} spanning-tree mode mst :: VLAN 을 묶어 도는 MST
+{c} spanning-tree mst configuration :: MST 묶음 설정으로
+{mst} instance 1 vlan 10-20 :: VLAN 10~20 을 1번 묶음에
+{mst} revision 5 :: 번호. 모든 스위치가 같아야 함
+{c} spanning-tree loopguard default :: BPDU 가 끊긴 포트가 열려 루프 나는 것 막기
+{c} spanning-tree port type edge bpduguard default :: 단말 포트에 스위치가 꽂히면 끄기
+{c} spanning-tree port type network default :: 모든 포트를 스위치용으로 보고 상대를 확인(Bridge Assurance)
+{if} spanning-tree link-type point-to-point :: 둘만 있는 링크로 알려 빨리 넘어가게
+{if} spanning-tree mst pre-standard :: 옛 시스코 장비의 MST 에 맞추기
+clear spanning-tree detected-protocol :: 옛 STP 로 내려간 포트를 다시 빠른 방식으로
+# lag | 포트채널 | -
+{if} lacp mode delay :: LACP 가 잠깐 안 맞아도 한 포트는 살려 두기
+{if} no lacp suspend-individual :: LACP 를 안 하는 서버도 붙게. PXE 설치 때
+{if} lacp min-links 2 :: 두 개 이상 살아 있어야 묶음을 켬
+{c} lacp system-priority 4096 :: 어느 포트를 쓸지 정하는 쪽. 작을수록 먼저
+{c} no port-channel hash-distribution fixed :: 포트가 늘고 줄 때 나누는 방식을 저절로 맞춤
+show lacp system-identifier :: LACP 의 장비 번호
+{if} port-channel bfd track-member-link :: 묶인 선마다 BFD 로 지켜보기
+# vpc | vPC | -
+vpc role preempt :: 주와 예비를 통신 안 끊고 바꾸기. 우선순위를 먼저 고침
+{vpc} peer-switch :: 두 대가 STP 에서 한 대로 보이게
+{vpc} peer-gateway :: 상대의 MAC 으로 온 패킷도 대신 처리
+{vpc} layer3 peer-router :: vPC 를 넘어 두 대 모두와 라우팅 이웃을 맺게
+{vpc} delay restore 150 :: 켜진 뒤 150초 기다렸다가 vPC 포트를 켬
+{vpc} track 10 :: 코어로 가는 길이 죽으면 이 장비의 vPC 를 내림
+{vpc} auto-recovery reload-delay 240 :: 둘 다 꺼졌다 혼자 켜져도 vPC 를 켬
+{if} vpc orphan-ports suspend :: 한 대에만 꽂힌 포트도 vPC 가 꺼질 때 함께 내림
+show vpc upgrade :: ISSU 하는 동안의 상태
+# fhrp | HSRP, VRRP | -
+{if} hsrp delay minimum 30 reload 180 :: 포트가 켜진 뒤 기다렸다가 HSRP 시작
+{hsrp} authentication md5 key-chain HSRPKEY :: HSRP 인증
+{c} feature vrrpv3 :: 새 VRRP 켜기. IPv6 도 됨
+{if} vrrpv3 10 address-family ipv4 :: VRRPv3 묶음 만들기
+{vrrp3} address 10.1.10.1 primary :: 대표 IP
+show fhrp :: HSRP, VRRP 를 한꺼번에
+show hsrp mgo name master1 :: 여러 HSRP 가 따라가는 대표 묶음
+# route | 라우팅 표와 정적 경로 | -
+{c} ip redirect syslog 60 :: 리다이렉트를 너무 많이 보내면 기록
+show routing unicast clients :: 경로표에 경로를 넣는 프로토콜
+show ip load-sharing :: 여러 길로 나누는 기준
+{c} ip load-sharing address source-destination port source-destination :: 주소와 포트로 나누기
+show routing hash 10.1.1.1 10.2.2.2 :: 이 통신이 타는 길
+# keychain | 키 묶음(Key Chain) | 키체인 key chain 라우팅 인증 키 교체 key-string
+{c} key chain RTKEY :: 라우팅 인증 키 묶음
+{kc} key 1 :: 1번 키
+{kckey} key-string <비밀번호> :: 키 값
+{kckey} cryptographic-algorithm HMAC-SHA-256 :: 계산 방식
+show key chain RTKEY :: 키와 수명
+# ospf | OSPF | -
+{if} ip ospf bfd :: OSPF 이웃을 BFD 로 지켜보기
+{if} ip ospf dead-interval 40 :: 소식이 없을 때 끊는 시간
+{if} ip ospf authentication key-chain RTKEY :: 키 묶음으로 인증
+{if} ipv6 router ospfv3 1 area 0.0.0.0 :: IPv6 용 OSPF 를 포트에 켜기
+show ospfv3 interface :: IPv6 OSPF 포트 상태
+{ospf} isolate :: !이 장비를 피하게 알리기. 점검 전에
+{ospf} table-map FILTER filter :: 배운 경로 가운데 표에 넣을 것 고르기
+# rip | RIP | rip 립 거리 벡터 옛 라우팅 rip 설정
+{c} router rip CORP :: RIP 설정으로
+{if} ip router rip CORP :: 포트에서 켜기
+{if} ip rip authentication key-chain RIPKEY :: 인증 키
+{if} ip rip passive-interface :: 이 포트로 보내지 않기
+show ip rip :: 상태
+show ip rip route :: 배운 경로
+# eigrp | EIGRP, IS-IS | -
+{if} ip eigrp 100 bfd :: EIGRP 이웃을 BFD 로 지켜보기
+{if} ip passive-interface eigrp 100 :: 이 포트로 이웃을 맺지 않기
+{c} router isis CORP :: IS-IS 설정으로
+{isis} net 49.0001.0100.0100.0001.00 :: 영역과 장비 번호
+{if} ip router isis CORP :: 포트에서 IS-IS 켜기
+{if} isis circuit-type level-2 :: 이 포트는 2단계만
+show isis adjacency :: IS-IS 이웃
+# bgp | BGP | -
+{bgp} template peer FABRIC :: 여러 이웃이 함께 쓸 설정 묶음
+{nei} inherit peer FABRIC :: 이웃에 묶음 붙이기
+{nei} bfd :: 이웃을 BFD 로 지켜보기
+{nei} bfd multihop :: 바로 옆이 아닌 이웃을 BFD 로
+{nei} local-as 65010 no-prepend replace-as :: 이 이웃에게만 다른 AS 번호로 보이기. 회사를 합칠 때
+{nei} graceful-shutdown activate :: 이 이웃에게 이 길을 피하라고 알림
+{neiaf} disable-peer-as-check :: 상대 AS 가 들어 있는 경로도 보내기. 리프가 모두 같은 AS 일 때 스파인에
+{neiaf} allowas-in 3 :: 내 AS 가 든 경로도 받기
+{neiaf} send-community extended :: RT 를 보내기. EVPN 에 꼭 필요
+{neiaf} next-hop-unchanged :: 다음 장비를 바꾸지 않기. EVPN 을 eBGP 로 할 때 스파인에
+{af} additional-paths send :: 한 대역에 길 여러 개 보내기
+{af} additional-paths receive :: 여러 길 받기
+{af} maximum-paths ibgp 32 :: iBGP 길을 32개까지 함께
+{af} maximum-paths mixed 32 :: iBGP 와 eBGP 길을 함께
+{af} redistribute direct route-map CONN :: 직접 붙은 대역을 BGP 에 넣기
+{c} ip large-community-list standard LC1 permit 65001:1:100 :: 큰 커뮤니티로 고르기
+{c} ip as-path access-list AS1 permit _65010_ :: AS 경로로 고르기
+clear bgp ip unicast 192.0.2.1 soft in :: 이웃을 끊지 않고 경로 다시 받기
+# rmap | 라우트맵(route-map)과 정책 경로 | route-map 라우트맵 pbr 정책 경로 match set next-hop
+{c} feature pbr :: 정책 경로 기능 켜기
+{c} route-map POLICY permit 10 :: 조건과 할 일을 차례로
+{rmap} match ip address ACL1 :: 이 ACL 에 맞으면
+{rmap} match mac-list ML1 :: 이 MAC 이면
+{rmap} set ip next-hop 192.168.1.1 :: 다음 장비를 정함
+{rmap} set ip next-hop verify-availability 192.168.1.1 track 1 :: 살아 있을 때만
+{rmap} set vrf BLUE :: 다른 VRF 의 표로
+{rmap} set tag 5 :: 꼬리표
+{rmap} set path-selection all advertise :: BGP 로 모든 길 알리기
+{if} ip policy route-map POLICY :: 포트에 정책 경로 걸기
+show route-map POLICY :: 줄과 조건
+# vxlan | VXLAN EVPN | -
+{if} source-interface loopback1 :: nve 의 바깥 주소
+{if} host-reachability protocol bgp :: 단말 자리를 BGP 로 배우기
+{if} multisite border-gateway interface loopback100 :: 여러 센터를 이을 때의 공통 주소
+{nve} multisite ingress-replication :: 다른 센터로 갈 브로드캐스트를 하나씩 보내기
+{nve} suppress-arp :: ARP 를 리프가 대신 답하기
+{nve} mcast-group 239.1.1.10 :: 브로드캐스트를 보낼 그룹
+{nve} ingress-replication protocol bgp :: 멀티캐스트 없이 상대마다 하나씩 보내기
+{c} evpn multisite border-gateway 100 :: 이 장비를 센터 사이 관문으로. 번호는 센터 번호
+{if} evpn multisite fabric-tracking :: 안쪽 링크를 지켜보기. 모두 죽으면 관문 역할을 멈춤
+{if} evpn multisite dci-tracking :: 센터 사이 링크를 지켜보기
+{nei} peer-type fabric-external :: 다른 센터의 이웃
+{c} evpn multihoming :: peer-link 없이 서버를 두 리프에 잇는 방식(ESI)
+{if} ethernet-segment :: 이 포트채널을 ESI 로 묶기
+{if} evpn multihoming core-tracking :: 스파인 쪽 링크를 지켜보기
+{c} evpn storm-control broadcast level 10 :: VXLAN 으로 들어온 브로드캐스트를 제한
+show nve ethernet-segment :: ESI 상태
+show nve peers detail :: 상대 리프와 배운 때
+show l2route evpn mac all :: EVPN 으로 배운 MAC
+show l2route mac-ip all detail :: EVPN 으로 배운 MAC 과 IP
+show bgp l2vpn evpn 10.1.10.20 :: 이 단말의 EVPN 경로
+show forwarding nve l2 ingress-replication-peers :: 브로드캐스트를 보내는 상대
+# ngoam | VXLAN 점검(NGOAM) | ngoam ping nve traceroute nve 루프 감지 southbound loop detection vxlan 경로 확인
+ping nve ip 10.1.10.20 vrf BLUE source 10.1.10.1 verbose :: VXLAN 을 거쳐 단말까지 되는지
+traceroute nve ip 10.1.10.20 vrf BLUE source 10.1.10.1 verbose :: 지나는 스파인과 리프 보기
+{c} ngoam loop-detection :: 리프 아래쪽의 루프 찾기
+{ngld} periodic-probe-interval 300 :: 5분마다 확인
+{ngld} port-recovery-interval 600 :: 막은 포트를 10분 뒤 다시 확인
+show ngoam loop-detection status :: 루프로 막힌 포트와 VLAN
+# qos | QoS | -
+{c} policy-map type qos CLASSIFY :: 들어온 통신에 번호 붙이기
+{c} policy-map type queuing OUT :: 나갈 때 큐 나누기
+{c} policy-map type network-qos JUMBO :: 장비 전체의 MTU 와 무손실 정하기
+{c} class-map type qos match-any VOICE :: 통신 고르기
+{cmap} match dscp 46 :: 음성 표시
+{pclass} set qos-group 5 :: 안에서 쓸 번호
+{pclass} bandwidth remaining percent 30 :: 남은 대역폭의 30%
+{pclass} bandwidth percent 25 :: 25% 보장
+{pclass} priority level 1 :: 가장 먼저
+{pclass} shape min 100 mbps max 150 mbps :: 가장 적게와 많게
+{pclass} queue-limit 1000 kbytes :: 큐 크기
+{pclass} random-detect minimum-threshold 150 kbytes maximum-threshold 3000 kbytes drop-probability 7 weight 0 ecn :: 밀리기 시작하면 표시(ECN)로 알림
+{pclass} pause pfc-cos 3 :: CoS 3 을 무손실로. 꽉 차면 상대를 멈춤
+{pclass} mtu 9216 :: 점보 프레임 허용
+{c} system qos :: 장비 전체에 정책 걸기
+{sqos} service-policy type network-qos JUMBO :: 전체에 걸기
+{sqos} service-policy type queuing output OUT :: 모든 포트의 나갈 때 큐
+{if} priority-flow-control mode on :: 무손실(PFC) 켜기
+{if} service-policy type qos input CLASSIFY :: 포트에 분류 걸기
+show queuing interface ethernet 1/1 :: 큐마다 보낸 것과 버린 것
+show queuing burst-detect :: 순간적으로 몰린 기록
+show interface priority-flow-control :: 멈춤 신호를 주고받은 수
+show policy-map interface ethernet 1/1 type queuing :: 포트에 걸린 큐 정책
+{c} hardware qos afd profile mesh :: 큰 통신만 골라 조금씩 버리는 방식
+# dlb | AI 망 나눔(DLB) | dlb 동적 부하 분산 flowlet ai 네트워크 rocev2 gpu 나눔 per-packet
+{c} hardware profile dlb :: 길마다 바쁜 정도를 보고 나누는 기능 설정
+{dlb} dlb-interface all :: 모든 포트에
+{dlb} mode flowlet :: 잠깐 쉬는 틈에 다른 길로
+{pclass} set dlb mode per-packet :: 패킷마다 다른 길로. 받는 카드가 순서를 맞출 수 있어야 함
+{dlb} flowlet-aging 600 :: 쉬는 틈으로 볼 시간
+show hardware profile dlb :: 지금 설정
+# mcast | 멀티캐스트 | -
+{c} ip pim rp-address 10.0.0.1 group-list 239.0.0.0/8 :: 모임 지점(RP) 정하기
+{c} ip pim anycast-rp 10.0.0.1 10.0.0.11 :: RP 를 두 대가 함께
+{c} ip pim bsr bsr-candidate loopback0 :: RP 를 알려 주는 장비 후보
+{c} ip pim ssm range 232.0.0.0/8 :: 보내는 곳을 지정해 받는 대역
+{c} ip pim log-neighbor-changes :: PIM 이웃 변화 기록
+{c} ip msdp peer 10.0.0.2 connect-source loopback0 :: 다른 RP 와 정보 나누기
+{c} ip msdp mesh-group 10.0.0.2 MESH1 :: 서로 되돌려 보내지 않는 묶음
+{c} ip msdp originator-id loopback0 :: 내 이름으로 쓸 주소
+{if} ip pim bfd-instance :: PIM 이웃을 BFD 로
+{if} ip igmp version 3 :: 보내는 곳까지 고르는 IGMPv3
+{if} ip igmp static-oif 239.1.1.1 :: 받는 단말이 없어도 내보내기
+{c} ip igmp snooping vxlan :: VXLAN 에서도 받는 곳으로만 보내기
+{if} ip pim neighbor-policy prefix-list PL1 :: 이 주소만 PIM 이웃으로
+{c} mvr :: 한 VLAN 의 방송을 여러 VLAN 에 나눠 주기 켜기
+{mvr} mvr-vlan 7 :: 방송이 들어오는 VLAN
+{mvr} mvr-group 230.1.1.1 count 4 :: 나눠 줄 그룹
+show ip msdp summary :: MSDP 이웃
+show ip mroute detail :: 그룹마다 들어온 곳과 나가는 곳
+show ip pim group-range :: 그룹 대역마다 방식
+# nat | NAT | nat 주소 변환 넥서스 nat ip nat inside 공인 사설 정적 nat
+{c} feature nat :: NAT 기능 켜기
+{c} ip nat inside source static 10.1.1.10 203.0.113.10 :: 한 대를 고정으로
+{c} ip nat pool P1 203.0.113.20 203.0.113.30 prefix-length 24 :: 바깥 주소 묶음
+{c} ip nat inside source list ACL1 pool P1 overload :: 여럿이 나눠 쓰기
+{c} ip nat translation max-entries 300 :: 세션 수 제한
+{if} ip nat inside :: 안쪽 포트
+{if} ip nat outside :: 바깥 포트
+show ip nat translations :: 바꾸고 있는 것
+clear ip nat translation all :: !NAT 세션 지우기. 잠깐 끊김
+# l2sec | L2 보안, 인증 | -
+{c} udld aggressive :: 한쪽만 되는 링크를 찾아 포트 끄기
+{c} policy-map type security CONTRACT1 :: 태그 사이 통신 규칙(그룹 정책)
+{c} security-group 100 name WEB :: 태그 100 만들기
+{secg} match connected-endpoints vrf BLUE ipv4 10.1.1.0/24 :: 이 대역의 서버를 이 태그로
+{vrf} security contract source 100 destination 200 policy CONTRACT1 bidir :: 100 과 200 사이에 규칙 걸기
+{vrf} security enforce tag 1000 default deny :: 규칙이 없으면 막기
+show contracts sgt 100 :: 태그 100 에 걸린 규칙
+# track | 추적(Track) | track 추적 object 포트 상태 감시 delay threshold
+{c} track 10 interface ethernet 1/1 line-protocol :: 포트 지켜보기
+{c} track 20 ip route 10.0.0.0/8 reachability :: 경로 지켜보기
+{c} track 30 list boolean or :: 하나라도 살아 있으면 산 것으로
+{track} object 10 :: 묶음에 넣기
+{track} delay up 20 down 30 :: 바뀐 뒤 기다리는 시간
+{track} vrf member BLUE :: VRF 안의 경로를 볼 때
+show track brief :: 추적 상태
+# maint | 점검 모드(GIR) | 점검 모드 유지보수 모드 maintenance gir 통신 미리 옮기기 system mode maintenance
+{c} system mode maintenance :: !점검 모드로. 라우팅과 vPC 에서 빠짐
+{c} no system mode maintenance :: 점검 모드 끝
+show system mode :: 지금 상태
+configure maintenance profile maintenance-mode :: 들어갈 때 할 일을 직접 적기
+show maintenance profile :: 적어 둔 할 일
+# capture | 패킷 확인 | -
+ethanalyzer local interface inband display-filter "ospf" limit-captured-frames 50 :: CPU 로 온 OSPF 만 50개 보기
+ethanalyzer local interface inband write bootflash:cap.pcap :: 파일로 저장
+# file | 파일과 업그레이드 | -
+install deactivate PACKAGE1 :: !패치 끄기
+show install inactive :: 넣어 두고 켜지 않은 패키지
+show startup-config backup :: 저장된 설정의 예비본
+# boot | 부팅 문제(loader) | loader 프롬프트 부팅 안됨 부트로더 복구 cmdline recoverymode load-nxos switch(boot)
+dir bootflash: :: loader 에서 부팅 파일 보기
+boot nxos.10.4.3.F.bin :: loader 에서 이 파일로 켜기
+cmdline recoverymode=1 :: loader 에서, 관리자 비밀번호를 잊었을 때 쓰는 복구 모드로 켜기 준비
+set ip 192.0.2.10 255.255.255.0 :: loader 에서 관리 포트 IP 주기
+set gw 192.0.2.1 :: loader 에서 게이트웨이 주기
+load-nxos :: switch(boot) 화면에서 계속 켜기

@@ -33,7 +33,7 @@ bad, keys = [], set()
 for p in sorted(C.DIR.glob("*.txt")):
     seen = set()
     for i, ln in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
-        if not ln.strip() or ln.startswith(("% ", "# ")):
+        if not ln.strip() or ln.startswith(("% ", "%+ ", "# ")):
             continue
         m = re.match(r"(?:\{(\w+)\} )?(.+?) :: (!?)(.+?)(?: @([a-z0-9]+\.[a-z0-9]+))?$", ln)
         if not m or (m[1] and m[1] not in C.MODE) or (m[1], m[2]) in seen or " @" in m[4] or "`" in m[2]:

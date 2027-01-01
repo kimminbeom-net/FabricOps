@@ -1,0 +1,31 @@
+% wlc9800 | Catalyst 9800 무선 컨트롤러 | 9800, c9800, 9800 wlc, 무선 컨트롤러, 카탈리스트 9800 | 무선 컨트롤러 | AP 대수와 단말 수로 고름 | Cisco Catalyst 9800 Series Wireless Controllers 데이터시트와 FAQ | https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9800-series-wireless-controllers/nb-06-cat9800-ser-wirel-faq-ctp-en.html | 2026년 12월에 확인
+= WLAN, VLAN(9800-L, 40, 80) | 4096, 4096
+@ 모델 | AP | 단말 | 속도 | 높이
+C9800-L | 250(성능 라이선스 500) | 5,000(성능 라이선스 10,000) | 5Gbps(성능 라이선스 10Gbps) | 1U
+C9800-40 | 2,000 | 32,000 | 40Gbps | 1U
+C9800-80 | 6,000 | 64,000 | 80Gbps | 2U
+CW9800L | 500 | 10,000 | 10Gbps | 1U
+CW9800M | 3,000 | 32,000 | 50Gbps | 1U
+CW9800H1 | 6,000 | 64,000 | 100Gbps | 1U
+CW9800H2 | 6,000 | 64,000 | 100Gbps | 1U
+! H1 과 H2 는 업링크가 다릅니다. H1 은 25G, H2 는 40G 까지입니다.
+! 이중화하면 두 대를 사도 AP 수는 한 대 값입니다.
+
+% ap7 | 시스코 Wi-Fi 7 AP(CW9170) | wi-fi 7 ap, wifi7 ap, cw9170, 9172, 9176, 9178, 와이파이7 ap | AP | 2.4, 5, 6GHz 를 함께 씀. 높은 모델은 스위치 포트와 PoE 가 받쳐 줘야 함 | Cisco Wireless Ordering Guide | https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9800-series-wireless-controllers/nb-06-wrles-dna-sub-lic-og-cte-en.html | 2026년 12월에 확인
+= 규격 | Wi-Fi 7(802.11be), 320MHz 채널은 6GHz 에서만
+@ 모델 | 안테나 줄기 | 무선 | 유선 포트 | 모습
+CW9172I | 6 | 2.4, 5, 6GHz 모두 2x2. 또는 2.4GHz 2x2 와 5GHz 4x4 | 2.5G 1개 | 천장형
+CW9172H | 6 | 2.4, 5, 6GHz 모두 2x2 | 2.5G 1개 + 1G LAN 3개 | 벽 콘센트형(호텔, 기숙사)
+CW9176I | 12 | 2.4, 5, 6GHz 모두 4x4 | 10G 1개 | 천장형
+CW9176D1 | 12 | 2.4, 5, 6GHz 모두 4x4 | 10G 1개 | 방향 안테나(강당, 창고)
+CW9178I | 16 | 2.4GHz, 5GHz 두 개, 6GHz 모두 4x4 | 10G 2개 | 천장형. 사람이 아주 많은 곳
+! 802.3bt(UPOE) 를 주어야 모든 무선과 속도가 다 켜집니다. PoE+ 만 주면 일부가 꺼집니다.
+! 스위치가 1G 포트면 9176 을 사도 1G 로 막힙니다. mGig 포트를 함께 계획합니다.
+
+% ap6e | 시스코 Wi-Fi 6E AP(CW9160) | wi-fi 6e ap, wifi6e ap, cw9160, 9162, 9164, 9166 | AP | 6GHz 를 쓰는 앞 세대 AP | Cisco Access Points 제품 소개 | https://www.cisco.com/site/us/en/products/networking/wireless/access-points/index.html | 2026년 12월에 확인
+= 규격 | Wi-Fi 6E(802.11ax)
+@ 모델 | 무선 | 유선 포트
+CW9162I | 2.4, 5, 6GHz 모두 2x2 | 2.5G 1개
+CW9164I | ? | 2.5G 1개
+CW9166I | 2.4, 5, 6GHz 모두 4x4 | 5G 1개
+CW9166D1 | 방향 안테나 | 5G 1개

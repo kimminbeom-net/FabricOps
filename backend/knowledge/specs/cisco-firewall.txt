@@ -1,0 +1,42 @@
+% sf1200 | Secure Firewall 1200 | 1200, secure firewall 1200, csf1200, 1210, 1220, 1230, 1240, 1250, 시큐어 파이어월 1200 | 방화벽 | 지점과 작은 본사용. 1210, 1220 은 책상 위 크기, 1230 부터 랙 1U | Cisco Secure Firewall 1200 Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/firewalls/secure-firewall-1200-series-ds.html | 2026년 10월 판
+@ 모델 | 방화벽+앱 인식 | 거기에 침입 방지까지 | TLS 풀기 | IPsec VPN | 동시 세션 | 1초 새 연결 | VPN 상대 | 포트 | 저장소 | 최대 전력
+CSF1210CE | 6Gbps | 6Gbps | 1Gbps | 5Gbps | 200,000 | 35,000 | 200 | 1G 8개 | 480GB | 40W
+CSF1210CP | 6Gbps | 6Gbps | 1Gbps | 5Gbps | 200,000 | 35,000 | 200 | 1G 8개(4개는 PoE, 모두 120W) | 480GB | 165W
+CSF1220CX | 9Gbps | 9Gbps | 1.5Gbps | 10Gbps | 300,000 | 50,000 | 300 | 1G 8개 + 10G 2개 | 480GB | 40W
+CSF1230 | 13Gbps | 9Gbps | 2.5Gbps | 13Gbps | 400,000 | 50,000 | 500 | 1G 8개 + 10G 4개 | 960GB | 57W
+CSF1240 | 18Gbps | 12Gbps | 3.2Gbps | 18Gbps | 600,000 | 70,000 | 1,000 | 1G 8개 + 10G 4개 | 960GB | 69W
+CSF1250 | 24Gbps | 18Gbps | 4.1Gbps | 22Gbps | 1,000,000 | 100,000 | 1,500 | 2.5G 8개 + 10G 4개 | 960GB | 88W
+! FTD 로 쓸 때의 값입니다. 1024바이트 패킷으로 잰 것이라 실제로는 절반쯤으로 잡습니다.
+! ASA 로 쓰면 상태 기반 방화벽 속도는 1210 6.5, 1220 15, 1230 18, 1240 과 1250 20Gbps 입니다.
+! 용량은 "침입 방지까지" 칸으로 잡습니다. TLS 를 풀면 그보다 훨씬 낮은 TLS 칸이 한계입니다.
+
+% sf3100 | Secure Firewall 3100 | 3100, secure firewall 3100, fpr3100, 3105, 3110, 3120, 3130, 3140, 시큐어 파이어월 3100 | 방화벽 | 중간과 큰 회사의 인터넷 방화벽. 랙 1U | Cisco Secure Firewall 3100 Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/firewalls/secure-firewall-3100-series-ds.html | 2026년 10월 판
+= 저장소 | 900GB SSD 1개, 빈자리 1개
+= 높이 | 1U
+@ 모델 | 방화벽+앱 인식+침입 방지 | TLS 풀기 | IPsec VPN | 동시 세션 | 1초 새 연결 | VPN 상대 | 클러스터 | 포트 | 전원 | ASA 상태 기반 속도 | ASA 1초 새 연결
+FPR3105 | 10Gbps | 3.2Gbps | 5.5Gbps | 1,500,000 | 90,000 | 2,000 | 안 됨 | 1G 8개 + 10G 8개 | 400W 1개 | 10Gbps | 150,000
+FPR3110 | 17Gbps | 4.8Gbps | 8Gbps | 2,000,000 | 130,000 | 3,000 | 8대 | 1G 8개 + 10G 8개 | 400W 1개 | 18Gbps | 300,000
+FPR3120 | 21Gbps | 6.7Gbps | 10Gbps | 4,000,000 | 170,000 | 7,000 | 8대 | 1G 8개 + 10G 8개 | 400W 1개 | 22Gbps | 500,000
+FPR3130 | 38Gbps | 9.1Gbps | 17.8Gbps | 6,000,000 | 240,000 | 15,000 | 8대 | 1G 8개 + 25G 8개 | 400W 2개 | 42Gbps | 875,000
+FPR3140 | 45Gbps | 11.5Gbps | 22.4Gbps | 10,000,000 | 300,000 | 20,000 | 8대 | 1G 8개 + 25G 8개 | 400W 2개 | 49Gbps | 1,100,000
+! 3105, 3110, 3120 은 전원이 하나로 옵니다. 이중으로 쓰려면 하나를 더 주문합니다.
+! ASA 로 쓸 때 가상 방화벽(context)은 2개가 기본이고 라이선스로 100개까지입니다.
+
+% sf4200 | Secure Firewall 4200 | 4200, secure firewall 4200, fpr4200, 4215, 4225, 4245, 시큐어 파이어월 4200 | 방화벽 | 데이터센터와 큰 회사용. 1U 에 백 기가급 | Cisco Secure Firewall 4200 Datasheet | https://www.cisco.com/c/en/us/products/collateral/security/firewalls/secure-firewall-4200-ds.html | 2026년 10월 판
+= 포트 | 25G 8개, 관리용 25G 2개, 모듈 자리 2개(400G 모듈까지)
+= 저장소 | 1.8TB SSD 2개
+= 전원 | 1900W 2개(220V). 하나가 죽어도 됨
+= 클러스터 | 16대까지
+= 높이 | 1U
+@ 모델 | 방화벽+앱 인식+침입 방지 | TLS 풀기 | IPsec VPN | 동시 세션 | 1초 새 연결 | VPN 상대 | 나눠 쓰기(인스턴스) | ASA 상태 기반 속도 | ASA 동시 연결
+FPR4215 | 65Gbps | 20Gbps | 45Gbps | 15,000,000 | 350,000 | 20,000 | 10 | 90Gbps | 40,000,000
+FPR4225 | 80Gbps | 30Gbps | 80Gbps | 30,000,000 | 600,000 | 25,000 | 15 | 95Gbps | 90,000,000
+FPR4245 | 140Gbps | 45Gbps | 140Gbps | 60,000,000 | 800,000 | 30,000 | 34 | 180Gbps | 180,000,000
+
+% fpr1000 | Firepower 1000 | 1010, 1120, 1140, 1150, firepower 1000, fpr1000, 파이어파워 1000 | 방화벽 | 작은 지점용. 새로 사면 다음 세대인 Secure Firewall 1200 을 먼저 봄 | Cisco Firepower 1000 Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/firepower-1000-series/datasheet-c78-742469.html | 2026년 12월에 확인
+@ 모델 | 방화벽+앱 인식 | 거기에 침입 방지까지 | IPsec VPN | 동시 세션 | VPN 상대 | 포트 | ASA 상태 기반 속도
+FPR1010 | 890Mbps | 880Mbps | 400Mbps | 100,000 | 75 | 1G 8개 | 2Gbps
+FPR1120 | 2.3Gbps | 2.3Gbps | 1.2Gbps | 200,000 | 150 | 1G 8개 + SFP 4개 | 4.5Gbps
+FPR1140 | 3.3Gbps | 3.3Gbps | ? | 400,000 | 400 | 1G 8개 + SFP 4개 | 6Gbps
+FPR1150 | 5.3Gbps | 4.9Gbps | 2.4Gbps | 600,000 | 800 | 1G 8개 + SFP 2개 + 10G 2개 | 7.5Gbps
+! 1010 은 책상 위에 놓는 크기입니다. 10G 포트는 1150 에만 있습니다.
