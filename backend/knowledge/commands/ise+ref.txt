@@ -5,12 +5,12 @@ application remove ise :: !깔린 묶음 지우기
 application upgrade prepare ise-upgradebundle.tar.gz REPO1 :: 업그레이드 묶음을 미리 풀어 두기. 서비스는 그대로
 application upgrade proceed :: !미리 푼 묶음으로 업그레이드 시작. 이 노드의 인증이 멈춤
 application upgrade cleanup :: 풀어 둔 업그레이드 묶음 지우기
-patch remove ise 3 :: !패치 3 을 되돌리기. 서비스가 재시작됨
+patch remove ise 3 :: !패치 3을 되돌리기. 서비스가 재시작됨
 backup BK1 repository REPO1 ise-config encryption-key plain Key1234 :: 설정 백업. 키를 잃어버리면 복원하지 못함
 backup BK1 repository REPO1 ise-operational encryption-key plain Key1234 :: 인증 기록(MnT) 백업. 용량이 큼
-backup-logs LOG1 repository REPO1 encryption-key plain Key1234 :: 로그를 묶어 저장소로 보내기. TAC 에 낼 때
+backup-logs LOG1 repository REPO1 encryption-key plain Key1234 :: 로그를 묶어 저장소로 보내기. TAC에 낼 때
 restore BK1-CFG.tar.gpg repository REPO1 encryption-key plain Key1234 :: !설정 복원. 서비스가 재시작됨
-restore BK1-CFG.tar.gpg repository REPO1 encryption-key plain Key1234 include-adeos :: !IP, 이름 같은 시스템 설정까지 복원. 같은 IP 가 망에 있으면 충돌
+restore BK1-CFG.tar.gpg repository REPO1 encryption-key plain Key1234 include-adeos :: !IP, 이름 같은 시스템 설정까지 복원. 같은 IP가 망에 있으면 충돌
 restore BK1-OPS.tar.gpg repository REPO1 encryption-key plain Key1234 :: !인증 기록 복원
 show restore history :: 지난 복원과 성공 여부
 show restore status :: 지금 도는 복원
@@ -22,23 +22,23 @@ dir disk:/ :: 디스크에 있는 파일
 mkdir disk:/work :: 폴더 만들기
 rmdir disk:/work :: 폴더 지우기
 # acc | CLI 계정과 접속 | cli 계정 비밀번호 잠김 ssh 접속 제한 세션 강제 로그아웃 root
-{c} username oper1 password plain Pass1234 role user :: CLI 계정 만들기. role 은 admin 이나 user
+{c} username oper1 password plain Pass1234 role user :: CLI 계정 만들기. role은 admin이나 user
 password :: 지금 쓰는 CLI 계정의 비밀번호 바꾸기
 generate-password oper1 :: 비밀번호 규칙에 맞는 것을 만들어 줌
 {c} password-policy :: CLI 비밀번호 규칙(길이, 만료, 잠금) 메뉴로
 idle-timeout 40 :: 40분 동안 안 쓰면 끊기
-forceout oper1 :: !oper1 의 CLI 접속을 모두 끊기
+forceout oper1 :: !oper1의 CLI 접속을 모두 끊기
 who :: 지금 나로 들어온 정보
 show users :: 들어와 있는 사용자
 show logins cli :: CLI 로그인 기록
-permit rootaccess :: !운영체제 root 로 들어가기. TAC 과 함께할 때만
+permit rootaccess :: !운영체제 root로 들어가기. TAC과 함께할 때만
 {c} identity-store active-directory domain-name corp.local user admin password Pass1234 :: CLI 로그인을 AD 계정으로 하게 하기
 {c} tacacs-server server 10.1.1.5 :: CLI 로그인을 확인할 TACACS+ 서버 더하기(새 버전)
-{c} tacacs-server enable :: !CLI 로그인과 명령 허가를 TACACS+ 로
+{c} tacacs-server enable :: !CLI 로그인과 명령 허가를 TACACS+로
 {c} tacacs-server fallback-to-local :: TACACS+ 서버가 죽으면 로컬 계정으로 들어가게. 켜기 전에 이것부터 넣음
 show tacacs certificate :: TACACS+ 서버에 보여 주는 이 노드의 인증서
-{c} service sshd encryption-algorithm :: SSH 가 쓸 암호 방식 고르기
-ssh 10.1.1.9 admin :: ISE 에서 다른 장비로 SSH
+{c} service sshd encryption-algorithm :: SSH가 쓸 암호 방식 고르기
+ssh 10.1.1.9 admin :: ISE에서 다른 장비로 SSH
 crypto key generate rsa :: SSH 키 만들기. SFTP 저장소를 키로 쓸 때
 crypto host_key add host 10.1.1.20 :: SFTP 서버의 호스트 키 믿기. 이것이 없으면 SFTP 저장소가 안 됨
 show crypto key :: 이 계정의 SSH 공개 키
@@ -57,13 +57,13 @@ configure terminal :: 설정 모드로
 {c} hostname ISE01 :: !이름 바꾸기. 인증서와 AD 가입, 배포 관계가 틀어지니 등록을 먼저 풀고 함
 {c} ip domain-name corp.local :: !도메인 이름. 바꾸면 서비스가 재시작됨
 {c} ip default-gateway 10.1.1.1 :: 기본 게이트웨이
-{c} ip host 10.1.1.20 pan1 pan1.corp.local :: 이름과 IP 를 직접 적기
+{c} ip host 10.1.1.20 pan1 pan1.corp.local :: 이름과 IP를 직접 적기
 {c} interface GigabitEthernet 1 :: 포트 설정으로
 {if} ip address 10.1.2.10 255.255.255.0 :: !포트 IP. 서비스가 재시작됨
 {if} ip mtu 1400 :: 포트 MTU
 {if} backup interface GigabitEthernet 1 :: 두 포트를 본딩으로 묶어 한쪽이 죽어도 살게
 {if} ipv6 address 2001:db8:1::10/64 :: 고정 IPv6 주소
-{if} ipv6 address dhcp :: IPv6 주소를 DHCP 로 받기
+{if} ipv6 address dhcp :: IPv6 주소를 DHCP로 받기
 {if} ipv6 enable :: 그 포트에서 IPv6 켜기
 {if} shutdown :: !포트 끄기
 {c} ipv6 default-gateway 2001:db8:1::1 :: IPv6 기본 게이트웨이
@@ -71,25 +71,25 @@ configure terminal :: 설정 모드로
 show ipv6 route :: IPv6 경로
 {c} cdp run :: CDP 켜기
 {c} cdp timer 60 :: CDP 보내는 간격(초)
-{c} cdp holdtime 180 :: 이웃이 이 장비 정보를 간직할 시간(초)
-show cdp neighbors :: CDP 로 본 옆 장비
+{c} cdp holdtime 180 :: neighbor가 이 장비 정보를 간직할 시간(초)
+show cdp neighbors :: CDP로 본 옆 장비
 {c} logging loglevel 6 :: 로그를 어느 정도까지 남길지
 {c} service cache enable hosts ttl 180 :: DNS 답을 기억해 두기. AD 나 단말 조회가 많을 때
 {c} ntp authentication-key 1 md5 plain Key1234 :: NTP 인증 키
 {c} ntp maxdistance 16 :: NTP 서버를 어디까지 믿을지(거리 값)
-clock set January 5 18:07:20 2027 :: !시계를 손으로 맞추기. 인증이 깨질 수 있어 NTP 를 쓰는 것이 맞음
+clock set January 5 18:07:20 2027 :: !시계를 손으로 맞추기. 인증이 깨질 수 있어 NTP를 쓰는 것이 맞음
 show clock :: 지금 시각
 show timezone :: 시간대
 show timezones :: 고를 수 있는 시간대 이름
 reset-config :: !IP, 이름, DNS 같은 네트워크 설정만 다시 정하기
 {c} do show clock :: 설정 모드에서 EXEC 명령 치기
 {c} snmp-server enable :: SNMP 켜기
-{c} snmp-server community READ1 ro :: SNMP 읽기 커뮤니티
-{c} snmp-server host 10.1.1.50 version 2c READ1 :: 트랩을 보낼 서버
+{c} snmp-server community READ1 ro :: SNMP 읽기 community
+{c} snmp-server host 10.1.1.50 version 2c READ1 :: trap을 보낼 서버
 {c} snmp-server user snmp1 v3 plain Auth1234 Priv1234 :: SNMPv3 사용자
 {c} snmp-server contact ADMIN :: 담당자
 {c} snmp-server location SEOUL :: 장비가 있는 곳
-{c} snmp-server trap dskThresholdLimit 40 :: 디스크 남은 양이 40% 아래면 트랩
+{c} snmp-server trap dskThresholdLimit 40 :: 디스크 남은 양이 40% 아래면 trap
 {c} snmp engineid A1B2C3D4E5 :: SNMPv3 엔진 ID 바꾸기
 show snmp-server engineid :: SNMPv3 엔진 ID
 show snmp-server user :: SNMPv3 사용자
@@ -101,7 +101,7 @@ show terminal :: 화면 설정
 screen-length 0 :: 결과를 끊지 않고 한꺼번에
 debug all :: 디버그 모두 켜기. 끝나면 undebug all
 undebug all :: 디버그 모두 끄기
-debug-process profile-cpu app-server :: !앱 서버의 CPU 쓰임을 기록. TAC 이 시킬 때
+debug-process profile-cpu app-server :: !앱 서버의 CPU 쓰임을 기록. TAC이 시킬 때
 ping6 2001:db8:1::1 :: IPv6 핑
-traceroute 10.1.1.1 :: 가는 길
+traceroute 10.1.1.1 :: 가는 경로
 usgv6 status :: 미국 정부 IPv6 규격 모드인지

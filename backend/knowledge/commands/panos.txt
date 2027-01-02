@@ -16,8 +16,8 @@ show config running :: 지금 동작 중인 설정 @sys.config
 set cli config-output-format set :: 설정을 set 명령 모양으로 보기
 set cli pager off :: 화면을 끊지 않기 @term.len
 show system info :: 이름, IP, 일련번호, 버전 @sys.version
-show system resources :: 관리부 CPU 와 메모리 @sys.cpu
-show running resource-monitor :: 데이터 처리부 CPU 와 버퍼
+show system resources :: 관리부 CPU와 메모리 @sys.cpu
+show running resource-monitor :: 데이터 처리부 CPU와 버퍼
 show system environmentals :: 온도, 팬, 전원 @sys.env
 show system disk-space :: 디스크 @file.free
 show system software status :: 프로세스 상태 @svc.status
@@ -48,7 +48,7 @@ show running tcp state :: TCP 처리 상태
 show system setting ssl-decrypt memory :: SSL 복호화 메모리
 show session meter :: 가상 시스템별 세션
 request license fetch :: 라이선스 다시 받기
-set cli op-command-xml-output on :: 결과를 XML 로
+set cli op-command-xml-output on :: 결과를 XML로
 scp export configuration from running-config.xml to admin@10.10.30.20:/backup :: 설정을 서버로 @sys.backup
 scp import software from admin@10.10.30.20:/PanOS_11.1.4 :: 새 버전 파일 올리기
 # intf | 인터페이스와 라우팅 | 포트 상태 존 경로 arp ospf bgp 가상 라우터
@@ -56,21 +56,21 @@ show interface all :: 포트 상태, 존, IP @if.brief
 show interface ethernet1/1 :: 포트 하나 상세 @if.detail
 show interface logical :: 존과 가상 라우터 @fw.zone
 show interface management :: 관리 포트
-show system state filter-pretty sys.s1.p1.phy :: 광모듈 신호 세기. p1 은 포트 번호 @if.optic
+show system state filter-pretty sys.s1.p1.phy :: 광모듈 신호 세기. p1은 포트 번호 @if.optic
 show counter interface ethernet1/1 :: 포트 카운터 @if.err
 show arp all :: ARP 표 @arp.show
 clear arp ethernet1/1 :: ARP 지우기 @arp.clear
-show mac all :: MAC 표(L2 로 쓸 때) @mac.show
+show mac all :: MAC 표(L2로 쓸 때) @mac.show
 show lldp neighbors all :: 옆 장비 @lldp.show
 show lacp aggregate-ethernet all :: 묶음 상태 @lag.show
 show routing route :: 라우팅 표 @route.show
 show routing fib :: 실제 전달에 쓰는 경로 @route.fib
 test routing fib-lookup virtual-router default ip 10.20.0.10 :: IP 하나의 경로 @route.find
-show routing protocol ospf neighbor :: OSPF 이웃 @ospf.nei
-show routing protocol bgp summary :: BGP 이웃 @bgp.sum
-show routing protocol bgp peer peer-name ISP1 :: 이웃 상세 @bgp.nei
+show routing protocol ospf neighbor :: OSPF neighbor @ospf.nei
+show routing protocol bgp summary :: BGP neighbor @bgp.sum
+show routing protocol bgp peer peer-name ISP1 :: neighbor 상세 @bgp.nei
 show routing protocol bgp rib-out :: 알린 경로 @bgp.adv
-test routing bgp virtual-router default restart peer ISP1 :: !BGP 이웃 다시 맺기 @bgp.reset
+test routing bgp virtual-router default restart peer ISP1 :: !BGP neighbor 다시 맺기 @bgp.reset
 show advanced-routing route :: 새 라우팅 엔진을 켠 장비의 라우팅 표
 show pbf rule all :: 정책 기반 전달 상태 @pbr.show
 show dhcp server lease interface all :: 나눠 준 IP @dhcp.bind
@@ -106,13 +106,13 @@ show running ippool :: NAT 주소 사용량 @nat.stat
 {c} set rulebase security rules ALLOW-WEB disabled yes :: !정책 끄기
 {c} delete rulebase security rules OLD :: !정책 지우기 @acl.delline
 {c} move rulebase security rules ALLOW-WEB top :: 순서를 맨 위로
-{c} set rulebase nat rules OUT source-translation dynamic-ip-and-port interface-address interface ethernet1/1 :: 나가는 IP 로 변환 @nat.pat
-{c} set rulebase nat rules WEB-IN destination-translation translated-address 10.10.30.10 :: 공인 IP 를 안쪽 서버로 @nat.port
+{c} set rulebase nat rules OUT source-translation dynamic-ip-and-port interface-address interface ethernet1/1 :: 나가는 IP로 변환 @nat.pat
+{c} set rulebase nat rules WEB-IN destination-translation translated-address 10.10.30.10 :: 공인 IP를 안쪽 서버로 @nat.port
 show running pbf-policy :: 동작 중인 PBF
 show running decryption-policy :: 동작 중인 복호화 정책
 show running qos-policy :: 동작 중인 QoS 정책
 show running url-cache statistics :: 웹 분류 기억 통계
-test pbf-policy-match from trust source 10.10.20.15 destination 8.8.8.8 protocol 6 destination-port 443 :: 어떤 PBF 에 맞는지
+test pbf-policy-match from trust source 10.10.20.15 destination 8.8.8.8 protocol 6 destination-port 443 :: 어떤 PBF에 맞는지
 test decryption-policy-match from trust to untrust source 10.10.20.15 destination 8.8.8.8 :: 복호화 대상인지
 {c} set address-group SERVERS static [ WEB01 WEB02 ] :: 주소 묶음
 {c} set rulebase security rules ALLOW-WEB log-end yes :: 끝날 때 기록
@@ -121,11 +121,11 @@ test decryption-policy-match from trust to untrust source 10.10.20.15 destinatio
 request system external-list refresh type ip name BLOCK-LIST :: 외부 차단 목록 다시 받기
 request system external-list show type ip name BLOCK-LIST :: 외부 차단 목록 내용
 # session | 세션과 문제 찾기 | 세션 드롭 카운터 캡처 flow basic 막힌 이유
-show session all filter source 10.10.20.15 :: 한 IP 의 세션 @fw.sessip
+show session all filter source 10.10.20.15 :: 한 IP의 세션 @fw.sessip
 show session all :: 세션 목록 @fw.sess
 show session id 12345 :: 세션 하나의 앱, 정책, NAT, 끝난 이유
 show session info :: 세션 수와 한도 @fw.sesscnt
-clear session all filter source 10.10.20.15 :: !한 IP 의 세션 끊기 @fw.sessclear
+clear session all filter source 10.10.20.15 :: !한 IP의 세션 끊기 @fw.sessclear
 clear session id 12345 :: !세션 하나 끊기
 show counter global filter severity drop delta yes :: 방금 버린 이유별 수 @fw.drop
 debug dataplane packet-diag set filter match source 10.10.20.15 destination 8.8.8.8 :: 추적할 통신 정하기
@@ -141,7 +141,7 @@ scp export filter-pcap from drop.pcap to admin@10.10.30.20:/tmp :: 캡처를 서
 ping source 10.10.0.1 host 8.8.8.8 :: 출발지를 정해 핑 @net.pingsrc
 ping host 8.8.8.8 :: 핑. 그냥 치면 관리 포트로 나감 @net.ping
 traceroute host 8.8.8.8 :: 경로 추적 @net.trace
-show user ip-user-mapping all :: IP 와 사용자 짝
+show user ip-user-mapping all :: IP와 사용자 짝
 show user ip-user-mapping ip 10.10.20.15 :: IP 하나의 사용자
 test url example.com :: 웹 분류 확인
 show session all filter destination 10.10.30.10 destination-port 443 :: 목적지로 찾기
@@ -158,11 +158,11 @@ show running resource-monitor second last 60 :: 최근 1분 처리부 부하
 show user group list :: AD 그룹 목록
 show user group name "corp\\vpn-users" :: 그룹의 사용자
 show user user-id-agent state all :: 사용자 정보 수집 서버 상태
-clear user-cache all :: IP 와 사용자 짝 지우기
+clear user-cache all :: IP와 사용자 짝 지우기
 debug user-id refresh group-mapping all :: AD 그룹 다시 읽기
 show url-cloud status :: 웹 분류 서버 연결
 show dns-proxy statistics all :: DNS 프록시 통계
-# vpn | VPN 과 원격 접속 | ipsec ike 터널 globalprotect 사용자
+# vpn | VPN과 원격 접속 | ipsec ike 터널 globalprotect 사용자
 show vpn ike-sa :: 1단계 @vpn.p1
 show vpn ipsec-sa :: 2단계 @vpn.p2
 show vpn flow :: 터널별 오간 양과 상태 @vpn.sess
@@ -173,7 +173,7 @@ clear vpn ike-sa gateway GW1 :: !1단계 끊기
 clear vpn ipsec-sa tunnel TUN1 :: !2단계 끊기 @vpn.reset
 tail follow yes mp-log ikemgr.log :: 협상 로그 실시간 @vpn.debug
 show global-protect-gateway current-user :: 원격 접속 사용자 @vpn.user
-show vpn gateway :: VPN 상대 설정
+show vpn gateway :: VPN peer 설정
 show vpn tunnel :: 터널 설정
 show running tunnel flow info :: 터널별 처리 상태
 debug ike global on debug :: IKE 자세한 로그 켜기

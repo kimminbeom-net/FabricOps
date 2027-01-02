@@ -1,36 +1,36 @@
-# 공식 명령 참고서에 있는 명령 이름. ~~ 뒤는 이름의 낱말을 우리말로 이은 풀이, :: 뒤는 사람이 읽고 쓰듯 따로 적은 설명
+# Cisco 공식 명령 참고서에 있는 명령 이름과 직접 적은 우리말 설명. 개념 이름과 약자는 영어 그대로 둠
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/clear_commands_a_to_l.html
 clear advanced ~~ 고급 지우기
-clear acl counters ~~ ACL 카운터 지우기
-clear ap config ~~ AP 설정 지우기
-clear ap eventlog ~~ AP 이벤트 로그 지우기
-clear ap join stats ~~ AP 가입 통계 지우기
+clear acl counters ~~ ACL 카운터 0으로 지우기
+clear ap config ~~ AP 지우기
+clear ap eventlog ~~ AP eventlog 지우기
+clear ap join stats ~~ AP join 통계 0으로 지우기
 clear arp ~~ ARP 지우기
 clear ap tsm ~~ AP TSM 지우기
-clear atf ~~ ATF 지우기
-clear avc statistics ~~ AVC 통계 지우기
-clear client tsm ~~ 단말 TSM 지우기
-clear ext-webauth-url ~~ EXT 웹 인증 URL 지우기
-clear location rfid ~~ 위치 RFID 지우기
-clear location statistics rfid ~~ 위치 통계 RFID 지우기
-clear locp statistics ~~ LOCP 통계 지우기
-clear login-banner ~~ 로그인 배너 지우기
-clear lwapp private-config ~~ lwapp 사설 설정 지우기
+clear atf ~~ atf 지우기
+clear avc statistics ~~ AVC 통계 0으로 지우기
+clear client tsm ~~ 클라이언트 TSM 지우기
+clear ext-webauth-url ~~ ext-webauth-url 지우기
+clear location rfid ~~ 위치 rfid 지우기
+clear location statistics rfid ~~ 위치 통계 rfid 지우기
+clear locp statistics ~~ locp 통계 0으로 지우기
+clear login-banner ~~ login-banner 지우기
+clear lwapp private-config ~~ lwapp 사설 지우기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/clear_commands_m_to_z.html
-clear mdns service-database ~~ MDNS 서비스 데이터베이스 지우기
-clear nmsp statistics ~~ NMSP 통계 지우기
-clear radius acct statistics ~~ RADIUS 사용 기록 통계 지우기
+clear mdns service-database ~~ MDNS service-database 지우기
+clear nmsp statistics ~~ NMSP 통계 0으로 지우기
+clear radius acct statistics ~~ radius acct 통계 0으로 지우기
 clear session ~~ 세션 지우기
-clear tacacs auth statistics ~~ TACACS+ 인증 통계 지우기
-clear redirect-url ~~ 돌려보내기 URL 지우기
+clear tacacs auth statistics ~~ tacacs auth 통계 0으로 지우기
+clear redirect-url ~~ redirect-url 지우기
 clear stats ap wlan ~~ 통계 AP WLAN 지우기
-clear stats local-auth ~~ 통계 로컬 인증 지우기
-clear stats mobility ~~ 통계 이동성 지우기
+clear stats local-auth ~~ 통계 local-auth 지우기
+clear stats mobility ~~ 통계 mobility 지우기
 clear stats port ~~ 통계 포트 지우기
-clear stats radius ~~ 통계 RADIUS 지우기
-clear stats smart-lic ~~ 통계 스마트 LIC 지우기
+clear stats radius ~~ 통계 radius 지우기
+clear stats smart-lic ~~ 통계 smart-lic 지우기
 clear stats switch ~~ 통계 스위치 지우기
-clear stats tacacs ~~ 통계 TACACS+ 지우기
+clear stats tacacs ~~ 통계 tacacs 지우기
 clear transfer ~~ 전송 지우기
 clear traplog ~~ traplog 지우기
 clear urlacl-counters ~~ urlacl 카운터 지우기
@@ -38,898 +38,898 @@ clear webimage ~~ webimage 지우기
 clear webmessage ~~ webmessage 지우기
 clear webtitle ~~ webtitle 지우기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/config_commands_a_to_i.html
-config aaa auth ~~ AAA 인증 설정
-config aaa auth mgmt ~~ AAA 인증 관리 설정
-config acl apply ~~ ACL 적용 설정
-config acl counter ~~ ACL 카운터 설정
-config acl create ~~ ACL 만들기
-config acl cpu ~~ ACL CPU 설정
-config acl delete ~~ ACL 지우기
-config acl layer2 ~~ ACL L2 설정
-config acl rule ~~ ACL 규칙 설정
-config acl url-acl ~~ ACL URL ACL 설정
-config acl url-acl apply ~~ ACL URL ACL 적용 설정
-config acl url-acl external-server-ip ~~ ACL URL ACL 외부 서버 IP 설정
-config acl url-acl list-type ~~ ACL URL ACL 목록 종류 설정
-config acl url-domain ~~ ACL URL 도메인 설정
-config advanced ~~ 고급 설정
-config advanced apgroup-global-ntp ~~ 고급 AP 그룹 전체 NTP 설정
-config advanced capwap-message-aggregation ~~ 고급 CAPWAP 메시지 묶기 설정
-config advanced eap ~~ 고급 EAP 설정
-{c} config advanced fra service-priority ~~ 고급 FRA 서비스 우선순위 설정
-{c} config advanced fra client-aware client-select ~~ 고급 FRA 단말 인식 단말 고르기 설정
-{c} config advanced fra client-aware client-reset ~~ 고급 FRA 단말 인식 단말 초기화 설정
-config advanced hyperlocation ~~ 고급 Hyperlocation 설정
-config advanced hyperlocation apgroup ~~ 고급 Hyperlocation AP 그룹 설정
-config advanced hyperlocation ble-beacon ~~ 고급 Hyperlocation BLE 비콘 설정
-config advanced hyperlocation ble-beacon beacon-id ~~ 고급 Hyperlocation BLE 비콘 비콘 ID 설정
-config advanced hotspot ~~ 고급 핫스팟 설정
-config advanced timers auth-timeout ~~ 고급 타이머 인증 제한 시간 설정
-config advanced timers eap-timeout ~~ 고급 타이머 EAP 제한 시간 설정
-config advanced timers eap-identity-request-delay ~~ 고급 타이머 EAP 신원 요청 지연 설정
-config advanced timers ~~ 고급 타이머 설정
-config advanced fastpath fastcache ~~ 고급 fastpath fastcache 설정
-config advanced fastpath pkt-capture ~~ 고급 fastpath 패킷 캡처 설정
-config advanced sip-preferred-call-no ~~ 고급 SIP 우선 호 끄기 설정
-config advanced sip-snooping-ports ~~ 고급 SIP 스누핑 포트 설정
-config advanced backup-controller primary ~~ 고급 예비 컨트롤러 주 설정
-config advanced backup-controller secondary ~~ 고급 예비 컨트롤러 보조 설정
-config advanced client-handoff ~~ 고급 단말 넘겨주기 설정
-config advanced dot11-padding ~~ 고급 802.11 채우기 설정
-config advanced assoc-limit ~~ 고급 결합 한도 설정
-config advanced max-1x-sessions ~~ 고급 최대 1x 세션 설정
-config advanced rate ~~ 고급 속도 설정
-config advanced probe backoff ~~ 고급 탐침 물러나기 설정
-config advanced probe filter ~~ 고급 탐침 필터 설정
-config advanced probe limit ~~ 고급 탐침 한도 설정
-config advanced sae anti-clog-threshold ~~ 고급 SAE ANTI CLOG 기준값 설정
-config advanced sae max-retry ~~ 고급 SAE 최대 다시 시도 설정
-config advanced sae retry-timeout ~~ 고급 SAE 다시 시도 제한 시간 설정
-config ap aid-audit ~~ AP AID 감사 기록 설정
-config ap antenna band-mode ~~ AP 안테나 대역 방식 설정
-config ap antenna monitoring ~~ AP 안테나 감시 설정
-config ap atf ~~ AP ATF 설정
-config ap autoconvert ~~ AP autoconvert 설정
-config ap bhrate ~~ AP bhrate 설정
-config ap bridgegroupname ~~ AP bridgegroupname 설정
-config ap bridging ~~ AP 브리지 설정
-config ap cdp ~~ AP CDP 설정
-config ap cert-expiry-ignore ~~ AP 인증서 만료 무시 설정
-config ap core-dump ~~ AP 코어 덤프 설정
-config ap crash-file clear-all ~~ AP 충돌 파일 지우기 모두 설정
-config ap crash-file delete ~~ AP 충돌 파일 지우기
-config ap crash-file get-crash-file ~~ AP 충돌 파일 가져오기 충돌 파일 설정
-config ap crash-file get-radio-core-dump ~~ AP 충돌 파일 가져오기 전파 코어 덤프 설정
-config ap dhcp release-override ~~ AP DHCP 놓아주기 덮어쓰기 설정
-config ap dtls-cipher-suite ~~ AP DTLS 암호 방식 묶음 설정
-config ap dtls-version ~~ AP DTLS 버전 설정
-config ap ethernet duplex ~~ AP 이더넷 이중 방식 설정
-config ap ethernet tag ~~ AP 이더넷 태그 설정
-config ap flexconnect bridge ~~ AP FlexConnect 브리지 설정
-config ap flexconnect central-dhcp ~~ AP FlexConnect 중앙 DHCP 설정
-config ap flexconnect local-split ~~ AP FlexConnect 로컬 나누기 설정
-config ap flexconnect module-vlan ~~ AP FlexConnect 모듈 VLAN 설정
-config ap flexconnect policy ~~ AP FlexConnect 정책 설정
-config ap flexconnect radius auth set ~~ AP FlexConnect RADIUS 인증 설정
-config ap flexconnect vlan ~~ AP FlexConnect VLAN 설정
-config ap flexconnect vlan add ~~ AP FlexConnect VLAN 더하기
-config ap flexconnect vlan native ~~ AP FlexConnect VLAN 네이티브 설정
-config ap flexconnect vlan wlan ~~ AP FlexConnect VLAN WLAN 설정
-config ap flexconnect web-auth ~~ AP FlexConnect 웹 인증 설정
-config ap flexconnect web-policy acl ~~ AP FlexConnect 웹 정책 ACL 설정
-config ap flexconnect wlan ~~ AP FlexConnect WLAN 설정
-config ap hotspot ~~ AP 핫스팟 설정
-config ap image predownload ~~ AP 이미지 predownload 설정
-config ap image swap ~~ AP 이미지 SWAP 설정
-config ap ipsla ~~ AP ipsla 설정
-config ap lag-mode support ~~ AP LAG 방식 지원 설정
-config ap led brightness ~~ AP LED 밝기 설정
-config ap link-encryption ~~ AP 링크 암호화 설정
-config ap link-latency ~~ AP 링크 지연 설정
-config ap location ~~ AP 위치 설정
-config ap logging syslog level ~~ AP 로그 SYSLOG 단계 설정
-config ap logging syslog facility ~~ AP 로그 SYSLOG 분류 설정
-config ap max-count ~~ AP 최대 개수 설정
-config ap mgmtuser add ~~ AP 관리 사용자 더하기
-config ap mgmtuser delete ~~ AP 관리 사용자 지우기
-config ap mode ~~ AP 방식 설정
-config ap module3g ~~ AP module3g 설정
-config ap monitor-mode ~~ AP 감시 방식 설정
-config ap nsi ports ~~ AP NSI 포트 설정
-config ap packet-dump ~~ AP 패킷 덤프 설정
-config ap pmtu ~~ AP PMTU 설정
-config ap port ~~ AP 포트 설정
-config ap power injector ~~ AP 전원 injector 설정
-config ap power pre-standard ~~ AP 전원 전 표준 설정
-config ap preferred-mode ~~ AP 우선 방식 설정
-config ap priority ~~ AP 우선순위 설정
-config ap reporting-period ~~ AP 보고 기간 설정
-config ap retransmit interval ~~ AP 다시 보내기 간격 설정
-config ap retransmit count ~~ AP 다시 보내기 개수 설정
-config ap role ~~ AP 역할 설정
-config ap rst-button ~~ AP RST 단추 설정
-config ap secondary-base ~~ AP 보조 기본 설정
-config ap slub-debug ~~ AP SLUB 디버그 설정
-config ap sniff ~~ AP sniff 설정
-config ap ssh ~~ AP SSH 설정
-config ap static-ip ~~ AP 고정 IP 설정
-config ap stats-timer ~~ AP 통계 타이머 설정
-config ap strict-wired-uplink ~~ AP 엄격 유선 업링크 설정
-config ap syslog host global ~~ AP SYSLOG 호스트 전체 설정
-config ap syslog host specific ~~ AP SYSLOG 호스트 특정 설정
-config ap tcp-mss-adjust ~~ AP TCP MSS 맞춤 설정
-config ap telnet ~~ AP telnet 설정
-config ap tertiary-base ~~ AP 셋째 기본 설정
-config ap tftp-downgrade ~~ AP TFTP 다운그레이드 설정
-config ap username ~~ AP 사용자 설정
-config ap venue ~~ AP venue 설정
-config ap wlan ~~ AP WLAN 설정
-config atf ~~ ATF 설정
-config atf policy ~~ ATF 정책 설정
-config auth-list add ~~ 인증 목록 더하기
-config auth-list ap-policy ~~ 인증 목록 AP 정책 설정
-config auth-list delete ~~ 인증 목록 지우기
-config auto-configure voice ~~ 자동 설정 음성 설정
-config avc profile create ~~ AVC 프로필 만들기
-config avc profile delete ~~ AVC 프로필 지우기
-config avc profile rule ~~ AVC 프로필 규칙 설정
-config band-select cycle-count ~~ 대역 고르기 주기 개수 설정
-config band-select cycle-threshold ~~ 대역 고르기 주기 기준값 설정
-config band-select expire ~~ 대역 고르기 만료 설정
-config band-select client-rssi ~~ 대역 고르기 단말 RSSI 설정
-config boot ~~ 부팅 설정
-config call-home contact email address ~~ Call Home 담당자 이메일 주소 설정
-config call-home events ~~ Call Home 이벤트 설정
-config call-home http-proxy ipaddr ~~ Call Home HTTP 프록시 ipaddr 설정
-config call-home profile ~~ Call Home 프로필 설정
-config call-home profile delete ~~ Call Home 프로필 지우기
-config call-home profile status ~~ Call Home 프로필 상태 설정
-config call-home reporting ~~ Call Home 보고 설정
-config call-home tac-profile ~~ Call Home TAC 프로필 설정
-config cdp ~~ CDP 설정
-config certificate ~~ 인증서 설정
-config certificate lsc ~~ 인증서 LSC 설정
-config certificate ssc ~~ 인증서 SSC 설정
-config certificate use-device-certificate webadmin ~~ 인증서 쓰기 장비 인증서 webadmin 설정
-config client ccx clear-reports ~~ 단말 CCX 지우기 보고 설정
-config client ccx clear-results ~~ 단말 CCX 지우기 결과 설정
-config client ccx default-gw-ping ~~ 단말 CCX 기본값 게이트웨이 핑 설정
-config client ccx dhcp-test ~~ 단말 CCX DHCP 시험 설정
-config client ccx dns-ping ~~ 단말 CCX DNS 핑 설정
-config client ccx dns-resolve ~~ 단말 CCX DNS 해석 설정
-config client ccx get-client-capability ~~ 단말 CCX 가져오기 단말 기능 협상 설정
-config client ccx get-manufacturer-info ~~ 단말 CCX 가져오기 제조사 정보 설정
-config client ccx get-operating-parameters ~~ 단말 CCX 가져오기 운영 값 설정
-config client ccx get-profiles ~~ 단말 CCX 가져오기 프로필 설정
-config client ccx log-request ~~ 단말 CCX 로그 요청 설정
-config client ccx send-message ~~ 단말 CCX 보내기 메시지 설정
-config client ccx stats-request ~~ 단말 CCX 통계 요청 설정
-config client ccx test-abort ~~ 단말 CCX 시험 중단 설정
-config client ccx test-association ~~ 단말 CCX 시험 결합 설정
-config client ccx test-dot1x ~~ 단말 CCX 시험 802.1X 설정
-config client ccx test-profile ~~ 단말 CCX 시험 프로필 설정
-config client location-calibration ~~ 단말 위치 보정 설정
-config client profiling delete ~~ 단말 프로파일링 지우기
-config cloud-services cmx ~~ 클라우드 서비스 CMX 설정
-config cloud-services server url ~~ 클라우드 서비스 서버 URL 설정
-config cloud-services server id-token ~~ 클라우드 서비스 서버 ID 토큰 설정
-config coredump ~~ 코어 덤프 설정
-config coredump ftp ~~ 코어 덤프 FTP 설정
-config coredump username ~~ 코어 덤프 사용자 설정
-config country ~~ 국가 설정
-config cts ~~ TrustSec 설정
-config cts ap ~~ TrustSec AP 설정
-config cts inline-tag ~~ TrustSec 인라인 태그 설정
-config cts ap override ~~ TrustSec AP 덮어쓰기 설정
-config cts device-id ~~ TrustSec 장비 ID 설정
-config cts refresh ~~ TrustSec 새로 고침 설정
-config cts sxp ap connection delete ~~ TrustSec SXP AP 연결 지우기
-config cts sxp ap connection peer ~~ TrustSec SXP AP 연결 상대 설정
-config cts sxp ap default password ~~ TrustSec SXP AP 기본값 비밀번호 설정
-config cts sxp ap listener ~~ TrustSec SXP AP 듣는 쪽 설정
-config cts sxp ap reconciliation period ~~ TrustSec SXP AP 맞추기 기간 설정
-config cts sxp ap retry period ~~ TrustSec SXP AP 다시 시도 기간 설정
-config cts sxp ap speaker ~~ TrustSec SXP AP 스피커 설정
-config cts sxp ~~ TrustSec SXP 설정
-config cts sxp connection ~~ TrustSec SXP 연결 설정
-config cts sxp default password ~~ TrustSec SXP 기본값 비밀번호 설정
-config cts sxp retry period ~~ TrustSec SXP 다시 시도 기간 설정
-config cts sxp version ~~ TrustSec SXP 버전 설정
-config custom-web ext-webauth-mode ~~ 사용자 정의 웹 EXT 웹 인증 방식 설정
-config custom-web ext-webauth-url ~~ 사용자 정의 웹 EXT 웹 인증 URL 설정
-config custom-web ext-webserver ~~ 사용자 정의 웹 ext-webserver 설정
-config custom-web logout-popup ~~ 사용자 정의 웹 로그아웃 popup 설정
-config custom-web qrscan-bypass-opt ~~ 사용자 정의 웹 qrscan 우회 옵션 설정
-config custom-web radiusauth ~~ 사용자 정의 웹 radiusauth 설정
-config custom-web redirectUrl ~~ 사용자 정의 웹 redirectUrl 설정
-config custom-web sleep-client ~~ 사용자 정의 웹 잠자기 단말 설정
-config custom-web webauth-type ~~ 사용자 정의 웹 웹 인증 종류 설정
-config custom-web weblogo ~~ 사용자 정의 웹 weblogo 설정
-config custom-web webmessage ~~ 사용자 정의 웹 webmessage 설정
-config custom-web webtitle ~~ 사용자 정의 웹 webtitle 설정
-config database size ~~ 데이터베이스 크기 설정
-config dhcp ~~ DHCP 설정
-config dhcp opt-82 format ~~ DHCP 옵션 82 형식 설정
-config dhcp opt-82 remote-id ~~ DHCP 옵션 82 원격 ID 설정
-config dhcp proxy ~~ DHCP 프록시 설정
-config dhcp timeout ~~ DHCP 제한 시간 정하기
-config dx ~~ DX 설정
-config exclusionlist ~~ 차단 목록 설정
-config fabric ~~ 패브릭 설정
-config fabric vnid create name ~~ 패브릭 VNID 만들기 이름 설정
-config fabric control-plane enterprise-fabric ~~ 패브릭 제어 영역 기업 패브릭 설정
-config fabric control-plane guest-fabric ~~ 패브릭 제어 영역 손님용 패브릭 설정
-config flexconnect ~~ FlexConnect 설정
-config flexconnect arp-caching ~~ FlexConnect ARP 캐시 설정
-config flexconnect avc profile ~~ FlexConnect AVC 프로필 설정
-config flexconnect fallback-radio-shut ~~ FlexConnect 대신 쓸 것 전파 SHUT 설정
-config flexconnect group ~~ FlexConnect 그룹 설정
-config flexconnect group vlan ~~ FlexConnect 그룹 VLAN 설정
-config flexconnect group group-name dhcp overridden-interface ~~ FlexConnect 그룹 그룹 이름 DHCP overridden 포트 설정
-config flexconnect group web-auth ~~ FlexConnect 그룹 웹 인증 설정
-config flexconnect group web-policy ~~ FlexConnect 그룹 웹 정책 설정
-config flexconnect join min-latency ~~ FlexConnect 가입 최소 지연 설정
-config flexconnect office-extend ~~ FlexConnect 사무실 연장 설정
-config flow ~~ 흐름 설정
-config guest-lan ~~ 손님용 LAN 설정
-config guest-lan custom-web ext-webauth-url ~~ 손님용 LAN 사용자 정의 웹 EXT 웹 인증 URL 설정
-config guest-lan custom-web global disable ~~ 손님용 LAN 사용자 정의 웹 전체 끄기
-config guest-lan custom-web ~~ 손님용 LAN 사용자 정의 웹 설정
-config guest-lan custom-web webauth-type ~~ 손님용 LAN 사용자 정의 웹 웹 인증 종류 설정
-config guest-lan ingress-interface ~~ 손님용 LAN 들어오는 포트 설정
-config guest-lan interface ~~ 손님용 LAN 포트 설정
-config guest-lan mobility anchor ~~ 손님용 LAN 이동성 앵커 설정
-config guest-lan nac ~~ 손님용 LAN NAC 설정
-config guest-lan security ~~ 손님용 LAN 보안 설정
-config interface acl ~~ 포트 ACL 설정
-config interface address ~~ 포트 주소 설정
-config interface address redundancy-management ~~ 포트 주소 이중화 관리 설정
-config interface ap-manager ~~ 포트 AP 관리자 설정
-config interface create ~~ 포트 만들기
-config interface delete ~~ 포트 지우기
-config interface dhcp management ~~ 포트 DHCP 관리 설정
-config interface dhcp ~~ 포트 DHCP 설정
-{controller config} config interface dhcp dynamic-interface ~~ 포트 DHCP 동적 포트 설정
-config interface dhcp management option-6-opendns ~~ 포트 DHCP 관리 옵션 6 Umbrella 설정
-config interface group failure-detect ~~ 포트 그룹 실패 감지 설정
-config interface group mdns-profile ~~ 포트 그룹 MDNS 프로필 설정
-config interface guest-lan ~~ 포트 손님용 LAN 설정
-config interface hostname ~~ 포트 호스트 이름 설정
-config interface nasid ~~ 포트 nasid 설정
-config interface nat-address ~~ 포트 NAT 주소 설정
-config interface port ~~ 포트 설정
-config interface quarantine vlan ~~ 포트 quarantine VLAN 설정
-config interface url-acl ~~ 포트 URL ACL 설정
-config interface vlan ~~ 포트 VLAN 설정
-config interface mdns-profile ~~ 포트 MDNS 프로필 설정
-{wlan} config icons delete ~~ 아이콘 지우기
-{wlan} config icons file-info ~~ 아이콘 파일 정보 설정
-config ipv6 disable ~~ IPv6 끄기
-config ipv6 enable ~~ IPv6 켜기
-config ipv6 acl ~~ IPv6 ACL 설정
-config ipv6 capwap ~~ IPv6 CAPWAP 설정
-config ipv6 interface ~~ IPv6 포트 설정
-config ipv6 multicast ~~ IPv6 멀티캐스트 설정
-config ipv6 neighbor-binding ~~ IPv6 이웃 바인딩 설정
-config ipv6 na-mcast-fwd ~~ IPv6 NA 멀티캐스트 FWD 설정
-config ipv6 ns-mcast-fwd ~~ IPv6 NS 멀티캐스트 FWD 설정
-config ipv6 ra-guard ~~ IPv6 RA 보호 설정
-config ipv6 route ~~ IPv6 경로 설정
+config aaa auth :: 관리 사용자의 AAA 인증 찾기 순서 설정
+config aaa auth mgmt :: 관리자 인증 서버를 쓰는 순서
+config acl apply :: ACL을 데이터 트래픽에 적용
+config acl counter :: ACL에 걸린 패킷 수 세기(켜고 끄기, 지우기)
+config acl create :: 새 ACL 만들기
+config acl cpu :: 컨트롤러 CPU로 오는 트래픽에 ACL 걸기
+config acl delete :: ACL 지우기
+config acl layer2 :: L2 ACL 설정
+config acl rule :: ACL 규칙 설정
+config acl url-acl :: URL 접근 제어 목록 설정
+config acl url-acl apply :: URL ACL을 데이터 트래픽에 적용
+config acl url-acl external-server-ip :: 막힌 URL 대신 보여 줄 페이지 서버 IP
+config acl url-acl list-type :: URL ACL을 허용 목록으로 쓸지 거부 목록으로 쓸지 정하기
+config acl url-domain :: URL ACL에 도메인 넣고 빼기
+config advanced :: DCA가 주변 환경 변화에 얼마나 민감하게 채널을 바꿀지 정하기
+config advanced apgroup-global-ntp :: AP 그룹의 전체 NTP 서버 설정
+config advanced capwap-message-aggregation :: CAPWAP 메시지 묶음 켜고 끄기
+config advanced eap :: EAP 세부 설정
+{c} config advanced fra service-priority :: FRA 서비스 우선순위 설정
+{c} config advanced fra client-aware client-select :: 겸용 무선을 Monitor에서 5GHz로 바꿀 사용률 기준
+{c} config advanced fra client-aware client-reset :: 겸용 무선을 5GHz에서 되돌릴 사용률 기준
+config advanced hyperlocation :: 모든 AP에서 Hyperlocation 설정
+config advanced hyperlocation apgroup :: AP 그룹에 Hyperlocation 설정
+config advanced hyperlocation ble-beacon :: Hyperlocation BLE beacon 설정
+config advanced hyperlocation ble-beacon beacon-id :: 정한 BLE beacon 하나 설정
+config advanced hotspot :: hotspot 세부 설정
+config advanced timers auth-timeout :: 인증 제한 시간 정하기
+config advanced timers eap-timeout :: EAP 만료 제한 시간 설정
+config advanced timers eap-identity-request-delay :: EAP identity 요청을 늦출 시간(초)
+config advanced timers :: 고급 시스템 타이머 설정
+config advanced fastpath fastcache :: fastpath 빠른 캐시 제어 설정
+config advanced fastpath pkt-capture :: fastpath 패킷 캡처 설정
+config advanced sip-preferred-call-no :: 정한 번호로 거는 음성 통화 우선하기
+config advanced sip-snooping-ports :: 통화 snooping 포트 설정
+config advanced backup-controller primary :: 주 백업 컨트롤러 설정
+config advanced backup-controller secondary :: 보조 백업 컨트롤러 설정
+config advanced client-handoff :: 재전송이 이만큼 많아지면 단말을 다른 AP로 넘기기
+config advanced dot11-padding :: 무선 프레임 패딩 켜고 끄기
+config advanced assoc-limit :: AP가 컨트롤러로 보내는 association, authentication 요청 속도 제한
+config advanced max-1x-sessions :: AP 하나가 동시에 처리할 802.1X 세션 최대 개수
+config advanced rate :: 스위치 제어 경로의 속도 제한
+config advanced probe backoff :: AP probe 큐의 backoff 값 설정
+config advanced probe filter :: AP가 보내는 probe 요청 거르기
+config advanced probe limit :: 단말마다 AP가 컨트롤러로 보내는 probe 수 제한
+config advanced sae anti-clog-threshold :: SAE anti-clogging을 시작할 기준값
+config advanced sae max-retry :: SAE 메시지를 다시 보낼 최대 횟수
+config advanced sae retry-timeout :: SAE 메시지의 제한 시간 설정
+config ap aid-audit :: AP의 AID 검사 설정
+config ap antenna band-mode :: AP 안테나를 단일, 이중 대역 중에서 고르기
+config ap antenna monitoring :: AP 안테나 감시와 고장 감지 설정
+config ap atf :: AP에서 ATF 정책을 WLAN 설정과 다르게 쓰기
+config ap autoconvert :: 붙는 AP를 FlexConnect나 Monitor 모드로 자동으로 바꾸기
+config ap bhrate :: 메시 backhaul의 전송 속도
+config ap bridgegroupname :: AP의 bridge group 이름 정하고 지우기
+config ap bridging :: AP의 이더넷 브리징 설정
+config ap cdp :: AP의 CDP 설정
+config ap cert-expiry-ignore :: 장비 인증서 날짜 검증 확인 설정
+config ap core-dump :: AP의 코어 덤프 설정
+config ap crash-file clear-all :: AP의 crash 파일과 코어 덤프 모두 지우기
+config ap crash-file delete :: AP의 crash 파일이나 코어 덤프 하나 지우기
+config ap crash-file get-crash-file :: AP의 최근 crash 정보 가져오기
+config ap crash-file get-radio-core-dump :: AP의 무선 코어 덤프 가져오기
+config ap dhcp release-override :: AP가 재부팅할 때 DHCP 주소를 돌려줄지 정하기
+config ap dtls-cipher-suite :: AP와 컨트롤러 사이 DTLS 암호 방식 추가
+config ap dtls-version :: DTLS 버전 지정
+config ap ethernet duplex :: AP 이더넷 포트의 duplex와 속도 설정
+config ap ethernet tag :: CAPWAP 패킷의 VLAN 태깅 설정
+config ap flexconnect bridge :: Flex+Bridge AP의 backhaul 설정
+config ap flexconnect central-dhcp :: FlexConnect AP에서 중앙 DHCP 쓰기
+config ap flexconnect local-split :: FlexConnect AP에서 local-split 터널 설정
+config ap flexconnect module-vlan :: FlexConnect AP의 USC 모듈에 VLAN 태그 달기
+config ap flexconnect policy :: FlexConnect AP에서 정책 ACL 설정
+config ap flexconnect radius auth set :: FlexConnect AP가 쓸 1차, 2차 RADIUS 서버 지정
+config ap flexconnect vlan :: FlexConnect 접근의 VLAN 태깅 켜고 끄기
+config ap flexconnect vlan add :: FlexConnect AP에 VLAN 추가
+config ap flexconnect vlan native :: FlexConnect AP의 native VLAN 설정
+config ap flexconnect vlan wlan :: FlexConnect AP의 WLAN에 VLAN 배정
+config ap flexconnect web-auth :: FlexConnect의 외부 웹 인증에 쓸 ACL 지정
+config ap flexconnect web-policy acl :: AP에서 웹 정책 FlexConnect ACL 설정
+config ap flexconnect wlan :: FlexConnect AP의 WLAN별 VLAN 설정
+config ap hotspot :: AP의 hotspot 값 설정
+config ap image predownload :: AP에 이미지 미리 내려받기
+config ap image swap :: AP의 주 이미지와 백업 이미지 바꾸기
+config ap ipsla :: AP의 IP SLA 설정
+config ap lag-mode support :: 모든 Aironet 1850 시리즈 AP에서 링크 묶음 켜기
+config ap led brightness :: AP의 LED brightness 설정
+config ap link-encryption :: AP 데이터를 DTLS로 암호화하기
+config ap link-latency :: AP와 컨트롤러 사이 링크 지연 측정
+config ap location :: AP 위치 설명 바꾸기
+config ap logging syslog level :: AP가 보내는 syslog의 심각도 지정
+config ap logging syslog facility :: AP가 보내는 syslog의 facility 지정
+config ap max-count :: 컨트롤러에 붙일 수 있는 AP 최대 수
+config ap mgmtuser add :: AP 관리용 사용자 이름, 비밀번호, secret 추가
+config ap mgmtuser delete :: AP가 컨트롤러 공통 계정을 쓰게 하기
+config ap mode :: AP 모드(local, FlexConnect 등) 바꾸기
+config ap module3g :: USC 8x18 Dual 모드 모듈 설정
+config ap monitor-mode :: Monitor 모드 AP가 훑을 채널 지정
+config ap nsi ports :: AP에서 NSI 포트 설정
+config ap packet-dump :: AP 패킷 캡처 값 설정
+config ap pmtu :: AP의 PMTU 자동 탐지 켜고 끄기
+config ap port :: 외부 AP의 포트 설정
+config ap power injector :: AP의 전원 injector 상태 설정
+config ap power pre-standard :: AP에서 표준 이전 PoE 스위치 지원 켜고 끄기
+config ap preferred-mode :: 우선하는 모드 설정
+config ap priority :: 컨트롤러가 죽었을 때 먼저 다시 붙을 AP 우선순위
+config ap reporting-period :: AP가 컨트롤러에 보고하는 간격
+config ap retransmit interval :: AP 제어 패킷을 다시 보내는 간격
+config ap retransmit count :: AP 제어 패킷을 다시 보낼 횟수
+config ap role :: 메시에서 AP 역할(RAP, MAP) 지정
+config ap rst-button :: AP의 초기화 버튼 설정
+config ap secondary-base :: AP의 두 번째 컨트롤러 지정
+config ap slub-debug :: AP의 메모리(slub) 디버그 설정
+config ap sniff :: AP를 패킷 캡처(sniffer)로 쓰기 켜고 끄기
+config ap ssh :: AP에서 SSH 연결 켜기
+config ap static-ip :: AP 고정 IP 설정
+config ap stats-timer :: AP가 802.11 통계를 보내는 간격(초)
+config ap strict-wired-uplink :: 유선 업링크가 끊겨도 RAP 역할 유지
+config ap syslog host global :: 모든 AP가 쓸 syslog 서버 지정
+config ap syslog host specific :: AP의 syslog 서버 설정
+config ap tcp-mss-adjust :: AP에서 TCP MSS 값을 줄이기 켜고 끄기
+config ap telnet :: AP에서 Telnet 연결 켜기
+config ap tertiary-base :: AP의 세 번째 컨트롤러 지정
+config ap tftp-downgrade :: lightweight AP를 autonomous AP로 되돌릴 때 쓸 TFTP 설정
+config ap username :: AP에 로그인할 계정 지정
+config ap venue :: AP의 802.11u 장소 정보 설정
+config ap wlan :: AP의 WLAN override 켜고 끄기
+config atf :: 802.11a 네트워크 설정 지정
+config atf policy :: ATF 정책 설정
+config auth-list add :: 붙어도 되는 AP 목록에 추가
+config auth-list ap-policy :: AP 권한 확인 정책 설정
+config auth-list delete :: AP 항목 지우기
+config auto-configure voice :: WLAN에 음성용 권장 설정을 자동으로 넣기
+config avc profile create :: 새 AVC 프로필 만들기
+config avc profile delete :: AVC 프로필 지우기
+config avc profile rule :: AVC 프로필의 규칙 설정
+config band-select cycle-count :: band select의 probe 횟수
+config band-select cycle-threshold :: band select의 새 검색 주기 시간
+config band-select expire :: band select 항목을 유지할 시간
+config band-select client-rssi :: band select를 적용할 단말 신호 세기(RSSI) 기준
+config boot :: WLAN 컨트롤러 부팅 옵션 바꾸기
+config call-home contact email address :: call-home 연락처 이메일 주소 설정
+config call-home events :: call-home 이벤트 보고 켜고 끄기
+config call-home http-proxy ipaddr :: 보고의 HTTP proxy 주소 설정
+config call-home profile :: Call Home 프로필 만들고 바꾸기
+config call-home profile delete :: call-home 프로필 지우기
+config call-home profile status :: Call Home 사용자 프로필 켜고 끄기
+config call-home reporting :: Call Home 보고의 개인 정보 공개 수준
+config call-home tac-profile :: Call Home TAC 프로필 켜고 끄기
+config cdp :: CDP 설정
+config certificate :: 보안 SSL 인증서 설정
+config certificate lsc :: LSC 인증서 설정
+config certificate ssc :: SSC 인증서 설정
+config certificate use-device-certificate webadmin :: 관리 웹에 장비 자체 인증서 쓰기
+config client ccx clear-reports :: 클라이언트 보고 정보 지우기
+config client ccx clear-results :: 시험 결과 지우기
+config client ccx default-gw-ping :: 단말에 기본 게이트웨이 ping 시험 시키기
+config client ccx dhcp-test :: 단말에 DHCP 시험 시키기
+config client ccx dns-ping :: 단말에 DNS 서버 ping 시험 시키기
+config client ccx dns-resolve :: 단말에 DNS 이름 찾기 시험 시키기
+config client ccx get-client-capability :: 단말에 기능 정보 요청
+config client ccx get-manufacturer-info :: 단말에 제조사 정보 요청
+config client ccx get-operating-parameters :: 단말에 지금 동작 값 요청
+config client ccx get-profiles :: 단말에 프로필 정보 요청
+config client ccx log-request :: CCX 로그 요청 설정
+config client ccx send-message :: 단말에 메시지 보내기
+config client ccx stats-request :: 단말에 통계 요청
+config client ccx test-abort :: 단말이 하던 시험 멈추기
+config client ccx test-association :: 단말에 접속(association) 시험 시키기
+config client ccx test-dot1x :: 단말에 802.1X 시험 시키기
+config client ccx test-profile :: 단말에 프로필 전환 시험 시키기
+config client location-calibration :: 단말 위치 보정 설정
+config client profiling delete :: 단말 profiling 정보 지우기
+config cloud-services cmx :: CMX Cloud 서비스 켜고 끄기
+config cloud-services server url :: Cloud 서버 URL 설정
+config cloud-services server id-token :: 클라우드 서버 ID 토큰
+config coredump :: 컨트롤러가 죽을 때 core dump 파일 남기기
+config coredump ftp :: 컨트롤러가 죽으면 코어 덤프를 FTP로 자동 전송
+config coredump username :: 코어 덤프를 올릴 FTP 계정
+config country :: 컨트롤러 국가 코드 지정
+config cts :: TrustSec 켜고 끄기
+config cts ap :: AP의 TrustSec inline tagging과 SGACL 적용 설정
+config cts inline-tag :: TrustSec inline 태깅 설정
+config cts ap override :: AP의 TrustSec override 설정
+config cts device-id :: TrustSec 장비 ID 설정
+config cts refresh :: TrustSec 환경 정보와 SGT 정책 새로 받기
+config cts sxp ap connection delete :: AP의 SXPv4 peer 지우기
+config cts sxp ap connection peer :: AP의 SXPv4 peer 설정
+config cts sxp ap default password :: AP의 SXPv4 기본 비밀번호
+config cts sxp ap listener :: AP를 SXPv4 listener로 쓰기
+config cts sxp ap reconciliation period :: SXP가 끊긴 뒤 다시 맞출 때까지 시간
+config cts sxp ap retry period :: AP가 SXPv4 연결을 다시 시도하는 간격
+config cts sxp ap speaker :: AP를 SXPv4 speaker로 쓰기
+config cts sxp :: CTS 연결 설정
+config cts sxp connection :: CTS SXP 연결 설정
+config cts sxp default password :: CTS SXP의 기본 비밀번호 설정
+config cts sxp retry period :: SXP 연결을 다시 시도하는 간격
+config cts sxp version :: CTS SXP 연결 버전 설정
+config custom-web ext-webauth-mode :: 외부 웹 인증 페이지에 쓸 인증 방식
+config custom-web ext-webauth-url :: 외부 웹 인증 화면의 주소 지정
+config custom-web ext-webserver :: 외부 웹 서버 설정
+config custom-web logout-popup :: 사용자 정의 웹 인증 로그아웃 popup 켜고 끄기
+config custom-web qrscan-bypass-opt :: qrscan bypass 인증 옵션 설정
+config custom-web radiusauth :: RADIUS 웹 인증 방법 설정
+config custom-web redirectUrl :: custom-web 인증 페이지의 redirect URL 설정
+config custom-web sleep-client :: 웹 인증을 기억해 둔 단말(sleeping client) 지우기
+config custom-web webauth-type :: 웹 인증 종류 설정
+config custom-web weblogo :: 웹 인증 페이지의 로고 설정
+config custom-web webmessage :: 웹 인증 페이지의 안내 문구
+config custom-web webtitle :: 웹 인증 페이지의 제목
+config database size :: 로컬 데이터베이스 설정
+config dhcp :: 내부 DHCP 설정
+config dhcp opt-82 format :: DHCP 옵션 82 형식 설정
+config dhcp opt-82 remote-id :: DHCP option 82에 넣을 remote-ID 형식
+config dhcp proxy :: 컨트롤러가 DHCP를 대신 중계(proxy)할지 설정
+config dhcp timeout :: DHCP 응답을 기다리는 시간
+config dx :: 데이터를 외부로 내보내기(data externalization) 설정
+config exclusionlist :: 단말 차단 목록에 넣고 빼기
+config fabric :: 패브릭 켜고 끄기
+config fabric vnid create name :: 패브릭 VNID와 VXLAN 대역 만들기
+config fabric control-plane enterprise-fabric :: 패브릭 map server의 IP와 공유 키
+config fabric control-plane guest-fabric :: guest 패브릭 map server의 IP와 공유 키
+config flexconnect :: FlexConnect AP에 ACL 적용
+config flexconnect arp-caching ~~ FlexConnect arp-caching 설정
+config flexconnect avc profile :: Flexconnect AVC 프로필 설정
+config flexconnect fallback-radio-shut :: 이더넷이 끊기면 AP 무선을 끌지 정하기
+config flexconnect group :: FlexConnect 그룹 만들고 지우기
+config flexconnect group vlan :: FlexConnect 그룹의 VLAN 설정
+config flexconnect group group-name dhcp overridden-interface :: FlexConnect 그룹의 DHCP override 켜고 끄기
+config flexconnect group web-auth :: FlexConnect 그룹의 Web-Auth ACL 설정
+config flexconnect group web-policy :: FlexConnect 그룹의 웹 정책 ACL 설정
+config flexconnect join min-latency :: AP가 지연이 가장 적은 컨트롤러에 붙게 하기
+config flexconnect office-extend :: OfficeExtend AP의 FlexConnect 모드 설정
+config flow :: NetFlow monitor와 exporter 설정
+config guest-lan :: 유선 게스트 LAN 만들고 지우고 켜고 끄기
+config guest-lan custom-web ext-webauth-url :: 유선 guest를 외부 로그인 서버로 보내기
+config guest-lan custom-web global disable :: 전역 설정 대신 이 guest LAN의 웹 로그인 설정 쓰기
+config guest-lan custom-web :: 유선 guest에게 꾸민 웹 로그인 페이지 보이기
+config guest-lan custom-web webauth-type :: 유선 guest의 웹 로그인 페이지 종류
+config guest-lan ingress-interface :: 유선 guest가 들어올 VLAN 인터페이스
+config guest-lan interface :: 유선 게스트 트래픽이 나갈 인터페이스 지정
+config guest-lan mobility anchor :: guest LAN에 mobility anchor 넣고 빼기
+config guest-lan nac :: guest LAN의 NAC out-of-band 켜고 끄기
+config guest-lan security :: 유선 guest LAN의 보안 정책 설정
+config interface acl :: 인터페이스의 ACL 설정
+config interface address :: 인터페이스 IP 주소 설정
+config interface address redundancy-management :: 이중화 관리 인터페이스의 IP, 서브넷, 게이트웨이 설정
+config interface ap-manager :: 인터페이스를 AP manager로 쓸지 정하기
+config interface create :: 유선 guest용 dynamic 인터페이스 만들기
+config interface delete :: 동적 인터페이스 지우기
+config interface dhcp management :: 관리 인터페이스의 DHCP 옵션 설정
+config interface dhcp :: DHCP 주소 배정 방식 설정
+{controller config} config interface dhcp dynamic-interface :: dynamic 인터페이스에서 DNS를 OpenDNS로 바꿔 주기
+config interface dhcp management option-6-opendns :: management 인터페이스에서 DNS를 OpenDNS로 바꿔 주기
+config interface group failure-detect :: 인터페이스 그룹의 실패 감지 모드 설정
+config interface group mdns-profile :: 인터페이스 그룹의 mDNS 프로필 설정
+config interface guest-lan :: guest LAN VLAN 켜고 끄기
+config interface hostname :: virtual 인터페이스의 DNS 이름
+config interface nasid :: 인터페이스의 NAS ID
+config interface nat-address :: 1:1 NAT 뒤에 있는 컨트롤러의 공인 IP 지정
+config interface port :: 인터페이스를 물리 포트에 잇기
+config interface quarantine vlan :: dynamic 인터페이스의 quarantine VLAN
+config interface url-acl :: 인터페이스 URL ACL 설정
+config interface vlan :: 인터페이스 VLAN ID 설정
+config interface mdns-profile :: 인터페이스의 mDNS 프로필 설정
+{wlan} config icons delete :: 플래시에서 아이콘 지우기
+{wlan} config icons file-info :: 아이콘 정보 설정
+config ipv6 disable :: IPv6 장비 전체에서 끄기
+config ipv6 enable :: IPv6 장비 전체에서 켜기
+config ipv6 acl :: IPv6 ACL 만들고 규칙 넣고 적용
+config ipv6 capwap :: IPv6 CAPWAP의 UDP Lite 켜고 끄기
+config ipv6 interface :: IPv6 시스템 인터페이스 설정
+config ipv6 multicast :: IPv6 멀티캐스트 설정
+config ipv6 neighbor-binding :: IPv6 neighbor binding 표 설정
+config ipv6 na-mcast-fwd :: NA 멀티캐스트 넘기기 설정
+config ipv6 ns-mcast-fwd :: 모르는 IPv6 NS를 멀티캐스트로 넘길지 정하기
+config ipv6 ra-guard :: AP에서 단말이 보낸 RA 막기
+config ipv6 route :: IPv6 경로 넣고 빼기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/config_commands_j_to_q.html
-config known ap ~~ 아는 AP 설정
-config lag ~~ LAG 설정
-config ldap ~~ LDAP 설정
-config local-auth active-timeout ~~ 로컬 인증 동작 중 제한 시간 설정
-config local-auth cipher-option ~~ 로컬 인증 암호 방식 옵션 설정
-config local-auth eap-profile ~~ 로컬 인증 EAP 프로필 설정
-config local-auth method fast ~~ 로컬 인증 방법 빠른 설정
-config local-auth user-credentials ~~ 로컬 인증 사용자 자격 정보 설정
-config lync-sdn ~~ lync-sdn 설정
-config licensing ~~ 라이선스 설정
-config license boot ~~ 라이선스 부팅 설정
-config load-balancing ~~ 부하 나누기 설정
-config location ~~ 위치 설정
-config location info rogue ~~ 위치 정보 미인가 장비 설정
-config logging buffered ~~ 로그 버퍼 설정
-config logging console ~~ 로그 콘솔 설정
-config logging debug ~~ 로그 디버그 설정
-config logging fileinfo ~~ 로그 fileinfo 설정
-config logging procinfo ~~ 로그 procinfo 설정
-config logging traceinfo ~~ 로그 traceinfo 설정
-config logging syslog host ~~ 로그 SYSLOG 호스트 설정
-config logging syslog facility ~~ 로그 SYSLOG 분류 설정
-config logging syslog facility client ~~ 로그 SYSLOG 분류 단말 설정
-config logging syslog facility ap ~~ 로그 SYSLOG 분류 AP 설정
-config logging syslog ipsec ~~ 로그 SYSLOG IPsec 설정
-config logging syslog ipsec profile ~~ 로그 SYSLOG IPsec 프로필 설정
-config logging syslog tls ~~ 로그 SYSLOG TLS 설정
-config logging syslog level ~~ 로그 SYSLOG 단계 설정
-config loginsession close ~~ loginsession 닫기 설정
-config macfilter ~~ MAC 필터 설정
-config macfilter description ~~ MAC 필터 설명 설정
-config macfilter interface ~~ MAC 필터 포트 설정
-config macfilter ip-address ~~ MAC 필터 IP 주소 설정
-config macfilter mac-delimiter ~~ MAC 필터 MAC 구분자 설정
-config macfilter radius-compat ~~ MAC 필터 RADIUS compat 설정
-config macfilter wlan-id ~~ MAC 필터 WLAN ID 설정
-config mdns ap ~~ MDNS AP 설정
-config mdns profile ~~ MDNS 프로필 설정
-config mdns query interval ~~ MDNS 질의 간격 설정
-config mdns service ~~ MDNS 서비스 설정
-config mdns snooping ~~ MDNS 스누핑 설정
-config mdns policy enable ~~ MDNS 정책 켜기
-config mdns policy service-group ~~ MDNS 정책 서비스 그룹 설정
-config mdns policy service-group parameters ~~ MDNS 정책 서비스 그룹 값 설정
-config mdns policy service-group user-name ~~ MDNS 정책 서비스 그룹 사용자 이름 설정
-config mdns policy service-group user-role ~~ MDNS 정책 서비스 그룹 사용자 역할 설정
-config media-stream multicast-direct ~~ 미디어 스트림 멀티캐스트 직접 설정
-config media-stream message ~~ 미디어 스트림 메시지 설정
-config media-stream add ~~ 미디어 스트림 더하기
-config media-stream admit ~~ 미디어 스트림 받아들이기 설정
-config media-stream deny ~~ 미디어 스트림 거부 설정
-config media-stream delete ~~ 미디어 스트림 지우기
-config memory monitor errors ~~ 메모리 감시 오류 설정
-config memory monitor leaks ~~ 메모리 감시 누수 설정
-config mesh alarm ~~ 메시 경보 설정
-config mesh astools ~~ 메시 astools 설정
-config mesh backhaul rate-adapt ~~ 메시 백홀 속도 adapt 설정
-config mesh backhaul slot ~~ 메시 백홀 슬롯 설정
-config mesh battery-state ~~ 메시 배터리 상태 설정
-config mesh client-access ~~ 메시 단말 접근 설정
-config mesh convergence ~~ 메시 수렴 설정
-config mesh ethernet-bridging allow-bpdu ~~ 메시 이더넷 브리지 허용 BPDU 설정
-config mesh ethernet-bridging vlan-transparent ~~ 메시 이더넷 브리지 VLAN 투명 설정
-config mesh full-sector-dfs ~~ 메시 전체 섹터 DFS 설정
-config mesh linkdata ~~ 메시 linkdata 설정
-config mesh linktest ~~ 메시 linktest 설정
-config mesh lsc ~~ 메시 LSC 설정
-config mesh lsc advanced ~~ 메시 LSC 고급 설정
-config mesh lsc advanced ap-provision ~~ 메시 LSC 고급 AP 프로비저닝 설정
-config mesh multicast ~~ 메시 멀티캐스트 설정
-config mesh parent preferred ~~ 메시 상위 우선 설정
-config mesh public-safety ~~ 메시 공개 안전 설정
-config mesh radius-server ~~ 메시 RADIUS 서버 설정
-config mesh range ~~ 메시 범위 설정
-config mesh secondary-backhaul ~~ 메시 보조 백홀 설정
-config mesh security ~~ 메시 보안 설정
-config mesh slot-bias ~~ 메시 슬롯 BIAS 설정
-config mgmtuser add ~~ 관리 사용자 더하기
-config mgmtuser delete ~~ 관리 사용자 지우기
-config mgmtuser description ~~ 관리 사용자 설명 설정
-config mgmtuser password ~~ 관리 사용자 비밀번호 설정
-config mgmtuser telnet ~~ 관리 사용자 telnet 설정
-config mgmtuser termination-interval ~~ 관리 사용자 끝내기 간격 설정
-config mobility dscp ~~ 이동성 DSCP 설정
-config mobility encryption tunnel ~~ 이동성 암호화 터널 설정
-config mobility group anchor ~~ 이동성 그룹 앵커 설정
-config mobility group domain ~~ 이동성 그룹 도메인 설정
-config mobility group keepalive count ~~ 이동성 그룹 keepalive 개수 설정
-config mobility group keepalive interval ~~ 이동성 그룹 keepalive 간격 설정
-config mobility group member ~~ 이동성 그룹 멤버 설정
-config mobility group multicast-address ~~ 이동성 그룹 멀티캐스트 주소 설정
-config mobility multicast-mode ~~ 이동성 멀티캐스트 방식 설정
-config mobility new-architecture ~~ 이동성 새 architecture 설정
-config mobility oracle ~~ 이동성 oracle 설정
-config mobility secure-mode ~~ 이동성 보안 방식 설정
-config mobility statistics reset ~~ 이동성 통계 초기화
-config mobility use-profile-name ~~ 이동성 쓰기 프로필 이름 설정
-config netuser add ~~ 사용자 더하기
-config netuser delete ~~ 사용자 지우기
-config netuser description ~~ 사용자 설명 설정
-config network dns serverip ~~ 네트워크 DNS 서버 IP 설정
-config netuser guest-lan-id ~~ 사용자 손님용 LAN ID 설정
-config netuser guest-role apply ~~ 사용자 손님용 역할 적용 설정
-config netuser guest-role create ~~ 사용자 손님용 역할 만들기
-config netuser guest-role delete ~~ 사용자 손님용 역할 지우기
-config netuser guest-role qos data-rate average-data-rate ~~ 사용자 손님용 역할 QOS 데이터 속도 평균 데이터 속도 설정
-config netuser guest-role qos data-rate average-realtime-rate ~~ 사용자 손님용 역할 QOS 데이터 속도 평균 실시간 속도 설정
-config netuser guest-role qos data-rate burst-data-rate ~~ 사용자 손님용 역할 QOS 데이터 속도 버스트 데이터 속도 설정
-config netuser guest-role qos data-rate burst-realtime-rate ~~ 사용자 손님용 역할 QOS 데이터 속도 버스트 실시간 속도 설정
-config netuser lifetime ~~ 사용자 유효 기간 설정
-config netuser maxUserLogin ~~ 사용자 maxUserLogin 설정
-config netuser password ~~ 사용자 비밀번호 설정
-config netuser wlan-id ~~ 사용자 WLAN ID 설정
-config network client-ip-conflict-detection ~~ 네트워크 단말 IP 충돌 감지 설정
-config network http-proxy ip-address ~~ 네트워크 HTTP 프록시 IP 주소 설정
-config network bridging-shared-secret ~~ 네트워크 브리지 공유 비밀값 설정
-config network web-auth captive-bypass ~~ 네트워크 웹 인증 캡티브 우회 설정
-config network web-auth port ~~ 네트워크 웹 인증 포트 설정
-config network web-auth proxy-redirect ~~ 네트워크 웹 인증 프록시 돌려보내기 설정
-config network web-auth secureweb ~~ 네트워크 웹 인증 secureweb 설정
-config network webmode ~~ 네트워크 webmode 설정
-config network web-auth ~~ 네트워크 웹 인증 설정
-config network ~~ 네트워크 설정
-config network allow-old-bridge-aps ~~ 네트워크 허용 옛 브리지 APS 설정
-config network ap-discovery ~~ 네트워크 AP 발견 설정
-config network ap-easyadmin ~~ 네트워크 AP easyadmin 설정
-config network ap-fallback ~~ 네트워크 AP 대신 쓸 것 설정
-config network ap-priority ~~ 네트워크 AP 우선순위 설정
-config network apple-talk ~~ 네트워크 Apple TALK 설정
-config network arptimeout ~~ 네트워크 arptimeout 설정
-config assisted-roaming ~~ 도움 로밍 설정
-config network broadcast ~~ 네트워크 브로드캐스트 설정
-config network fast-ssid-change ~~ 네트워크 빠른 SSID 변경 설정
-config network ip-mac-binding ~~ 네트워크 IP MAC 바인딩 설정
-config network link local bridging ~~ 네트워크 링크 로컬 브리지 설정
-config network master-base ~~ 네트워크 마스터 기본 설정
-config network mgmt-via-wireless ~~ 네트워크 관리 거쳐 무선 설정
-config network multicast global ~~ 네트워크 멀티캐스트 전체 설정
-config network multicast igmp query interval ~~ 네트워크 멀티캐스트 IGMP 질의 간격 설정
-config network multicast igmp snooping ~~ 네트워크 멀티캐스트 IGMP 스누핑 설정
-config network multicast igmp timeout ~~ 네트워크 멀티캐스트 IGMP 제한 시간 정하기
-config network multicast l2mcast ~~ 네트워크 멀티캐스트 l2mcast 설정
-config network multicast mld ~~ 네트워크 멀티캐스트 MLD 설정
-config network multicast mode multicast ~~ 네트워크 멀티캐스트 방식 멀티캐스트 설정
-config network multicast mode unicast ~~ 네트워크 멀티캐스트 방식 유니캐스트 설정
-config network oeap-600 dual-rlan-ports ~~ 네트워크 oeap-600 이중 RLAN 포트 설정
-config network oeap-600 local-network ~~ 네트워크 oeap-600 로컬 네트워크 설정
-config network otap-mode ~~ 네트워크 OTAP 방식 설정
-config network profiling ~~ 네트워크 프로파일링 설정
-config network rf-network-name ~~ 네트워크 RF 네트워크 이름 설정
-config network secureweb ~~ 네트워크 secureweb 설정
-config network secureweb cipher-option ~~ 네트워크 secureweb 암호 방식 옵션 설정
-config network secureweb hsts ~~ 네트워크 secureweb HSTS 설정
-config network ssh ~~ 네트워크 SSH 설정
-config network telnet ~~ 네트워크 telnet 설정
-config network usertimeout ~~ 네트워크 usertimeout 설정
-config network web-auth cmcc-support ~~ 네트워크 웹 인증 CMCC 지원 설정
-config network web-auth https-redirect ~~ 네트워크 웹 인증 HTTPS 돌려보내기 설정
-config network webcolor ~~ 네트워크 webcolor 설정
-config network zero-config ~~ 네트워크 ZERO 설정
-config nmsp cipher-option ~~ NMSP 암호 방식 옵션 설정
-config nmsp notify-interval measurement ~~ NMSP 알림 간격 측정 설정
-config nmsp service ~~ NMSP 서비스 설정
-{controller config} config opendns ~~ Umbrella 설정
-config opendns api-token ~~ Umbrella API 토큰 설정
-config opendns forced ~~ Umbrella forced 설정
-config opendns profile ~~ Umbrella 프로필 설정
-config pmipv6 domain ~~ PMIPv6 도메인 설정
-config pmipv6 add profile ~~ PMIPv6 더하기 프로필 설정
-config pmipv6 delete ~~ PMIPv6 지우기
-config pmipv6 mag apn ~~ PMIPv6 MAG APN 설정
-config pmipv6 mag binding init-retx-time ~~ PMIPv6 MAG 바인딩 초기화 RETX 시간 설정
-config pmipv6 mag binding lifetime ~~ PMIPv6 MAG 바인딩 유효 기간 설정
-config pmipv6 mag binding max-retx-time ~~ PMIPv6 MAG 바인딩 최대 RETX 시간 설정
-config pmipv6 mag binding maximum ~~ PMIPv6 MAG 바인딩 최대 설정
-config pmipv6 mag binding refresh-time ~~ PMIPv6 MAG 바인딩 새로 고침 시간 설정
-config pmipv6 mag bri delay ~~ PMIPv6 MAG BRI 지연 설정
-config pmipv6 mag bri retries ~~ PMIPv6 MAG BRI 다시 시도 횟수 설정
-config pmipv6 mag lma ~~ PMIPv6 MAG LMA 설정
-config pmipv6 mag replay-protection ~~ PMIPv6 MAG 재전송 보호 설정
-config port power ~~ 포트 전원 설정
-config policy action opendns-profile-name ~~ 정책 동작 Umbrella 프로필 이름 설정
-config passwd-cleartext ~~ 비밀번호 평문 설정
-config policy ~~ 정책 설정
-config policy match role ~~ 정책 일치 조건 역할 설정
-config port adminmode ~~ 포트 adminmode 설정
-config port maxspeed ~~ 포트 maxspeed 설정
-config port linktrap ~~ 포트 linktrap 설정
-config port multicast appliance ~~ 포트 멀티캐스트 어플라이언스 설정
-config prompt ~~ 프롬프트 설정
-config qos average-data-rate ~~ QOS 평균 데이터 속도 설정
-config qos average-realtime-rate ~~ QOS 평균 실시간 속도 설정
-config qos burst-data-rate ~~ QOS 버스트 데이터 속도 설정
-config qos burst-realtime-rate ~~ QOS 버스트 실시간 속도 설정
-config qos description ~~ QOS 설명 설정
-{wlan} config qos fastlane ~~ QOS fastlane 설정
-{c} config qos fastlane disable global ~~ QOS fastlane 끄기 전체 설정
-config qos max-rf-usage ~~ QOS 최대 RF 사용량 설정
-config qos dot1p-tag ~~ QOS dot1p 태그 설정
-config qos priority ~~ QOS 우선순위 설정
-config qosprotocol-type ~~ qosprotocol 종류 설정
-config qos ~~ QOS 설정
-config qos qosmap ~~ QOS qosmap 설정
-config qos qosmap up-to-dscp-map ~~ QOS qosmap 업 로 DSCP 맵 설정
-config qos qosmap dscp-to-up-exception ~~ QOS qosmap DSCP 로 업 예외 설정
-config qos qosmap delete-dscp-exception ~~ QOS qosmap 지우기 DSCP 예외 설정
-config qos qosmap clear-all ~~ QOS qosmap 지우기 모두 설정
-config qos qosmap trust dscp upstream ~~ QOS qosmap 신뢰 DSCP 위쪽 설정
+config known ap :: 알고 있는 AP 등록
+config lag :: LAG 켜고 끄기
+config ldap :: LDAP 서버 설정
+config local-auth active-timeout :: RADIUS 서버가 안 될 때 로컬 EAP 인증을 시도할 시간
+config local-auth cipher-option :: 로컬 인증에 3DES, RC4 암호 허용
+config local-auth eap-profile :: 로컬 EAP 인증 프로필 설정
+config local-auth method fast :: EAP-FAST 프로필 설정
+config local-auth user-credentials :: 로컬 EAP 인증에서 계정을 찾는 순서
+config lync-sdn :: Lync 서비스 설정
+config licensing :: Smart License와 RTU 중에서 고르기
+config license boot :: 재부팅한 뒤 쓸 라이선스 단계
+config load-balancing :: 공격적 부하 분산을 전체에 설정
+config location :: 위치 기능 설정
+config location info rogue :: rogue 위치 정보 알림 설정
+config logging buffered :: 버퍼에 남길 로그 수준
+config logging console :: 콘솔에 보일 로그 수준
+config logging debug :: 디버그 메시지를 버퍼, 콘솔, syslog에 남기기
+config logging fileinfo :: 로그에 소스 파일 정보 넣기 켜고 끄기
+config logging procinfo :: 로그에 프로세스 정보 넣기 켜고 끄기
+config logging traceinfo :: 로그에 traceback 정보 넣기 켜고 끄기
+config logging syslog host :: syslog를 보낼 서버
+config logging syslog facility :: syslog로 보낼 때 쓸 facility
+config logging syslog facility client :: 단말 syslog에 쓸 facility
+config logging syslog facility ap :: AP syslog에 쓸 facility
+config logging syslog ipsec :: IPSec에서 syslog 메시지 설정
+config logging syslog ipsec profile :: syslog 전송에 쓸 IPsec 프로필 지정
+config logging syslog tls :: TLS에서 syslog 메시지 설정
+config logging syslog level :: syslog 서버로 보낼 로그 수준
+config loginsession close :: 열려 있는 Telnet 세션 모두 끊기
+config macfilter :: MAC 필터 넣고 빼기
+config macfilter description :: MAC 필터에 설명 달기
+config macfilter interface :: MAC 필터 클라이언트 인터페이스 만들기
+config macfilter ip-address :: MAC 필터에 passive 단말의 IP 적기
+config macfilter mac-delimiter :: RADIUS로 보낼 MAC의 구분 기호
+config macfilter radius-compat :: RADIUS 서버 종류에 맞춘 호환 방식
+config macfilter wlan-id :: MAC 필터가 적용될 WLAN 바꾸기
+config mdns ap :: AP에서 mDNS snooping 설정
+config mdns profile :: mDNS 프로필 만들고 서비스 넣기
+config mdns query interval :: mDNS 서비스의 query 간격 설정
+config mdns service :: mDNS 서비스 목록 설정
+config mdns snooping :: 전체 mDNS snooping 켜고 끄기
+config mdns policy enable :: mDNS 정책 설정
+config mdns policy service-group :: mDNS 정책 서비스 그룹 만들고 지우기
+config mdns policy service-group parameters :: mDNS 서비스 그룹의 값 설정
+config mdns policy service-group user-name :: mDNS 서비스 그룹의 사용자 이름
+config mdns policy service-group user-role :: mDNS 서비스 그룹의 사용자 역할 설정
+config media-stream multicast-direct :: media stream의 multicast-direct 켜기
+config media-stream message :: media stream 안내 메시지 설정
+config media-stream add :: media stream 추가
+config media-stream admit :: media 스트림 그룹의 트래픽 허용
+config media-stream deny :: media stream 막기
+config media-stream delete :: media stream 지우기
+config memory monitor errors :: 메모리 오류와 누수 감시 켜고 끄기
+config memory monitor leaks :: 메모리 기준값 두 개 사이에서 누수 자동 분석
+config mesh alarm :: 실외 메시 AP의 알람 기준 설정
+config mesh astools :: 메시 AP 고립 방지 기능 켜고 끄기
+config mesh backhaul rate-adapt :: mesh 백홀 속도를 자동이나 고정으로 설정
+config mesh backhaul slot :: 메시 backhaul로 쓸 무선 슬롯
+config mesh battery-state :: mesh AP의 배터리 상태 설정
+config mesh client-access :: 메시 backhaul에 단말 접속 허용 여부
+config mesh convergence :: 모든 mesh AP에서 mesh 수렴 방법 설정
+config mesh ethernet-bridging allow-bpdu :: STP BPDU 설정
+config mesh ethernet-bridging vlan-transparent :: mesh AP가 bridge 트래픽의 VLAN 태그를 그대로 넘길지 설정
+config mesh full-sector-dfs :: 메시 AP의 full-sector DFS 켜고 끄기
+config mesh linkdata :: 메시 링크 정보 기록 켜기
+config mesh linktest :: 메시 AP 사이 링크 시험
+config mesh lsc :: mesh AP에서 LSC 설정
+config mesh lsc advanced :: 외부 AAA에서 와일드카드를 쓸 때의 메시 LSC 설정
+config mesh lsc advanced ap-provision :: 외부 인증에 와일드카드를 쓸 때 메시 AP에 LSC 넣기
+config mesh multicast :: mesh 안에서 멀티캐스트를 보내는 방식 정하기
+config mesh parent preferred :: mesh AP의 우선하는 상위 설정
+config mesh public-safety :: 메시 AP의 4.9GHz 공공안전 대역 켜고 끄기
+config mesh radius-server :: mesh AP의 외부 인증 켜고 끄기
+config mesh range :: 실외 RAP와 MAP 사이 최대 거리
+config mesh secondary-backhaul :: mesh 네트워크에서 보조 backhaul 설정
+config mesh security :: 메시 보안 방식(EAP, PSK) 설정
+config mesh slot-bias :: 직렬 backhaul 메시 AP의 slot bias 켜고 끄기
+config mgmtuser add :: 관리자 계정 추가
+config mgmtuser delete :: 관리자 계정 지우기
+config mgmtuser description :: 관리자 계정에 설명 달기
+config mgmtuser password :: 관리 사용자 비밀번호 설정
+config mgmtuser telnet :: 관리자 계정의 Telnet 접속 허용 여부
+config mgmtuser termination-interval :: 사용자를 다시 인증할 간격(초)
+config mobility dscp :: 컨트롤러끼리 주고받는 mobility 패킷의 DSCP 값
+config mobility encryption tunnel :: mobility 암호화 터널 설정
+config mobility group anchor :: WLAN이나 guest LAN에 mobility anchor 만들기
+config mobility group domain :: mobility 도메인 이름 설정
+config mobility group keepalive count :: mobility 그룹 멤버가 죽었다고 볼 때까지 보낼 keepalive 횟수
+config mobility group keepalive interval :: mobility 그룹 멤버 확인용 keepalive 간격
+config mobility group member :: mobility 그룹에 멤버 넣고 빼기
+config mobility group multicast-address :: 다른 mobility 그룹에 쓸 멀티캐스트 그룹 IP 지정
+config mobility multicast-mode :: mobility 멀티캐스트 모드 켜고 끄기
+config mobility new-architecture :: 새 mobility 켜기
+config mobility oracle :: Mobility Oracle(MO) 설정
+config mobility secure-mode :: 컨트롤러 사이 mobility 메시지 암호화
+config mobility statistics reset :: mobility 통계 초기화
+config mobility use-profile-name :: mobility에서 WLAN 프로필 이름으로 맞추기
+config netuser add :: 로컬 사용자 DB에 게스트 사용자 추가
+config netuser delete :: 로컬 사용자 지우기
+config netuser description :: 로컬 사용자에 설명 달기
+config network dns serverip :: 네트워크 DNS 서버 설정
+config netuser guest-lan-id :: 사용자에게 유선 guest LAN 배정
+config netuser guest-role apply :: guest 사용자에 QoS 역할 적용
+config netuser guest-role create :: guest 사용자의 QoS 역할 만들기
+config netuser guest-role delete :: guest 사용자의 QoS 역할 지우기
+config netuser guest-role qos data-rate average-data-rate :: 게스트 역할의 사용자별 TCP 평균 속도
+config netuser guest-role qos data-rate average-realtime-rate :: 게스트 역할의 사용자별 UDP(실시간) 평균 속도
+config netuser guest-role qos data-rate burst-data-rate :: 게스트 역할의 사용자별 TCP 최대 속도
+config netuser guest-role qos data-rate burst-realtime-rate :: 게스트 역할의 사용자별 UDP(실시간) 최대 속도
+config netuser lifetime :: guest 계정 유효 시간
+config netuser maxUserLogin :: 한 사용자가 동시에 로그인할 수 있는 수
+config netuser password :: 로컬 네트워크 사용자 비밀번호 바꾸기
+config netuser wlan-id :: 네트워크 사용자의 WLAN ID 설정
+config network client-ip-conflict-detection :: 단말 IP 충돌 감지 켜고 끄기
+config network http-proxy ip-address :: 네트워크 HTTP proxy 서버 IP 지정
+config network bridging-shared-secret :: 메시 브리징용 공유 비밀 키
+config network web-auth captive-bypass :: 애플 단말의 로그인 창이 저절로 뜨지 않게 하기
+config network web-auth port :: 웹 인증으로 돌릴 포트 추가
+config network web-auth proxy-redirect :: 웹 인증 클라이언트의 proxy redirect 지원 설정
+config network web-auth secureweb :: 클라이언트의 보안 웹 인증 설정
+config network webmode :: 웹 모드 켜고 끄기
+config network web-auth :: 네트워크 수준 웹 인증 옵션 설정
+config network :: 관리 웹의 2단계 인증 설정
+config network allow-old-bridge-aps :: 예전 bridge AP도 붙을 수 있게 하기
+config network ap-discovery :: AP 탐색 응답에 NAT IP를 넣을지 정하기
+config network ap-easyadmin :: AP easyadmin 기능 설정
+config network ap-fallback :: AP가 원래 컨트롤러로 돌아가게 하기
+config network ap-priority :: 컨트롤러 장애 때 우선순위 높은 AP부터 받기
+config network apple-talk :: AppleTalk 브리징 설정
+config network arptimeout :: ARP 항목을 유지할 시간
+config assisted-roaming :: assisted roaming 값 설정
+config network broadcast :: 브로드캐스트 패킷 포워딩 켜고 끄기
+config network fast-ssid-change :: 단말이 SSID를 빨리 갈아탈 수 있게 하기
+config network ip-mac-binding :: 단말 패킷의 IP와 MAC 짝이 맞는지 확인
+config network link local bridging :: link-local 트래픽을 로컬에서 바로 넘기기
+config network master-base :: 이 컨트롤러를 새 AP의 기본 컨트롤러로 쓰기
+config network mgmt-via-wireless :: 무선 단말에서 컨트롤러 관리 허용
+config network multicast global :: 컨트롤러에서 멀티캐스트 켜고 끄기
+config network multicast igmp query interval :: IGMP query 간격 설정
+config network multicast igmp snooping :: IGMP snooping 켜고 끄기
+config network multicast igmp timeout :: IGMP 항목을 유지할 시간
+config network multicast l2mcast :: 인터페이스의 L2 멀티캐스트 켜고 끄기
+config network multicast mld :: MLD 값 설정
+config network multicast mode multicast :: AP로 가는 멀티캐스트, 브로드캐스트를 멀티캐스트로 보내기
+config network multicast mode unicast :: AP로 가는 멀티캐스트, 브로드캐스트를 유니캐스트로 보내기
+config network oeap-600 dual-rlan-ports :: OEAP 600의 3번 포트를 remote LAN으로 쓰기
+config network oeap-600 local-network :: OEAP 600에서 로컬 네트워크 접속 허용 여부
+config network otap-mode :: AP의 무선 자동 프로비저닝(OTAP) 켜기
+config network profiling :: HTTP profiling에 쓸 포트 지정
+config network rf-network-name :: RF-Network 이름 정하기
+config network secureweb :: 관리용 HTTPS 켜고 끄기
+config network secureweb cipher-option :: HTTPS 관리 화면에 쓸 암호 방식 정하기
+config network secureweb hsts :: HSTS 정책 켜고 끄기
+config network ssh :: 새 SSH 접속 허용 켜고 끄기
+config network telnet :: 새 Telnet 접속 허용 켜고 끄기
+config network usertimeout :: 유휴 클라이언트 세션의 제한 시간 바꾸기
+config network web-auth cmcc-support :: 웹 인증의 eWalk 지원
+config network web-auth https-redirect :: 웹 인증 클라이언트의 HTTPS redirect 지원 설정
+config network webcolor :: 컨트롤러 GUI의 웹 색 테마 설정
+config network zero-config :: 브리지 AP의 ZeroConfig 지원
+config nmsp cipher-option :: NMSP의 cipher 옵션 설정
+config nmsp notify-interval measurement :: NMSP 알림을 보내는 간격
+config nmsp service :: NMSP 서비스 설정
+{controller config} config opendns :: OpenDNS(Umbrella) 켜고 끄기
+config opendns api-token :: OpenDNS 등록에 쓸 API 토큰 넣기
+config opendns forced :: OpenDNS 켜고 끄기
+config opendns profile :: OpenDNS 프로필 만들기
+config pmipv6 domain :: 컨트롤러에서 PMIPv6 MAG 기능 켜기
+config pmipv6 add profile :: WLAN의 PMIPv6 프로필 만들기
+config pmipv6 delete :: PMIPv6 프로필 지정
+config pmipv6 mag apn :: MAG의 APN 설정
+config pmipv6 mag binding init-retx-time :: PMIPv6 응답이 없을 때 처음 다시 보낼 시간
+config pmipv6 mag binding lifetime :: MAG binding 항목의 유효 시간
+config pmipv6 mag binding max-retx-time :: PMIPv6 응답이 없을 때 다시 보낼 최대 시간
+config pmipv6 mag binding maximum :: MAG binding 항목 최대 수
+config pmipv6 mag binding refresh-time :: MAG binding 항목을 새로 고치는 시간
+config pmipv6 mag bri delay :: BRI 메시지를 다시 보내기 전 대기 시간
+config pmipv6 mag bri retries :: BRI 메시지를 다시 보낼 최대 횟수
+config pmipv6 mag lma :: MAG로 LMA 설정
+config pmipv6 mag replay-protection :: PBA 타임스탬프 차이를 어디까지 받아 줄지 설정
+config port power :: 컨트롤러 포트의 PoE 켜고 끄기
+config policy action opendns-profile-name :: 로컬 정책에 OpenDNS 프로필 걸기
+config passwd-cleartext :: 비밀번호를 잠시 평문으로 보이기 켜고 끄기
+config policy :: 단말 종류별 로컬 정책 설정
+config policy match role :: 로컬 정책에서 사용자 역할로 매치
+config port adminmode :: 컨트롤러 포트 켜고 끄기(하나 또는 전부)
+config port maxspeed :: 포트 최대 속도 지정
+config port linktrap :: 컨트롤러 포트의 링크 up/down trap 켜고 끄기
+config port multicast appliance :: 컨트롤러 포트의 multicast appliance 서비스 켜고 끄기
+config prompt :: CLI 시스템 프롬프트 바꾸기
+config qos average-data-rate :: QoS 프로필의 사용자별, SSID별 TCP 평균 속도(Kbps)
+config qos average-realtime-rate :: QoS 프로필의 사용자별, SSID별 UDP 평균 속도(Kbps)
+config qos burst-data-rate :: QoS 프로필의 사용자별, SSID별 TCP 최대 속도(Kbps)
+config qos burst-realtime-rate :: QoS 프로필의 사용자별, SSID별 UDP 최대 속도(Kbps)
+config qos description :: QoS 프로필 설명 바꾸기
+{wlan} config qos fastlane :: WLAN에서 Fastlane QoS 켜기
+{c} config qos fastlane disable global :: Fastlane QoS 기능 장비 전체에서 끄기
+config qos max-rf-usage :: AP마다 쓸 수 있는 최대 전파 사용률
+config qos dot1p-tag :: 프로필별 802.1p 최대 우선순위
+config qos priority :: QoS 프로필에서 유니캐스트와 멀티캐스트의 기본, 최대 등급 정하기
+config qosprotocol-type :: 프로필별 802.1p 최대 우선순위
+config qos :: AP 큐에 담을 최대 패킷 수 지정
+config qos qosmap :: QoS map 설정
+config qos qosmap up-to-dscp-map :: UP의 DSCP 범위 설정
+config qos qosmap dscp-to-up-exception :: DSCP 예외 설정
+config qos qosmap delete-dscp-exception :: DSCP 예외 지우기
+config qos qosmap clear-all :: QoS map의 예외 모두 지우기
+config qos qosmap trust dscp upstream :: 올라오는 패킷에 단말의 DSCP 그대로 쓰기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/config_commands_r_to_z.html
-config radius acct ~~ RADIUS 사용 기록 설정
-config radius acct ap-events ~~ RADIUS 사용 기록 AP 이벤트 설정
-config radius acct management ~~ RADIUS 사용 기록 관리 설정
-config radius acct ipsec authentication ~~ RADIUS 사용 기록 IPsec 인증 설정
-config radius acct ipsec disable ~~ RADIUS 사용 기록 IPsec 끄기
-config radius acct ipsec enable ~~ RADIUS 사용 기록 IPsec 켜기
-config radius acct ipsec encryption ~~ RADIUS 사용 기록 IPsec 암호화 설정
-config radius acct ipsec ike ~~ RADIUS 사용 기록 IPsec IKE 설정
-config radius acct mac-delimiter ~~ RADIUS 사용 기록 MAC 구분자 설정
-config radius acct network ~~ RADIUS 사용 기록 네트워크 설정
-config radius acct realm ~~ RADIUS 사용 기록 영역 설정
-config radius acct retransmit-timeout ~~ RADIUS 사용 기록 다시 보내기 제한 시간 설정
-config radius auth ~~ RADIUS 인증 설정
-config radius auth callStationIdType ~~ RADIUS 인증 callStationIdType 설정
-config radius auth framed-mtu ~~ RADIUS 인증 프레임 MTU 설정
-config radius auth IPsec authentication ~~ RADIUS 인증 IPsec 인증 설정
-config radius auth ipsec disable ~~ RADIUS 인증 IPsec 끄기
-config radius auth ipsec encryption ~~ RADIUS 인증 IPsec 암호화 설정
-config radius auth ipsec ike ~~ RADIUS 인증 IPsec IKE 설정
-config radius auth keywrap ~~ RADIUS 인증 keywrap 설정
-config radius auth mac-delimiter ~~ RADIUS 인증 MAC 구분자 설정
-config radius auth management ~~ RADIUS 인증 관리 설정
-config radius auth mgmt-retransmit-timeout ~~ RADIUS 인증 관리 다시 보내기 제한 시간 설정
-config radius auth network ~~ RADIUS 인증 네트워크 설정
-config radius auth realm ~~ RADIUS 인증 영역 설정
-config radius auth retransmit-timeout ~~ RADIUS 인증 다시 보내기 제한 시간 설정
-config radius auth rfc3576 ~~ RADIUS 인증 rfc3576 설정
-config radius aggressive-failover disabled ~~ RADIUS 공격적 이중화 꺼진 설정
-config radius backward compatibility ~~ RADIUS backward 호환성 설정
-config radius callStationIdCase ~~ RADIUS callStationIdCase 설정
-config radius callStationIdType ~~ RADIUS callStationIdType 설정
-config radius dns ~~ RADIUS DNS 설정
-config radius fallback-test ~~ RADIUS 대신 쓸 것 시험 설정
-{config} config radius ext-source-ports ~~ RADIUS EXT 출발지 포트 설정
-config redundancy interface address peer-service-port ~~ 이중화 포트 주소 상대 서비스 포트 설정
-config redundancy mobilitymac ~~ 이중화 mobilitymac 설정
-config redundancy mode ~~ 이중화 방식 설정
-config redundancy peer-route ~~ 이중화 상대 경로 설정
-config redundancy retries ~~ 이중화 다시 시도 횟수 설정
-config redundancy timer keep-alive-timer ~~ 이중화 타이머 유지 살아 있음 타이머 설정
-config redundancy timer peer-search-timer ~~ 이중화 타이머 상대 찾기 타이머 설정
-config redundancy unit ~~ 이중화 장치 설정
-config remote-lan ~~ 원격 LAN 설정
-config remote-lan aaa-override ~~ 원격 LAN AAA 덮어쓰기 설정
-config remote-lan acl ~~ 원격 LAN ACL 설정
-{controller} config remote-lan apgroup ~~ 원격 LAN AP 그룹 설정
-config remote-lan create ~~ 원격 LAN 만들기
-config remote-lan custom-web ~~ 원격 LAN 사용자 정의 웹 설정
-config remote-lan delete ~~ 원격 LAN 지우기
-config remote-lan exclusionlist ~~ 원격 LAN 차단 목록 설정
-{controller} config remote-lan host-mode ~~ 원격 LAN 호스트 방식 설정
-config remote-lan interface ~~ 원격 LAN 포트 설정
-config remote-lan ldap ~~ 원격 LAN LDAP 설정
-config remote-lan mac-filtering ~~ 원격 LAN MAC 거르기 설정
-{controller} config remote-lan mab ~~ 원격 LAN MAB 설정
-config remote-lan max-associated-clients ~~ 원격 LAN 최대 결합된 단말 설정
-config remote-lan pre-auth ~~ 원격 LAN 전 인증 설정
-config remote-lan security ~~ 원격 LAN 보안 설정
-config remote-lan session-timeout ~~ 원격 LAN 세션 제한 시간 설정
-{controller} config remote-lan violation-mode ~~ 원격 LAN 위반 방식 설정
-config remote-lan webauth-exclude ~~ 원격 LAN 웹 인증 제외 설정
-config rf-profile band-select ~~ RF 프로필 대역 고르기 설정
-config rf-profile channel ~~ RF 프로필 채널 설정
-config rf-profile client-trap-threshold ~~ RF 프로필 단말 트랩 기준값 설정
-config rf-profile create ~~ RF 프로필 만들기
-config rf-profile fra client-aware ~~ RF 프로필 FRA 단말 인식 설정
-config rf-profile data-rates ~~ RF 프로필 데이터 rates 설정
-config rf-profile delete ~~ RF 프로필 지우기
-config rf-profile description ~~ RF 프로필 설명 설정
-config rf-profile load-balancing ~~ RF 프로필 부하 나누기 설정
-config rf-profile max-clients ~~ RF 프로필 최대 단말 설정
-config rf-profile multicast data-rate ~~ RF 프로필 멀티캐스트 데이터 속도 설정
-config rf-profile out-of-box ~~ RF 프로필 나가는 장비 설정
-config rf-profile rx-sop threshold ~~ RF 프로필 받기 SOP 기준값 설정
-config rf-profile trap-threshold ~~ RF 프로필 트랩 기준값 설정
-config rf-profile tx-power-control-thresh-v1 ~~ RF 프로필 보내기 전원 제어 기준값 v1 설정
-config rf-profile tx-power-control-thresh-v2 ~~ RF 프로필 보내기 전원 제어 기준값 v2 설정
-config rf-profile tx-power-max ~~ RF 프로필 보내기 전원 최대 설정
-config rf-profile tx-power-min ~~ RF 프로필 보내기 전원 최소 설정
-config rogue ap timeout ~~ 미인가 장비 AP 제한 시간 정하기
-config rogue adhoc ~~ 미인가 장비 애드혹 설정
-config rogue ap classify ~~ 미인가 장비 AP 분류 설정
-config rogue ap friendly ~~ 미인가 장비 AP 아는 설정
-config rogue ap rldp ~~ 미인가 장비 AP RLDP 설정
-config rogue ap ssid ~~ 미인가 장비 AP SSID 설정
-config rogue auto-contain level ~~ 미인가 장비 자동 차단 단계 설정
-config rogue ap valid-client ~~ 미인가 장비 AP 올바른 단말 설정
-config rogue client ~~ 미인가 장비 단말 설정
-config rogue containment ~~ 미인가 장비 차단 설정
-config rogue detection ~~ 미인가 장비 감지 설정
-config rogue detection client-threshold ~~ 미인가 장비 감지 단말 기준값 설정
-config rogue detection min-rssi ~~ 미인가 장비 감지 최소 RSSI 설정
-config rogue detection monitor-ap ~~ 미인가 장비 감지 감시 AP 설정
-config rogue detection report-interval ~~ 미인가 장비 감지 보고 간격 설정
-config rogue detection security-level ~~ 미인가 장비 감지 보안 단계 설정
-config rogue detection transient-rogue-interval ~~ 미인가 장비 감지 transient 미인가 장비 간격 설정
-config rogue rule ~~ 미인가 장비 규칙 설정
-config rogue rule condition ap ~~ 미인가 장비 규칙 조건 AP 설정
-config rfid auto-timeout ~~ RFID 자동 제한 시간 설정
-config rfid status ~~ RFID 상태 설정
-config rfid timeout ~~ RFID 제한 시간 정하기
-config route add ~~ 경로 더하기
-config route delete ~~ 경로 지우기
-config serial baudrate ~~ 시리얼 속도 설정
-config serial timeout ~~ 시리얼 제한 시간 정하기
-config service timestamps ~~ 서비스 시각 표시 설정
-config sessions maxsessions ~~ 세션 maxsessions 설정
-config sessions timeout ~~ 세션 제한 시간 정하기
-config slot ~~ 슬롯 설정
-config switchconfig boot-break ~~ 스위치 공통 설정 부팅 끊기 설정
-config switchconfig fips-prerequisite ~~ 스위치 공통 설정 FIPS prerequisite 설정
-config switchconfig password-encryption key ~~ 스위치 공통 설정 비밀번호 암호화 키 설정
-config switchconfig password-encryption ~~ 스위치 공통 설정 비밀번호 암호화 설정
-config switchconfig restore-password ~~ 스위치 공통 설정 복원 비밀번호 설정
-config switchconfig ucapl ~~ 스위치 공통 설정 ucapl 설정
-config switchconfig wlancc ~~ 스위치 공통 설정 wlancc 설정
-config switchconfig strong-pwd ~~ 스위치 공통 설정 강한 비밀번호 설정
-config switchconfig flowcontrol ~~ 스위치 공통 설정 흐름 제어 설정
-config switchconfig mode ~~ 스위치 공통 설정 방식 설정
-config switchconfig secret-obfuscation ~~ 스위치 공통 설정 비밀값 obfuscation 설정
-config sysname ~~ sysname 설정
-config snmp community accessmode ~~ SNMP 커뮤니티 accessmode 설정
-config snmp community create ~~ SNMP 커뮤니티 만들기
-config snmp community delete ~~ SNMP 커뮤니티 지우기
-config snmp community ipaddr ~~ SNMP 커뮤니티 ipaddr 설정
-config snmp community mode ~~ SNMP 커뮤니티 방식 설정
-config snmp engineID ~~ SNMP engineID 설정
-config snmp syscontact ~~ SNMP syscontact 설정
-config snmp syslocation ~~ SNMP syslocation 설정
-config snmp trapreceiver create ~~ SNMP trapreceiver 만들기
-config snmp trapreceiver delete ~~ SNMP trapreceiver 지우기
-config snmp trapreceiver mode ~~ SNMP trapreceiver 방식 설정
-config snmp trapreceiver snmpv3 ~~ SNMP trapreceiver snmpv3 설정
-config snmp v3user create ~~ SNMP v3user 만들기
-config snmp v3user delete ~~ SNMP v3user 지우기
-config snmp version ~~ SNMP 버전 설정
-config tacacs acct ~~ TACACS+ 사용 기록 설정
-config tacacs auth ~~ TACACS+ 인증 설정
-config tacacs auth mgmt-server-timeout ~~ TACACS+ 인증 관리 서버 제한 시간 설정
-config tacacs dns ~~ TACACS+ DNS 설정
-config tacacs fallback-test interval ~~ TACACS+ 대신 쓸 것 시험 간격 설정
-config time manual ~~ 시간 수동 설정
-config time apgroup ntp ~~ 시간 AP 그룹 NTP 설정
-config time ntp version ~~ 시간 NTP 버전 설정
-config time timezone ~~ 시간 시간대 설정
-config time timezone location ~~ 시간 시간대 위치 설정
-config trapflags ~~ 트랩 설정
-config trapflags aaa ~~ 트랩 AAA 설정
-config trapflags adjchannel-rogueap ~~ 트랩 adjchannel-rogueap 설정
-config trapflags ap ~~ 트랩 AP 설정
-config trapflags authentication ~~ 트랩 인증 설정
-config trapflags client ~~ 트랩 단말 설정
-config trapflags client max-warning-threshold ~~ 트랩 단말 최대 경고 기준값 설정
-config trapflags configsave ~~ 트랩 configsave 설정
-config trapflags IPsec ~~ 트랩 IPsec 설정
-config trapflags linkmode ~~ 트랩 linkmode 설정
-config trapflags mesh ~~ 트랩 메시 설정
-config trapflags multiusers ~~ 트랩 multiusers 설정
-config trapflags rfid ~~ 트랩 RFID 설정
-config trapflags rogueap ~~ 트랩 rogueap 설정
-config trapflags rrm-params ~~ 트랩 RRM 값 설정
-config trapflags rrm-profile ~~ 트랩 RRM 프로필 설정
-config trapflags stpmode ~~ 트랩 stpmode 설정
-config trapflags strong-pwdcheck ~~ 트랩 강한 pwdcheck 설정
-config trapflags wps ~~ 트랩 WPS 설정
-config tunnel eogre heart-beat ~~ 터널 eogre heart-beat 설정
-config tunnel eogre gateway ~~ 터널 eogre 게이트웨이 설정
-config tunnel eogre domain ~~ 터널 eogre 도메인 설정
-config tunnel eogre domain primary ~~ 터널 eogre 도메인 주 설정
-config tunnel profile ~~ 터널 프로필 설정
-config tunnel ~~ 터널 설정
-config tunnel profile eogre-DHCP82 ~~ 터널 프로필 eogre-DHCP82 설정
-config tunnel profile eogre-gateway-radius-proxy ~~ 터널 프로필 eogre 게이트웨이 RADIUS 프록시 설정
-config tunnel profile eogre-gateway-radius-proxy-accounting ~~ 터널 프로필 eogre 게이트웨이 RADIUS 프록시 사용 기록 설정
-config tunnel profile eogre-DHCP82-circuit-id ~~ 터널 프로필 eogre DHCP82 회선 ID 설정
-config tunnel profile eogre-DHCP82-delimiter ~~ 터널 프로필 eogre DHCP82 구분자 설정
-config tunnel profile eogre-DHCP82-format ~~ 터널 프로필 eogre DHCP82 형식 설정
-config tunnel profile eogre-DHCP82-remote-id ~~ 터널 프로필 eogre DHCP82 원격 ID 설정
-config watchlist add ~~ 감시 목록 더하기
-config watchlist delete ~~ 감시 목록 지우기
-config watchlist disable ~~ 감시 목록 끄기
-config watchlist enable ~~ 감시 목록 켜기
-config wgb vlan ~~ WGB VLAN 설정
-config wlan aaa-override ~~ WLAN AAA 덮어쓰기 설정
-config wlan acl ~~ WLAN ACL 설정
-config wlan apgroup ~~ WLAN AP 그룹 설정
-config wlan apgroup atf ~~ WLAN AP 그룹 ATF 설정
-config wlan apgroup ntp ~~ WLAN AP 그룹 NTP 설정
-config wlan apgroup opendns-profile ~~ WLAN AP 그룹 Umbrella 프로필 설정
-config wlan apgroup qinq ~~ WLAN AP 그룹 QinQ 설정
-config wlan assisted-roaming ~~ WLAN 도움 로밍 설정
-config wlan atf ~~ WLAN ATF 설정
-config wlan avc ~~ WLAN AVC 설정
-config wlan band-select allow ~~ WLAN 대역 고르기 허용 설정
-config wlan broadcast-ssid ~~ WLAN 브로드캐스트 SSID 설정
-config wlan call-snoop ~~ WLAN 호 snoop 설정
-config wlan chd ~~ WLAN CHD 설정
-config wlan ccx aironet-ie ~~ WLAN CCX aironet-ie 설정
-config wlan channel-scan defer-priority ~~ WLAN 채널 스캔 미루기 우선순위 설정
-config wlan channel-scan defer-time ~~ WLAN 채널 스캔 미루기 시간 설정
-config wlan custom-web ~~ WLAN 사용자 정의 웹 설정
-config wlan diag-channel ~~ WLAN 진단 채널 설정
-config wlan dtim ~~ WLAN DTIM 설정
-config wlan exclusionlist ~~ WLAN 차단 목록 설정
-config wlan fabric ~~ WLAN 패브릭 설정
-config wlan fabric acl ~~ WLAN 패브릭 ACL 설정
-config wlan fabric avc-policy ~~ WLAN 패브릭 AVC 정책 설정
-config wlan fabric encap vxlan ~~ WLAN 패브릭 캡슐화 VXLAN 설정
-config wlan fabric switch-ip ~~ WLAN 패브릭 스위치 IP 설정
-config wlan fabric tag ~~ WLAN 패브릭 태그 설정
-config wlan fabric vnid ~~ WLAN 패브릭 VNID 설정
-config wlan flexconnect ap-auth ~~ WLAN FlexConnect AP 인증 설정
-config wlan flexconnect central-assoc ~~ WLAN FlexConnect 중앙 결합 설정
-config wlan flexconnect learn-ipaddr ~~ WLAN FlexConnect 배우기 ipaddr 설정
-config wlan flexconnect local-switching ~~ WLAN FlexConnect 로컬 스위칭 설정
-config wlan flexconnect post-auth ~~ WLAN FlexConnect 후 인증 설정
-config wlan flexconnect sae anti-clog-threshold ~~ WLAN FlexConnect SAE ANTI CLOG 기준값 설정
-config wlan flexconnect sae max-retry ~~ WLAN FlexConnect SAE 최대 다시 시도 설정
-config wlan flexconnect sae retry-timeout ~~ WLAN FlexConnect SAE 다시 시도 제한 시간 설정
-config wlan flexconnect vlan-central-switching ~~ WLAN FlexConnect VLAN 중앙 스위칭 설정
-config wlan flow ~~ WLAN 흐름 설정
-config wlan hotspot ~~ WLAN 핫스팟 설정
-config wlan hotspot dot11u ~~ WLAN 핫스팟 802.11u 설정
-config wlan hotspot dot11u auth-type ~~ WLAN 핫스팟 802.11u 인증 종류 설정
-config wlan hotspot dot11u disable ~~ WLAN 핫스팟 802.11u 끄기
-config wlan hotspot dot11u domain ~~ WLAN 핫스팟 802.11u 도메인 설정
-config wlan hotspot dot11u enable ~~ WLAN 핫스팟 802.11u 켜기
-config wlan hotspot dot11u hessid ~~ WLAN 핫스팟 802.11u hessid 설정
-config wlan hotspot dot11u ipaddr-type ~~ WLAN 핫스팟 802.11u ipaddr 종류 설정
-config wlan hotspot dot11u nai-realm ~~ WLAN 핫스팟 802.11u NAI 영역 설정
-config wlan hotspot dot11u network-type ~~ WLAN 핫스팟 802.11u 네트워크 종류 설정
-config wlan hotspot dot11u roam-oi ~~ WLAN 핫스팟 802.11u 로밍 OI 설정
-config wlan hotspot hs2 ~~ WLAN 핫스팟 HS2 설정
-{wlan} config wlan hotspot hs2 domain-id ~~ WLAN 핫스팟 HS2 도메인 ID 설정
-{wlan} config wlan hotspot hs2 osu legacy-ssid ~~ WLAN 핫스팟 HS2 OSU 예전 SSID 설정
-{wlan} config wlan hotspot hs2 osu sp create ~~ WLAN 핫스팟 HS2 OSU SP 만들기
-{wlan} config wlan hotspot hs2 osu sp delete ~~ WLAN 핫스팟 HS2 OSU SP 지우기
-{wlan} config wlan hotspot hs2 osu sp icon-file add ~~ WLAN 핫스팟 HS2 OSU SP 아이콘 파일 더하기
-{wlan} config wlan hotspot hs2 osu sp icon-file delete ~~ WLAN 핫스팟 HS2 OSU SP 아이콘 파일 지우기
-{wlan} config wlan hotspot hs2 osu sp method add ~~ WLAN 핫스팟 HS2 OSU SP 방법 더하기
-{wlan} config wlan hotspot hs2 osu sp method delete ~~ WLAN 핫스팟 HS2 OSU SP 방법 지우기
-{wlan} config wlan hotspot hs2 osu sp nai add ~~ WLAN 핫스팟 HS2 OSU SP NAI 더하기
-{wlan} config wlan hotspot hs2 osu sp nai delete ~~ WLAN 핫스팟 HS2 OSU SP NAI 지우기
-{wlan} config wlan hotspot hs2 osu sp uri add ~~ WLAN 핫스팟 HS2 OSU SP URI 더하기
-{wlan} config wlan hotspot hs2 osu sp uri delete ~~ WLAN 핫스팟 HS2 OSU SP URI 지우기
-{wlan} config wlan hotspot hs2 wan-metrics downlink ~~ WLAN 핫스팟 HS2 WAN 메트릭 다운링크 설정
-{wlan} config wlan hotspot hs2 wan-metrics link-status ~~ WLAN 핫스팟 HS2 WAN 메트릭 링크 상태 설정
-{wlan} config wlan hotspot hs2 wan-metrics lmd ~~ WLAN 핫스팟 HS2 WAN 메트릭 LMD 설정
-{wlan} config wlan hotspot hs2 wan-metrics uplink ~~ WLAN 핫스팟 HS2 WAN 메트릭 업링크 설정
-config wlan hotspot msap ~~ WLAN 핫스팟 MSAP 설정
-config wlan ipv6 acl ~~ WLAN IPv6 ACL 설정
-config wlan kts-cac ~~ WLAN KTS CAC 설정
-config wlan layer2 acl ~~ WLAN L2 ACL 설정
-config wlan ldap ~~ WLAN LDAP 설정
-config wlan learn-ipaddr-cswlan ~~ WLAN 배우기 ipaddr cswlan 설정
-config wlan load-balance ~~ WLAN 부하 나누기 설정
-config wlan lobby-admin-access ~~ WLAN lobby 관리자 접근 설정
-config wlan mac-filtering ~~ WLAN MAC 거르기 설정
-config wlan max-associated-clients ~~ WLAN 최대 결합된 단말 설정
-config wlan max-radio-clients ~~ WLAN 최대 전파 단말 설정
-config wlan mdns ~~ WLAN MDNS 설정
-config wlan media-stream ~~ WLAN 미디어 스트림 설정
-config wlan mfp ~~ WLAN MFP 설정
-config wlan mobility anchor ~~ WLAN 이동성 앵커 설정
-config wlan mobility foreign-map ~~ WLAN 이동성 외부 맵 설정
-config wlan multicast buffer ~~ WLAN 멀티캐스트 버퍼 설정
-config wlan multicast interface ~~ WLAN 멀티캐스트 포트 설정
-config wlan mu-mimo ~~ WLAN mu-mimo 설정
-config wlan nac ~~ WLAN NAC 설정
-config wlan override-rate-limit ~~ WLAN 덮어쓰기 속도 한도 설정
-config wlan ofdma ~~ WLAN ofdma 설정
-config wlan opendns-mode ~~ WLAN Umbrella 방식 설정
-config wlan opendns-profile ~~ WLAN Umbrella 프로필 설정
-config wlan passive-client ~~ WLAN passive 단말 설정
-config wlan peer-blocking ~~ WLAN 상대 차단 설정
-config wlan pmipv6 default-realm ~~ WLAN PMIPv6 기본값 영역 설정
-config wlan pmipv6 mobility-type ~~ WLAN PMIPv6 이동성 종류 설정
-config wlan pmipv6 ~~ WLAN PMIPv6 설정
-config wlan policy ~~ WLAN 정책 설정
-config wlan profile ~~ WLAN 프로필 설정
-config wlan profiling ~~ WLAN 프로파일링 설정
-config wlan qos ~~ WLAN QOS 설정
-config wlan radio ~~ WLAN 전파 설정
-config wlan roamed-voice-client re-anchor ~~ WLAN roamed 음성 단말 다시 앵커 설정
-config wlan security ~~ WLAN 보안 설정
-config wlan security ckip ~~ WLAN 보안 CKIP 설정
-config wlan security cond-web-redir ~~ WLAN 보안 COND 웹 redir 설정
-config wlan security eap-params ~~ WLAN 보안 EAP 값 설정
-config wlan security eap-passthru ~~ WLAN 보안 EAP 통과 설정
-config wlan security ft ~~ WLAN 보안 FT 설정
-config wlan security ft over-the-ds ~~ WLAN 보안 FT OVER DS 설정
-config wlan security IPsec disable ~~ WLAN 보안 IPsec 끄기
-config wlan security IPsec enable ~~ WLAN 보안 IPsec 켜기
-config wlan security IPsec authentication ~~ WLAN 보안 IPsec 인증 설정
-config wlan security IPsec encryption ~~ WLAN 보안 IPsec 암호화 설정
-config wlan security IPsec config ~~ WLAN 보안 IPsec 설정
-config wlan security IPsec ike authentication ~~ WLAN 보안 IPsec IKE 인증 설정
-config wlan security IPsec ike dh-group ~~ WLAN 보안 IPsec IKE DH 그룹 설정
-config wlan security IPsec ike lifetime ~~ WLAN 보안 IPsec IKE 유효 기간 설정
-config wlan security IPsec ike phase1 ~~ WLAN 보안 IPsec IKE phase1 설정
-config wlan security IPsec ike contivity ~~ WLAN 보안 IPsec IKE contivity 설정
-config wlan security wpa akm ft ~~ WLAN 보안 WPA AKM FT 설정
-config wlan security owe-tm ~~ WLAN 보안 owe-tm 설정
-config wlan security passthru ~~ WLAN 보안 통과 설정
-config wlan security pmf ~~ WLAN 보안 PMF 설정
-config wlan security sgt ~~ WLAN 보안 SGT 설정
-config wlan security splash-page-web-redir ~~ WLAN 보안 splash 쪽 웹 redir 설정
-config wlan security static-wep-key authentication ~~ WLAN 보안 고정 WEP 키 인증 설정
-config wlan security static-wep-key disable ~~ WLAN 보안 고정 WEP 키 끄기
-config wlan security static-wep-key enable ~~ WLAN 보안 고정 WEP 키 켜기
-config wlan security static-wep-key encryption ~~ WLAN 보안 고정 WEP 키 암호화 설정
-config wlan security tkip ~~ WLAN 보안 TKIP 설정
-config wlan usertimeout ~~ WLAN usertimeout 설정
-config wlan security web-auth ~~ WLAN 보안 웹 인증 설정
-config wlan security web-auth captive-bypass ~~ WLAN 보안 웹 인증 캡티브 우회 설정
-config wlan security web-auth qrscan-des-key ~~ WLAN 보안 웹 인증 qrscan DES 키 설정
-config wlan security web-passthrough acl ~~ WLAN 보안 웹 통과 ACL 설정
-config wlan security web-passthrough disable ~~ WLAN 보안 웹 통과 끄기
-config wlan security web-passthrough email-input ~~ WLAN 보안 웹 통과 이메일 들어오는 설정
-config wlan security web-passthrough enable ~~ WLAN 보안 웹 통과 켜기
-config wlan security web-passthrough qr-scan ~~ WLAN 보안 웹 통과 QR 스캔 설정
-config wlan security wpa akm ~~ WLAN 보안 WPA AKM 설정
-config wlan security wpa akm cckm ~~ WLAN 보안 WPA AKM CCKM 설정
-config wlan security wpa akm pmf ~~ WLAN 보안 WPA AKM PMF 설정
-config wlan security wpa akm psk ~~ WLAN 보안 WPA AKM PSK 설정
-config wlan security wpa disable ~~ WLAN 보안 WPA 끄기
-config wlan security wpa enable ~~ WLAN 보안 WPA 켜기
-config wlan security wpa ciphers ~~ WLAN 보안 WPA 암호 방식 설정
-config wlan security wpa gtk-random ~~ WLAN 보안 WPA GTK 무작위 설정
-{wlan} config wlan security wpa osen disable ~~ WLAN 보안 WPA OSEN 끄기
-{wlan} config wlan security wpa osen enable ~~ WLAN 보안 WPA OSEN 켜기
-config wlan security wpa wpa1 disable ~~ WLAN 보안 WPA WPA1 끄기
-config wlan security wpa wpa1 enable ~~ WLAN 보안 WPA WPA1 켜기
-config wlan security wpa wpa2 disable ~~ WLAN 보안 WPA WPA2 끄기
-config wlan security wpa wpa2 enable ~~ WLAN 보안 WPA WPA2 켜기
-config wlan security wpa wpa2 cache ~~ WLAN 보안 WPA WPA2 캐시 설정
-config wlan security wpa wpa2 cache sticky ~~ WLAN 보안 WPA WPA2 캐시 고정 기억 설정
-config wlan security wpa wpa2 ciphers ~~ WLAN 보안 WPA WPA2 암호 방식 설정
-config wlan security wpa3 ~~ WLAN 보안 WPA3 설정
-config wlan session-timeout ~~ WLAN 세션 제한 시간 설정
-config wlan sip-cac disassoc-client ~~ WLAN SIP CAC disassoc 단말 설정
-config wlan sip-cac send-486busy ~~ WLAN SIP CAC 보내기 486busy 설정
-config wlan ssid ~~ WLAN SSID 설정
-config wlan static-ip tunneling ~~ WLAN 고정 IP 터널 설정
-config wlan uapsd compliant client enable ~~ WLAN uapsd 준수 단말 켜기
-config wlan uapsd compliant-client disable ~~ WLAN uapsd 준수 단말 끄기
-config wlan url-acl ~~ WLAN URL ACL 설정
-config wlan user-idle-threshold ~~ WLAN 사용자 유휴 기준값 설정
-config wlan webauth-exclude ~~ WLAN 웹 인증 제외 설정
-config wlan wgb broadcast-tagging ~~ WLAN WGB 브로드캐스트 태그 붙이기 설정
-config wlan wifidirect ~~ WLAN wifidirect 설정
-config wlan wmm ~~ WLAN WMM 설정
-config wps ap-authentication ~~ WPS AP 인증 설정
-config wps auto-immune ~~ WPS 자동 immune 설정
-config wps cids-sensor ~~ WPS CIDS 센서 설정
-config wps client-exclusion ~~ WPS 단말 제외 설정
-config wps mfp ~~ WPS MFP 설정
-config wps shun-list re-sync ~~ WPS 차단 목록 다시 동기화 설정
-config wps signature ~~ WPS 시그니처 설정
-config wps signature frequency ~~ WPS 시그니처 주파수 설정
-config wps signature interval ~~ WPS 시그니처 간격 설정
-config wps signature mac-frequency ~~ WPS 시그니처 MAC 주파수 설정
-config wps signature quiet-time ~~ WPS 시그니처 조용히 시간 설정
-config wps signature reset ~~ WPS 시그니처 초기화
+config radius acct :: RADIUS accounting 서버 설정
+config radius acct ap-events :: AP 이벤트를 RADIUS accounting으로 보내기
+config radius acct management :: 관리자 접속 기록을 RADIUS accounting으로 보내기
+config radius acct ipsec authentication :: WLAN 컨트롤러의 IPsec 인증 설정
+config radius acct ipsec disable :: accounting 서버의 IPsec 끄기
+config radius acct ipsec enable :: accounting 서버의 IPsec 켜기
+config radius acct ipsec encryption :: accounting 서버의 IPsec 암호화 방식
+config radius acct ipsec ike :: accounting 서버의 IKE 설정
+config radius acct mac-delimiter :: accounting 서버로 보낼 MAC의 구분 기호
+config radius acct network :: 네트워크 사용자의 기본 RADIUS 서버 설정
+config radius acct realm :: accounting 서버의 realm 설정
+config radius acct retransmit-timeout :: accounting 서버에 다시 보내기까지 시간
+config radius auth :: RADIUS 인증 서버 설정
+config radius auth callStationIdType :: RADIUS 인증 서버 설정
+config radius auth framed-mtu :: RADIUS Framed-MTU 값
+config radius auth IPsec authentication :: 인증 서버의 IPsec 인증 방식
+config radius auth ipsec disable :: 인증 서버의 IPsec 끄기
+config radius auth ipsec encryption :: 인증 서버의 IPsec 암호화 방식
+config radius auth ipsec ike :: WLAN 컨트롤러의 IKE 설정
+config radius auth keywrap :: RADIUS 공유 키를 AES key wrap으로 보호
+config radius auth mac-delimiter :: 인증 서버로 보낼 MAC의 구분 기호
+config radius auth management :: 관리 사용자의 기본 RADIUS 서버 설정
+config radius auth mgmt-retransmit-timeout :: 관리자 인증을 다시 보내기까지 시간
+config radius auth network :: 네트워크 사용자의 기본 RADIUS 서버 설정
+config radius auth realm :: RADIUS 인증 서버에서 realm 설정
+config radius auth retransmit-timeout :: 인증 서버에 다시 보내기까지 시간
+config radius auth rfc3576 :: RFC 3576(CoA, 강제 끊기) 지원
+config radius aggressive-failover disabled :: 단말 3대가 연속으로 응답을 못 받았을 때만 RADIUS 서버를 죽은 것으로 보기
+config radius backward compatibility :: 옛 RADIUS 서버와 호환되게 쓰기
+config radius callStationIdCase :: Called/Calling Station ID의 대소문자 형식
+config radius callStationIdType :: RADIUS accounting에 넣을 Called-Station-ID 형식 지정
+config radius dns :: RADIUS 서버 IP를 DNS로 찾기
+config radius fallback-test :: RADIUS 서버 fallback 동작 설정
+{config} config radius ext-source-ports :: RADIUS 출발지 포트를 더 많이 쓰기
+config redundancy interface address peer-service-port :: 이중화 상대 장비의 서비스 포트 IP와 넷마스크 설정
+config redundancy mobilitymac :: 이중화 때 함께 쓸 mobility MAC
+config redundancy mode :: 컨트롤러 이중화(HA) 켜고 끄기
+config redundancy peer-route :: 대기 컨트롤러의 경로 설정
+config redundancy retries :: 이중화 재시도 횟수 설정
+config redundancy timer keep-alive-timer :: 이중화 keepalive 시간
+config redundancy timer peer-search-timer :: peer 찾기 타이머 설정
+config redundancy unit :: 컨트롤러를 primary나 secondary로 지정
+config remote-lan :: 원격 LAN의 DHCP 서버 설정
+config remote-lan aaa-override :: remote LAN에서 AAA가 준 정책 쓰기
+config remote-lan acl :: 원격 LAN의 ACL 지정
+{controller} config remote-lan apgroup :: remote LAN에 AP 그룹 넣기
+config remote-lan create :: 새 원격 LAN 연결 설정
+config remote-lan custom-web :: 원격 LAN의 웹 인증 설정
+config remote-lan delete :: 원격 LAN 연결 지우기
+config remote-lan exclusionlist :: 원격 LAN에서 제외 목록 제한 시간 설정
+{controller} config remote-lan host-mode :: 원격 LAN IEEE 802.1X의 호스트 모드 설정
+config remote-lan interface :: 원격 LAN의 인터페이스 설정
+config remote-lan ldap :: 원격 LAN LDAP 서버 설정
+config remote-lan mac-filtering :: 원격 LAN에서 MAC filtering 설정
+{controller} config remote-lan mab :: AP 포트 LAN 클라이언트의 MAB 인증 지원 설정
+config remote-lan max-associated-clients :: remote LAN에 붙을 최대 단말 수
+config remote-lan pre-auth :: 802.1X 인증 전에 쓸 VLAN
+config remote-lan security :: 원격 LAN의 보안 정책 설정
+config remote-lan session-timeout :: 클라이언트 세션 제한 시간 설정
+{controller} config remote-lan violation-mode :: 원격 LAN IEEE 802.1X의 위반 모드 설정
+config remote-lan webauth-exclude :: 원격 LAN에서 웹 인증 제외 설정
+config rf-profile band-select :: RF 프로필의 band select 설정
+config rf-profile channel :: RF 프로필의 DCA 채널 설정
+config rf-profile client-trap-threshold :: RF 프로필에서 trap을 보낼 단말 수 기준
+config rf-profile create :: RF 프로필 만들기
+config rf-profile fra client-aware :: RF 프로필 client-aware FRA 기능 설정
+config rf-profile data-rates :: RF 프로필에서 데이터 속도 설정
+config rf-profile delete :: RF 프로필 지우기
+config rf-profile description :: RF 프로필에 설명 달기
+config rf-profile load-balancing :: RF 프로필에서 부하 balancing 설정
+config rf-profile max-clients :: RF 프로필에서 AP당 최대 단말 수
+config rf-profile multicast data-rate :: 최소 RF 프로필 멀티캐스트 데이터 속도 설정
+config rf-profile out-of-box :: 새로 단 AP용 그룹(out-of-box) 만들기
+config rf-profile rx-sop threshold :: 무선 대역별 Rx SOP 기준값(high, medium, low) 지정
+config rf-profile trap-threshold :: RF 프로필의 trap 기준값
+config rf-profile tx-power-control-thresh-v1 :: RF 프로필의 TPCv1 기준값
+config rf-profile tx-power-control-thresh-v2 :: RF 프로필의 TPCv2 기준값
+config rf-profile tx-power-max :: RF 프로필의 자동 출력 최대값
+config rf-profile tx-power-min :: RF 프로필의 자동 출력 최소값
+config rogue ap timeout :: 안 보이는 rogue AP와 단말을 목록에서 지울 시간(초)
+config rogue adhoc :: ad-hoc rogue AP 상태 지정(알림만, 차단 등)
+config rogue ap classify :: rogue AP 상태 분류
+config rogue ap friendly :: friendly MAC 주소 목록에 AP 추가하거나 지우기
+config rogue ap rldp :: RLDP로 rogue AP 위치 찾기 켜고 끄고 바로 실행
+config rogue ap ssid :: 우리 SSID를 쓰는 rogue AP를 알리기만 할지 자동으로 막을지 정하기
+config rogue auto-contain level :: rogue AP를 자동으로 막는 수준
+config rogue ap valid-client :: 우리 단말이 붙은 rogue AP를 알리기만 할지 자동으로 막을지 정하기
+config rogue client :: rogue 클라이언트 설정
+config rogue containment :: rogue containment 설정
+config rogue detection :: rogue 감지 켜고 끄기
+config rogue detection client-threshold :: rogue AP에 붙은 단말 수 기준
+config rogue detection min-rssi :: 이 신호 세기(RSSI)보다 센 rogue만 잡기
+config rogue detection monitor-ap :: Monitor 모드 AP가 rogue를 보고하는 간격
+config rogue detection report-interval :: rogue 감지 보고 간격 설정
+config rogue detection security-level :: rogue 감지 보안 레벨 설정
+config rogue detection transient-rogue-interval :: rogue가 이만큼 보여야 알리는 시간 기준
+config rogue rule :: rogue 분류 규칙 만들기
+config rogue rule condition ap :: rogue 규칙의 조건 정하기
+config rfid auto-timeout :: RFID 태그 시간을 자동으로 정하기
+config rfid status :: RFID 태그 추적 켜고 끄기
+config rfid timeout :: RFID 태그 정보를 유지할 시간
+config route add :: 서비스 포트에서 관리 PC 대역으로 가는 경로 추가
+config route delete :: service port의 경로 지우기
+config serial baudrate :: 시리얼 포트 baud 속도 정하기
+config serial timeout :: 시리얼 포트 세션의 제한 시간 정하기
+config service timestamps :: 로그와 디버그에 시각 붙이기 켜고 끄기
+config sessions maxsessions :: 동시에 열 수 있는 Telnet 세션 수
+config sessions timeout :: Telnet CLI 세션의 유휴 제한 시간 설정
+config slot :: AP 무선 슬롯 설정
+config switchconfig boot-break :: 부팅 때 Esc로 부트 메뉴에 들어가기 허용
+config switchconfig fips-prerequisite :: FIPS에 필요한 기능 켜고 끄기
+config switchconfig password-encryption key :: 비밀번호 암호화에 쓸 master key
+config switchconfig password-encryption :: 비밀번호를 type 6으로 암호화
+config switchconfig restore-password :: 비밀번호 복구 허용 여부
+config switchconfig ucapl :: 미국 국방부 UCAPL 규격 설정
+config switchconfig wlancc :: WLAN CC 설정
+config switchconfig strong-pwd :: 새로 만드는 비밀번호의 강도 검사 켜고 끄기
+config switchconfig flowcontrol :: 802.3x flow 제어 켜고 끄기
+config switchconfig mode :: LWAPP 전송 방식(L2, L3)
+config switchconfig secret-obfuscation :: 비밀번호를 가려서 저장하기 켜고 끄기
+config sysname :: WLAN 컨트롤러 시스템 이름 정하기
+config snmp community accessmode :: SNMP community의 접근 모드 바꾸기
+config snmp community create :: 새 SNMP community 만들기
+config snmp community delete :: SNMP community 지우기
+config snmp community ipaddr :: SNMP community를 쓸 수 있는 IP 지정
+config snmp community mode :: SNMP community 켜고 끄기
+config snmp engineID :: SNMP 엔진 ID 설정
+config snmp syscontact :: SNMP 시스템 연락처 이름 정하기
+config snmp syslocation :: SNMP 시스템 위치 이름 설정
+config snmp trapreceiver create :: SNMP trap을 받을 서버 추가
+config snmp trapreceiver delete :: trap을 받을 서버 지우기
+config snmp trapreceiver mode :: trap을 받을 서버 켜고 끄기
+config snmp trapreceiver snmpv3 :: trap 수신의 SNMPv3 설정
+config snmp v3user create :: 버전 3 SNMP 사용자 만들기
+config snmp v3user delete :: 버전 3 SNMP 사용자 지우기
+config snmp version :: SNMP 버전별로 켜고 끄기
+config tacacs acct :: TACACS+ accounting 서버 설정
+config tacacs auth :: TACACS+ 인증 서버 설정
+config tacacs auth mgmt-server-timeout :: 관리자 인증 때 TACACS+ 응답을 기다리는 시간
+config tacacs dns :: TACACS+ 서버 IP를 DNS로 찾기
+config tacacs fallback-test interval :: 죽은 TACACS+ 서버를 다시 확인하는 간격
+config time manual :: 시스템 시각을 직접 맞추기
+config time apgroup ntp :: AP 그룹의 NTP 서버 설정
+config time ntp version :: NTP 버전 설정
+config time timezone :: 시스템 시간 zone 설정
+config time timezone location :: 시간대 위치 지정(서머타임 자동)
+config trapflags :: 802.11 보안 trap 켜고 끄기
+config trapflags aaa :: AAA 서버 trap 켜고 끄기
+config trapflags adjchannel-rogueap :: 옆 채널의 rogue AP가 보이면 trap 보내기
+config trapflags ap :: AP trap 켜고 끄기
+config trapflags authentication :: SNMP 인증 실패 trap 켜고 끄기
+config trapflags client :: 단말 trap 켜고 끄기
+config trapflags client max-warning-threshold :: trap을 보낼 단말 수 기준(%)
+config trapflags configsave :: 설정 저장 trap 켜고 끄기
+config trapflags IPsec :: IPsec trap 켜고 끄기
+config trapflags linkmode :: 링크 up/down trap 켜고 끄기
+config trapflags mesh :: mesh AP 관련 trap 켜고 끄기
+config trapflags multiusers :: 여러 명이 로그인했을 때 trap 켜고 끄기
+config trapflags rfid :: trap을 보낼 RFID 태그 수 기준
+config trapflags rogueap :: rogue AP trap 켜고 끄기
+config trapflags rrm-params :: RRM 값 변경 trap 켜고 끄기
+config trapflags rrm-profile :: RRM 프로필 trap 켜고 끄기
+config trapflags stpmode :: STP trap 켜고 끄기
+config trapflags strong-pwdcheck :: 강력한 비밀번호 확인의 trap 설정
+config trapflags wps :: WPS trap 보내기 켜고 끄기
+config tunnel eogre heart-beat :: EoGRE 게이트웨이를 확인하는 ping 간격
+config tunnel eogre gateway :: GRE 게이트웨이 IPv4 주소에서 Ethernet 설정
+config tunnel eogre domain :: EoGRE 터널 게이트웨이 도메인 설정
+config tunnel eogre domain primary :: EoGRE 도메인에 1차, 2차 게이트웨이 추가
+config tunnel profile :: 터널 프로필 만들고 복사하고 지우기
+config tunnel :: 터널 프로필에 규칙 추가하거나 바꾸기
+config tunnel profile eogre-DHCP82 :: DHCP 옵션 82 값 켜고 끄기
+config tunnel profile eogre-gateway-radius-proxy :: gateway-radius-proxy 켜고 끄기
+config tunnel profile eogre-gateway-radius-proxy-accounting :: 터널 게이트웨이를 RADIUS accounting proxy로 쓸지 정하기
+config tunnel profile eogre-DHCP82-circuit-id :: option 82 circuit-ID 형식
+config tunnel profile eogre-DHCP82-delimiter :: DHCP 옵션 82 값의 구분 문자 정하기
+config tunnel profile eogre-DHCP82-format :: option 82 형식 지정
+config tunnel profile eogre-DHCP82-remote-id :: option 82 remote-ID 형식
+config watchlist add :: 감시 목록(watchlist)에 단말 추가
+config watchlist delete :: WLAN 감시 목록에서 단말 지우기
+config watchlist disable :: 단말 감시 목록(watchlist) 끄기
+config watchlist enable :: WLAN의 watchlist 항목 켜기
+config wgb vlan :: WGB VLAN 클라이언트 지원 설정
+config wlan aaa-override :: WLAN에서 AAA가 준 정책 쓰기
+config wlan acl :: WLAN ACL 설정
+config wlan apgroup :: AP 그룹의 VLAN 설정
+config wlan apgroup atf :: AP 그룹의 ATF 정책 바꾸기
+config wlan apgroup ntp :: AP 그룹에 NTP 서버와 NTP 인증 걸기
+config wlan apgroup opendns-profile :: AP 그룹의 WLAN에 OpenDNS 프로필 걸기
+config wlan apgroup qinq :: AP 그룹 트래픽에 QinQ 태그 달기
+config wlan assisted-roaming :: WLAN에서 assisted roaming 설정
+config wlan atf :: ATF 정책 지정
+config wlan avc :: WLAN에서 AVC 설정
+config wlan band-select allow :: WLAN의 band select 켜고 끄기
+config wlan broadcast-ssid :: WLAN에서 SSID 브로드캐스트 설정
+config wlan call-snoop :: WLAN의 Voice-over-IP VoIP snooping 켜고 끄기
+config wlan chd :: WLAN의 CHD 켜고 끄기
+config wlan ccx aironet-ie :: WLAN의 Aironet IE 켜고 끄기
+config wlan channel-scan defer-priority :: 이 우선순위 트래픽이 있으면 다른 채널 검색 미루기
+config wlan channel-scan defer-time :: 다른 채널 검색을 미룰 시간(밀리초)
+config wlan custom-web :: WLAN의 웹 인증 페이지 설정
+config wlan diag-channel :: WLAN에서 진단 채널 켜기
+config wlan dtim :: WLAN의 DTIM 간격
+config wlan exclusionlist :: WLAN 제외 목록 설정
+config wlan fabric :: WLAN에서 패브릭 켜고 끄기
+config wlan fabric acl :: 패브릭 WLAN의 ACL 이름 설정
+config wlan fabric avc-policy :: 패브릭 WLAN의 AVC 프로필 이름 설정
+config wlan fabric encap vxlan :: WLAN에 패브릭 VXLAN VNID 연결
+config wlan fabric switch-ip :: AP VXLAN 터널이 붙을 패브릭 스위치 IP
+config wlan fabric tag :: WLAN에서 SGT 설정
+config wlan fabric vnid :: 패브릭 WLAN VXLAN에서 VNID 설정
+config wlan flexconnect ap-auth :: FlexConnect AP가 단말 인증을 직접 하게 하기
+config wlan flexconnect central-assoc :: FlexConnect 단말의 재접속을 컨트롤러가 맡기
+config wlan flexconnect learn-ipaddr :: 클라이언트 IP 주소 학습 켜고 끄기
+config wlan flexconnect local-switching :: FlexConnect WLAN의 local switching, central DHCP, NAT-PAT, DNS 설정
+config wlan flexconnect post-auth :: FLEXCONNECT 로컬 스위칭 WLAN에서 post-auth ACL 정책 설정
+config wlan flexconnect sae anti-clog-threshold :: FlexConnect에서 SAE anti-clogging을 시작할 기준값
+config wlan flexconnect sae max-retry :: FlexConnect에서 SAE를 다시 보낼 최대 횟수
+config wlan flexconnect sae retry-timeout :: FlexConnect에서 SAE 응답을 기다리는 시간
+config wlan flexconnect vlan-central-switching :: local switching WLAN에서 일부 VLAN은 컨트롤러로 보내기
+config wlan flow :: WLAN에 NetFlow monitor 연결
+config wlan hotspot :: WLAN에서 HotSpot 설정
+config wlan hotspot dot11u :: 802.11u 3GPP 이동통신 정보
+config wlan hotspot dot11u auth-type :: 802.11u 네트워크 인증 종류
+config wlan hotspot dot11u disable :: WLAN에서 802.11u HotSpot 끄기
+config wlan hotspot dot11u domain :: 802.11u로 알릴 도메인
+config wlan hotspot dot11u enable :: WLAN에서 802.11u HotSpot 켜기
+config wlan hotspot dot11u hessid :: 802.11u HotSpot WLAN에서 HESSID 설정
+config wlan hotspot dot11u ipaddr-type :: 802.11u로 알릴 IP 주소 종류
+config wlan hotspot dot11u nai-realm :: 802.11u NAI realm 설정
+config wlan hotspot dot11u network-type :: 802.11u HotSpot WLAN의 네트워크 종류와 인터넷 가능 여부 설정
+config wlan hotspot dot11u roam-oi :: 802.11u HotSpot의 로밍 OI 목록 설정
+config wlan hotspot hs2 :: Hotspot 2.0 값 설정
+{wlan} config wlan hotspot hs2 domain-id :: 도메인 ID 설정
+{wlan} config wlan hotspot hs2 osu legacy-ssid :: OSU SSID 이름 설정
+{wlan} config wlan hotspot hs2 osu sp create :: OSU 서비스 사업자 이름 만들기
+{wlan} config wlan hotspot hs2 osu sp delete :: OSU 서비스 사업자 지우기
+{wlan} config wlan hotspot hs2 osu sp icon-file add :: WLAN에서 OSU icon 파일 설정
+{wlan} config wlan hotspot hs2 osu sp icon-file delete :: WLAN에서 OSU 아이콘 파일 지우기
+{wlan} config wlan hotspot hs2 osu sp method add :: OSU 방법 목록 설정
+{wlan} config wlan hotspot hs2 osu sp method delete :: OSU 방법 목록 지우기
+{wlan} config wlan hotspot hs2 osu sp nai add :: OSU NAI 만들기
+{wlan} config wlan hotspot hs2 osu sp nai delete :: OSU NAI 지우기
+{wlan} config wlan hotspot hs2 osu sp uri add :: OSU URI 만들기
+{wlan} config wlan hotspot hs2 osu sp uri delete :: OSU URI 지우기
+{wlan} config wlan hotspot hs2 wan-metrics downlink :: 다운링크 WAN metrics 설정
+{wlan} config wlan hotspot hs2 wan-metrics link-status :: WAN metrics 링크 상태 설정
+{wlan} config wlan hotspot hs2 wan-metrics lmd :: WAN metrics 부하 측정 지속 시간 설정
+{wlan} config wlan hotspot hs2 wan-metrics uplink :: 업링크 WAN metrics 설정
+config wlan hotspot msap :: WLAN의 MSAP 설정
+config wlan ipv6 acl :: WLAN에서 IPv6 ACL 설정
+config wlan kts-cac :: WLAN의 KTS 기반 CAC 설정
+config wlan layer2 acl :: central switching WLAN에 L2 ACL 걸기
+config wlan ldap :: WLAN에 LDAP 서버 넣고 빼기
+config wlan learn-ipaddr-cswlan :: central switching WLAN에서 단말 IP 배우기 설정
+config wlan load-balance :: WLAN별 부하 분산 켜고 끄기
+config wlan lobby-admin-access :: 로비 관리자에게 WLAN 관리 권한 주기
+config wlan mac-filtering :: WLAN의 MAC 필터 켜고 끄기
+config wlan max-associated-clients :: WLAN에 붙을 최대 단말 수
+config wlan max-radio-clients :: AP 무선마다 WLAN에 붙을 수 있는 단말 최대 수
+config wlan mdns :: WLAN의 mDNS 프로필 설정
+config wlan media-stream :: WLAN의 media stream multicast-direct 켜기
+config wlan mfp :: WLAN의 MFP 옵션 설정
+config wlan mobility anchor :: WLAN의 mobility anchor 설정
+config wlan mobility foreign-map :: foreign 컨트롤러별로 쓸 인터페이스나 인터페이스 그룹 지정
+config wlan multicast buffer :: 무선 멀티캐스트 패킷 버퍼 크기 설정
+config wlan multicast interface :: WLAN의 멀티캐스트 인터페이스 설정
+config wlan mu-mimo :: WLAN에서 MU-MIMO 켜기
+config wlan nac :: WLAN의 NAC out-of-band 켜고 끄기
+config wlan override-rate-limit :: QoS 프로필의 대역폭 제한 대신 WLAN별 값을 쓰기
+config wlan ofdma :: WLAN에서 OFDMA 업링크, 다운링크 설정
+config wlan opendns-mode :: WLAN의 DNS를 OpenDNS로 강제, 복사, 무시할지 정하기
+config wlan opendns-profile :: WLAN에 OpenDNS 프로필 걸기
+config wlan passive-client :: WLAN에서 passive-client 기능 설정
+config wlan peer-blocking :: WLAN 단말끼리 통신 막기
+config wlan pmipv6 default-realm :: PMIPv6 WLAN의 기본 realm 설정
+config wlan pmipv6 mobility-type :: WLAN에서 mobility 종류 설정
+config wlan pmipv6 :: PMIPv6 WLAN의 프로필 이름 설정
+config wlan policy :: WLAN에 로컬 정책 걸기
+config wlan profile :: WLAN의 프로필 이름 바꾸기
+config wlan profiling :: WLAN에서 클라이언트 profiling 설정
+config wlan qos :: WLAN의 QoS 바꾸기
+config wlan radio :: WLAN에서 무선 정책 정하기
+config wlan roamed-voice-client re-anchor :: 통화를 마친 로밍 단말을 원래 컨트롤러에 다시 붙이기
+config wlan security :: WLAN의 802.1X 보안 켜고 끄기
+config wlan security ckip :: WLAN의 CKIP 보안 옵션 설정
+config wlan security cond-web-redir :: 조건부 웹 redirect 켜고 끄기
+config wlan security eap-params :: WLAN에서 로컬 EAP 타이머 설정
+config wlan security eap-passthru :: 802.1X 프레임을 외부 인증 장비로 그대로 넘기기
+config wlan security ft :: 802.11r 빠른 로밍 설정
+config wlan security ft over-the-ds :: 유선망을 거치는 802.11r 빠른 로밍 설정
+config wlan security IPsec disable :: IPsec 보안 끄기
+config wlan security IPsec enable :: IPsec 보안 켜기
+config wlan security IPsec authentication :: WLAN의 IPsec 인증 방식
+config wlan security IPsec encryption :: WLAN의 IPsec 암호화 방식
+config wlan security IPsec config :: WLAN의 IPsec IKE CFG-Mode 값 설정
+config wlan security IPsec ike authentication :: WLAN의 IKE 인증 방식
+config wlan security IPsec ike dh-group :: WLAN의 IKE DH 그룹
+config wlan security IPsec ike lifetime :: WLAN의 IKE 유효 시간
+config wlan security IPsec ike phase1 :: WLAN의 IKE 1단계 방식
+config wlan security IPsec ike contivity :: WLAN의 Nortel Contivity 클라이언트 지원
+config wlan security wpa akm ft :: WLAN에 802.11r 빠른 로밍(802.1X) 키 관리 쓰기
+config wlan security owe-tm :: OWE 전환 모드에서 짝이 되는 WLAN 지정
+config wlan security passthru :: WLAN의 IPsec 통과 설정
+config wlan security pmf :: WLAN에서 802.11w MFP 설정
+config wlan security sgt :: WLAN의 SGT 설정
+config wlan security splash-page-web-redir :: splash page redirect 켜고 끄기
+config wlan security static-wep-key authentication :: WLAN의 고정 WEP 키 인증
+config wlan security static-wep-key disable :: 고정 WEP 키 끄기
+config wlan security static-wep-key enable :: 고정 WEP 키 켜기
+config wlan security static-wep-key encryption :: 고정 WEP 키와 번호 설정
+config wlan security tkip :: TKIP MIC 오류 때 단말을 막아 둘 시간
+config wlan usertimeout :: 쉬는 단말의 세션을 끊을 시간
+config wlan security web-auth :: WLAN의 웹 인증 켜고 끄기
+config wlan security web-auth captive-bypass :: WLAN에서 captive-bypass 설정
+config wlan security web-auth qrscan-des-key :: QR 스캔 웹 인증의 DES 키
+config wlan security web-passthrough acl :: 웹 passthrough에 쓸 ACL 지정
+config wlan security web-passthrough disable :: 인증 없이 안내 화면만 보여 주는 web passthrough 끄기
+config wlan security web-passthrough email-input :: 웹 로그인에서 이메일 주소 받기
+config wlan security web-passthrough enable :: 인증 없이 안내 화면만 보여 주는 web passthrough 켜기
+config wlan security web-passthrough qr-scan :: WLAN에서 qr-scan 켜고 끄기
+config wlan security wpa akm :: WLAN의 키 관리 방식을 SAE나 OWE로 설정
+config wlan security wpa akm cckm :: WLAN에 CCKM 키 관리 쓰기
+config wlan security wpa akm pmf :: 관리 프레임의 AKM 설정
+config wlan security wpa akm psk :: WLAN에 공유 키(PSK) 쓰기
+config wlan security wpa disable :: WLAN의 WPA 끄기
+config wlan security wpa enable :: WLAN의 WPA 켜기
+config wlan security wpa ciphers :: WPA1, WPA2 암호화 방식 지정
+config wlan security wpa gtk-random :: WLAN에서 GTK를 단말마다 다르게 주기
+{wlan} config wlan security wpa osen disable :: WLAN에서 OSEN 끄기
+{wlan} config wlan security wpa osen enable :: WLAN에서 OSEN 켜기
+config wlan security wpa wpa1 disable :: WLAN의 WPA1 끄기
+config wlan security wpa wpa1 enable :: WLAN의 WPA1 켜기
+config wlan security wpa wpa2 disable :: WLAN의 WPA2 끄기
+config wlan security wpa wpa2 enable :: WLAN의 WPA2 켜기
+config wlan security wpa wpa2 cache :: WLAN의 SKC 빠른 로밍 지원
+config wlan security wpa wpa2 cache sticky :: WLAN에서 SKC 켜기
+config wlan security wpa wpa2 ciphers :: WPA2 암호화 방식(AES, TKIP) 켜고 끄기
+config wlan security wpa3 :: WLAN에서 WPA3 설정
+config wlan session-timeout :: WLAN 클라이언트의 제한 시간 바꾸기
+config wlan sip-cac disassoc-client :: SIP CAC에 걸린 단말 연결 끊기
+config wlan sip-cac send-486busy :: SIP CAC에서 거절할 때 486 Busy 보내기
+config wlan ssid :: WLAN의 SSID 바꾸기
+config wlan static-ip tunneling :: WLAN에서 고정 IP 클라이언트 tunneling 지원 설정
+config wlan uapsd compliant client enable :: U-APSD 표준 단말 지원 켜기
+config wlan uapsd compliant-client disable :: U-APSD 표준 단말 지원 끄기
+config wlan url-acl :: WLAN URL ACL 설정
+config wlan user-idle-threshold :: 이보다 적게 쓰면 쉬는 단말로 볼 데이터 양
+config wlan webauth-exclude :: 웹 인증 시간이 지나면 guest IP 거두기
+config wlan wgb broadcast-tagging :: WLAN에서 WGB 브로드캐스트 태깅 설정
+config wlan wifidirect :: WLAN의 Wi-Fi Direct 단말 정책
+config wlan wmm :: WLAN에서 WMM 모드 설정
+config wps ap-authentication :: AP neighbor 인증 설정
+config wps auto-immune :: DoS 공격 막기 켜고 끄기
+config wps cids-sensor :: 무선 보호에 쓸 IDS 센서 등록
+config wps client-exclusion :: 클라이언트 제외 정책 설정
+config wps mfp :: 관리 프레임 보호(MFP) 설정
+config wps shun-list re-sync :: mobility 그룹의 차단 목록 다시 맞추기
+config wps signature :: 무선 IDS 시그니처 검사 켜고 끄기
+config wps signature frequency :: 무선 IDS: AP마다 이만큼 잡히면 공격으로 보기
+config wps signature interval :: 무선 IDS: 패킷 수를 세는 구간(초)
+config wps signature mac-frequency :: 무선 IDS: 단말마다 이만큼 잡히면 공격으로 보기
+config wps signature quiet-time :: 무선 IDS: 이 시간 동안 조용하면 알람 끄기
+config wps signature reset :: 무선 IDS 시그니처를 기본값으로 되돌리기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/debug_commands_a_to_i.html
 debug aaa ~~ AAA 디버그 켜기
 debug aaa events ~~ AAA 이벤트 디버그 켜기
-debug aaa local-auth ~~ AAA 로컬 인증 디버그 켜기
-debug airewave-director ~~ airewave 디렉터 디버그 켜기
+debug aaa local-auth ~~ AAA local-auth 디버그 켜기
+debug airewave-director ~~ airewave-director 디버그 켜기
 debug ap ~~ AP 디버그 켜기
-debug ap enable ~~ AP 켜기 디버그 켜기
-debug ap packet-dump ~~ AP 패킷 덤프 디버그 켜기
-debug ap show stats ~~ AP 보기 통계 디버그 켜기
-debug ap show stats video ~~ AP 보기 통계 영상 디버그 켜기
+debug ap enable ~~ AP enable 디버그 켜기
+debug ap packet-dump ~~ AP packet-dump 디버그 켜기
+debug ap show stats ~~ AP show 통계 디버그 켜기
+debug ap show stats video ~~ AP show 통계 비디오 디버그 켜기
 debug arp ~~ ARP 디버그 켜기
 debug avc ~~ AVC 디버그 켜기
 debug bcast ~~ bcast 디버그 켜기
-debug call-control ~~ 호 제어 디버그 켜기
+debug call-control ~~ call-control 디버그 켜기
 debug capwap ~~ CAPWAP 디버그 켜기
-debug capwap reap ~~ CAPWAP REAP 디버그 켜기
+debug capwap reap ~~ CAPWAP reap 디버그 켜기
 debug ccxdiag ~~ ccxdiag 디버그 켜기
 debug ccxrm ~~ ccxrm 디버그 켜기
 debug ccxs69 ~~ ccxs69 디버그 켜기
 debug cckm ~~ CCKM 디버그 켜기
-debug cts aaa ~~ TrustSec AAA 디버그 켜기
-debug cts authz ~~ TrustSec authz 디버그 켜기
-debug cts capwap ~~ TrustSec CAPWAP 디버그 켜기
-debug cts env-data ~~ TrustSec ENV 데이터 디버그 켜기
-debug cts ha ~~ TrustSec HA 디버그 켜기
-debug cts key-store ~~ TrustSec 키 저장소 디버그 켜기
-debug cts provisioning ~~ TrustSec 프로비저닝 디버그 켜기
-debug cts sgt ~~ TrustSec SGT 디버그 켜기
-debug cts sxp ~~ TrustSec SXP 디버그 켜기
+debug cts aaa ~~ CTS AAA 디버그 켜기
+debug cts authz ~~ CTS authz 디버그 켜기
+debug cts capwap ~~ CTS CAPWAP 디버그 켜기
+debug cts env-data ~~ CTS env-data 디버그 켜기
+debug cts ha ~~ CTS HA 디버그 켜기
+debug cts key-store ~~ CTS key-store 디버그 켜기
+debug cts provisioning ~~ CTS provisioning 디버그 켜기
+debug cts sgt ~~ CTS SGT 디버그 켜기
+debug cts sxp ~~ CTS SXP 디버그 켜기
 debug cac ~~ CAC 디버그 켜기
 debug cdp ~~ CDP 디버그 켜기
-debug crypto ~~ 암호화 디버그 켜기
+debug crypto ~~ crypto 디버그 켜기
 debug dhcp ~~ DHCP 디버그 켜기
-debug dhcp service-port ~~ DHCP 서비스 포트 디버그 켜기
+debug dhcp service-port ~~ DHCP service-port 디버그 켜기
 debug dns ~~ DNS 디버그 켜기
 debug dot11 ~~ 802.11 디버그 켜기
-debug dot11 mgmt interface ~~ 802.11 관리 포트 디버그 켜기
-debug dot11 mgmt msg ~~ 802.11 관리 메시지 디버그 켜기
-debug dot11 mgmt ssid ~~ 802.11 관리 SSID 디버그 켜기
-debug dot11 mgmt state-machine ~~ 802.11 관리 상태 기계 디버그 켜기
-debug dot11 mgmt station ~~ 802.11 관리 단말 디버그 켜기
+debug dot11 mgmt interface ~~ 802.11 MGMT 인터페이스 디버그 켜기
+debug dot11 mgmt msg ~~ 802.11 MGMT MSG 디버그 켜기
+debug dot11 mgmt ssid ~~ 802.11 MGMT SSID 디버그 켜기
+debug dot11 mgmt state-machine ~~ 802.11 MGMT state-machine 디버그 켜기
+debug dot11 mgmt station ~~ 802.11 MGMT 단말 디버그 켜기
 debug dot1x ~~ 802.1X 디버그 켜기
 debug dtls ~~ DTLS 디버그 켜기
 debug fastpath ~~ fastpath 디버그 켜기
@@ -939,26 +939,26 @@ debug flexconnect acl ~~ FlexConnect ACL 디버그 켜기
 debug flexconnect cckm ~~ FlexConnect CCKM 디버그 켜기
 debug group ~~ 그룹 디버그 켜기
 debug fmchs ~~ fmchs 디버그 켜기
-debug flexconnect client ap ~~ FlexConnect 단말 AP 디버그 켜기
-debug flexconnect client ap syslog ~~ FlexConnect 단말 AP SYSLOG 디버그 켜기
-debug flexconnect client group ~~ FlexConnect 단말 그룹 디버그 켜기
-debug flexconnect client group syslog ~~ FlexConnect 단말 그룹 SYSLOG 디버그 켜기
+debug flexconnect client ap ~~ FlexConnect 클라이언트 AP 디버그 켜기
+debug flexconnect client ap syslog ~~ FlexConnect 클라이언트 AP SYSLOG 디버그 켜기
+debug flexconnect client group ~~ FlexConnect 클라이언트 그룹 디버그 켜기
+debug flexconnect client group syslog ~~ FlexConnect 클라이언트 그룹 SYSLOG 디버그 켜기
 debug flexconnect group ~~ FlexConnect 그룹 디버그 켜기
 debug ft ~~ FT 디버그 켜기
-debug hotspot ~~ 핫스팟 디버그 켜기
+debug hotspot ~~ hotspot 디버그 켜기
 debug ipv6 ~~ IPv6 디버그 켜기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/debug_commands_j_to_q.html
 debug l2age ~~ l2age 디버그 켜기
 debug mac ~~ MAC 디버그 켜기
-debug mdns all ~~ MDNS 모두 디버그 켜기
-debug mdns detail ~~ MDNS 자세히 디버그 켜기
+debug mdns all ~~ MDNS 디버그 모두 켜기
+debug mdns detail ~~ MDNS 상세 디버그 켜기
 debug mdns error ~~ MDNS 오류 디버그 켜기
 debug mdns message ~~ MDNS 메시지 디버그 켜기
 debug mdns ha ~~ MDNS HA 디버그 켜기
 debug memory ~~ 메모리 디버그 켜기
-debug mesh security ~~ 메시 보안 디버그 켜기
-debug mesh convergence ~~ 메시 수렴 디버그 켜기
-debug mobility ~~ 이동성 디버그 켜기
+debug mesh security ~~ mesh 보안 디버그 켜기
+debug mesh convergence ~~ mesh 수렴 디버그 켜기
+debug mobility ~~ mobility 디버그 켜기
 debug nac ~~ NAC 디버그 켜기
 debug nmsp ~~ NMSP 디버그 켜기
 debug ntp ~~ NTP 디버그 켜기
@@ -966,196 +966,196 @@ debug packet error ~~ 패킷 오류 디버그 켜기
 debug packet logging ~~ 패킷 로그 디버그 켜기
 debug pem ~~ PEM 디버그 켜기
 debug pm ~~ PM 디버그 켜기
-debug poe ~~ POE 디버그 켜기
+debug poe ~~ PoE 디버그 켜기
 debug policy ~~ 정책 디버그 켜기
-debug profiling ~~ 프로파일링 디버그 켜기
+debug profiling ~~ profiling 디버그 켜기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/debug_commands_r_to_z.html
 debug rbcp ~~ RBCP 디버그 켜기
-debug rfid ~~ RFID 디버그 켜기
-debug sae ~~ SAE 디버그 켜기
+debug rfid ~~ rfid 디버그 켜기
+debug sae ~~ sae 디버그 켜기
 debug snmp ~~ SNMP 디버그 켜기
 debug transfer ~~ 전송 디버그 켜기
-debug voice-diag ~~ 음성 진단 디버그 켜기
+debug voice-diag ~~ voice-diag 디버그 켜기
 debug wcp ~~ WCP 디버그 켜기
-debug web-auth ~~ 웹 인증 디버그 켜기
-debug wips ~~ WIPS 디버그 켜기
-debug wps sig ~~ WPS SIG 디버그 켜기
+debug web-auth ~~ web-auth 디버그 켜기
+debug wips ~~ wips 디버그 켜기
+debug wps sig ~~ WPS sig 디버그 켜기
 debug wps mfp ~~ WPS MFP 디버그 켜기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/imm_commands.html
-imm address ~~ IMM 주소 설정
-imm dhcp ~~ IMM DHCP 설정
-imm mode ~~ IMM 방식 설정
-imm restart ~~ IMM 재시작
-imm summary ~~ IMM 요약 보기
-imm username ~~ IMM 사용자 설정
+imm address :: IMM의 고정 IP 주소 설정
+imm dhcp :: IMM의 DHCP 설정
+imm mode :: IMM 모드 설정
+imm restart :: IMM 다시 시작
+imm summary :: IMM 설정 보기
+imm username :: IMM 관리 모듈의 로그인 계정 지정
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/license_commands.html
-license activate ap-count eval ~~ 라이선스 활성화 AP 개수 EVAL 켜기
-license activate feature ~~ 라이선스 활성화 기능 켜기
-license add ap-count ~~ 라이선스 더하기 AP 개수 설정
-license add feature ~~ 라이선스 더하기 기능 만들기
-license clear ~~ 라이선스 지우기
-license comment ~~ 라이선스 주석 만들기
-license deactivate ap-count eval ~~ 라이선스 비활성화 AP 개수 EVAL 설정
-license deactivate feature ~~ 라이선스 비활성화 기능 설정
-license delete ap-count ~~ 라이선스 지우기 AP 개수 지우기
-license delete feature ~~ 라이선스 지우기 기능 지우기
-license install ~~ 라이선스 설치 설정
-license modify priority ~~ 라이선스 고치기 우선순위 설정
-license revoke ~~ 라이선스 폐기 설정
-license save ~~ 라이선스 저장 옮기기
-license smart ~~ 라이선스 스마트 설정
+license activate ap-count eval :: 평가용 AP 라이선스 켜기
+license activate feature :: 기능 라이선스 켜기
+license add ap-count :: AP 수 라이선스 추가
+license add feature :: 컨트롤러에 기능 라이선스 추가
+license clear :: 라이선스 지우기
+license comment :: 라이선스에 메모 붙이거나 지우기
+license deactivate ap-count eval :: 평가용 AP 라이선스 끄기
+license deactivate feature :: 기능 라이선스 끄기
+license delete ap-count :: AP 수 라이선스 지우기
+license delete feature :: 기능 라이선스 지우기
+license install :: 5500 시리즈 컨트롤러에서 라이선스 설치
+license modify priority :: 평가 라이선스의 우선순위 올리거나 내리기
+license revoke :: 라이선스를 다른 컨트롤러로 옮기려고 회수
+license save :: 설치된 라이선스나 자격 정보 백업
+license smart :: Smart License에 등록하거나 등록 끊기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/show_commands_a_to_i.html
-show aaa auth ~~ AAA 인증 보기
+show aaa auth ~~ AAA auth 보기
 show acl ~~ ACL 보기
 show acl detailed ~~ ACL 자세히 보기
-show acl url-acl detailed ~~ ACL URL ACL 자세히 보기
+show acl url-acl detailed ~~ ACL URL-ACL 자세히 보기
 show acl summary ~~ ACL 요약 보기
-show acl url-acl summary ~~ ACL URL ACL 요약 보기
-show advanced apgroup-global-ntp ~~ 고급 AP 그룹 전체 NTP 보기
-show advanced hyperlocation summary ~~ 고급 Hyperlocation 요약 보기
-show advanced hyperlocation ble-beacon ~~ 고급 Hyperlocation BLE 비콘 보기
-show advanced backup-controller ~~ 고급 예비 컨트롤러 보기
-show advanced ble summary ~~ 고급 BLE 요약 보기
+show acl url-acl summary ~~ ACL URL-ACL 요약 보기
+show advanced apgroup-global-ntp ~~ 고급 apgroup-global-ntp 보기
+show advanced hyperlocation summary ~~ 고급 hyperlocation 요약 보기
+show advanced hyperlocation ble-beacon ~~ 고급 hyperlocation ble-beacon 보기
+show advanced backup-controller ~~ 고급 backup-controller 보기
+show advanced ble summary ~~ 고급 ble 요약 보기
 show advanced dot11-padding ~~ 고급 802.11 채우기 보기
-show advanced hotspot ~~ 고급 핫스팟 보기
-show advanced max-1x-sessions ~~ 고급 최대 1x 세션 보기
-show advanced probe ~~ 고급 탐침 보기
+show advanced hotspot ~~ 고급 hotspot 보기
+show advanced max-1x-sessions ~~ 고급 max-1x-sessions 보기
+show advanced probe ~~ 고급 probe 보기
 show advanced rate ~~ 고급 속도 보기
 show advanced timers ~~ 고급 타이머 보기
-show advanced client-handoff ~~ 고급 단말 넘겨주기 보기
+show advanced client-handoff ~~ 고급 client-handoff 보기
 show advanced eap ~~ 고급 EAP 보기
-show advanced fra ~~ 고급 FRA 보기
-show advanced send-disassoc-on-handoff ~~ 고급 보내기 disassoc 켜기 넘겨주기 보기
-show advanced sip-preferred-call-no ~~ 고급 SIP 우선 호 끄기 보기
-show advanced sip-snooping-ports ~~ 고급 SIP 스누핑 포트 보기
+show advanced fra ~~ 고급 fra 보기
+show advanced send-disassoc-on-handoff ~~ 고급 send-disassoc-on-handoff 보기
+show advanced sip-preferred-call-no ~~ 고급 sip-preferred-call-no 보기
+show advanced sip-snooping-ports ~~ 고급 sip-snooping-ports 보기
 show arp kernel ~~ ARP 커널 보기
 show arp switch ~~ ARP 스위치 보기
-show ap aid-audit-mode ~~ AP AID 감사 기록 방식 보기
+show ap aid-audit-mode ~~ AP aid-audit-mode 보기
 show ap ccx rm ~~ AP CCX RM 보기
 show ap channel ~~ AP 채널 보기
-show ap config global ~~ AP 설정 전체 보기
-show ap core-dump ~~ AP 코어 덤프 보기
-show ap crash-file ~~ AP 충돌 파일 보기
-show ap data-plane ~~ AP 데이터 영역 보기
-show ap dtls-cipher-suite ~~ AP DTLS 암호 방식 묶음 보기
-show ap ethernet tag ~~ AP 이더넷 태그 보기
-show ap eventlog ~~ AP 이벤트 로그 보기
+show ap config global ~~ AP 설정 global 보기
+show ap core-dump ~~ AP core-dump 보기
+show ap crash-file ~~ AP crash-file 보기
+show ap data-plane ~~ AP data-plane 보기
+show ap dtls-cipher-suite ~~ AP dtls-cipher-suite 보기
+show ap ethernet tag ~~ AP ethernet tag 보기
+show ap eventlog ~~ AP eventlog 보기
 show ap flexconnect ~~ AP FlexConnect 보기
 show ap image status ~~ AP 이미지 상태 보기
 show ap inventory ~~ AP 부품 목록 보기
-show ap join stats detailed ~~ AP 가입 통계 자세히 보기
-show ap led-state ~~ AP LED 상태 보기
-show ap led-flash ~~ AP LED 플래시 보기
-show ap link-encryption ~~ AP 링크 암호화 보기
-show ap max-count summary ~~ AP 최대 개수 요약 보기
-show ap monitor-mode summary ~~ AP 감시 방식 요약 보기
+show ap join stats detailed ~~ AP join 통계 자세히 보기
+show ap led-state ~~ AP led 상태 보기
+show ap led-flash ~~ AP led-flash 보기
+show ap link-encryption ~~ AP link-encryption 보기
+show ap max-count summary ~~ AP max-count 요약 보기
+show ap monitor-mode summary ~~ AP monitor 모드 요약 보기
 show ap module summary ~~ AP 모듈 요약 보기
-show ap ntp-server-info ~~ AP NTP 서버 정보 보기
-show ap packet-dump status ~~ AP 패킷 덤프 상태 보기
+show ap ntp-server-info ~~ AP ntp-server-info 보기
+show ap packet-dump status ~~ AP packet-dump 상태 보기
 show ap pmtu ~~ AP PMTU 보기
-show ap prefer-mode stats ~~ AP 우선 방식 통계 보기
-show ap retransmit ~~ AP 다시 보내기 보기
-show ap tcp-mss-adjust ~~ AP TCP MSS 맞춤 보기
+show ap prefer-mode stats ~~ AP prefer 모드 통계 보기
+show ap retransmit ~~ AP retransmit 보기
+show ap tcp-mss-adjust ~~ AP tcp-mss-adjust 보기
 show ap wlan ~~ AP WLAN 보기
-show assisted-roaming ~~ 도움 로밍 보기
-show atf config ~~ ATF 설정 보기
-show atf statistics ap ~~ ATF 통계 AP 보기
-show auth-list ~~ 인증 목록 보기
+show assisted-roaming ~~ assisted-roaming 보기
+show atf config ~~ atf 보기
+show atf statistics ap ~~ atf 통계 AP 보기
+show auth-list ~~ auth-list 보기
 show avc applications ~~ AVC 애플리케이션 보기
 show avc engine ~~ AVC 엔진 보기
 show avc profile ~~ AVC 프로필 보기
-show avc protocol-pack ~~ AVC 프로토콜 팩 보기
+show avc protocol-pack ~~ AVC protocol-pack 보기
 show avc statistics application ~~ AVC 통계 애플리케이션 보기
-show avc statistics client ~~ AVC 통계 단말 보기
-show avc statistics guest-lan ~~ AVC 통계 손님용 LAN 보기
-show avc statistics remote-lan ~~ AVC 통계 원격 LAN 보기
-show avc statistics top-apps ~~ AVC 통계 상위 APPS 보기
+show avc statistics client ~~ AVC 통계 클라이언트 보기
+show avc statistics guest-lan ~~ AVC 통계 guest-lan 보기
+show avc statistics remote-lan ~~ AVC 통계 remote-lan 보기
+show avc statistics top-apps ~~ AVC 통계 top-apps 보기
 show avc statistics wlan ~~ AVC 통계 WLAN 보기
-show band-select ~~ 대역 고르기 보기
+show band-select ~~ band-select 보기
 show buffers ~~ 버퍼 보기
 show cac voice stats ~~ CAC 음성 통계 보기
 show cac voice summary ~~ CAC 음성 요약 보기
-show cac video stats ~~ CAC 영상 통계 보기
-show cac video summary ~~ CAC 영상 요약 보기
-show call-control ap ~~ 호 제어 AP 보기
-show call-control client ~~ 호 제어 단말 보기
-show call-home summary ~~ Call Home 요약 보기
-show capwap reap association ~~ CAPWAP REAP 결합 보기
-show capwap reap status ~~ CAPWAP REAP 상태 보기
-show certificate compatibility ~~ 인증서 호환성 보기
+show cac video stats ~~ CAC 비디오 통계 보기
+show cac video summary ~~ CAC 비디오 요약 보기
+show call-control ap ~~ call-control AP 보기
+show call-control client ~~ call-control 클라이언트 보기
+show call-home summary ~~ call-home 요약 보기
+show capwap reap association ~~ CAPWAP reap 연결 보기
+show capwap reap status ~~ CAPWAP reap 상태 보기
+show certificate compatibility ~~ 인증서 호환 보기
 show certificate lsc ~~ 인증서 LSC 보기
 show certificate ssc ~~ 인증서 SSC 보기
 show certificate summary ~~ 인증서 요약 보기
-show client ap ~~ 단말 AP 보기
-show client calls ~~ 단말 호 보기
-show client ccx client-capability ~~ 단말 CCX 단말 기능 협상 보기
-show client ccx frame-data ~~ 단말 CCX 프레임 데이터 보기
-show client ccx last-response-status ~~ 단말 CCX 마지막 응답 상태 보기
-show client ccx last-test-status ~~ 단말 CCX 마지막 시험 상태 보기
-show client ccx log-response ~~ 단말 CCX 로그 응답 보기
-show client ccx manufacturer-info ~~ 단말 CCX 제조사 정보 보기
-show client ccx operating-parameters ~~ 단말 CCX 운영 값 보기
-show client ccx profiles ~~ 단말 CCX 프로필 보기
-show client ccx results ~~ 단말 CCX 결과 보기
-show client ccx rm ~~ 단말 CCX RM 보기
-show client ccx stats-report ~~ 단말 CCX 통계 보고 보기
-show client location-calibration summary ~~ 단말 위치 보정 요약 보기
-show client probing ~~ 단말 탐침 보기
-show client roam-history ~~ 단말 로밍 기록 보기
-show client summary guest-lan ~~ 단말 요약 손님용 LAN 보기
-show client tsm ~~ 단말 TSM 보기
-show client username ~~ 단말 사용자 보기
-show client voice-diag ~~ 단말 음성 진단 보기
-show client wlan ~~ 단말 WLAN 보기
-show cloud-services cmx summary ~~ 클라우드 서비스 CMX 요약 보기
-show cloud-services cmx statistics ~~ 클라우드 서비스 CMX 통계 보기
-show cts ap ~~ TrustSec AP 보기
-show cts environment-data ~~ TrustSec 환경 데이터 보기
-show cts pacs ~~ TrustSec PACS 보기
-show cts policy ~~ TrustSec 정책 보기
-show cts sgacl ~~ TrustSec SGACL 보기
-show cts summary ~~ TrustSec 요약 보기
-show cts sxp ~~ TrustSec SXP 보기
-show coredump summary ~~ 코어 덤프 요약 보기
+show client ap ~~ 클라이언트 AP 보기
+show client calls ~~ 클라이언트 통화 보기
+show client ccx client-capability ~~ 클라이언트 CCX client-capability 보기
+show client ccx frame-data ~~ 클라이언트 CCX frame-data 보기
+show client ccx last-response-status ~~ 클라이언트 CCX last-response-status 보기
+show client ccx last-test-status ~~ 클라이언트 CCX last-test-status 보기
+show client ccx log-response ~~ 클라이언트 CCX log-response 보기
+show client ccx manufacturer-info ~~ 클라이언트 CCX 제조사 정보 보기
+show client ccx operating-parameters ~~ 클라이언트 CCX operating-parameters 보기
+show client ccx profiles ~~ 클라이언트 CCX 프로필 보기
+show client ccx results ~~ 클라이언트 CCX 결과 보기
+show client ccx rm ~~ 클라이언트 CCX RM 보기
+show client ccx stats-report ~~ 클라이언트 CCX stats-report 보기
+show client location-calibration summary ~~ 클라이언트 location-calibration 요약 보기
+show client probing ~~ 클라이언트 probing 보기
+show client roam-history ~~ 클라이언트 roam 기록 보기
+show client summary guest-lan ~~ 클라이언트 요약 guest-lan 보기
+show client tsm ~~ 클라이언트 TSM 보기
+show client username ~~ 클라이언트 사용자 이름 보기
+show client voice-diag ~~ 클라이언트 voice-diag 보기
+show client wlan ~~ 클라이언트 WLAN 보기
+show cloud-services cmx summary ~~ cloud-services CMX 요약 보기
+show cloud-services cmx statistics ~~ cloud-services CMX 통계 보기
+show cts ap ~~ CTS AP 보기
+show cts environment-data ~~ CTS environment-data 보기
+show cts pacs ~~ CTS pacs 보기
+show cts policy ~~ CTS 정책 보기
+show cts sgacl ~~ CTS SGACL 보기
+show cts summary ~~ CTS 요약 보기
+show cts sxp ~~ CTS SXP 보기
+show coredump summary ~~ coredump 요약 보기
 show country ~~ 국가 보기
 show country channels ~~ 국가 채널 보기
-show country supported ~~ 국가 지원 보기
-show custom-web ~~ 사용자 정의 웹 보기
+show country supported ~~ 국가 지원되는 보기
+show custom-web ~~ custom-web 보기
 show database summary ~~ 데이터베이스 요약 보기
 show dhcp ~~ DHCP 보기
-show dhcp proxy ~~ DHCP 프록시 보기
+show dhcp proxy ~~ DHCP proxy 보기
 show dhcp timeout ~~ DHCP 제한 시간 보기
 show dtls connections ~~ DTLS 연결 보기
-show exclusionlist ~~ 차단 목록 보기
+show exclusionlist ~~ exclusionlist 보기
 show fabric summary ~~ 패브릭 요약 보기
 show flexconnect acl detailed ~~ FlexConnect ACL 자세히 보기
 show flexconnect acl summary ~~ FlexConnect ACL 요약 보기
 show flexconnect group detail ~~ FlexConnect 그룹 자세히 보기
 show flexconnect group summary ~~ FlexConnect 그룹 요약 보기
-show flexconnect office-extend ~~ FlexConnect 사무실 연장 보기
-show flow exporter ~~ 흐름 내보낼 곳 보기
-show flow monitor summary ~~ 흐름 감시 요약 보기
-show guest-lan ~~ 손님용 LAN 보기
-show icons summary ~~ 아이콘 요약 보기
+show flexconnect office-extend ~~ FlexConnect office-extend 보기
+show flow exporter ~~ flow exporter 보기
+show flow monitor summary ~~ flow monitor 요약 보기
+show guest-lan ~~ guest-lan 보기
+show icons summary ~~ icons 요약 보기
 show ike ~~ IKE 보기
-show interface detailed ~~ 포트 자세히 보기
-show interface group ~~ 포트 그룹 보기
-show interfaces dot11Radio asr-info ~~ 포트 무선 포트 ASR 정보 보기
-show invalid-config ~~ 잘못된 설정 보기
+show interface detailed ~~ 인터페이스 자세히 보기
+show interface group ~~ 인터페이스 그룹 보기
+show interfaces dot11Radio asr-info ~~ 인터페이스 dot11Radio asr 정보 보기
+show invalid-config ~~ 잘못된 보기
 show IPsec ~~ IPsec 보기
 show ipv6 acl ~~ IPv6 ACL 보기
 show ipv6 summary ~~ IPv6 요약 보기
-show icons file-info ~~ 아이콘 파일 정보 보기
+show icons file-info ~~ icons 파일 정보 보기
 show ipv6 acl cpu ~~ IPv6 ACL CPU 보기
 show ipv6 acl detailed ~~ IPv6 ACL 자세히 보기
-show ipv6 neighbor-binding ~~ IPv6 이웃 바인딩 보기
-show ipv6 ra-guard ~~ IPv6 RA 보호 보기
-show ipv6 route summary ~~ IPv6 경로 요약 보기
-show known ap ~~ 아는 AP 보기
+show ipv6 neighbor-binding ~~ IPv6 neighbor-binding 보기
+show ipv6 ra-guard ~~ IPv6 ra-guard 보기
+show ipv6 route summary ~~ IPv6 route 요약 보기
+show known ap ~~ 알려진 AP 보기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/show_commands_j_to_q.html
 show l2tp ~~ L2TP 보기
-show lag eth-port-hash ~~ LAG 이더넷 포트 해시 보기
-show lag ip-port-hash ~~ LAG IP 포트 해시 보기
+show lag eth-port-hash ~~ LAG eth-port-hash 보기
+show lag ip-port-hash ~~ LAG ip-port-hash 보기
 show lag summary ~~ LAG 요약 보기
 show ldap ~~ LDAP 보기
 show ldap statistics ~~ LDAP 통계 보기
@@ -1168,126 +1168,126 @@ show license evaluation ~~ 라이선스 평가 보기
 show license feature ~~ 라이선스 기능 보기
 show license file ~~ 라이선스 파일 보기
 show license handle ~~ 라이선스 handle 보기
-show license image-level ~~ 라이선스 이미지 단계 보기
-show license in-use ~~ 라이선스 들어오는 쓰기 보기
+show license image-level ~~ 라이선스 image-level 보기
+show license in-use ~~ 라이선스 in-use 보기
 show license permanent ~~ 라이선스 영구 보기
 show license status ~~ 라이선스 상태 보기
 show license statistics ~~ 라이선스 통계 보기
 show license summary ~~ 라이선스 요약 보기
 show license udi ~~ 라이선스 UDI 보기
 show license usage ~~ 라이선스 사용량 보기
-show load-balancing ~~ 부하 나누기 보기
-show local-auth config ~~ 로컬 인증 설정 보기
-show local-auth statistics ~~ 로컬 인증 통계 보기
-show local-auth certificates ~~ 로컬 인증 인증서 보기
+show load-balancing ~~ load-balancing 보기
+show local-auth config ~~ local-auth 보기
+show local-auth statistics ~~ local-auth 통계 보기
+show local-auth certificates ~~ local-auth 인증서 보기
 show logging ~~ 로그 보기
 show logging config-history ~~ 로그 설정 기록 보기
-show logging last-reset ~~ 로그 마지막 초기화 보기
+show logging last-reset ~~ 로그 last-reset 보기
 show logging flags ~~ 로그 플래그 보기
 show loginsession ~~ loginsession 보기
-show macfilter ~~ MAC 필터 보기
+show macfilter ~~ macfilter 보기
 show mdns ap summary ~~ MDNS AP 요약 보기
-show mdns domain-name-ip summary ~~ MDNS 도메인 이름 IP 요약 보기
+show mdns domain-name-ip summary ~~ MDNS domain-name-ip 요약 보기
 show mdns profile ~~ MDNS 프로필 보기
-show mdns service ~~ MDNS 서비스 보기
-show media-stream client ~~ 미디어 스트림 단말 보기
-show media-stream group detail ~~ 미디어 스트림 그룹 자세히 보기
-show media-stream group summary ~~ 미디어 스트림 그룹 요약 보기
-show mesh ap ~~ 메시 AP 보기
-show mesh astools stats ~~ 메시 astools 통계 보기
-show mesh backhaul ~~ 메시 백홀 보기
-show mesh bgscan ~~ 메시 bgscan 보기
-show mesh cac ~~ 메시 CAC 보기
-show mesh client-access ~~ 메시 단말 접근 보기
-show mesh config ~~ 메시 설정 보기
-show mesh convergence ~~ 메시 수렴 보기
-show mesh env ~~ 메시 ENV 보기
-show mesh neigh ~~ 메시 neigh 보기
-show mesh path ~~ 메시 길 보기
-show mesh per-stats ~~ 메시 마다 통계 보기
-show mesh public-safety ~~ 메시 공개 안전 보기
-show mesh queue-stats ~~ 메시 큐 통계 보기
-show mesh security-stats ~~ 메시 보안 통계 보기
-show mesh stats ~~ 메시 통계 보기
-show mgmtuser ~~ 관리 사용자 보기
-show mobility anchor ~~ 이동성 앵커 보기
-show mobility ap-list ~~ 이동성 AP 목록 보기
-show mobility dtls ~~ 이동성 DTLS 보기
-show mobility foreign-map ~~ 이동성 외부 맵 보기
-show mobility group member ~~ 이동성 그룹 멤버 보기
-show mobility oracle ~~ 이동성 oracle 보기
-show mobility statistics ~~ 이동성 통계 보기
-show mobility summary encryption ~~ 이동성 요약 암호화 보기
+show mdns service ~~ MDNS service 보기
+show media-stream client ~~ media-stream 클라이언트 보기
+show media-stream group detail ~~ media-stream 그룹 자세히 보기
+show media-stream group summary ~~ media-stream 그룹 요약 보기
+show mesh ap ~~ mesh AP 보기
+show mesh astools stats ~~ mesh astools 통계 보기
+show mesh backhaul ~~ mesh backhaul 보기
+show mesh bgscan ~~ mesh bgscan 보기
+show mesh cac ~~ mesh CAC 보기
+show mesh client-access ~~ mesh client-access 보기
+show mesh config ~~ mesh 보기
+show mesh convergence ~~ mesh 수렴 보기
+show mesh env ~~ mesh env 보기
+show mesh neigh ~~ mesh neigh 보기
+show mesh path ~~ mesh path 보기
+show mesh per-stats ~~ mesh per 통계 보기
+show mesh public-safety ~~ mesh public-safety 보기
+show mesh queue-stats ~~ mesh 큐 통계 보기
+show mesh security-stats ~~ mesh 보안 통계 보기
+show mesh stats ~~ mesh 통계 보기
+show mgmtuser ~~ mgmtuser 보기
+show mobility anchor ~~ mobility anchor 보기
+show mobility ap-list ~~ mobility ap-list 보기
+show mobility dtls ~~ mobility DTLS 보기
+show mobility foreign-map ~~ mobility foreign-map 보기
+show mobility group member ~~ mobility 그룹 멤버 보기
+show mobility oracle ~~ mobility oracle 보기
+show mobility statistics ~~ mobility 통계 보기
+show mobility summary encryption ~~ mobility 요약 암호화 보기
 show nac statistics ~~ NAC 통계 보기
 show nac summary ~~ NAC 요약 보기
 show network ~~ 네트워크 보기
 show network summary ~~ 네트워크 요약 보기
-show netuser ~~ 사용자 보기
-show netuser guest-roles ~~ 사용자 손님용 역할 보기
-show network multicast mgid detail ~~ 네트워크 멀티캐스트 MGID 자세히 보기
-show network multicast mgid summary ~~ 네트워크 멀티캐스트 MGID 요약 보기
+show netuser ~~ netuser 보기
+show netuser guest-roles ~~ netuser guest-roles 보기
+show network multicast mgid detail ~~ 네트워크 멀티캐스트 mgid 자세히 보기
+show network multicast mgid summary ~~ 네트워크 멀티캐스트 mgid 요약 보기
 show nmsp notify-interval summary ~~ NMSP 알림 간격 요약 보기
 show nmsp status ~~ NMSP 상태 보기
 show nmsp statistics ~~ NMSP 통계 보기
-show nmsp subscription ~~ NMSP 구독 보기
-show nmsp subscription summary ~~ NMSP 구독 요약 보기
-show nmsp subscription group ~~ NMSP 구독 그룹 보기
-show ntp-apgroup-keys ~~ NTP AP 그룹 키 보기
-show ntp-keys ~~ NTP 키 보기
-show opendns summary ~~ Umbrella 요약 보기
-show pmk-cache ~~ PMK 캐시 보기
-show pmipv6 domain ~~ PMIPv6 도메인 보기
-show pmipv6 mag bindings ~~ PMIPv6 MAG 바인딩 보기
-show pmipv6 mag globals ~~ PMIPv6 MAG 전체 값 보기
-show pmipv6 mag stats ~~ PMIPv6 MAG 통계 보기
-show pmipv6 profile summary ~~ PMIPv6 프로필 요약 보기
+show nmsp subscription ~~ NMSP subscription 보기
+show nmsp subscription summary ~~ NMSP subscription 요약 보기
+show nmsp subscription group ~~ NMSP subscription 그룹 보기
+show ntp-apgroup-keys ~~ ntp-apgroup-keys 보기
+show ntp-keys ~~ ntp-keys 보기
+show opendns summary ~~ opendns 요약 보기
+show pmk-cache ~~ pmk-cache 보기
+show pmipv6 domain ~~ PMIPV6 도메인 보기
+show pmipv6 mag bindings ~~ PMIPV6 MAG 바인딩 보기
+show pmipv6 mag globals ~~ PMIPV6 MAG globals 보기
+show pmipv6 mag stats ~~ PMIPV6 MAG 통계 보기
+show pmipv6 profile summary ~~ PMIPV6 프로필 요약 보기
 show policy ~~ 정책 보기
-show profiling policy summary ~~ 프로파일링 정책 요약 보기
-show qos ~~ QOS 보기
-show qos qosmap ~~ QOS qosmap 보기
+show profiling policy summary ~~ profiling 정책 요약 보기
+show qos ~~ QoS 보기
+show qos qosmap ~~ QoS qosmap 보기
 show queue-info ~~ 큐 정보 보기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/show_commands_r_to_z.html
-show radius acct detailed ~~ RADIUS 사용 기록 자세히 보기
-show radius acct statistics ~~ RADIUS 사용 기록 통계 보기
-show radius auth detailed ~~ RADIUS 인증 자세히 보기
-show radius avp-list ~~ RADIUS AVP 목록 보기
-show redundancy interfaces ~~ 이중화 포트 보기
+show radius acct detailed ~~ radius acct 자세히 보기
+show radius acct statistics ~~ radius acct 통계 보기
+show radius auth detailed ~~ radius auth 자세히 보기
+show radius avp-list ~~ radius avp-list 보기
+show redundancy interfaces ~~ 이중화 인터페이스 보기
 show redundancy latency ~~ 이중화 지연 보기
 show redundancy mobilitymac ~~ 이중화 mobilitymac 보기
-show redundancy peer-route summary ~~ 이중화 상대 경로 요약 보기
-show redundancy peer-system statistics ~~ 이중화 상대 시스템 통계 보기
+show redundancy peer-route summary ~~ 이중화 peer-route 요약 보기
+show redundancy peer-system statistics ~~ 이중화 peer-system 통계 보기
 show redundancy statistics ~~ 이중화 통계 보기
 show redundancy timers ~~ 이중화 타이머 보기
-show remote-lan ~~ 원격 LAN 보기
+show remote-lan ~~ remote-lan 보기
 show reset ~~ 초기화 보기
-show rfid client ~~ RFID 단말 보기
-show rfid config ~~ RFID 설정 보기
-show rfid detail ~~ RFID 자세히 보기
-show rfid summary ~~ RFID 요약 보기
-show rf-profile summary ~~ RF 프로필 요약 보기
-show rf-profile details ~~ RF 프로필 자세히 보기
-show rogue adhoc custom summary ~~ 미인가 장비 애드혹 사용자 정의 요약 보기
-show rogue adhoc detailed ~~ 미인가 장비 애드혹 자세히 보기
-show rogue adhoc friendly summary ~~ 미인가 장비 애드혹 아는 요약 보기
-show rogue adhoc malicious summary ~~ 미인가 장비 애드혹 악성 요약 보기
-show rogue adhoc unclassified summary ~~ 미인가 장비 애드혹 분류 안 된 요약 보기
-show rogue adhoc summary ~~ 미인가 장비 애드혹 요약 보기
-show rogue ap clients ~~ 미인가 장비 AP 단말 보기
-show rogue ap custom summary ~~ 미인가 장비 AP 사용자 정의 요약 보기
-show rogue ap detailed ~~ 미인가 장비 AP 자세히 보기
-show rogue ap friendly summary ~~ 미인가 장비 AP 아는 요약 보기
-show rogue ap malicious summary ~~ 미인가 장비 AP 악성 요약 보기
-show rogue ap unclassified summary ~~ 미인가 장비 AP 분류 안 된 요약 보기
-show rogue auto-contain ~~ 미인가 장비 자동 차단 보기
-show rogue client detailed ~~ 미인가 장비 단말 자세히 보기
-show rogue client summary ~~ 미인가 장비 단말 요약 보기
-show rogue ignore-list ~~ 미인가 장비 무시 목록 보기
-show rogue rule detailed ~~ 미인가 장비 규칙 자세히 보기
-show rogue rule summary ~~ 미인가 장비 규칙 요약 보기
-show route kernel ~~ 경로 커널 보기
-show route summary ~~ 경로 요약 보기
+show rfid client ~~ rfid 클라이언트 보기
+show rfid config ~~ rfid 보기
+show rfid detail ~~ rfid 자세히 보기
+show rfid summary ~~ rfid 요약 보기
+show rf-profile summary ~~ rf-profile 요약 보기
+show rf-profile details ~~ rf-profile 자세히 보기
+show rogue adhoc custom summary ~~ rogue adhoc 사용자 정의 요약 보기
+show rogue adhoc detailed ~~ rogue adhoc 자세히 보기
+show rogue adhoc friendly summary ~~ rogue adhoc friendly 요약 보기
+show rogue adhoc malicious summary ~~ rogue adhoc 악성 요약 보기
+show rogue adhoc unclassified summary ~~ rogue adhoc unclassified 요약 보기
+show rogue adhoc summary ~~ rogue adhoc 요약 보기
+show rogue ap clients ~~ rogue AP 클라이언트 보기
+show rogue ap custom summary ~~ rogue AP 사용자 정의 요약 보기
+show rogue ap detailed ~~ rogue AP 자세히 보기
+show rogue ap friendly summary ~~ rogue AP friendly 요약 보기
+show rogue ap malicious summary ~~ rogue AP 악성 요약 보기
+show rogue ap unclassified summary ~~ rogue AP unclassified 요약 보기
+show rogue auto-contain ~~ rogue auto-contain 보기
+show rogue client detailed ~~ rogue 클라이언트 자세히 보기
+show rogue client summary ~~ rogue 클라이언트 요약 보기
+show rogue ignore-list ~~ rogue ignore-list 보기
+show rogue rule detailed ~~ rogue 규칙 자세히 보기
+show rogue rule summary ~~ rogue 규칙 요약 보기
+show route kernel ~~ route 커널 보기
+show route summary ~~ route 요약 보기
 show rules ~~ 규칙 보기
-show run-config startup-commands ~~ 실행 설정 시작 명령 보기
+show run-config startup-commands ~~ run 설정 startup-commands 보기
 show serial ~~ 시리얼 보기
 show sessions ~~ 세션 보기
 show snmpcommunity ~~ snmpcommunity 보기
@@ -1299,74 +1299,85 @@ show spanningtree port ~~ spanningtree 포트 보기
 show spanningtree switch ~~ spanningtree 스위치 보기
 show stats port ~~ 포트 통계 보기
 show stats switch ~~ 스위치 통계 보기
-show switchconfig ~~ 스위치 공통 설정 보기
+show switchconfig ~~ switchconfig 보기
 show system iostat ~~ 시스템 iostat 보기
 show system top ~~ 시스템 상위 보기
-show tacacs acct statistics ~~ TACACS+ 사용 기록 통계 보기
-show tacacs auth statistics ~~ TACACS+ 인증 통계 보기
-show tacacs summary ~~ TACACS+ 요약 보기
+show tacacs acct statistics ~~ tacacs acct 통계 보기
+show tacacs auth statistics ~~ tacacs auth 통계 보기
+show tacacs summary ~~ tacacs 요약 보기
 show tech-support ~~ 기술 지원 정보 보기
-show trapflags ~~ 트랩 보기
+show trapflags ~~ trapflags 보기
 show tunnel profile summary ~~ 터널 프로필 요약 보기
-show tunnel profile-detail ~~ 터널 프로필 자세히 보기
+show tunnel profile-detail ~~ 터널 profile-detail 보기
 show tunnel eogre-summary ~~ 터널 eogre 요약 보기
 show tunnel eogre-statistics ~~ 터널 eogre 통계 보기
-show tunnel eogre-domain-summary ~~ 터널 eogre 도메인 요약 보기
+show tunnel eogre-domain-summary ~~ 터널 eogre-domain-summary 보기
 show tunnel eogre gateway ~~ 터널 eogre 게이트웨이 보기
-show watchlist ~~ 감시 목록 보기
-show wps ap-authentication summary ~~ WPS AP 인증 요약 보기
-show wps cids-sensor ~~ WPS CIDS 센서 보기
+show watchlist ~~ watchlist 보기
+show wps ap-authentication summary ~~ WPS ap-authentication 요약 보기
+show wps cids-sensor ~~ WPS cids-sensor 보기
 show wps mfp ~~ WPS MFP 보기
-show wps shun-list ~~ WPS 차단 목록 보기
+show wps shun-list ~~ WPS shun-list 보기
 show wps signature detail ~~ WPS 시그니처 자세히 보기
 show wps signature events ~~ WPS 시그니처 이벤트 보기
 show wps signature summary ~~ WPS 시그니처 요약 보기
 show wps summary ~~ WPS 요약 보기
-show wps wips statistics ~~ WPS WIPS 통계 보기
-show wps wips summary ~~ WPS WIPS 요약 보기
+show wps wips statistics ~~ WPS wips 통계 보기
+show wps wips summary ~~ WPS wips 요약 보기
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/miscellaneous_commands_1.html
-cping ~~ cping 확인
-mping ~~ mping 확인
+cping :: CAPWAP으로 mobility 데이터 경로 시험
+mping :: 컨트롤러끼리 mobility UDP 제어 통신 확인
 @ https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/cmd-ref/b-cr810/miscellaneous_commands_2.html
-capwap ap controller ip address ~~ CAPWAP AP 컨트롤러 IP 주소 설정
-capwap ap dot1x ~~ CAPWAP AP 802.1X 설정
-capwap ap hostname ~~ CAPWAP AP 호스트 이름 설정
-capwap ap ip address ~~ CAPWAP AP IP 주소 설정
-capwap ap ip default-gateway ~~ CAPWAP AP IP 기본 게이트웨이 설정
-capwap ap ipv6 primary-base ~~ CAPWAP AP IPv6 주 기본 설정
-capwap ap log-server ~~ CAPWAP AP 로그 서버 설정
-capwap ap mode ~~ CAPWAP AP 방식 설정
-capwap ap primary-base ~~ CAPWAP AP 주 기본 설정
-capwap ap primed-timer ~~ CAPWAP AP primed 타이머 설정
-capwap ap secondary-base ~~ CAPWAP AP 보조 기본 설정
-capwap ap tertiary-base ~~ CAPWAP AP 셋째 기본 설정
-lwapp ap controller ip address ~~ lwapp AP 컨트롤러 IP 주소 설정
-reset system at ~~ 시스템 초기화
-reset system in ~~ 시스템 들어오는 초기화
-reset system cancel ~~ 시스템 취소 초기화
-reset system notify-time ~~ 시스템 알림 시간 초기화
-reset peer-system ~~ 상대 시스템 초기화
-transfer download certpasswor ~~ 전송 내려받기 certpasswor 정하기
-transfer download datatype ~~ 전송 내려받기 파일 종류 정하기
-{wlan} transfer download datatype icon ~~ 전송 내려받기 파일 종류 아이콘 옮기기
-transfer download filename ~~ 전송 내려받기 파일 이름 옮기기
-transfer download mode ~~ 전송 내려받기 방식 정하기
-transfer download password ~~ 전송 내려받기 비밀번호 정하기
-transfer download path ~~ 전송 내려받기 길 정하기
-transfer download port ~~ 전송 내려받기 포트 정하기
-transfer download serverip ~~ 전송 내려받기 서버 IP 설정
-transfer download tftpPktTimeout ~~ 전송 내려받기 tftpPktTimeout 정하기
-transfer download tftpMaxRetries ~~ 전송 내려받기 tftpMaxRetries 정하기
-transfer download username ~~ 전송 내려받기 사용자 정하기
-transfer encrypt ~~ 전송 암호화 설정
-transfer upload datatype ~~ 전송 올리기 파일 종류 정하기
-transfer upload filename ~~ 전송 올리기 파일 이름 옮기기
-transfer upload mode ~~ 전송 올리기 방식 설정
-transfer upload pac ~~ 전송 올리기 PAC 설정
-transfer upload password ~~ 전송 올리기 비밀번호 설정
-transfer upload path ~~ 전송 올리기 길 정하기
-transfer upload peer-start ~~ 전송 올리기 상대 시작 옮기기
-transfer upload port ~~ 전송 올리기 포트 정하기
-transfer upload serverip ~~ 전송 올리기 서버 IP 설정
-transfer upload start ~~ 전송 올리기 시작 설정
-transfer upload username ~~ 전송 올리기 사용자 정하기
+capwap ap controller ip address :: AP 콘솔에서 컨트롤러 IP 지정
+capwap ap dot1x :: AP 콘솔에서 AP의 802.1X 사용자 이름과 비밀번호 넣기
+capwap ap hostname :: AP 콘솔에서 AP 이름 지정
+capwap ap ip address :: AP 콘솔에서 AP IP 지정
+capwap ap ip default-gateway :: AP 콘솔에서 AP 기본 게이트웨이 지정
+capwap ap ipv6 primary-base :: AP 콘솔에서 1순위 컨트롤러 이름과 IPv6 주소 넣기
+capwap ap log-server :: CAPWAP 오류를 보낼 syslog 서버 지정
+capwap ap mode :: AP를 local 모드나 bridge 모드로 바꾸기
+capwap ap primary-base :: AP 콘솔에서 1순위 컨트롤러 이름과 IP 넣기
+capwap ap primed-timer :: AP의 primed 타이머
+capwap ap secondary-base :: AP 콘솔에서 2순위 컨트롤러 이름과 IP 넣기
+capwap ap tertiary-base :: AP 콘솔에서 3순위 컨트롤러 이름과 IP 넣기
+lwapp ap controller ip address :: AP 콘솔에서 FlexConnect AP의 컨트롤러 IP 지정
+reset system at :: 정한 시각에 컨트롤러 재시작
+reset system in :: 정한 시간 뒤 재부팅
+reset system cancel :: 예약된 초기화 취소
+reset system notify-time :: 재시작 예약 전에 trap으로 미리 알릴 시간
+reset peer-system :: peer 컨트롤러 초기화
+transfer download certpasswor :: 내려받을 .PEM 인증서의 비밀번호
+transfer download datatype :: 다운로드 파일 종류 정하기
+{wlan} transfer download datatype icon :: 아이콘 파일 내려받기로 지정
+transfer download filename :: 내려받을 파일 이름 지정
+transfer download mode :: 내려받을 때 쓸 프로토콜(TFTP, FTP 등)
+transfer download password :: FTP 전송의 비밀번호 정하기
+transfer download path :: 내려받을 파일의 디렉터리
+transfer download port :: FTP 포트 지정
+transfer download serverip :: 내려받을 TFTP 서버 주소 지정
+transfer download tftpPktTimeout :: TFTP 패킷 제한 시간 지정
+transfer download tftpMaxRetries :: TFTP를 다시 시도할 최대 횟수
+transfer download username :: FTP 사용자 이름 지정
+transfer encrypt :: 설정 파일을 암호화해서 주고받기
+transfer upload datatype :: 컨트롤러에서 올려 보낼 파일 종류(로그, crash 파일 등) 지정
+transfer upload filename :: 올려 보낼 파일 이름 지정
+transfer upload mode :: 올릴 때 쓸 프로토콜(TFTP, FTP 등)
+transfer upload pac :: EAP-FAST용 PAC 파일 올리기
+transfer upload password :: FTP 전송의 비밀번호 설정
+transfer upload path :: 업로드 경로 정하기
+transfer upload peer-start :: 상대 컨트롤러로 파일 올리기 시작
+transfer upload port :: FTP 포트 지정
+transfer upload serverip :: 올려 보낼 TFTP 서버 주소 지정
+transfer upload start :: 파일 올리기 시작
+transfer upload username :: FTP 사용자 이름 지정
+@ https://github.com/CiscoTestAutomation/genieparser
+show 802.11a ~~ 802.11a 보기
+show 802.11a cleanair config ~~ 802.11a cleanair 보기
+show advanced 802.11a channel ~~ 고급 802.11a 채널 보기
+show cdp neighbors detail ~~ CDP neighbor 자세히 보기
+show interface detailed id ~~ 인터페이스 상세 ID 보기
+show interface group summary ~~ 인터페이스 그룹 요약 보기
+show mobility sum ~~ mobility sum 보기
+show redundancy detail ~~ 이중화 자세히 보기
+show stats port summary ~~ 포트 요약 통계 보기
+show wlan sum ~~ WLAN sum 보기

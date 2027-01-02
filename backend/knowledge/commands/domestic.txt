@@ -3,13 +3,13 @@
 enable :: 관리자 모드로
 configure terminal :: 설정 모드 @cfg.enter
 show running-config :: 지금 설정 @sys.config
-write memory :: 저장. copy running-config startup-config 를 쓰는 모델도 있음 @sys.save
+write memory :: 저장. copy running-config startup-config를 쓰는 모델도 있음 @sys.save
 show version :: 버전 @sys.version
 show system :: 시스템 정보. 모델에 따라 이름이 다름 @sys.inv
 show cpuload :: CPU(다산 계열). 다른 모델은 show cpu 나 show processes cpu @sys.cpu
 show memory :: 메모리 @sys.mem
 show syslog local volatile :: 로그(다산 계열). 다른 모델은 show logging @sys.log
-show logging :: 로그(Cisco 와 비슷한 모델)
+show logging :: 로그(Cisco와 비슷한 모델)
 show clock :: 시각 @sys.clock
 terminal length 0 :: 화면을 끊지 않기 @term.len
 {c} hostname SW-3F :: 장비 이름 @sys.hostname
@@ -20,17 +20,17 @@ show interface gi1/0/10 :: 포트 하나. 포트 이름 쓰는 법이 모델마�
 show port status :: 포트 상태(다산 계열)
 show vlan :: VLAN 목록 @vlan.list
 {c} vlan 20 :: VLAN 만들기. 다산 계열은 bridge 모드에서 vlan create 20 @vlan.create
-{if} switchport access vlan 20 :: VLAN 에 넣기 @vlan.access
-{if} switchport mode trunk :: 트렁크로 @trunk.mode
+{if} switchport access vlan 20 :: VLAN에 넣기 @vlan.access
+{if} switchport mode trunk :: trunk로 @trunk.mode
 {if} switchport trunk allowed vlan add 30 :: 허용 VLAN 더하기 @trunk.add
 {if} shutdown :: !포트 끄기 @if.shut
 {if} no shutdown :: 포트 켜기 @if.noshut
-show mac-address-table :: MAC 표. show mac 이나 show mac address-table 인 모델도 있음 @mac.show
+show mac-address-table :: MAC 표. show mac이나 show mac address-table인 모델도 있음 @mac.show
 show arp :: ARP 표 @arp.show
 show spanning-tree :: STP 상태 @stp.show
-show lldp neighbors :: 옆 장비. show lldp neighbor 인 모델도 있음 @lldp.show
+show lldp neighbors :: 옆 장비. show lldp neighbor인 모델도 있음 @lldp.show
 show etherchannel summary :: 묶음 상태. 모델에 따라 show port-channel, show lacp @lag.show
 show ip route :: 라우팅 표 @route.show
 {c} ip route 0.0.0.0/0 10.10.99.1 :: 기본 경로 @route.default
-show ip ospf neighbor :: OSPF 이웃 @ospf.nei
+show ip ospf neighbor :: OSPF neighbor @ospf.nei
 ping 10.10.30.10 :: 핑 @net.ping

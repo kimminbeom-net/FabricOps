@@ -24,31 +24,31 @@ show security nat static rule all :: 정적 NAT 규칙
 {c} set security nat source rule-set OUT from zone trust :: 소스 NAT 묶음의 출발 존
 {c} set security nat source rule-set OUT to zone untrust :: 소스 NAT 묶음의 도착 존
 {c} set security nat source rule-set OUT rule R1 match source-address 10.10.0.0/16 :: 변환할 대역
-{c} set security nat source rule-set OUT rule R1 then source-nat interface :: 나가는 인터페이스 IP 로 변환 @nat.pat
+{c} set security nat source rule-set OUT rule R1 then source-nat interface :: 나가는 인터페이스 IP로 변환 @nat.pat
 {c} set security nat destination pool WEB01 address 10.10.30.10/32 :: 안쪽 서버 주소
-{c} set security nat destination rule-set IN rule R1 match destination-address 203.0.113.10/32 :: 공인 IP 로 온 것
+{c} set security nat destination rule-set IN rule R1 match destination-address 203.0.113.10/32 :: 공인 IP로 온 것
 {c} set security nat destination rule-set IN rule R1 then destination-nat pool WEB01 :: 안쪽 서버로 보내기 @nat.port
 {c} set security nat static rule-set ST rule R1 then static-nat prefix 10.10.30.10/32 :: 1:1 변환 @nat.static
-{c} set security nat proxy-arp interface ge-0/0/0.0 address 203.0.113.10/32 :: 인터페이스 IP 가 아닌 공인 IP 에 답하기
+{c} set security nat proxy-arp interface ge-0/0/0.0 address 203.0.113.10/32 :: 인터페이스 IP가 아닌 공인 IP에 답하기
 # session | 세션과 문제 찾기 | 세션 확인 끊기 추적 드롭 traceoptions
 show security flow session :: 세션 목록 @fw.sess
-show security flow session source-prefix 10.10.20.15 :: 한 IP 의 세션 @fw.sessip
+show security flow session source-prefix 10.10.20.15 :: 한 IP의 세션 @fw.sessip
 show security flow session destination-port 443 :: 포트로 찾기
 show security flow session summary :: 세션 수와 한도 @fw.sesscnt
 show security flow statistics :: 처리한 수와 버린 수 @fw.drop
-clear security flow session source-prefix 10.10.20.15 :: !한 IP 의 세션 끊기 @fw.sessclear
+clear security flow session source-prefix 10.10.20.15 :: !한 IP의 세션 끊기 @fw.sessclear
 show security monitoring fpc 0 :: CPU, 세션, 메모리 @sys.cpu
 show security screen statistics zone untrust :: 공격 막은 수
 {c} set security flow traceoptions file flow.log :: 패킷 처리 추적 켜기
 {c} set security flow traceoptions flag basic-datapath :: 처리 과정 기록
-{c} set security flow traceoptions packet-filter F1 source-prefix 10.10.20.15/32 :: 추적할 IP 로 좁히기
+{c} set security flow traceoptions packet-filter F1 source-prefix 10.10.20.15/32 :: 추적할 IP로 좁히기
 show log flow.log | match denied :: 막힌 이유 찾기
 {c} delete security flow traceoptions :: 추적 끄기 @dbg.off
 request security datapath-debug capture start :: 데이터 경로 캡처(대형 모델) @cap.start
 show security alg status :: ALG 켜짐 여부
 {c} set security flow tcp-mss all-tcp mss 1350 :: 터널 때문에 큰 패킷이 막힐 때 MSS 줄이기 @if.mss
 # vpn | IPsec VPN | 터널 ike ipsec 상태 st0
-show security ike security-associations :: 1단계. UP 이 정상 @vpn.p1
+show security ike security-associations :: 1단계. UP이 정상 @vpn.p1
 show security ike security-associations detail :: 1단계 상세
 show security ipsec security-associations :: 2단계 @vpn.p2
 show security ipsec statistics :: 암호화, 복호화 수

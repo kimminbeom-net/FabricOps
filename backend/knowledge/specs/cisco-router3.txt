@@ -121,3 +121,13 @@ C891-24X | 1G 2개(SFP 겸용) | 1G 24개(8개는 PoE) | 50명
 C841M-4X | 1G 2개 + 모듈 2자리 | 1G 4개 | ?
 C841M-8X | 1G 2개 + 모듈 2자리 | 1G 8개 | ?
 ! 880 과 800M 값은 그 제품의 데이터시트에서 옮겼습니다.
+
+% ncs560 | NCS 560 | ncs560, ncs 560, ncs 560-4, ncs 560-7, ncs560-4, ncs560-7, n560 | 라우터 | 통신사 집선용 작은 섀시. 모듈을 골라 끼움. IOS XR | Cisco Network Convergence System 560-4, 560-7 Router Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/network-convergence-system-560-series-routers/datasheet-c78-740297.html | 2021년 8월 판
+= 제어 카드(RSP) | 2장
+= 전원 공급기 | 1200W AC 또는 DC 3개까지
+= 동작 온도 | -40~65℃
+@ 모델 | 인터페이스 모듈 자리 | 높이 | 크기 | 빈 섀시 무게 | 최대 소비 전력
+NCS 560-4 | 6 | 4U | 177.88 x 443 x 243.1mm | 8.12kg | 975W
+NCS 560-7 | 16 | 7U | 310.38 x 443 x 234.2mm | 15.9kg | 1680W
+! 크기는 높이 x 폭 x 깊이입니다.
+! NCS 560-4 의 값은 560-4 데이터시트에서 옮겼습니다.

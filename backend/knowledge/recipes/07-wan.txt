@@ -17,8 +17,8 @@ write memory
 ? show interfaces tunnel 10 :: up, line protocol up
 ? ping 172.16.10.2 :: 상대 터널 IP
 ~ no interface Tunnel10
-* 상대 주소(198.51.100.2)로 가는 경로가 터널 안으로 잡히면 터널이 오르내립니다. 정적 경로로 바깥 길을 고정하세요.
-* IPsec 을 함께 쓰면 ip mtu 1400, adjust-mss 1360 으로 줄이고 keepalive 는 빼세요.
+* 상대 주소(198.51.100.2)로 가는 경로가 터널 안으로 잡히면 터널이 오르내립니다. 정적 경로로 바깥 경로를 고정하세요.
+* IPsec을 함께 쓰면 ip mtu 1400, adjust-mss 1360으로 줄이고 keepalive는 빼세요.
 * 지나가는 방화벽에서 프로토콜 47(GRE)을 열어야 합니다.
 @ nxos
 configure terminal
@@ -54,7 +54,7 @@ commit
 ? show interfaces gr-0/0/0.10 :: up
 ~ delete interfaces gr-0/0/0 unit 10
 ~ commit
-* chassis 줄은 MX 에서만 필요합니다. SRX 는 gr-0/0/0 이 바로 있고, 존에도 넣어야 합니다.
+* chassis 줄은 MX에서만 필요합니다. SRX는 gr-0/0/0이 바로 있고, 존에도 넣어야 합니다.
 @ eos
 configure
 interface Tunnel10
@@ -97,7 +97,7 @@ end
 ~ config system gre-tunnel
 ~     delete "GRE10"
 ~ end
-* 정책도 internal ↔ GRE10 으로 양쪽 필요합니다.
+* 정책도 internal ↔ GRE10으로 양쪽 필요합니다.
 @ panos
 configure
 set network interface tunnel units tunnel.11 ip 172.16.10.1/30
@@ -117,7 +117,7 @@ ip tunnel add gre10 mode gre local 203.0.113.2 remote 198.51.100.2 ttl 255
 ip addr add 172.16.10.1/30 dev gre10
 ip link set gre10 up mtu 1476
 ip route add 10.2.0.0/16 dev gre10
-? ip -s link show gre10 :: RX, TX 가 늘어남
+? ip -s link show gre10 :: RX, TX가 늘어남
 ~ ip tunnel del gre10
 @ mikrotik
 /interface gre add name=gre10 local-address=203.0.113.2 remote-address=198.51.100.2 keepalive=10s,3
@@ -158,7 +158,7 @@ interface Tunnel0
  tunnel mode gre multipoint
  tunnel key 1
  tunnel protection ipsec profile DMVPN
-! ===== 지점(스포크): 위 crypto 는 같고 터널만 다름 =====
+! ===== 지점(스포크): 위 crypto는 같고 터널만 다름 =====
 !  interface Tunnel0
 !   ip address 172.16.0.11 255.255.255.0
 !   ip mtu 1400
@@ -174,12 +174,12 @@ interface Tunnel0
  end
 write memory
 ? show dmvpn :: 지점마다 State UP, 허브에서는 D(Dynamic)
-? show ip nhrp :: 터널 IP 와 진짜 IP 짝
+? show ip nhrp :: 터널 IP와 진짜 IP 짝
 ? show crypto ikev2 sa :: READY
 ~ interface Tunnel0
 ~  shutdown
 * nhrp redirect(허브)와 shortcut(지점)이 있어야 지점끼리 바로 통신합니다(3단계).
-* 라우팅은 EIGRP 나 BGP 를 많이 씁니다. EIGRP 면 허브 터널에 no ip split-horizon eigrp 100 이 필요합니다.
+* 라우팅은 EIGRP 나 BGP를 많이 씁니다. EIGRP면 허브 터널에 no ip split-horizon eigrp 100이 필요합니다.
 @ fortios
 ! 비슷한 기능인 ADVPN. 허브 쪽
 config vpn ipsec phase1-interface
@@ -211,7 +211,7 @@ end
 ~ config vpn ipsec phase2-interface
 ~     delete "ADVPN"
 ~ end
-* 지점은 type static, remote-gw 에 허브 주소, set auto-discovery-receiver enable 을 넣고 BGP(iBGP, 허브가 RR)로 경로를 나눕니다.
+* 지점은 type static, remote-gw에 허브 주소, set auto-discovery-receiver enable을 넣고 BGP(iBGP, 허브가 RR)로 경로를 나눕니다.
 
 = pppoe | PPPoE 회선 | pppoe, 피피피오이, 인터넷 pppoe, dialer, 다이얼러 | 통신사가 준 아이디와 비밀번호로 접속하는 회선 | | s-wandown
 @ iosxe
@@ -304,12 +304,12 @@ interface GigabitEthernet0/0/1
  mpls mtu 1512
  end
 ? show mpls ldp neighbor :: State: Oper
-? show mpls forwarding-table :: 라벨 표
-? ping mpls ipv4 10.255.0.2/32 :: 라벨 길이 이어졌는지
+? show mpls forwarding-table :: label 표
+? ping mpls ipv4 10.255.0.2/32 :: label 길이 이어졌는지
 ~ interface GigabitEthernet0/0/1
 ~  no mpls ip
-* OSPF 에서 mpls ldp autoconfig 를 쓰면 포트마다 안 쳐도 됩니다.
-* 루프백 /32 가 라우팅으로 서로 보여야 LDP 가 맺어집니다.
+* OSPF에서 mpls ldp autoconfig를 쓰면 포트마다 안 쳐도 됩니다.
+* loopback /32가 라우팅으로 서로 보여야 LDP가 맺어집니다.
 @ iosxr
 configure
 mpls ldp
@@ -317,7 +317,7 @@ mpls ldp
  interface TenGigE0/0/0/0
 commit
 ? show mpls ldp neighbor brief :: Up 시간
-? show mpls forwarding :: 라벨 표
+? show mpls forwarding :: label 표
 ~ no mpls ldp
 ~ commit
 @ junos
@@ -328,7 +328,7 @@ set protocols ldp interface ge-0/0/1.0
 set protocols ldp interface lo0.0
 commit
 ? show ldp session :: State Operational
-? show route table inet.3 :: 라벨 길이 있는 루프백
+? show route table inet.3 :: label 길이 있는 loopback
 ~ delete protocols ldp
 ~ commit
 @ huawei
@@ -354,7 +354,7 @@ interface Ethernet1/1
 end
 ? show mpls ldp neighbor :: Oper
 ~ no feature mpls ldp
-* Nexus 7000 계열 기준입니다. Nexus 9000 은 모델과 버전에 따라 LDP 대신 segment-routing 을 씁니다.
+* Nexus 7000 계열 기준입니다. Nexus 9000은 모델과 버전에 따라 LDP 대신 segment-routing을 씁니다.
 @ eos
 configure
 ip routing
@@ -397,11 +397,11 @@ router bgp 65001
  exit-address-family
  end
 ? show bgp vpnv4 unicast all summary :: PE 끼리 맺어짐
-? show ip route vrf CUST-A :: 다른 지점 대역이 B 로 보임
+? show ip route vrf CUST-A :: 다른 지점 대역이 B로 보임
 ? ping vrf CUST-A 192.168.200.1 :: 다른 지점까지
 ~ interface GigabitEthernet0/0/2
 ~  no vrf forwarding CUST-A
-* route-target 의 import 가 상대의 export 와 같아야 경로가 들어옵니다.
+* route-target의 import가 상대의 export와 같아야 경로가 들어옵니다.
 @ iosxr
 configure
 vrf CUST-A
@@ -495,8 +495,8 @@ interface GigabitEthernet0/0/3
 ? show xconnect all :: UP
 ~ interface GigabitEthernet0/0/3
 ~  no service instance 10
-* 양쪽의 번호(VC ID 100)와 MTU 가 같아야 합니다.
-* 스위치 포트나 간단한 라우터는 인터페이스에 바로 xconnect 10.255.0.9 100 encapsulation mpls 를 넣습니다.
+* 양쪽의 번호(VC ID 100)와 MTU가 같아야 합니다.
+* 스위치 포트나 간단한 라우터는 인터페이스에 바로 xconnect 10.255.0.9 100 encapsulation mpls를 넣습니다.
 @ iosxr
 configure
 interface TenGigE0/0/0/3.10 l2transport
@@ -546,7 +546,7 @@ router isis CORE
   address-family ipv4 unicast
    prefix-sid index 1
 commit
-? show isis segment-routing label table :: 장비마다 라벨
+? show isis segment-routing label table :: 장비마다 label
 ? show mpls forwarding :: SR Pfx
 ~ router isis CORE
 ~  address-family ipv4 unicast
@@ -596,13 +596,13 @@ ip pim ssm default
 write memory
 ? show ip pim neighbor :: 이웃 라우터
 ? show ip pim rp mapping :: RP 10.255.0.9
-? show ip mroute 239.1.1.1 :: Incoming interface 와 Outgoing interface 가 모두 있음
+? show ip mroute 239.1.1.1 :: Incoming interface와 Outgoing interface가 모두 있음
 ? show ip igmp groups :: 받겠다고 한 단말이 있는 인터페이스
 ~ no ip pim rp-address 10.255.0.9
 ~ interface Vlan10
 ~  no ip pim sparse-mode
 * 모든 라우터의 RP 주소가 같아야 합니다.
-* 보내는 서버 쪽으로 가는 길(RPF)이 PIM 이 켜진 인터페이스여야 합니다. show ip rpf 서버IP 로 봅니다.
+* 보내는 서버 쪽으로 가는 길(RPF)이 PIM이 켜진 인터페이스여야 합니다. show ip rpf 서버IP로 봅니다.
 * Catalyst 일부 모델은 명령이 ip multicast-routing distributed 입니다.
 @ nxos
 configure terminal
@@ -616,7 +616,7 @@ interface Ethernet1/1
 interface loopback0
   ip pim sparse-mode
 end
-? show ip pim neighbor :: 이웃
+? show ip pim neighbor :: neighbor
 ? show ip mroute 239.1.1.1 :: 들어오고 나가는 인터페이스
 ~ no feature pim
 @ junos
@@ -627,7 +627,7 @@ set protocols pim interface ge-0/0/1.0 mode sparse
 set protocols pim interface lo0.0
 set protocols igmp interface irb.10 version 3
 commit
-? show pim neighbors :: 이웃
+? show pim neighbors :: neighbor
 ? show multicast route group 239.1.1.1 extensive :: Upstream, Downstream
 ~ delete protocols pim
 ~ commit
@@ -645,7 +645,7 @@ interface Vlan10
 interface Ethernet1
    pim ipv4 sparse-mode
 end
-? show ip pim neighbor :: 이웃
+? show ip pim neighbor :: neighbor
 ? show ip mroute 239.1.1.1 :: 들어오고 나가는 인터페이스
 ~ interface Vlan10
 ~    no pim ipv4 sparse-mode
@@ -660,7 +660,7 @@ interface vlan 10
 interface 1/1/1
     ip pim-sparse enable
 end
-? show ip pim neighbor :: 이웃
+? show ip pim neighbor :: neighbor
 ? show ip mroute 239.1.1.1 :: 들어오고 나가는 인터페이스
 ~ router pim
 ~     disable
@@ -677,11 +677,11 @@ interface GigabitEthernet0/0/1
 pim
  static-rp 10.255.0.9
  quit
-? display pim neighbor :: 이웃
+? display pim neighbor :: neighbor
 ? display pim routing-table 239.1.1.1 :: 들어오고 나가는 인터페이스
 ~ interface Vlanif10
 ~  undo pim sm
-* 새 버전은 multicast routing-enable 이 multicast ipv4 routing-enable 로 바뀐 모델이 있습니다.
+* 새 버전은 multicast routing-enable이 multicast ipv4 routing-enable로 바뀐 모델이 있습니다.
 @ fortios
 config router multicast
     set multicast-routing enable
@@ -710,11 +710,11 @@ config firewall multicast-policy
         set action accept
     next
 end
-? get router info multicast pim sparse-mode neighbour :: 이웃
+? get router info multicast pim sparse-mode neighbour :: neighbor
 ~ config router multicast
 ~     set multicast-routing disable
 ~ end
-* 멀티캐스트는 일반 정책이 아니라 multicast-policy 로 허용합니다.
+* 멀티캐스트는 일반 정책이 아니라 multicast-policy로 허용합니다.
 @ iosxr
 configure
 multicast-routing
@@ -729,7 +729,7 @@ router igmp
  interface GigabitEthernet0/0/0/2
   version 3
 commit
-? show pim neighbor :: 이웃
+? show pim neighbor :: neighbor
 ? show mrib route :: 그룹마다 나가는 곳
 ~ no multicast-routing
 ~ commit
@@ -739,7 +739,7 @@ commit
 configure terminal
 ip igmp snooping
 ip igmp snooping vlan 30
-! 라우터(PIM)가 없는 VLAN 이면 쿼리어를 켬
+! 라우터(PIM)가 없는 VLAN이면 쿼리어를 켬
 ip igmp snooping querier
 ip igmp snooping vlan 30 querier address 10.1.30.1
 ! PC 포트가 빠지면 바로 끊기
@@ -849,13 +849,13 @@ interface GigabitEthernet0/0/0
  service-policy output WAN-OUT
  end
 write memory
-? show policy-map interface gi0/0/0 output :: 등급마다 offered rate 와 drop rate. VOICE 의 drops 가 0
+? show policy-map interface gi0/0/0 output :: 등급마다 offered rate와 drop rate. VOICE의 drops가 0
 ~ interface GigabitEthernet0/0/0
 ~  no service-policy output WAN-OUT
-* 포트는 1G 인데 회선은 100M 이면 shape 가 꼭 있어야 우선순위가 동작합니다.
-* 음성은 전체의 33% 를 넘기지 마세요.
-* 전화기가 EF 로 표시해 보내는지, 스위치가 그 표시를 지우지 않는지 확인하세요.
-* Catalyst 9000 액세스 포트는 auto qos voip cisco-phone 한 줄로 시작할 수 있습니다.
+* 포트는 1G 인데 회선은 100M이면 shape가 꼭 있어야 우선순위가 동작합니다.
+* 음성은 전체의 33%를 넘기지 마세요.
+* 전화기가 EF로 표시해 보내는지, 스위치가 그 표시를 지우지 않는지 확인하세요.
+* Catalyst 9000 access 포트는 auto qos voip cisco-phone 한 줄로 시작할 수 있습니다.
 @ nxos
 configure terminal
 class-map type qos match-any CM-VOICE
@@ -875,7 +875,7 @@ end
 ? show queuing interface ethernet1/1 :: 큐마다 버린 수
 ~ interface Ethernet1/1
 ~   no service-policy type qos input PM-MARK
-* 큐 정책은 system qos 아래에서 service-policy type queuing output 으로 전체에 겁니다. 큐 이름은 모델마다 다르니 show class-map type queuing 으로 보세요.
+* 큐 정책은 system qos 아래에서 service-policy type queuing output으로 전체에 겁니다. 큐 이름은 모델마다 다르니 show class-map type queuing으로 보세요.
 @ junos
 configure
 set class-of-service classifiers dscp CLASSIFY import default
@@ -904,7 +904,7 @@ end
 ? show interfaces counters queue :: 큐별 버린 수
 ~ interface Ethernet1
 ~    no qos trust
-* 플랫폼에 따라 tx-queue 대신 uc-tx-queue 를 씁니다.
+* 플랫폼에 따라 tx-queue 대신 uc-tx-queue를 씁니다.
 @ aoscx
 configure terminal
 qos trust dscp
@@ -922,13 +922,13 @@ end
 ? show qos trust :: dscp
 ? show interface 1/1/1 queues :: 큐마다 버린 수
 ~ apply qos schedule-profile factory-default
-* 큐 정책은 queue-profile 과 짝이라 모든 큐가 들어 있어야 적용됩니다.
+* 큐 정책은 queue-profile과 짝이라 모든 큐가 들어 있어야 적용됩니다.
 @ aoss
 configure terminal
 qos type-of-service diff-services
 vlan 20 qos priority 6
 write memory
-? show qos vlan-priority :: VLAN 20 이 6
+? show qos vlan-priority :: VLAN 20이 6
 ~ no vlan 20 qos
 @ huawei
 system-view
@@ -955,7 +955,7 @@ interface GigabitEthernet0/0/0
 ? display traffic policy statistics interface GigabitEthernet0/0/0 outbound :: 맞은 양
 ~ interface GigabitEthernet0/0/0
 ~  undo traffic-policy outbound
-* 라우터(AR) 기준입니다. 스위치는 인터페이스의 trust dscp 와 qos pq, qos wrr 로 합니다.
+* 라우터(AR) 기준입니다. 스위치는 인터페이스의 trust dscp와 qos pq, qos wrr로 합니다.
 @ fortios
 config firewall shaper traffic-shaper
     edit "VOICE-HIGH"
@@ -984,7 +984,7 @@ end
 ~ config firewall shaping-policy
 ~     delete 1
 ~ end
-* outbandwidth 를 실제 회선 속도보다 조금 작게 정해야 우선순위가 동작합니다.
+* outbandwidth를 실제 회선 속도보다 조금 작게 정해야 우선순위가 동작합니다.
 @ panos
 configure
 set network profiles qos-profile WAN-QOS class-bandwidth-type mbps class class1 priority real-time
@@ -1057,7 +1057,7 @@ interface GigabitEthernet1/0/10
 ~ interface GigabitEthernet1/0/10
 ~  no service-policy input GUEST-20M
 ~  no service-policy output GUEST-20M
-* police 는 넘으면 버리고, shape average 는 잠깐 모았다 보냅니다(내보내는 방향만).
+* police는 넘으면 버리고, shape average는 잠깐 모았다 보냅니다(내보내는 방향만).
 @ nxos
 configure terminal
 policy-map type qos LIMIT-1G
@@ -1131,7 +1131,7 @@ config firewall shaping-policy
         set per-ip-shaper "GUEST-10M"
     next
 end
-? diagnose firewall shaper per-ip-shaper list :: IP 마다 쓰는 양
+? diagnose firewall shaper per-ip-shaper list :: IP마다 쓰는 양
 ~ config firewall shaping-policy
 ~     delete 2
 ~ end
@@ -1171,4 +1171,4 @@ interface GigabitEthernet1/0/1
 ? display qos lr interface GigabitEthernet1/0/1 :: CIR 102400
 ~ interface GigabitEthernet1/0/1
 ~  undo qos lr outbound
-* 단위는 kbps 입니다. 102400 은 100Mbps. qos car 는 모델에 따라 정책(qos policy)으로 해야 합니다.
+* 단위는 kbps 입니다. 102400은 100Mbps. qos car는 모델에 따라 정책(qos policy)으로 해야 합니다.

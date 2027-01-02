@@ -26,10 +26,15 @@ def ok(name, cond, info=""):
 
 n = R.stats()
 lines = [(p.stem, x) for p in sorted(R.DIR.glob("*.txt")) for x in p.read_text(encoding="utf-8").splitlines() if x and x[0] not in "#@"]
-ok(f"색인: 장비 {len(n)}종, 명령 {sum(n.values())}개를 한 줄도 빠뜨리지 않고 읽음", sum(n.values()) == len(lines) and sum(n.values()) > 26000, (len(lines), n))
+ok(f"색인: 장비 {len(n)}종, 명령 {sum(n.values())}개를 한 줄도 빠뜨리지 않고 읽음", sum(n.values()) == len(lines) and sum(n.values()) > 40000, (len(lines), n))
 ok("장비 이름이 모두 명령 사전에 있음", set(n) <= set(C.BOOK.load()), set(n) - set(C.BOOK.load()))
 L = [e for x in R.IX.load().values() for e in x]
-ok("공식 문서 주소는 모두 cisco.com", all(e.url.startswith("https://www.cisco.com/") or not e.url for e in L), [e.url for e in L if e.url and not e.url.startswith("https://www.cisco.com/")][:3])
+SRC = ("https://www.cisco.com/", "https://github.com/CiscoTestAutomation/genieparser", "https://github.com/YangModels/yang/")      # 공식 문서, Cisco pyATS, Cisco YANG 모델
+ok("출처 주소는 모두 Cisco가 낸 곳", all(e.url.startswith(SRC) or not e.url for e in L), {e.url for e in L if e.url and not e.url.startswith(SRC)})
+ok("<자리> 는 찾을 때 빼고 봄", any(e.cmd == "show bgp vrf <vrf> all neighbors <neighbor> received-routes" and "<vrf>" not in e.w for e in L))
+for q, i, c in (("show bgp vrf default all neighbors 10.1.1.1 received-routes", "nxos", "received-routes"), ("show platform software fed switch active ifm mappings etherchannel", "iosxe", "ifm mappings etherchannel"), ("snmp-server enable traps stackwise new-master", "iosxe", "new-master"), ("errdisable recovery cause sfp-config-mismatch", "iosxe", "sfp-config-mismatch")):
+    r = C.answer(q)
+    ok(f"{q} 를 설명함", bool(r) and r["sure"] and r["rows"][0].os == i and c in r["rows"][0].cmd, r and r["md"][:200])
 ok("모든 명령에 우리말 설명이 있음", all(e.desc.strip() for e in L))
 ok("위험한 명령에 조심 표시", all(e.warn for e in L if re.match(r"(?:debug|erase|reload|format)\b", e.cmd, re.I)))
 

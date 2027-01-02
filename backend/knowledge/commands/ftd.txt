@@ -1,12 +1,12 @@
 % ftd | Cisco FTD(Firepower) | ftd, fmc, firepower, 파이어파워, secure firewall, 시큐어 파이어월, fxos
 # basic | CLI 드나들기와 상태 | cli expert lina 셸 버전 관리 fmc 연결 매니저
-system support diagnostic-cli :: ASA 와 같은 CLI(LINA)로 들어가기. Ctrl+a 다음 d 로 나옴
-expert :: 리눅스 셸로 들어가기. exit 로 나옴
+system support diagnostic-cli :: ASA와 같은 CLI(LINA)로 들어가기. Ctrl+a 다음 d로 나옴
+expert :: 리눅스 셸로 들어가기. exit로 나옴
 show version :: 버전과 모델 @sys.version
-show managers :: 관리하는 FMC 와 연결 상태 @fw.mgr
+show managers :: 관리하는 FMC와 연결 상태 @fw.mgr
 configure manager add 10.10.99.30 <등록 키> :: FMC 등록
 configure manager delete :: !FMC 등록 지우기
-show network :: 관리 IP 와 DNS
+show network :: 관리 IP와 DNS
 configure network ipv4 manual 10.10.99.21 255.255.255.0 10.10.99.1 :: !관리 IP 바꾸기 @mgmt.ip
 sftunnel-status :: FMC 와의 통로 상태
 show cpu usage :: CPU @sys.cpu
@@ -16,23 +16,24 @@ show disk :: 디스크 사용량 @file.free
 show process :: 프로세스
 pmtool status | grep -i down :: 죽은 프로세스 찾기(expert 안)
 pmtool restartbyid snort :: !Snort 다시 시작(expert 안). 검사하던 통신이 끊길 수 있음
-show snort statistics :: Snort 가 막은 수 @fw.drop
+show snort statistics :: Snort가 막은 수 @fw.drop
 show running-config :: LINA 쪽 설정 @sys.config
 show inventory :: 부품과 일련번호 @sys.inv
 configure user add ops config :: 계정 만들기 @user.add
 configure password :: 내 비밀번호 바꾸기
-configure ssh-access-list 10.10.99.0/24 :: !SSH 를 허용할 곳 @mgmt.acl
+configure ssh-access-list 10.10.99.0/24 :: !SSH를 허용할 곳 @mgmt.acl
 reboot :: !재부팅 @sys.reload
 shutdown :: !끄기 @sys.off
 # trouble | 통신이 막힐 때 | 막힘 추적 캡처 packet-tracer 어느 규칙 드롭 이유
-system support firewall-engine-debug :: IP 와 포트를 넣고 어떤 규칙이 어떻게 처리하는지 실시간으로 @fw.trace
+system support firewall-engine-debug :: IP와 포트를 넣고 어떤 규칙이 어떻게 처리하는지 실시간으로 @fw.trace
 system support trace :: 규칙, IPS, 앱 식별까지 한꺼번에 추적
 packet-tracer input inside tcp 10.10.20.15 12345 10.10.30.10 443 detailed :: 가짜 패킷으로 어디서 막히는지 시험
 capture CAP interface inside trace match ip host 10.10.20.15 any :: 처리 과정까지 담아 캡처 @cap.start
 show capture CAP packet-number 1 trace :: 잡은 패킷의 처리 과정 @cap.show
-capture-traffic :: Snort 로 들어가는 패킷 보기
+capture-traffic :: Snort로 들어가는 패킷 보기
 show asp drop :: 버린 이유별 수
-show conn address 10.10.20.15 :: 한 IP 의 연결 @fw.sessip
+show conn :: 지금 연결(접속) 목록 @fw.sess
+show conn address 10.10.20.15 :: 한 IP의 연결 @fw.sessip
 show conn count :: 연결 수 @fw.sesscnt
 show access-list :: 규칙과 맞은 횟수 @acl.show
 show access-control-config :: 내려온 접근 정책 전체
@@ -42,22 +43,22 @@ show interface ip brief :: 포트와 IP @if.brief
 show route :: 라우팅 표 @route.show
 ping interface outside 8.8.8.8 :: 핑 @net.ping
 traceroute 8.8.8.8 :: 경로 추적 @net.trace
-clear conn address 10.10.20.15 :: !한 IP 의 연결 끊기 @fw.sessclear
+clear conn address 10.10.20.15 :: !한 IP의 연결 끊기 @fw.sessclear
 # ha | 이중화, VPN, 섀시 | 이중화 전환 터널 사용자 fxos 칩 업그레이드
 show high-availability config :: 이중화 상태 @ha.show
 show failover :: 이중화 상세
 configure high-availability suspend :: !이중화 멈추기
 configure high-availability resume :: 이중화 다시 켜기
-no failover active :: !Standby 로 바꾸기(LINA) @ha.switch
+no failover active :: !Standby로 바꾸기(LINA) @ha.switch
 show vpn-sessiondb l2l :: 지점 간 VPN @vpn.sess
 show vpn-sessiondb anyconnect :: 원격 접속 사용자 @vpn.user
 show crypto ikev2 sa :: 1단계 @vpn.p1
 show crypto ipsec sa :: 2단계 @vpn.p2
 show cluster info :: 클러스터 상태
-connect fxos :: 섀시 OS 로 들어가기
+connect fxos :: 섀시 OS로 들어가기
 show chassis detail :: 섀시 정보(FXOS)
 scope ssa :: 논리 장비 관리로(FXOS)
-show app-instance :: 설치된 FTD 와 상태(FXOS)
+show app-instance :: 설치된 FTD와 상태(FXOS)
 show upgrade status :: 업그레이드 진행 @os.show
 upgrade revert :: !올리기 전 버전으로 되돌리기 @os.rollback
 show tech-support :: 기술 지원 자료 @sys.tech

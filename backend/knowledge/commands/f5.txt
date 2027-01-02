@@ -1,6 +1,6 @@
 % f5 | F5 BIG-IP | f5, big-ip, bigip, 빅아이피, ltm, tmsh, l4 스위치, l7 스위치, 로드밸런서, 로드 밸런서
 # ltm | 가상 서버와 풀 | 가상서버 virtual pool 멤버 서버 빼기 헬스 체크 상태 모니터
-tmsh :: 관리 셸로 들어가기. bash 에서는 앞에 tmsh 를 붙임
+tmsh :: 관리 셸로 들어가기. bash에서는 앞에 tmsh를 붙임
 show ltm virtual :: 가상 서버 상태와 연결 수 @lb.vs
 show ltm virtual VS_WEB :: 가상 서버 하나
 list ltm virtual VS_WEB :: 가상 서버 설정
@@ -22,9 +22,9 @@ list ltm rule IR_REDIRECT :: iRule 내용
 show ltm profile client-ssl :: SSL 처리 통계
 list sys crypto cert :: 인증서와 만료일 @cert.show
 # conn | 연결과 문제 찾기 | 연결 세션 캡처 tcpdump 로그 트래픽 통계
-show sys connection cs-client-addr 10.10.20.15 :: 한 IP 의 연결 @fw.sessip
+show sys connection cs-client-addr 10.10.20.15 :: 한 IP의 연결 @fw.sessip
 show sys connection cs-server-port 443 :: 포트로 찾기 @fw.sess
-delete sys connection cs-client-addr 10.10.20.15 :: !한 IP 의 연결 끊기 @fw.sessclear
+delete sys connection cs-client-addr 10.10.20.15 :: !한 IP의 연결 끊기 @fw.sessclear
 show sys performance all-stats :: CPU, 메모리, 연결, 처리량 @sys.cpu
 show sys traffic :: 전체 트래픽 통계
 tcpdump -ni 0.0:nnn host 10.10.20.15 -s0 -w /var/tmp/cap.pcap :: 앞뒤 구간을 같이 캡처. 처리 정보까지 @cap.start
@@ -47,14 +47,14 @@ show sys license :: 라이선스와 만료일 @lic.show
 show cm sync-status :: 이중화 설정이 같은지 @ha.sync
 show cm failover-status :: 지금 active 인지 standby 인지 @ha.show
 run cm config-sync to-group DG_HA :: !내 설정을 상대에게 보내기
-run sys failover standby :: !이 장비를 standby 로 @ha.switch
+run sys failover standby :: !이 장비를 standby로 @ha.switch
 save sys ucs before.ucs :: 전체 설정 백업 @sys.backup
 load sys ucs before.ucs :: !백업으로 되돌리기 @sys.restore
 load sys config verify :: 적용하지 않고 설정 검사 @cfg.check
 load sys config :: !저장된 설정 다시 읽기
 show sys software status :: 영역별 OS @os.show
 install sys software image BIGIP.iso volume HD1.2 :: 다른 영역에 새 OS 설치
-reboot volume HD1.2 :: !새 OS 로 재부팅 @os.install
+reboot volume HD1.2 :: !새 OS로 재부팅 @os.install
 show sys service :: 서비스 상태 @svc.status
 restart sys service httpd :: !웹 관리 화면 재시작
 bigstart restart tmm :: !트래픽 처리부 재시작. 통신이 끊김(bash)

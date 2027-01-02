@@ -280,12 +280,86 @@ def _josa(s: str) -> str:
     return re.sub(r"(\S)(은\(는\)|이\(가\)|을\(를\)|\(으\)로)", f, s)
 
 
+def watts(q: str) -> dict | None:
+    """'PoE 전화기 7W 30대면 몇 와트'"""
+    L = [(float(a), int(b)) for a, b in re.findall(r"(\d{1,3}(?:\.\d{1,2})?)\s?(?:w|와트)(?:짜리|급|씩)?\s?(?:[가-힣]{1,6}\s?)?(\d{1,4})\s?(?:대|개)", q, re.I)] or [(float(b), int(a)) for a, b in re.findall(r"(\d{1,4})\s?(?:대|개)[^\d]{0,10}(\d{1,3}(?:\.\d{1,2})?)\s?(?:w|와트)", q, re.I)]
+    if not L or not re.search(r"poe|전력|와트|w\b|몇|합", q, re.I) or not re.search(r"몇|얼마|총|합|계산|필요|돼|되나|충분", q):
+        return None
+    t = sum(a * b for a, b in L)
+    md = f"모두 **{t:g}W** 입니다. " + " + ".join(f"{a:g}W x {b}대" for a, b in L) + f" = {t:g}W\n" + _tbl([("단말이 쓰는 전력", f"{t:g}W"), ("여유 20%를 더하면", f"{t * 1.2:g}W"), ("스위치에서 볼 값", "show power inline 의 Available")])
+    md += "\n#### 참고\n- 스위치는 단말이 실제로 쓰는 것보다 등급(class)대로 더 크게 잡아 두기도 합니다. 등급 최대값은 PoE(802.3af) 15.4W, PoE+(802.3at) 30W 입니다.\n- 스위치의 PoE 전력은 전원 모듈에 따라 달라집니다. 전원 한 개가 죽어도 되게 하려면 한 개로 버틸 수 있는지 봅니다."
+    return _mk(f"PoE 전력 합계 {t:g}W", md)
+
+
+def loss(q: str) -> dict | None:
+    """'광손실 10km 싱글모드 커넥터 4개면 얼마': TIA-568 이 정한 최대 허용값으로 어림"""
+    d = re.search(r"(\d{1,3}(?:\.\d{1,3})?)\s?(km|킬로|m|미터)(?![a-z])", q, re.I)
+    if not d or not re.search(r"광\s?(?:손실|감쇠|버짓|파워)|손실|링크\s?버짓|loss|budget|감쇠", q, re.I) or not re.search(r"광|싱글|멀티|파이버|fiber|커넥터|융착", q, re.I):
+        return None
+    km = float(d[1]) * (1 if d[2].lower() in ("km", "킬로") else 0.001)
+    mm = bool(re.search(r"멀티|multi|om\d|mmf", q, re.I))
+    n = lambda w: int(m[1]) if (m := re.search(r"(?:" + w + r")\s?(?:이|가|는|은)?\s?(\d{1,2})\s?(?:개|곳|군데|점)", q, re.I)) else 0      # noqa: E731
+    c, s = n("커넥터|컨넥터|접속|패치") or 2, n("융착|스플라이스|접속점|splice")
+    k = 3.0 if mm else 0.5
+    a, b, e = km * k, c * 0.75, s * 0.3
+    md = f"가장 나쁜 경우로 약 **{a + b + e:.1f} dB** 입니다.\n" + _tbl([(f"케이블 {km:g}km x {k}dB", f"{a:.2f} dB"), (f"커넥터 {c}쌍 x 0.75dB", f"{b:.2f} dB"), *([(f"융착 {s}곳 x 0.3dB", f"{e:.2f} dB")] if s else [])])
+    md += "\n#### 이 숫자의 뜻\n- TIA-568 이 정한 최대 허용값" + ("(850nm 멀티모드)" if mm else "(실외 싱글모드)") + "으로 셈한 것입니다. 잘 시공한 선은 이보다 적습니다(싱글모드 1310nm 는 보통 1km 에 0.35dB 쯤)." + ("" if n("커넥터|컨넥터|접속|패치") else " 커넥터 수를 말하지 않아 양 끝 2쌍으로 보았습니다.")
+    md += "\n- 광모듈의 **보내는 빛 최소값 - 이 손실** 이 **받을 수 있는 최소값** 보다 커야 합니다. 3dB 쯤 여유를 둡니다.\n- 실제 값은 `show interfaces transceiver` 의 상대 Tx 에서 내 Rx 를 빼면 나옵니다."
+    return _mk(f"광 손실: {km:g}km, 커넥터 {c}쌍", md)
+
+
+_PLAN = re.compile(r"(?:ip|아이피)\s?(?:대역|주소|설계|계획|체계)|대역|서브넷|vlan|브이랜|주소\s?체계", re.I)
+
+
+def plan(q: str) -> dict | None:
+    """'200명 사무실 ip 대역 어떻게 나눠': 사람 수에서 쓰임새마다 필요한 크기를 계산해 대역을 나눔"""
+    m = re.search(r"(?<!\d)(\d{2,5})\s?(?:명|인)(?:이|인|의|짜리|쯤|정도|규모)?", q)
+    if not m or _NET.search(q) or not _PLAN.search(q) or not re.search(r"나눠|나누|나눌|설계|계획|짜|잡아|추천|구성", q) or re.search(r"안\s?(?:돼|되|됨)|명령", q):
+        return None
+    n = int(m[1])
+    if not 10 <= n <= 20000:
+        return None
+    use = [("직원 PC (유선)", 10, n * 1.2, f"{n}명 x 1.2"), ("직원 무선", 20, n * 2, f"{n}명 x 2대(노트북, 휴대폰)"), ("전화기", 30, n * 1.1, f"{n}명 x 1.1"), ("손님 무선", 40, max(50, n * 0.5), "직원의 절반, 적어도 50대"),
+           ("서버", 50, max(50, n * 0.1), "적어도 50대"), ("프린터, CCTV, 출입문", 60, max(50, n * 0.3), "직원의 30%, 적어도 50대"), ("장비 관리", 99, 50, "스위치, AP, UPS")]
+    # 큰 것부터 놓아야 빈틈이 없음
+    at, rows = 0, {}
+    for nm, v, h, w in sorted(use, key=lambda x: -x[2]):
+        p = min(need(math.ceil(h)), 24)
+        size = 2 ** (32 - p)
+        at = (at + size - 1) // size * size
+        rows[nm] = (I.ip_network((int(I.ip_address("10.10.0.0")) + at, p)), v, math.ceil(h), w)
+        at += size
+    tot = I.ip_network((int(I.ip_address("10.10.0.0")), 32 - math.ceil(math.log2(max(at, 256)))))
+    md = f"사람 수로 쓰임새마다 필요한 IP를 어림하고, VLAN마다 가장 가까운 크기(작아도 /24)로 나눴습니다. 전체는 **{tot}** 안에 들어갑니다.\n| 쓰임새 | VLAN | 대역 | 쓸 수 있는 IP | 어림한 수 |\n|---|---|---|---|---|\n"
+    md += "\n".join(f"| {nm} | {rows[nm][1]} | {rows[nm][0]} | {_cnt(rows[nm][0].num_addresses - 2)} | {_cnt(rows[nm][2])} ({rows[nm][3]}) |" for nm, *_ in use)
+    md += "\n#### 이렇게 정한 까닭\n- VLAN을 쓰임새로 나누면 손님 무선이나 CCTV에서 서버로 못 가게 ACL 한 곳에서 막을 수 있습니다.\n- 무선은 한 사람이 두 대를 씁니다. 가장 먼저 모자라는 곳이라 넉넉히 잡았습니다.\n- 한 VLAN이 /22 보다 커지면 방송 트래픽이 많아집니다. 층이나 건물로 더 나누세요."
+    md += "\n#### 바꿔서 쓸 것\n- 10.10.0.0 과 VLAN 번호, 곱한 수는 예시입니다. 지점이 있으면 지점마다 10.20.0.0, 10.30.0.0 처럼 둘째 자리를 바꾸면 경로를 한 줄로 줄일 수 있습니다.\n- VPN으로 이어질 집이나 협력사가 흔히 쓰는 192.168.0.0/24, 192.168.1.0/24 는 피하세요."
+    return _mk(f"{_cnt(n)}명 사무실 IP 대역 나누기", md)
+
+
+def count(q: str) -> dict | None:
+    """'/16 에서 /24 몇 개 나와' → 개수와 첫, 끝 대역"""
+    m = re.search(r"(?<![\d/])(\d{1,3}(?:\.\d{1,3}){3})?\s?/(\d{1,2})(?!\d)[^/\d]{1,20}/(\d{1,2})(?!\d)[^/\d]{0,12}몇\s?개", q)
+    if not m or not 1 <= int(m[2]) < int(m[3]) <= 32:
+        return None
+    p, k = int(m[2]), int(m[3])
+    try:
+        n = I.ip_network(f"{m[1] or '10.0.0.0'}/{p}", strict=False)
+    except ValueError:
+        return None
+    c, step = 2 ** (k - p), 2 ** (32 - k)
+    a = int(n.network_address)
+    L = [f"{I.ip_address(a + i * step)}/{k}" for i in (*range(min(c, 3)), c - 1)]
+    md = f"**{_cnt(c)}개** 나옵니다. 2의 ({k} - {p})제곱입니다.\n- 처음: {', '.join(L[:min(c, 3)])}\n- 마지막: {L[-1]}\n- 하나에 쓸 수 있는 IP: {_hosts(I.ip_network(L[0]))[0] if k > 30 else _cnt(step - 2) + '개'}"
+    return _mk(f"/{p} 에서 /{k} 로 나누기", md)
+
+
 def answer(q: str) -> dict | None:
     """계산으로 답이 정해지는 질문이면 답, 아니면 None"""
     q = " ".join(q.split())
     if len(q) > 400:
         return None
-    if r := transfer(q) or dbm(q):
+    if r := transfer(q) or dbm(q) or count(q) or plan(q) or watts(q) or loss(q):
         return r
     if m := re.fullmatch(r"/\s?(\d{1,2})[?\s]*|((?:\d{1,3}\.){3}\d{1,3})(?:\s?/\s?(\d{1,2}))?[?\s]*", q):      # 값만 적음
         if m[1]:

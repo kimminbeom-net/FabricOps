@@ -15,12 +15,12 @@ import threading
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parent / "knowledge" / "specs"
-WANT = re.compile(r"사양|스펙|제원|데이터\s?시트|data\s?sheet|\bspecs?\b|성능|처리량|스루풋|throughput|스위칭 용량|전달 속도|포트\s?(?:수|구성|몇)|몇\s?포트|모델\s?(?:종류|목록|별)|라인업|얼마나|몇\s?(?:대|개|와트|w\b|기가|g\b|u\b|명)|최대|한도", re.I)
-VERSUS = re.compile(r"차이|비교|\bvs\b|뭐가 (?:달라|다르|좋|나아)|어떤 게 (?:좋|나)|다른 점", re.I)
+WANT = re.compile(r"사양|(?:소비|소모)\s?전력|전력\s?(?:소모|소비|사용)|스펙|제원|데이터\s?시트|data\s?sheet|\bspecs?\b|성능|처리량|스루풋|throughput|스위칭 용량|전달 속도|포트\s?(?:수|구성|몇)|몇\s?포트|모델\s?(?:종류|목록|별)|라인업|얼마나|몇\s?(?:대|개|와트|w\b|기가|g\b|u\b|명)|최대|한도", re.I)
+VERSUS = re.compile(r"차이|비교|중에?\s?(?:뭐|뭘|어느|어떤|무엇|더)|(?:뭘|뭐를|어느 걸|어떤 걸) (?:사|골라|고르)|\bvs\b|뭐가 (?:달라|다르|좋|나아)|어떤 게 (?:좋|나)|다른 점", re.I)
 WORK = re.compile(r"설정|처럼|만들|열기|열려|명령|안\s?(?:돼|되|됨|붙|켜|나와|보여)|장애|고장|업그레이드|초기화|재부팅|비밀번호|올리는|교체|연결하는|묶는|버그|오류|에러|로그|라이선스|느려|끊", re.I)
 # 묻는 말 → 표의 항목 이름에 들어 있는 낱말
 ASK = [("PoE", r"poe|피오이|급전"), ("스택", r"스택|stack"), ("MAC", r"\bmac\b|맥 주소"), ("IPv4 경로", r"경로|라우팅 테이블|route|ipv4"), ("IPv6", r"ipv6"), ("ACL", r"\bacl\b"), ("버퍼", r"버퍼|buffer"),
-       ("메모리", r"메모리|dram|\bram\b"), ("전원", r"전원|파워|psu"), ("전력", r"소비 ?전력|전기|몇 ?와트|최대 전력"), ("업링크", r"업링크|uplink"), ("포트", r"포트|port|인터페이스"), ("스위칭 용량", r"스위칭|용량|대역폭|bandwidth"), ("전달", r"전달 ?속도|mpps|bpps|포워딩"),
+       ("메모리", r"메모리|dram|\bram\b"), ("전원", r"전원|파워|psu"), ("전력", r"전력 ?(?:소모|소비|사용)|소모 ?전력|소비 ?전력|전기|몇 ?와트|최대 전력"), ("업링크", r"업링크|uplink"), ("포트", r"포트|port|인터페이스"), ("스위칭 용량", r"스위칭|용량|대역폭|bandwidth"), ("전달", r"전달 ?속도|mpps|bpps|포워딩"),
        ("VLAN", r"\bvlan\b"), ("VRF", r"\bvrf\b"), ("온도", r"온도"), ("IPsec", r"ipsec|\bvpn\b"), ("VPN 상대", r"vpn (?:상대|접속자|사용자|peer)|동시 ?접속"), ("세션", r"세션|session|동시 연결"), ("새 연결", r"새 연결|\bcps\b|초당"), ("TLS", r"\btls\b|\bssl\b|복호화"), ("NAT", r"\bnat\b"),
        ("침입 방지", r"\bips\b|침입|ngfw|위협"), ("AP", r"\bap\b.{0,6}(?:몇|대|수|개)|몇 대"), ("단말", r"단말|클라이언트|client|몇 명"), ("높이", r"높이|몇 ?u\b|랙"), ("터널", r"터널|tunnel"), ("SPAN", r"span|미러링"), ("ECMP", r"ecmp"), ("클러스터", r"클러스터|cluster"), ("점보", r"점보|jumbo|\bmtu\b")]
 ASK = [(a, re.compile(b, re.I)) for a, b in ASK]
@@ -223,6 +223,38 @@ def choose(q: str) -> dict | None:
     return {"title": f"조건에 맞는 시스코 스위치 {len(out)}개", "md": md + "\n업링크가 \"모듈\" 이면 업링크 모듈을 따로 사서 꽂습니다. 가격과 단종 여부는 들어 있지 않으니 파트너에게 확인하세요.", "opts": [{"t": m, "q": f"{m} 사양"} for _, m, *_ in out[:10]], "ref": _ref(out[0][0]), "id": "spec:pick"}
 
 
+_G = {"1": r"(?<![\\d.])1G|1/10G", "10": r"(?<![\\d.])10G|1/10G|10/25G", "25": r"25G", "40": r"40G", "100": r"100G", "400": r"400G"}
+
+
+def pick(q: str) -> dict | None:
+    """'서버 40대 랙에 넣을 스위치 추천 25g': 포트 속도와 개수에 맞는 모델. 서버실 이야기면 Nexus 에서"""
+    if not re.search(r"스위치|switch", q, re.I) or not re.search(r"추천|골라|고를|뭐가\s?좋|뭘\s?사|어떤\s?(?:걸|게|모델)|살\s?만한|적당", q) or WORK.search(q):
+        return None
+    sp = re.search(r"(?<![\d.])(1|10|25|40|100|400)\s?(?:g(?:bps|be)?|기가)(?![a-z])", q, re.I)
+    n = re.search(r"(?<!\d)(\d{1,2})\s?(?:포트|port|구)", q, re.I)
+    sv = re.search(r"(?:서버|장비|pc|단말)\s?(\d{1,3})\s?대|(\d{1,3})\s?대\s?(?:서버|장비)", q, re.I)
+    dc = bool(re.search(r"서버|랙|데이터\s?센터|idc|tor|리프|leaf|전산실", q, re.I))
+    if not sp:
+        return None
+    want = int(n[1]) if n else int(sv[1] or sv[2]) if sv else 0
+    out = []
+    for f in BOOK.load().fam.values():
+        if f["kind"] != "스위치" or dc and not f["id"].startswith("n9") or not dc and not f["id"].startswith(("c9", "c1")):
+            continue
+        for m, r in f["rows"].items():
+            v = dict(zip(f["cols"], r))
+            t = sum(int(x[1]) for x in re.finditer(r"(?:" + _G[sp[1]] + r")\D{0,12}?(\d{1,3})개", v.get("포트", "")))
+            if t and t >= want:
+                out.append((t, f, m, v.get("포트", ""), v.get("업링크", "") or "-"))
+    if not out:
+        return None
+    out.sort(key=lambda x: x[0])
+    md = (f"서버 {want}대를 꽂을 수 있게 " if sv and not n else "") + f"{sp[1]}G 포트가 {want}개 넘는 모델입니다. 가까운 것부터 적었습니다.\n" if want else f"{sp[1]}G 포트가 있는 모델입니다.\n"
+    md += "| 모델 | 포트 | 업링크 |\n| --- | --- | --- |\n" + "\n".join(f"| {m} | {p} | {u} |" for _, _, m, p, u in out[:14])
+    md += "\n#### 고를 때 볼 것\n" + ("- 서버마다 선을 두 대에 나눠 꽂아야(vPC) 스위치 한 대가 죽어도 서비스가 이어집니다. 같은 모델로 **2대** 가 필요합니다.\n" if dc else "") + "- 업링크 속도 합이 아래 포트 합의 3분의 1은 되는지 봅니다(3:1).\n- 바람 방향(앞에서 뒤, 뒤에서 앞)이 랙의 다른 장비와 같은지 봅니다.\n- 광모듈과 케이블 값이 스위치만큼 들 수 있습니다.\n- 가격과 단종 여부는 들어 있지 않으니 파트너에게 확인하세요."
+    return {"title": f"조건에 맞는 시스코 스위치 {len(out)}개", "md": md, "opts": [{"t": m, "q": f"{m} 사양"} for _, _, m, *_ in out[:10]], "ref": _ref(out[0][1]), "id": "spec:pick"}
+
+
 def group(q: str) -> dict | None:
     """'nexus 9300 사양' 처럼 세대가 여럿인 이름: 어느 세대인지 고르게 함"""
     if not (m := re.search(r"(?:nexus|넥서스|n9k)[\s-]?(93|95|97|77|70)00(?![\s-]?(?:ex|fx|gx|h|se))|(?<![가-힣A-Za-z])(?:ie|산업용)(?=\s?(?:스위치|switch))", q, re.I)) or not WANT.search(q) and not VERSUS.search(q):
@@ -268,7 +300,7 @@ def answer(q: str, prev: str = "") -> dict | None:
     if not sk and not fa and no and want and not WORK.search(q):
         return none(no[0])
     if not sk and not fa:
-        return choose(q)
+        return choose(q) or pick(q)
     if WORK.search(q) and not re.search(r"사양|스펙|제원|데이터\s?시트", q):
         return None
     rest = re.sub(r"[^가-힣A-Za-z]", "", re.sub(r"시스코|cisco|카탈리스트|catalyst|nexus|넥서스|스위치|라우터|방화벽|알려\s?줘|보여\s?줘|뭐야|이?란|은|는|이|가|[?]", "", _TOK.sub(" ", q), flags=re.I))

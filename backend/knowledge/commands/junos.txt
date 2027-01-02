@@ -26,7 +26,7 @@ show configuration | display inheritance :: 묶음(group)에서 물려받은 것
 {c} deactivate interfaces ge-0/0/10 :: !설정은 두고 동작만 끄기
 {c} activate interfaces ge-0/0/10 :: 꺼 둔 설정 다시 켜기
 {c} replace pattern ge-0/0/1 with ge-0/0/2 :: 글자를 한꺼번에 바꾸기
-{c} load merge terminal :: 붙여 넣은 설정 합치기. Ctrl+D 로 끝냄
+{c} load merge terminal :: 붙여 넣은 설정 합치기. Ctrl+D로 끝냄
 {c} load set terminal :: set 명령 여러 줄 붙여 넣기
 {c} load override before.conf :: !파일 설정으로 통째로 바꾸기
 {c} save before.conf :: 지금 설정을 파일로 @cfg.save
@@ -38,10 +38,10 @@ show interfaces terse | count :: 줄 수 세기
 show route | no-more :: 화면을 끊지 않고 한 번에 @term.len
 show log messages | last 50 :: 마지막 50줄
 show configuration | save run.conf :: 결과를 파일로 @filter.file
-show chassis hardware | display xml :: XML 로 보기
-show interfaces terse | display json :: JSON 으로 보기 @out.json
+show chassis hardware | display xml :: XML로 보기
+show interfaces terse | display json :: JSON으로 보기 @out.json
 start shell :: 유닉스 셸로 들어가기
-cli :: 셸에서 Junos CLI 로 돌아오기
+cli :: 셸에서 Junos CLI로 돌아오기
 request system configuration rescue save :: 비상 복구용 설정 저장
 {c} rollback rescue :: !비상 복구 설정 불러오기
 {c} show interfaces ge-0/0/10 :: 설정 모드에서 그 부분 설정 보기
@@ -88,19 +88,19 @@ show system virtual-memory :: 가상 메모리
 show system auto-snapshot :: 자동 백업 영역 상태(EX)
 show system snapshot media internal :: 예비 영역의 버전
 restart chassis-control :: !장비 관리 프로세스 다시 시작
-restart routing :: !라우팅 프로세스 다시 시작. 이웃이 끊김
+restart routing :: !라우팅 프로세스 다시 시작. neighbor가 끊김
 # intf | 인터페이스 확인 | 포트 상태 오류 에러 광모듈 트래픽 설명
-show interfaces terse :: 포트 한 줄씩. Admin 과 Link @if.brief
+show interfaces terse :: 포트 한 줄씩. Admin과 Link @if.brief
 show interfaces descriptions :: 설명 붙은 포트 @if.desc
 show interfaces ge-0/0/10 :: 상태, 속도, 트래픽 @if.detail
 show interfaces ge-0/0/10 extensive :: 오류, 대기열까지 @if.err
 show interfaces ge-0/0/10 media :: 속도와 자동 협상
 show interfaces ge-0/0/10 statistics :: 트래픽 통계
 show interfaces diagnostics optics xe-0/1/0 :: 광 신호 세기와 기준값 @if.optic
-monitor interface ge-0/0/10 :: 포트 트래픽 실시간. q 로 나옴 @if.rate
+monitor interface ge-0/0/10 :: 포트 트래픽 실시간. q로 나옴 @if.rate
 monitor interface traffic :: 모든 포트 트래픽 실시간
 show interfaces queue ge-0/0/10 :: 대기열별 드롭 @qos.drop
-show ethernet-switching interface ge-0/0/10 :: 포트의 VLAN 과 상태 @if.switchport
+show ethernet-switching interface ge-0/0/10 :: 포트의 VLAN과 상태 @if.switchport
 show poe interface :: PoE 전력 @poe.show
 show poe controller :: 전체 전력
 clear interfaces statistics ge-0/0/10 :: 카운터 지우기 @if.clear
@@ -142,26 +142,26 @@ test interface ge-0/0/10 :: 포트 자체 시험
 {c} set access address-assignment pool USERS family inet network 10.10.20.0/24 :: DHCP 범위
 show dhcp server binding :: 나눠 준 IP @dhcp.bind
 show dhcp relay binding :: 릴레이한 단말
-# vlan | VLAN 과 트렁크 | vlan 만들기 액세스 트렁크 irb 게이트웨이 네이티브 음성
+# vlan | VLAN과 trunk | vlan 만들기 액세스 트렁크 irb 게이트웨이 네이티브 음성
 show vlans :: VLAN 목록과 포트 @vlan.list
 show vlans USERS detail :: VLAN 하나
 {c} set vlans USERS vlan-id 20 :: VLAN 만들기 @vlan.create
 {c} delete vlans USERS :: !VLAN 지우기 @vlan.delete
 {c} rename vlans USERS to STAFF :: VLAN 이름 바꾸기 @vlan.name
-{c} set interfaces ge-0/0/10 unit 0 family ethernet-switching interface-mode access :: 액세스 포트로 @vlan.mode
-{c} set interfaces ge-0/0/10 unit 0 family ethernet-switching vlan members USERS :: VLAN 에 넣기 @vlan.access
-{c} set interfaces ge-0/0/47 unit 0 family ethernet-switching interface-mode trunk :: 트렁크로 @trunk.mode
+{c} set interfaces ge-0/0/10 unit 0 family ethernet-switching interface-mode access :: access 포트로 @vlan.mode
+{c} set interfaces ge-0/0/10 unit 0 family ethernet-switching vlan members USERS :: VLAN에 넣기 @vlan.access
+{c} set interfaces ge-0/0/47 unit 0 family ethernet-switching interface-mode trunk :: trunk로 @trunk.mode
 {c} set interfaces ge-0/0/47 unit 0 family ethernet-switching vlan members [ USERS VOICE ] :: 허용 VLAN 더하기 @trunk.add
 {c} delete interfaces ge-0/0/47 unit 0 family ethernet-switching vlan members VOICE :: !허용 VLAN 빼기 @trunk.del
 {c} set interfaces ge-0/0/47 native-vlan-id 999 :: 네이티브 VLAN @trunk.native
 show ethernet-switching interface :: 포트별 VLAN, 태그 여부 @trunk.show
 {c} set interfaces irb unit 20 family inet address 10.10.20.1/24 :: VLAN 게이트웨이 만들기 @svi.create
-{c} set vlans USERS l3-interface irb.20 :: 게이트웨이를 VLAN 에 붙이기
+{c} set vlans USERS l3-interface irb.20 :: 게이트웨이를 VLAN에 붙이기
 show interfaces irb.20 :: 게이트웨이 상태 @svi.show
 {c} set switch-options voip interface ge-0/0/10 vlan VOICE :: 전화기 VLAN @vlan.voice
 {c} set vlans USERS vlan-id-list 20-30 :: 여러 VLAN 한꺼번에
 {c} set vlans GUEST private-vlan isolated :: 서로 통신 못 하는 VLAN
-{c} set protocols vstp vlan 20 :: VLAN 마다 STP(다른 회사 PVST 와 맞출 때)
+{c} set protocols vstp vlan 20 :: VLAN마다 STP(다른 회사 PVST와 맞출 때)
 {c} set interfaces ge-0/0/47 unit 0 family ethernet-switching vlan members all :: 모든 VLAN 허용
 {c} set protocols layer2-control nonstop-bridging :: 엔진이 바뀌어도 L2 유지
 # mac | MAC, ARP, 옆 장비 | mac 주소 arp lldp 단말 찾기
@@ -175,12 +175,12 @@ clear arp hostname 10.10.20.15 :: ARP 하나 지우기 @arp.clear
 show lldp neighbors :: 옆 장비 @lldp.show
 show lldp neighbors interface ge-0/0/47 :: 옆 장비 상세 @lldp.detail
 {c} set protocols lldp interface all :: LLDP 켜기 @lldp.enable
-show ethernet-switching mac-learning-log :: MAC 이 옮겨 다닌 기록
+show ethernet-switching mac-learning-log :: MAC이 옮겨 다닌 기록
 show ethernet-switching statistics mac-learning :: MAC 학습 통계
 {c} set switch-options interface ge-0/0/10 static-mac 00:1a:2b:3c:4d:5e vlan-id 20 :: MAC 고정
-{c} set protocols l2-learning global-mac-table-aging-time 300 :: MAC 을 기억하는 시간
+{c} set protocols l2-learning global-mac-table-aging-time 300 :: MAC을 기억하는 시간
 show lldp local-information :: 내가 보내는 LLDP 정보
-# stp | STP 와 루프 방지 | rstp mstp 루트 bpdu edge 스톰
+# stp | STP와 루프 방지 | rstp mstp 루트 bpdu edge 스톰
 show spanning-tree bridge :: 루트와 우선순위 @stp.root
 show spanning-tree interface :: 포트별 상태와 역할 @stp.show
 show spanning-tree statistics interface :: BPDU 수
@@ -189,8 +189,8 @@ show spanning-tree statistics interface :: BPDU 수
 {c} set protocols rstp interface ge-0/0/10 edge :: PC 포트를 바로 열기 @stp.edge
 {c} set protocols rstp bpdu-block-on-edge :: edge 포트에 스위치가 꽂히면 막기 @stp.bpdug
 {c} set protocols rstp interface ge-0/0/47 no-root-port :: 루트를 뺏지 못하게 @stp.rootg
-clear error bpdu interface ge-0/0/10 :: BPDU 로 막힌 포트 풀기
-{c} set protocols layer2-control bpdu-block interface ge-0/0/10 :: BPDU 가 오면 포트 막기
+clear error bpdu interface ge-0/0/10 :: BPDU로 막힌 포트 풀기
+{c} set protocols layer2-control bpdu-block interface ge-0/0/10 :: BPDU가 오면 포트 막기
 {c} set forwarding-options storm-control-profiles SC all bandwidth-percentage 1 :: 방송 제한 묶음 만들기 @storm.set
 {c} set interfaces ge-0/0/10 unit 0 family ethernet-switching storm-control SC :: 포트에 방송 제한 걸기
 {c} set protocols mstp msti 1 vlan 20 :: MST 묶음에 VLAN 넣기
@@ -207,7 +207,7 @@ show interfaces ae0 extensive :: 묶음 상세와 멤버
 {c} delete interfaces ge-0/0/46 ether-options 802.3ad :: !묶음에서 빼기 @lag.leave
 {c} set interfaces ae0 aggregated-ether-options lacp active :: LACP 켜기
 {c} set interfaces ae0 aggregated-ether-options minimum-links 2 :: 최소 회선 수
-{c} set interfaces ae0 unit 0 family ethernet-switching interface-mode trunk :: 묶음을 트렁크로
+{c} set interfaces ae0 unit 0 family ethernet-switching interface-mode trunk :: 묶음을 trunk로
 show iccp :: MC-LAG 두 대의 연결
 show interfaces mc-ae :: MC-LAG 상태 @vpc.show
 show lacp statistics interfaces ae0 :: LACP 신호 수
@@ -245,29 +245,29 @@ show route hidden :: 쓰지 못하고 숨은 경로와 이유
 {c} set policy-options policy-statement EXPORT term 1 from protocol static :: 정책 조건
 {c} set policy-options policy-statement EXPORT term 1 then accept :: 정책 결과
 test policy EXPORT 0.0.0.0/0 :: 정책을 미리 시험
-{c} set policy-options policy-statement LB then load-balance per-packet :: 여러 길 나눠 쓰는 정책. 이름과 달리 통신 단위로 나눔
+{c} set policy-options policy-statement LB then load-balance per-packet :: 여러 경로 나눠 쓰는 정책. 이름과 달리 통신 단위로 나눔
 {c} set routing-options forwarding-table export LB :: 위 정책을 전달 표에 적용
 show route 10.20.0.0/16 exact :: 그 대역만 정확히
-show route next-hop 10.1.1.2 :: 이 다음 홉을 쓰는 경로
-show route resolution unresolved :: 다음 홉을 찾지 못한 경로
+show route next-hop 10.1.1.2 :: 이 next-hop을 쓰는 경로
+show route resolution unresolved :: next-hop을 찾지 못한 경로
 {c} set routing-options static route 10.0.0.0/8 discard :: 모르는 사내 대역 버리기
-{c} set routing-options static route 10.20.0.0/16 bfd-liveness-detection minimum-interval 300 :: BFD 로 확인하는 정적 경로
+{c} set routing-options static route 10.20.0.0/16 bfd-liveness-detection minimum-interval 300 :: BFD로 확인하는 정적 경로
 {c} set policy-options policy-statement EXPORT term 1 from route-filter 10.10.0.0/16 exact :: 대역 하나만 고르기
 {c} set policy-options policy-statement EXPORT term 1 then local-preference 200 :: 우선값 바꾸기
 {c} set policy-options policy-statement EXPORT term 99 then reject :: 나머지는 막기
-{c} set policy-options community ISP-A members 64500:100 :: 커뮤니티 이름
+{c} set policy-options community ISP-A members 64500:100 :: community 이름
 {c} set policy-options as-path OUR-AS "()" :: AS 경로 조건
-{c} set routing-options nonstop-routing :: 엔진이 바뀌어도 이웃 유지
+{c} set routing-options nonstop-routing :: 엔진이 바뀌어도 neighbor 유지
 # vrf | VRF(routing-instance) | routing instance vrf 분리 management
 show route instance :: 인스턴스 목록 @vrf.show
-show route table CCTV.inet.0 :: VRF 의 경로 @vrf.route
+show route table CCTV.inet.0 :: VRF의 경로 @vrf.route
 {c} set routing-instances CCTV instance-type virtual-router :: VRF 만들기 @vrf.create
-{c} set routing-instances CCTV interface irb.50 :: !인터페이스를 VRF 에 넣기 @vrf.if
+{c} set routing-instances CCTV interface irb.50 :: !인터페이스를 VRF에 넣기 @vrf.if
 {c} set routing-instances CCTV routing-options static route 0.0.0.0/0 next-hop 10.50.0.1 :: VRF 기본 경로 @vrf.static
 ping 10.50.0.1 routing-instance CCTV :: VRF 안에서 핑 @vrf.ping
 {c} set system management-instance :: 관리 포트를 따로 떼기
 # ospf | OSPF, IS-IS | 이웃 영역 비용 네이버
-show ospf neighbor :: OSPF 이웃 @ospf.nei
+show ospf neighbor :: OSPF neighbor @ospf.nei
 show ospf interface :: OSPF 포트 @ospf.if
 show ospf interface ge-0/0/1.0 detail :: 타이머, 비용
 show ospf overview :: 라우터 ID, 영역 @ospf.proc
@@ -275,69 +275,69 @@ show ospf database :: LSA 목록 @ospf.db
 show ospf route :: OSPF 경로 @ospf.route
 show ospf statistics :: 패킷 수와 오류
 {c} set protocols ospf area 0 interface ge-0/0/1.0 :: OSPF 켜기 @ospf.enable
-{c} set protocols ospf area 0 interface irb.20 passive :: 대역만 알리고 이웃은 안 맺기 @ospf.passive
+{c} set protocols ospf area 0 interface irb.20 passive :: 대역만 알리고 neighbor는 안 맺기 @ospf.passive
 {c} set protocols ospf area 0 interface ge-0/0/1.0 interface-type p2p :: 1:1 링크로 @ospf.p2p
 {c} set protocols ospf area 0 interface ge-0/0/1.0 metric 10 :: 비용 @ospf.cost
 {c} set protocols ospf reference-bandwidth 100g :: 비용 기준 @ospf.refbw
-{c} set protocols ospf export EXPORT :: 다른 경로(정적 등)를 OSPF 로 알리기 @ospf.default
-clear ospf neighbor all :: !이웃 모두 다시 맺기 @ospf.reset
+{c} set protocols ospf export EXPORT :: 다른 경로(정적 등)를 OSPF로 알리기 @ospf.default
+clear ospf neighbor all :: !neighbor 모두 다시 맺기 @ospf.reset
 {c} set protocols ospf traceoptions file ospf.log :: 문제 추적 로그 켜기 @ospf.debug
 {c} set protocols ospf traceoptions flag hello detail :: 무엇을 기록할지
 show log ospf.log :: 추적 로그 보기
-show isis adjacency :: IS-IS 이웃 @isis.nei
+show isis adjacency :: IS-IS neighbor @isis.nei
 show isis database detail :: LSP 내용
-show ospf neighbor extensive :: 이웃 상세
+show ospf neighbor extensive :: neighbor 상세
 show ospf log :: 경로 계산 기록
-{c} set protocols ospf area 1 stub no-summaries :: 영역 1 을 stub 으로
-{c} set protocols ospf area 1 nssa :: 영역 1 을 NSSA 로
-{c} set protocols ospf area 1 area-range 10.10.0.0/16 :: ABR 에서 요약
+{c} set protocols ospf area 1 stub no-summaries :: 영역 1을 stub으로
+{c} set protocols ospf area 1 nssa :: 영역 1을 NSSA로
+{c} set protocols ospf area 1 area-range 10.10.0.0/16 :: ABR에서 요약
 {c} set protocols ospf area 0 interface ge-0/0/1.0 authentication md5 1 key <비밀번호> :: MD5 인증
 {c} set protocols ospf area 0 interface ge-0/0/1.0 hello-interval 10 dead-interval 40 :: 타이머
 {c} set protocols ospf area 0 interface all :: 모든 인터페이스에서 켜기
 {c} set protocols ospf overload timeout 300 :: 켜진 뒤 잠시 트래픽이 지나가지 않게
 {c} set protocols ospf disable :: !OSPF 멈추기
 # bgp | BGP | 이웃 정책 광고 as evpn
-show bgp summary :: BGP 이웃 @bgp.sum
-show bgp neighbor 203.0.113.1 :: 이웃 상세와 마지막 오류 @bgp.nei
-show route protocol bgp :: BGP 로 배운 경로 @bgp.table
+show bgp summary :: BGP neighbor @bgp.sum
+show bgp neighbor 203.0.113.1 :: neighbor 상세와 마지막 오류 @bgp.nei
+show route protocol bgp :: BGP로 배운 경로 @bgp.table
 show route 10.20.0.0/16 protocol bgp extensive :: 고른 이유 @bgp.path
 show route advertising-protocol bgp 203.0.113.1 :: 알린 경로 @bgp.adv
 show route receive-protocol bgp 203.0.113.1 :: 받은 경로 @bgp.recv
 {c} set routing-options autonomous-system 65010 :: 우리 AS @bgp.enable
-{c} set protocols bgp group ISP type external :: 외부 이웃 묶음
+{c} set protocols bgp group ISP type external :: 외부 neighbor 묶음
 {c} set protocols bgp group ISP peer-as 64500 :: 상대 AS
-{c} set protocols bgp group ISP neighbor 203.0.113.1 :: 이웃 등록 @bgp.addnei
-{c} set protocols bgp group IBGP local-address 10.255.0.1 :: Loopback 주소로 이웃 맺기 @bgp.src
-{c} set protocols bgp group ISP export TO-ISP :: 알릴 경로 정책. eBGP 로 우리 대역을 알리려면 필요 @bgp.policy
+{c} set protocols bgp group ISP neighbor 203.0.113.1 :: neighbor 등록 @bgp.addnei
+{c} set protocols bgp group IBGP local-address 10.255.0.1 :: Loopback 주소로 neighbor 맺기 @bgp.src
+{c} set protocols bgp group ISP export TO-ISP :: 알릴 경로 정책. eBGP로 우리 대역을 알리려면 필요 @bgp.policy
 {c} set protocols bgp group ISP import FROM-ISP :: 받을 경로 정책
-{c} set policy-options policy-statement NHS then next-hop self :: 다음 홉을 나로 바꾸는 정책 @bgp.nhs
-{c} set protocols bgp group ISP multipath multiple-as :: 여러 길 함께 쓰기 @bgp.multipath
+{c} set policy-options policy-statement NHS then next-hop self :: next-hop을 나로 바꾸는 정책 @bgp.nhs
+{c} set protocols bgp group ISP multipath multiple-as :: 여러 경로 함께 쓰기 @bgp.multipath
 {c} set protocols bgp group IBGP cluster 10.255.0.1 :: 루트 리플렉터로
-{c} deactivate protocols bgp group ISP neighbor 203.0.113.1 :: !이웃 내리기 @bgp.shut
+{c} deactivate protocols bgp group ISP neighbor 203.0.113.1 :: !neighbor 내리기 @bgp.shut
 clear bgp neighbor 203.0.113.1 soft :: 끊지 않고 정책 다시 적용 @bgp.soft
-clear bgp neighbor 203.0.113.1 :: !이웃 다시 맺기 @bgp.reset
-show bgp group :: 이웃 묶음
+clear bgp neighbor 203.0.113.1 :: !neighbor 다시 맺기 @bgp.reset
+show bgp group :: neighbor 묶음
 show bgp replication :: 엔진 사이 BGP 복제 상태
 show route damping suppressed :: 흔들려서 막힌 경로
 {c} set protocols bgp group ISP authentication-key <비밀번호> :: MD5 인증
 {c} set protocols bgp group ISP hold-time 30 :: 끊김 판단 시간
-{c} set protocols bgp group ISP bfd-liveness-detection minimum-interval 300 :: BFD 로 끊김 알기
+{c} set protocols bgp group ISP bfd-liveness-detection minimum-interval 300 :: BFD로 끊김 알기
 {c} set protocols bgp group ISP family inet unicast prefix-limit maximum 1000 teardown 80 :: !받을 경로 수 한도
-{c} set protocols bgp group ISP neighbor 203.0.113.1 description ISP-A :: 이웃 설명
+{c} set protocols bgp group ISP neighbor 203.0.113.1 description ISP-A :: neighbor 설명
 {c} set protocols bgp group EVPN family evpn signaling :: EVPN 경로 주고받기
-{c} set protocols bgp log-updown :: 이웃 변화 로그
+{c} set protocols bgp log-updown :: neighbor 변화 로그
 # evpn | EVPN VXLAN | vxlan vtep vni evpn qfx
-show evpn database :: EVPN 이 아는 MAC 과 IP @evpn.mac
+show evpn database :: EVPN이 아는 MAC과 IP @evpn.mac
 show evpn instance extensive :: 인스턴스, VNI, 이중 연결 상태
 show ethernet-switching vxlan-tunnel-end-point remote :: 상대 VTEP @vxlan.peer
 show interfaces vtep :: VTEP 인터페이스
 show route table bgp.evpn.0 :: EVPN 경로 @evpn.table
-{c} set protocols evpn encapsulation vxlan :: VXLAN 으로 감싸기
+{c} set protocols evpn encapsulation vxlan :: VXLAN으로 감싸기
 {c} set protocols evpn extended-vni-list all :: 모든 VNI 알리기
-{c} set vlans USERS vxlan vni 10020 :: VLAN 에 VNI 붙이기 @vxlan.map
+{c} set vlans USERS vxlan vni 10020 :: VLAN에 VNI 붙이기 @vxlan.map
 {c} set switch-options vtep-source-interface lo0.0 :: VTEP 주소
 {c} set interfaces irb unit 20 family inet address 10.10.20.2/24 virtual-gateway-address 10.10.20.1 :: 여러 리프가 같이 쓰는 게이트웨이
-show evpn arp-table :: EVPN 의 IP 와 MAC 짝
+show evpn arp-table :: EVPN의 IP와 MAC 짝
 show evpn mac-table :: EVPN MAC 표
 show evpn vxlan-tunnel-end-point :: VTEP 목록
 show ethernet-switching vxlan-tunnel-end-point esi :: 이중 연결(ESI) 상태
@@ -346,7 +346,7 @@ show route table default-switch.evpn.0 :: 이 스위치의 EVPN 경로
 {c} set switch-options vrf-target target:65010:1 :: RT
 {c} set interfaces ae10 esi 00:11:11:11:11:11:11:11:11:10 :: 이중 연결 번호. 두 대가 같게
 {c} set interfaces ae10 esi all-active :: 두 대 모두로 보내기
-{c} set routing-instances TENANT-A protocols evpn ip-prefix-routes vni 50001 :: VRF 에 L3VNI
+{c} set routing-instances TENANT-A protocols evpn ip-prefix-routes vni 50001 :: VRF에 L3VNI
 # fhrp | VRRP, BFD | 게이트웨이 이중화 vrrp 우선순위
 show vrrp summary :: VRRP 상태 @fhrp.show
 show vrrp detail :: VRRP 상세 @fhrp.detail
@@ -354,9 +354,9 @@ show vrrp detail :: VRRP 상세 @fhrp.detail
 {c} set interfaces irb unit 20 family inet address 10.10.20.2/24 vrrp-group 20 priority 110 :: 우선순위 @fhrp.prio
 {c} set interfaces irb unit 20 family inet address 10.10.20.2/24 vrrp-group 20 preempt :: 살아나면 다시 넘겨받기 @fhrp.preempt
 {c} set interfaces irb unit 20 family inet address 10.10.20.2/24 vrrp-group 20 track interface ge-0/0/47 priority-cost 20 :: 업링크가 죽으면 우선순위 내리기 @fhrp.track
-{c} set interfaces irb unit 20 family inet address 10.10.20.2/24 vrrp-group 20 accept-data :: 대표 IP 가 핑에 답하게
+{c} set interfaces irb unit 20 family inet address 10.10.20.2/24 vrrp-group 20 accept-data :: 대표 IP가 핑에 답하게
 show bfd session :: BFD 상태 @bfd.show
-{c} set protocols ospf area 0 interface ge-0/0/1.0 bfd-liveness-detection minimum-interval 300 :: OSPF 에 BFD 쓰기
+{c} set protocols ospf area 0 interface ge-0/0/1.0 bfd-liveness-detection minimum-interval 300 :: OSPF에 BFD 쓰기
 # filter | 필터(ACL) | acl 방화벽 필터 접근 제어 관리 접속 제한
 show firewall :: 필터별 카운터 @acl.show
 {c} set firewall family inet filter USER-IN term 10 from destination-address 10.10.30.10/32 :: 조건: 목적지
@@ -371,7 +371,7 @@ clear firewall all :: 카운터 지우기
 show firewall log :: 필터에 걸린 기록
 show firewall filter USER-IN :: 필터 하나의 카운터
 {c} set firewall family inet filter USER-IN term 20 then log :: 막은 것 기록
-{c} set firewall family ethernet-switching filter L2-IN term 1 from source-mac-address 00:1a:2b:3c:4d:5e :: MAC 으로 거르기
+{c} set firewall family ethernet-switching filter L2-IN term 1 from source-mac-address 00:1a:2b:3c:4d:5e :: MAC으로 거르기
 {c} set firewall family inet filter MGMT term 1 from source-prefix-list MGMT-NET :: 관리 대역만
 # l2sec | L2 보안과 802.1X | dhcp 스누핑 dai 포트 보안 인증
 show dhcp-security binding :: DHCP Snooping 표 @snoop.bind
@@ -389,8 +389,8 @@ clear dot1x interface ge-0/0/10 :: !다시 인증 @dot1x.clear
 {c} set system login user admin class super-user authentication plain-text-password :: 관리자 계정 @user.add
 {c} delete system login user olduser :: !계정 지우기 @user.del
 {c} set system services ssh :: SSH 켜기 @ssh.enable
-{c} set system services ssh root-login deny :: root 로 바로 접속 막기
-{c} delete system services telnet :: !텔넷 끄기 @ssh.only
+{c} set system services ssh root-login deny :: root로 바로 접속 막기
+{c} delete system services telnet :: !Telnet 끄기 @ssh.only
 {c} set system login class ops idle-timeout 10 :: 10분 쓰지 않으면 끊기 @term.timeout
 ssh admin@10.10.99.12 :: 다른 장비로 SSH @ssh.to
 {c} set system ntp server 10.10.30.5 :: 시각 서버 @ntp.set
@@ -406,7 +406,7 @@ clear log messages :: 로그 지우기 @log.clear
 {c} set system syslog host 10.10.30.20 any notice :: 로그 서버 @log.host
 {c} set system syslog file interactive-commands interactive-commands any :: 친 명령 기록 @log.cmd
 {c} set snmp community <문자열> authorization read-only :: SNMP v2c @snmp.v2
-{c} set snmp trap-group TG targets 10.10.30.25 :: 트랩 보낼 곳 @snmp.trap
+{c} set snmp trap-group TG targets 10.10.30.25 :: trap 보낼 곳 @snmp.trap
 {c} set system radius-server 10.10.30.41 secret <공유 키> :: RADIUS 서버
 {c} set system tacplus-server 10.10.30.40 secret <공유 키> :: TACACS+ 서버
 {c} set system authentication-order [ tacplus password ] :: 서버 먼저, 없으면 장비 계정
@@ -437,8 +437,8 @@ monitor traffic interface ge-0/0/10 write-file cap.pcap :: 파일로 저장(숨�
 show forwarding-options analyzer :: 미러링 상태 @span.show
 show system connections :: 열린 포트와 연결 @net.listen
 ping 10.255.0.2 bypass-routing interface ge-0/0/1 :: 라우팅 표를 보지 않고 바로 핑
-ping mpls ldp 10.255.0.2/32 :: 라벨 경로 시험
-monitor traffic interface ge-0/0/10 matching "host 10.10.20.15" no-resolve :: 한 IP 만 보기
+ping mpls ldp 10.255.0.2/32 :: label 경로 시험
+monitor traffic interface ge-0/0/10 matching "host 10.10.20.15" no-resolve :: 한 IP만 보기
 show system connections inet | match LISTEN :: 듣고 있는 포트만
 traceroute monitor 10.10.30.10 :: 구간별 손실 실시간
 # file | 파일과 업그레이드 | 이미지 재부팅 스냅숏 복구 초기화
@@ -472,11 +472,11 @@ show class-of-service interface ge-0/0/10 :: 포트에 걸린 QoS @qos.show
 {c} set firewall policer LIM10M if-exceeding bandwidth-limit 10m burst-size-limit 625k :: 10Mbps 제한 만들기
 {c} set firewall policer LIM10M then discard :: 넘으면 버리기
 show igmp snooping membership :: IGMP 스누핑 @mc.snoop
-show pim neighbors :: PIM 이웃 @mc.pim
+show pim neighbors :: PIM neighbor @mc.pim
 show multicast route :: 멀티캐스트 경로 @mc.route
 {c} set protocols igmp-snooping vlan USERS :: IGMP 스누핑 켜기
 show ldp session :: LDP 상태 @mpls.ldp
-show route table mpls.0 :: 라벨 표 @mpls.fwd
+show route table mpls.0 :: label 표 @mpls.fwd
 show l2circuit connections :: 1:1 L2 연결 상태
 show rsvp session :: RSVP 터널
 {c} set protocols sflow collector 10.10.30.26 :: sFlow 보낼 서버 @flow.set
@@ -484,14 +484,14 @@ show rsvp session :: RSVP 터널
 show sflow :: sFlow 상태 @flow.show
 show class-of-service classifier :: 표시를 종류로 나누는 규칙
 show class-of-service scheduler-map SM :: 대기열 나눈 비율
-{c} set class-of-service classifiers dscp CL forwarding-class voice loss-priority low code-points ef :: DSCP 로 종류 나누기
+{c} set class-of-service classifiers dscp CL forwarding-class voice loss-priority low code-points ef :: DSCP로 종류 나누기
 show mpls lsp :: LSP 상태
-show rsvp neighbor :: RSVP 이웃
+show rsvp neighbor :: RSVP neighbor
 show l2vpn connections :: L2VPN 상태
 show vpls connections :: VPLS 상태
 {c} set protocols ldp interface ge-0/0/1.0 :: LDP 켜기
 {c} set protocols mpls interface ge-0/0/1.0 :: MPLS 켜기
-{c} set interfaces ge-0/0/1 unit 0 family mpls :: 인터페이스에서 라벨 받기
+{c} set interfaces ge-0/0/1 unit 0 family mpls :: 인터페이스에서 label 받기
 show mvrp :: VLAN 자동 등록(MVRP) 상태
 show igmp group :: IGMP 그룹 @mc.igmp
 show pim rps :: RP 정보 @mc.rp

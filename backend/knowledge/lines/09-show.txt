@@ -13,8 +13,8 @@ ping * :: {1:로} 신호가 가는지 시험
 ping * source ** :: {2} 에서 보낸 것으로 {1:로} 가는지 시험. 돌아오는 길까지 확인됨
 ping * size * df-bit ** :: 쪼개지 말고 {2}바이트로 {1:로} 보냄. 큰 패킷이 지나가는지 봄
 ping vrf * * ** :: VRF {1} 안에서 {2:로} 가는지 시험
-traceroute * ** :: {1:로} 가는 길을 한 칸씩 봄
-telnet * * ** :: {1} 의 TCP {2}번이 열려 있는지 시험. 글자가 나오거나 Open 이면 열린 것
+traceroute * ** :: {1:로} 가는 경로를 한 칸씩 봄
+telnet * * ** :: {1} 의 TCP {2}번이 열려 있는지 시험. 글자가 나오거나 Open이면 열린 것
 show interfaces * transceiver :: 광모듈의 빛 세기와 온도
 show interfaces * counters errors :: 이 포트의 오류 수
 show interfaces * status :: 이 포트의 연결 상태, VLAN, 속도
@@ -32,7 +32,7 @@ show monitor capture * buffer brief :: {1} 에 담은 패킷을 한 줄씩
 show ip access-lists * :: 접근 목록 {1} 의 줄과 맞은 횟수
 send log ** :: 시험 로그를 하나 만들어 서버까지 가는지 봄
 show romvar :: 부팅 때 쓰는 값(다음 부팅 파일, 복구 값)
-show ip cef * ** :: {1:로} 갈 때 실제로 쓰는 다음 홉과 포트
+show ip cef * ** :: {1:로} 갈 때 실제로 쓰는 next-hop과 포트
 show ip eigrp topology active :: 답을 기다리느라 멈춘 경로
 show ip route vrf * :: VRF {1} 의 라우팅 표
 show ip route vrf * * :: VRF {1} 에서 {2:로} 가는 경로
@@ -40,14 +40,14 @@ show ip route * ** :: {1:로} 가는 경로
 show ip igmp snooping groups vlan * :: VLAN {1} 에서 누가 어떤 영상을 신청했는지
 show ip igmp snooping querier vlan * :: VLAN {1} 에서 '아직 보나요' 를 묻는 장비
 show policy-map interface * ** :: 이 포트의 대기열별 처리 수와 버린 수
-show mpls forwarding-table * :: {1:로} 갈 때 붙이는 라벨
-show mpls l2transport vc * detail :: 가상 회선 {1} 의 상태와 라벨, 오간 수
+show mpls forwarding-table * :: {1:로} 갈 때 붙이는 label
+show mpls l2transport vc * detail :: 가상 회선 {1} 의 상태와 label, 오간 수
 show flow monitor * cache ** :: 모은 통신 기록에서 많이 쓰는 차례로 보기
 show crypto pki certificates verbose :: 인증서의 만료일과 발급한 곳까지 자세히
 show platform hardware throughput level :: 라이선스로 허용된 처리 속도
 show ip http server status :: 웹 관리가 켜져 있는지와 포트
-show platform hardware qfp active feature nat datapath stats :: NAT 가 하드웨어에서 버린 수와 이유
-show bfd neighbors details :: BFD 이웃의 상태, 확인 주기, 마지막으로 끊긴 이유
+show platform hardware qfp active feature nat datapath stats :: NAT가 하드웨어에서 버린 수와 이유
+show bfd neighbors details :: BFD neighbor의 상태, 확인 주기, 마지막으로 끊긴 이유
 show ip mroute * :: 그룹 {1} 의 멀티캐스트 경로(들어오는 포트와 나가는 포트)
 % nxos
 show logging last * :: 장비에 쌓인 로그의 마지막 {1}줄
@@ -57,11 +57,11 @@ ping * source * packet-size * df-bit :: {2} 에서 {3}바이트를 쪼개지 말
 ping * vrf * :: VRF {2} 안에서 {1:로} 가는지 시험
 show tacacs-server statistics * :: {1} 서버에 물은 수와 실패, 시간 초과 수
 show processes memory shared :: 함께 쓰는 메모리를 어느 기능이 얼마나 쓰는지
-show ip interface brief vrf * :: VRF {1} 의 인터페이스 IP 와 상태
+show ip interface brief vrf * :: VRF {1} 의 인터페이스 IP와 상태
 show running-config interface vlan * :: VLAN {1} 게이트웨이의 설정만
 show fex :: 붙은 FEX(원격 모듈)의 번호와 상태
 show fex * detail :: FEX {1} 의 상태와 마지막으로 끊긴 이유
-show interface fex-fabric :: FEX 와 이어진 포트
+show interface fex-fabric :: FEX와 이어진 포트
 show interface * status :: 이 포트의 연결 상태와 속도
 show hardware capacity forwarding :: 경로 표와 MAC 표를 얼마나 썼는지
 show accounting log last-index * :: 누가 어떤 설정을 쳤는지 최근 {1}줄
@@ -76,7 +76,7 @@ show spanning-tree mst-config :: MST 리전 이름, 버전, VLAN 묶음. 스위�
 % aoss
 show port-access clients * detailed :: 이 포트에 인증한 기기와 받은 VLAN, 권한
 % iosxr
-show mpls ldp neighbor brief :: LDP 이웃을 한 줄씩
+show mpls ldp neighbor brief :: LDP neighbor를 한 줄씩
 % junos
 show vlans * :: VLAN {1} 의 번호와 포트. 별표가 붙은 포트가 켜진 포트
 show interfaces statistics :: 포트마다의 오간 양과 방송 수
@@ -84,23 +84,23 @@ show lacp interfaces * :: {1} 묶음에 든 포트마다의 LACP 상태
 ping * size * do-not-fragment :: 쪼개지 말고 {2}바이트로 {1:로} 보냄. 큰 패킷이 지나가는지 봄
 show dhcp server statistics :: DHCP 요청과 응답 수
 show dhcp relay statistics :: 넘긴 DHCP 요청과 응답 수
-show bfd session extensive :: BFD 이웃의 상태, 확인 주기, 끊긴 이유
-show interfaces terse irb :: 게이트웨이(irb)마다 IP 와 상태
+show bfd session extensive :: BFD neighbor의 상태, 확인 주기, 끊긴 이유
+show interfaces terse irb :: 게이트웨이(irb)마다 IP와 상태
 show log interactive-commands :: 누가 어떤 명령을 쳤는지
 show security match-policies ** :: 이 통신이 어느 규칙에 맞는지 시험
 % vrp
 display poe power-state :: 포트마다 보내는 전력과 상태
 display ike sa :: VPN 1단계가 맺어졌는지
-display dhcp relay all :: DHCP 를 넘기는 VLAN 과 서버
+display dhcp relay all :: DHCP를 넘기는 VLAN과 서버
 % asa
 packet-tracer input * tcp * * * * ** :: {1} 쪽 {2} 에서 {4} 의 {5}번으로 갈 때 어느 규칙에서 막히는지 시험
 packet-tracer input * icmp * * * * ** :: {1} 쪽 {2} 에서 {5:로} 핑이 지나가는지, 어느 단계에서 막히는지 시험
 ping * * :: {1} 쪽에서 {2:로} 신호가 가는지 시험
 show xlate count :: 지금 주소를 바꾼 수
-show nat pool :: NAT 에 쓰는 공인 IP 와 포트를 얼마나 썼는지
+show nat pool :: NAT에 쓰는 공인 IP와 포트를 얼마나 썼는지
 show threat-detection rate :: 막은 이유마다의 초당 수
 show threat-detection scanning-threat attacker :: 포트를 훑고 있는 곳
-show vpn-sessiondb detail l2l :: 지점 VPN 마다 암호 방식과 오간 양
+show vpn-sessiondb detail l2l :: 지점 VPN마다 암호 방식과 오간 양
 show running-config http :: 관리 화면(ASDM)이 켜져 있는지와 들어올 수 있는 곳
 % wlc iosxe
 capwap ap restart :: AP 콘솔에서 컨트롤러 찾기를 처음부터 다시 함
@@ -129,12 +129,12 @@ diagnose vpn tunnel list name * :: {1} 의 VPN 2단계 상태와 오간 양
 diagnose firewall vip realserver list :: 부하분산 서버마다 살았는지와 접속 수
 diagnose wireless-controller wlac -c sta :: 붙은 무선 기기와 신호 세기
 diagnose test authserver radius * * * * :: {1} 서버에 이 아이디로 로그인이 되는지 시험
-get vpn ipsec stats crypto :: VPN 암호화를 전용 칩이 하는지, CPU 가 하는지
+get vpn ipsec stats crypto :: VPN 암호화를 전용 칩이 하는지, CPU가 하는지
 % checkpoint
 fw ctl zdebug + drop :: 지금 버리는 패킷과 그 이유를 바로 봄. 부하가 있으니 짧게
 fw tab -t connections -s :: 지금 세션 수와 가장 많았던 수
 % esxi
-esxcli storage core path list :: 스토리지로 가는 길마다 살았는지
+esxcli storage core path list :: 스토리지로 가는 경로마다 살았는지
 esxcli storage core adapter rescan --all :: 스토리지를 다시 찾음. 새로 준 디스크가 보이게 함
 % f5
 show ltm virtual * :: 가상 서버 {1} 의 상태와 접속 수
@@ -147,20 +147,20 @@ show sdwan certificate validity :: 컨트롤러가 이 장비의 인증서를 �
 show faults leaf * :: 리프 {1} 에 떠 있는 고장
 show bgp sessions vrf * :: {1} 에서 밖과 맺은 BGP 상태
 % linux
-traceroute -n * :: {1:로} 가는 길을 한 칸씩 봄. 이름을 찾지 않아 빠름
-echo * | socat stdio * :: HAProxy 에 서버마다의 상태와 접속 수를 물음
-tracepath * :: {1} 까지 가는 길과 길마다의 최대 크기(MTU)
+traceroute -n * :: {1:로} 가는 경로를 한 칸씩 봄. 이름을 찾지 않아 빠름
+echo * | socat stdio * :: HAProxy에 서버마다의 상태와 접속 수를 물음
+tracepath * :: {1} 까지 가는 경로와 길마다의 최대 크기(MTU)
 ping -M do -s * * :: 쪼개지 말고 {1}바이트로 {2:로} 보냄. 큰 패킷이 지나가는지 봄
 nmcli device reapply * :: 바꾼 설정을 {1} 에 다시 적용
 arping -D -I * * :: {2:을} 이미 쓰는 기기가 있는지 물음(IP 충돌 확인)
-snmpwalk ** :: 장비가 SNMP 에 답하는지 시험
+snmpwalk ** :: 장비가 SNMP에 답하는지 시험
 ss -lunp :: 열려 있는 UDP 포트와 프로그램
 ss -lntp :: 열려 있는 TCP 포트와 프로그램
 dig @* * ** :: DNS 서버 {1} 에 {2} 의 주소를 물음
 systemctl status * :: {1} 서비스가 돌고 있는지와 마지막 기록
 journalctl -u * -n * :: {1} 서비스의 기록 마지막 {2}줄
 nc -vz * * :: {1} 의 TCP {2}번이 열려 있는지 시험
-openssl s_client ** :: 웹 서버가 내놓는 인증서와 TLS 를 확인
+openssl s_client ** :: 웹 서버가 내놓는 인증서와 TLS를 확인
 curl -vk * :: {1} 에 웹으로 접속해 응답을 자세히 봄(인증서 오류는 넘김)
 mtr -rwc * * :: {2} 까지 {1}번 보내 구간마다 손실을 봄
 diff -u * * :: 두 설정 파일에서 달라진 줄만 봄
@@ -169,34 +169,34 @@ screen * * :: 콘솔 {1} 에 속도 {2:로} 접속
 % windows
 ping -n * * :: {2:로} {1}번 보내 손실과 지연을 봄
 ping -f -l * * :: 쪼개지 말고 {1}바이트로 {2:로} 보냄. 큰 패킷이 지나가는지 봄
-ping -6 * :: IPv6 로 {1} 에 신호가 가는지 시험
+ping -6 * :: IPv6로 {1} 에 신호가 가는지 시험
 ping ** :: {1:로} 신호가 가는지 시험
 pathping * :: {1} 까지 구간마다 손실을 봄
-nslookup * :: {1} 의 주소를 지금 쓰는 DNS 에 물음
+nslookup * :: {1} 의 주소를 지금 쓰는 DNS에 물음
 nslookup * * :: {1} 의 주소를 DNS 서버 {2} 에 물음
-arp -a * :: {1} 의 MAC 이 무엇으로 잡혀 있는지
+arp -a * :: {1} 의 MAC이 무엇으로 잡혀 있는지
 Test-NetConnection * -Port * :: {1} 의 TCP {2}번이 열려 있는지 시험
 Get-Service * :: {1} 서비스가 돌고 있는지
 Resolve-DnsName * -Server * :: {1} 의 주소를 DNS 서버 {2} 에 물음
-route print -4 :: PC 의 IPv4 라우팅 표
+route print -4 :: PC의 IPv4 라우팅 표
 certutil -verify -urlfetch * :: 인증서가 이어지는지, 폐기 목록을 받아 오는지 확인
 Get-PnpDevice -Class Ports :: 콘솔(USB) 케이블이 몇 번 COM 포트로 잡혔는지
 mode :: 잡혀 있는 COM 포트와 속도
-ipconfig :: 이 PC 의 IP, 마스크, 게이트웨이
+ipconfig :: 이 PC의 IP, 마스크, 게이트웨이
 Get-DnsServerForwarder :: 모르는 이름을 넘겨 물을 DNS 서버
 Get-WinEvent -LogName * -MaxEvents * :: {1} 기록을 최근 {2}개
 % nxos
 nv overlay evpn / feature ospf / feature bgp :: EVPN, OSPF, BGP 기능을 켬. 한 줄에 하나씩 침
-neighbor * :: BGP 이웃 {1:을} 설정 :: BGP 이웃
+neighbor * :: BGP 이웃 {1:을} 설정 :: BGP neighbor
 [neighbor] remote-as * :: 상대 AS 는 {1} :: 상대 AS
 [neighbor] update-source * :: {1} 의 주소로 맺음 :: 맺는 주소
-send-community extended :: 이웃에게 확장 커뮤니티(꼬리표)도 보냄. EVPN 에는 꼭 필요 :: 커뮤니티 보내기
+send-community extended :: 이웃에게 확장 커뮤니티(꼬리표)도 보냄. EVPN 에는 꼭 필요 :: community 보내기
 route-reflector-client :: 이웃에게 경로를 대신 전해 줌(RR) :: RR 대상
 % ios
 confreg 0x2142 :: 저장된 설정을 읽지 않고 켜지게 함. 비밀번호를 건너뛰려는 것
 reset :: 다시 켬
 factory-reset all secure :: 설정, 기록, 인증서, 저장 공간을 모두 지움. 되돌릴 수 없음
-capwap ap primary-base * * :: 이 AP 가 붙을 컨트롤러를 {1}({2})로 정함
+capwap ap primary-base * * :: 이 AP가 붙을 컨트롤러를 {1}({2})로 정함
 chassis * renumber * :: 컨트롤러 번호를 {1}에서 {2:로} 바꿈
 % linux
 /etc/rsyslog.conf 에 module(load="imudp") input(type="imudp" port="514") 와 imtcp 도 같은 식으로 :: 로그를 UDP 514(와 TCP 514)로 받게 함

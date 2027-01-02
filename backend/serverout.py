@@ -388,7 +388,7 @@ SAY = [
     (r"soft lockup|hard LOCKUP|rcu_sched (?:self-)?detected stall", "CPU 가 멈춘 듯 묶임", "가상 서버면 호스트가 과하게 붐비는 것, 물리 서버면 드라이버나 하드웨어입니다."),
     (r"task (\S+):\d+ blocked for more than \d+ seconds", "{0} 가 오래 기다림", "대개 디스크나 NFS 의 답을 기다리는 것입니다."),
     (r"nf_conntrack: table full, dropping packet", "연결 추적 표가 가득 참", "리눅스가 새 연결을 버리고 있습니다. net.netfilter.nf_conntrack_max 를 늘리고 많은 연결의 원인을 찾습니다."),
-    (r"(\w+): (?:NIC )?Link is Down|(\w+): link down|(\S+): carrier lost", "랜카드 {0} 링크 끊김", "케이블이나 스위치 포트입니다. 같은 시각의 스위치 로그와 비교합니다."),
+    (r"(?<!\w)(\w{1,40}): (?:NIC )?Link is Down|(?<!\w)(\w{1,40}): link down|(?<!\S)(\S{1,40}): carrier lost", "랜카드 {0} 링크 끊김", "케이블이나 스위치 포트입니다. 같은 시각의 스위치 로그와 비교합니다."),
     (r"NETDEV WATCHDOG: (\w+)", "랜카드 {0} 가 멈춤", "드라이버나 펌웨어 문제입니다. 업데이트합니다."),
     (r"possible SYN flooding on port (\d+)", "포트 {0} 에 접속이 몰림", "공격이거나 프로그램이 접속을 제때 받지 못하는 것입니다."),
     (r"Hardware Error|Machine check events logged|EDAC .* (?:CE|UE)", "하드웨어(메모리) 오류", "iDRAC 이나 iLO 의 기록에서 어느 부품인지 확인합니다."),

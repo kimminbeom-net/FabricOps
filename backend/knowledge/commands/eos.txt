@@ -13,10 +13,10 @@ show running-config diffs :: 저장하지 않은 변경 보기
 show running-config section bgp :: 묶음만 보기 @filter.sec
 show running-config interfaces Ethernet10 :: 포트 하나의 설정 @if.config
 show startup-config :: 저장된 설정 @sys.startup
-write memory :: 저장. copy running-config startup-config 와 같음 @sys.save
-show version | json :: 결과를 JSON 으로 @out.json
+write memory :: 저장. copy running-config startup-config와 같음 @sys.save
+show version | json :: 결과를 JSON으로 @out.json
 show interfaces status | grep connected :: 글자가 든 줄만 @filter.inc
-show ip route | nz :: 0 이 아닌 줄만
+show ip route | nz :: 0이 아닌 줄만
 watch 5 diff show interfaces counters rates :: 5초마다 다시 보며 바뀐 곳 표시
 bash :: 리눅스 셸로
 bash timeout 10 df -h :: 셸 명령 하나만
@@ -35,7 +35,7 @@ show module :: 모듈 상태(모듈형)
 # sys | 장비 정보와 상태 | 버전 시리얼 cpu 메모리 온도 업그레이드 재부팅
 show version :: 버전, 모델, 일련번호, 켜진 시간 @sys.version
 show inventory :: 부품과 일련번호 @sys.inv
-show processes top once :: CPU 와 메모리 @sys.cpu
+show processes top once :: CPU와 메모리 @sys.cpu
 show environment all :: 전원, 팬, 온도 @sys.env
 show system environment temperature :: 온도
 show hardware capacity :: 하드웨어 표 사용률 @hw.tcam
@@ -67,19 +67,19 @@ show redundancy status :: 수퍼바이저 이중화 @ha.show
 show extensions :: 설치한 추가 패키지와 패치
 extension hotfix.swix :: 추가 패키지 켜기
 show event-monitor route :: 경로가 바뀐 기록
-{c} daemon TerminAttr :: CloudVision 으로 상태를 보내는 기능 설정으로
+{c} daemon TerminAttr :: CloudVision으로 상태를 보내는 기능 설정으로
 # intf | 인터페이스 | 포트 상태 오류 광모듈 설정 mtu 속도 ip
 show interfaces status :: 포트 한 줄씩 @if.status
 show interfaces status errdisabled :: 꺼진 포트와 이유 @if.errdis
 show interfaces description :: 설명 @if.desc
-show ip interface brief :: IP 가 있는 인터페이스 @if.ipbrief
+show ip interface brief :: IP가 있는 인터페이스 @if.ipbrief
 show interfaces Ethernet10 :: 상태, 트래픽, 오류 @if.detail
 show interfaces counters errors :: 오류 @if.err
 show interfaces counters rates :: 포트별 초당 트래픽 @if.rate
 show interfaces counters discards :: 버린 수 @qos.drop
 show interfaces Ethernet10 transceiver detail :: 광 신호 세기와 기준값 @if.optic
 show interfaces Ethernet10 phy detail :: 물리 신호 상세
-show queue-monitor length :: 대기열이 얼마나 찼는지(LANZ 를 켠 경우)
+show queue-monitor length :: 대기열이 얼마나 찼는지(LANZ를 켠 경우)
 {c} interface Ethernet10 :: 포트 설정으로 @if.enter
 {c} default interface Ethernet10 :: !포트 설정을 처음으로 @if.default
 {if} description SRV-WEB01 :: 설명 @if.setdesc
@@ -93,28 +93,28 @@ show queue-monitor length :: 대기열이 얼마나 찼는지(LANZ 를 켠 경�
 {if} ip helper-address 10.10.30.5 :: DHCP 요청 넘기기 @dhcp.relay
 clear counters Ethernet10 :: 카운터 지우기 @if.clear
 {c} errdisable recovery cause link-flap :: 꺼진 포트 저절로 살리기
-show interfaces Ethernet10 mac detail :: PHY 와 MAC 상태, 오류 정정 수
+show interfaces Ethernet10 mac detail :: PHY와 MAC 상태, 오류 정정 수
 show interfaces Ethernet1/1 hardware :: 지원하는 속도와 기능
 show interfaces flow-control :: 흐름 제어
 show errdisable recovery :: 저절로 되살리기 설정
 {if} load-interval 30 :: 트래픽 평균 시간
-{if} ip address unnumbered Loopback0 :: Loopback 의 IP 를 빌려 쓰기
+{if} ip address unnumbered Loopback0 :: Loopback의 IP를 빌려 쓰기
 {if} storm-control broadcast level 1 :: 방송을 1% 까지만 @storm.set
 {c} hardware speed-group 1 serdes 25g :: !포트 묶음의 속도 정하기(모델에 따라)
-# l2 | VLAN, 트렁크, MAC, STP | vlan 액세스 트렁크 네이티브 mac 스패닝
+# l2 | VLAN, trunk, MAC, STP | vlan 액세스 트렁크 네이티브 mac 스패닝
 show vlan :: VLAN 목록과 포트 @vlan.list
 {c} vlan 20 :: VLAN 만들기 @vlan.create
 {vlan} name WEB :: 이름 @vlan.name
 {c} no vlan 20 :: !VLAN 지우기 @vlan.delete
-{if} switchport mode access :: 액세스 포트로 @vlan.mode
-{if} switchport access vlan 20 :: VLAN 에 넣기 @vlan.access
-{if} switchport mode trunk :: 트렁크로 @trunk.mode
+{if} switchport mode access :: access 포트로 @vlan.mode
+{if} switchport access vlan 20 :: VLAN에 넣기 @vlan.access
+{if} switchport mode trunk :: trunk로 @trunk.mode
 {if} switchport trunk allowed vlan 10,20 :: !허용 목록을 이것으로 바꿈 @trunk.set
 {if} switchport trunk allowed vlan add 30 :: 허용 VLAN 더하기 @trunk.add
 {if} switchport trunk allowed vlan remove 30 :: !허용 VLAN 빼기 @trunk.del
 {if} switchport trunk native vlan 999 :: 네이티브 VLAN @trunk.native
-{if} switchport trunk group MLAGPEER :: 이 트렁크 묶음에만 VLAN 보내기
-show interfaces trunk :: 트렁크와 허용 VLAN @trunk.show
+{if} switchport trunk group MLAGPEER :: 이 trunk 묶음에만 VLAN 보내기
+show interfaces trunk :: trunk와 허용 VLAN @trunk.show
 show interfaces Ethernet10 switchport :: 포트의 VLAN 설정 @if.switchport
 show mac address-table :: MAC 표 @mac.show
 show mac address-table address 001a.2b3c.4d5e :: MAC 하나 찾기 @mac.find
@@ -140,26 +140,26 @@ show spanning-tree detail :: 토폴로지 변경 횟수까지
 {c} loop-protection :: 루프 감지 설정으로
 show loop-protection :: 루프로 꺼진 포트
 {if} switchport phone vlan 40 :: 전화기 VLAN @vlan.voice
-show vlan trunk group :: 트렁크 묶음별 VLAN
+show vlan trunk group :: trunk 묶음별 VLAN
 # lag | 묶음과 MLAG | port-channel lacp mlag 엠래그 피어
 show port-channel summary :: 묶음 상태 @lag.show
 show lacp neighbor :: LACP 상대 @lag.nei
 show port-channel load-balance fields :: 나눠 보내는 기준 @lag.lb
-{if} channel-group 10 mode active :: LACP 로 묶기 @lag.join
+{if} channel-group 10 mode active :: LACP로 묶기 @lag.join
 {if} no channel-group :: !묶음에서 빼기 @lag.leave
 {c} interface Port-Channel10 :: 묶음 설정으로 @lag.enter
 {po} port-channel lacp fallback individual :: LACP 신호가 없어도 단독으로 살리기(PXE)
-show mlag :: MLAG 상태. Active, Connected 가 정상 @vpc.show
+show mlag :: MLAG 상태. Active, Connected가 정상 @vpc.show
 show mlag detail :: MLAG 상세와 역할 @vpc.role
 show mlag config-sanity :: 두 대의 설정이 다른 곳 @vpc.consist
-show mlag interfaces :: MLAG 별 상태
+show mlag interfaces :: MLAG별 상태
 {c} mlag configuration :: MLAG 설정으로 @vpc.domain
 {mlag} domain-id DC1 :: 도메인 이름. 두 대가 같게
 {mlag} local-interface Vlan4094 :: 상대와 통신할 인터페이스
 {mlag} peer-address 10.0.0.2 :: 상대 IP
-{mlag} peer-link Port-Channel1 :: 피어 링크 @vpc.peerlink
+{mlag} peer-link Port-Channel1 :: peer-link @vpc.peerlink
 {mlag} reload-delay mlag 300 :: 켜진 뒤 MLAG 포트를 늦게 올리기
-{po} mlag 10 :: 이 묶음을 MLAG 10 으로 @vpc.member
+{po} mlag 10 :: 이 묶음을 MLAG 10으로 @vpc.member
 {mlag} reload-delay non-mlag 330 :: 켜진 뒤 일반 포트를 늦게 올리기
 {mlag} dual-primary detection delay 10 action errdisable all-interfaces :: 갈라짐을 알면 한쪽 포트 끄기
 show lacp counters :: LACP 신호 수
@@ -167,7 +167,7 @@ show port-channel detailed :: 묶음에 못 든 이유
 {if} lacp timer fast :: 1초마다 확인
 # l3 | 라우팅 | 경로 정적 ospf bgp vrf vrrp varp
 {c} ip routing :: 라우팅 켜기. 기본은 꺼져 있음 @route.enable
-{c} ip routing vrf CCTV :: VRF 의 라우팅 켜기
+{c} ip routing vrf CCTV :: VRF의 라우팅 켜기
 show ip route :: 라우팅 표 @route.show
 show ip route 10.20.0.10 :: IP 하나의 경로 @route.find
 show ip route summary :: 경로 수 @route.sum
@@ -175,83 +175,83 @@ show ip route summary :: 경로 수 @route.sum
 {c} ip route 10.20.0.0/16 10.1.1.2 :: 정적 경로 @route.static
 {c} ip route 0.0.0.0/0 198.51.100.1 250 :: 예비 기본 경로 @route.float
 {c} vrf instance CCTV :: VRF 만들기 @vrf.create
-{if} vrf CCTV :: !인터페이스를 VRF 에 넣기. IP 가 지워짐 @vrf.if
+{if} vrf CCTV :: !인터페이스를 VRF에 넣기. IP가 지워짐 @vrf.if
 show vrf :: VRF 목록 @vrf.show
-show ip route vrf CCTV :: VRF 의 경로 @vrf.route
+show ip route vrf CCTV :: VRF의 경로 @vrf.route
 {c} interface Vlan20 :: VLAN 게이트웨이 @svi.create
 {if} ip virtual-router address 10.10.20.1 :: 두 대가 같이 쓰는 게이트웨이(VARP) @fhrp.vip
-{c} ip virtual-router mac-address 00:1c:73:00:00:99 :: VARP 가 쓸 MAC. 두 대가 같게
+{c} ip virtual-router mac-address 00:1c:73:00:00:99 :: VARP가 쓸 MAC. 두 대가 같게
 show ip virtual-router :: VARP 상태 @fhrp.show
 show vrrp brief :: VRRP 상태
-show ip ospf neighbor :: OSPF 이웃 @ospf.nei
+show ip ospf neighbor :: OSPF neighbor @ospf.nei
 show ip ospf interface brief :: OSPF 포트 @ospf.if
 {c} router ospf 1 :: OSPF 켜기 @ospf.enable
 {ospf} router-id 10.255.0.1 :: 라우터 ID @ospf.rid
 {ospf} network 10.1.1.0/31 area 0 :: 대역 넣기 @ospf.network
-{ospf} passive-interface default :: 이웃 맺지 않게 @ospf.passive
+{ospf} passive-interface default :: neighbor 맺지 않게 @ospf.passive
 {ospf} max-lsa 0 :: LSA 수 제한 없애기
 {if} ip ospf network point-to-point :: 1:1 링크로 @ospf.p2p
-show ip bgp summary :: BGP 이웃 @bgp.sum
+show ip bgp summary :: BGP neighbor @bgp.sum
 show ip bgp 10.20.0.0/16 :: 대역의 경로 @bgp.path
-show ip bgp neighbors 203.0.113.1 :: 이웃 상세 @bgp.nei
+show ip bgp neighbors 203.0.113.1 :: neighbor 상세 @bgp.nei
 show ip bgp neighbors 203.0.113.1 advertised-routes :: 알린 경로 @bgp.adv
 show ip bgp neighbors 203.0.113.1 received-routes :: 받은 경로 @bgp.recv
 {c} router bgp 65010 :: BGP 켜기 @bgp.enable
-{bgp} neighbor 203.0.113.1 remote-as 64500 :: 이웃 등록 @bgp.addnei
-{bgp} neighbor SPINE peer group :: 이웃 묶음 만들기
+{bgp} neighbor 203.0.113.1 remote-as 64500 :: neighbor 등록 @bgp.addnei
+{bgp} neighbor SPINE peer group :: neighbor 묶음 만들기
 {bgp} neighbor 10.255.0.2 update-source Loopback0 :: Loopback 주소로 @bgp.src
-{bgp} maximum-paths 4 ecmp 4 :: 여러 길 함께 쓰기 @bgp.multipath
+{bgp} maximum-paths 4 ecmp 4 :: 여러 경로 함께 쓰기 @bgp.multipath
 {bgp} network 10.10.0.0/16 :: 우리 대역 알리기 @bgp.network
-{c} service routing protocols model multi-agent :: EVPN 을 쓰려면 필요. 재부팅해야 적용
+{c} service routing protocols model multi-agent :: EVPN을 쓰려면 필요. 재부팅해야 적용
 clear ip bgp 203.0.113.1 soft :: 끊지 않고 정책 다시 적용 @bgp.soft
-clear ip bgp 203.0.113.1 :: !이웃 다시 맺기 @bgp.reset
+clear ip bgp 203.0.113.1 :: !neighbor 다시 맺기 @bgp.reset
 show bfd peers :: BFD 상태 @bfd.show
 show ip bgp neighbors 203.0.113.1 routes :: 받아서 정책을 지난 경로
-show ip bgp peer-group :: 이웃 묶음
+show ip bgp peer-group :: neighbor 묶음
 show ip route host :: 직접 붙은 IP 경로
 show hardware counter drop :: 칩에서 버린 이유별 수 @fw.drop
-show ip route bgp :: BGP 로 배운 경로
-{bgp} neighbor SPINE bfd :: BFD 로 끊김 알기
-{bgp} neighbor SPINE send-community extended :: 확장 커뮤니티 보내기(EVPN 필수)
+show ip route bgp :: BGP로 배운 경로
+{bgp} neighbor SPINE bfd :: BFD로 끊김 알기
+{bgp} neighbor SPINE send-community extended :: 확장 community 보내기(EVPN 필수)
 {bgp} neighbor SPINE route-reflector-client :: RR 클라이언트로
-{bgp} neighbor 203.0.113.1 shutdown :: !이웃 내리기 @bgp.shut
+{bgp} neighbor 203.0.113.1 shutdown :: !neighbor 내리기 @bgp.shut
 {bgp} neighbor 203.0.113.1 maximum-routes 12000 :: 받을 경로 수 한도
-{bgp} bgp default ipv4-unicast :: 이웃에서 IPv4 를 기본으로 켜기
+{bgp} bgp default ipv4-unicast :: neighbor에서 IPv4를 기본으로 켜기
 {ospf} auto-cost reference-bandwidth 100000 :: 비용 기준 @ospf.refbw
 {if} ip ospf area 0.0.0.0 :: 인터페이스에서 OSPF 켜기
 {if} vrrp 20 ipv4 10.10.20.1 :: VRRP 대표 IP
 {if} vrrp 20 priority-level 110 :: VRRP 우선순위 @fhrp.prio
 # evpn | VXLAN EVPN | vxlan vni vtep evpn 오버레이
 show vxlan vtep :: 상대 VTEP @vxlan.peer
-show vxlan vni :: VNI 와 VLAN 짝 @vxlan.vni
-show vxlan address-table :: VXLAN 으로 배운 MAC @evpn.mac
+show vxlan vni :: VNI와 VLAN 짝 @vxlan.vni
+show vxlan address-table :: VXLAN으로 배운 MAC @evpn.mac
 show vxlan config-sanity detail :: VXLAN 설정 점검
 show interfaces Vxlan1 :: VXLAN 인터페이스
-show bgp evpn summary :: EVPN 이웃 @evpn.sum
+show bgp evpn summary :: EVPN neighbor @evpn.sum
 show bgp evpn :: EVPN 경로 @evpn.table
 show bgp evpn route-type mac-ip :: 타입 2 경로만
 {c} interface Vxlan1 :: VXLAN 인터페이스로
 {if} vxlan source-interface Loopback1 :: VTEP 주소
-{if} vxlan vlan 20 vni 10020 :: VLAN 에 VNI 붙이기 @vxlan.map
-{if} vxlan vrf TENANT-A vni 50001 :: VRF 에 L3VNI 붙이기
+{if} vxlan vlan 20 vni 10020 :: VLAN에 VNI 붙이기 @vxlan.map
+{if} vxlan vrf TENANT-A vni 50001 :: VRF에 L3VNI 붙이기
 {if} ip address virtual 10.10.20.1/24 :: 모든 리프가 같이 쓰는 게이트웨이
-{bgp} vlan 20 :: VLAN 별 EVPN 설정으로
+{bgp} vlan 20 :: VLAN별 EVPN 설정으로
 {evvni} rd auto :: RD 자동. 버전에 따라 직접 넣음
 {evvni} route-target both 20:10020 :: RT
-{evvni} redistribute learned :: 배운 MAC 을 EVPN 으로 알리기
+{evvni} redistribute learned :: 배운 MAC을 EVPN으로 알리기
 show bgp evpn route-type ip-prefix ipv4 :: 타입 5 경로만
-show bgp evpn instance :: VLAN 별 RD, RT
+show bgp evpn instance :: VLAN별 RD, RT
 show vxlan flood vtep :: 방송을 보낼 상대 목록
-show vxlan control-plane :: VNI 별 제어 방식
-{bgp} vrf TENANT-A :: VRF 의 BGP 설정으로
+show vxlan control-plane :: VNI별 제어 방식
+{bgp} vrf TENANT-A :: VRF의 BGP 설정으로
 {bgp} address-family evpn :: EVPN 주소 체계 설정으로
-{af} neighbor SPINE activate :: 이웃에서 EVPN 켜기
+{af} neighbor SPINE activate :: neighbor에서 EVPN 켜기
 {po} evpn ethernet-segment :: 이중 연결(ESI) 설정으로
 # mgmt | 관리, 로그, 보안 | 계정 ssh ntp syslog snmp acl api 캡처
 {c} username admin privilege 15 role network-admin secret <비밀번호> :: 관리자 계정 @user.add
 {c} management ssh :: SSH 설정으로 @ssh.enable
 {ssh} idle-timeout 10 :: 10분 쓰지 않으면 끊기 @term.timeout
-{ssh} ip access-group MGMT in :: !SSH 를 허용할 곳 @mgmt.acl
+{ssh} ip access-group MGMT in :: !SSH를 허용할 곳 @mgmt.acl
 {c} management api http-commands :: eAPI 설정으로
 {api} no shutdown :: eAPI 켜기
 show management api http-commands :: eAPI 상태
@@ -260,13 +260,13 @@ show ntp status :: 시각 상태 @ntp.show
 {c} clock timezone Asia/Seoul :: 시간대 @clock.tz
 {c} logging host 10.10.30.20 :: 로그 서버 @log.host
 {c} snmp-server community <문자열> ro :: SNMP v2c @snmp.v2
-{c} snmp-server host 10.10.30.25 version 2c <문자열> :: 트랩 보낼 곳 @snmp.trap
+{c} snmp-server host 10.10.30.25 version 2c <문자열> :: trap 보낼 곳 @snmp.trap
 show aaa accounting logs :: 친 명령 기록 @log.cmd
 {c} ip access-list USER-IN :: ACL 만들기 @acl.create
 {acl} 10 permit tcp 10.10.20.0/24 host 10.10.30.10 eq 443 :: 허용 @acl.permit
 {acl} counters per-entry :: 줄마다 횟수 세기
 {if} ip access-group USER-IN in :: !ACL 걸기 @acl.apply
-show ip access-lists :: ACL 과 횟수 @acl.show
+show ip access-lists :: ACL과 횟수 @acl.show
 {c} monitor session SPAN source Ethernet10 :: 복사할 포트 @span.src
 {c} monitor session SPAN destination Ethernet48 :: 보낼 포트 @span.dst
 show monitor session :: 미러링 상태 @span.show

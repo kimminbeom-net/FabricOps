@@ -16,6 +16,7 @@ import draft as DR
 import kb as K
 import learn as LN
 import readout as RO
+import recipes as RC
 import specs as SP
 import triage as TR
 import typo as TY
@@ -134,6 +135,49 @@ def pair(q: str) -> dict | None:
     return _out("learn", {"title": " ".join(_with(x) for x in t[:-1]) + f" {t[-1]} 비교", "md": K.pair_md(L), "opts": [{"t": f"{x} 자세히", "q": f"{x} 뭐야"} for x in t]}, L) | {"id": "pair:" + "+".join(x["id"][5:] for x in L)}
 
 
+_PICK = re.compile(r"(?:중에?|중에서|가운데) ?(?:뭐|뭘|어떤|어느|무엇|더)|(?:뭐가|어느 ?쪽이|어떤 ?게|어느 ?게|뭘|뭐를|어떤 ?걸) ?(?:더 ?)?(?:나아|나은|나을|좋|쓰|써|골라|선택|적합|맞|유리)|(?:쓸까|할까|갈까|나아|나을까|좋아|좋을까|낫나|쓸지|할지|갈지).{1,40}(?:쓸까|할까|갈까|나아|나을까|좋아|좋을까|낫나|쓸지|할지|갈지)")
+
+
+_THEN = re.compile(r"^(?:그럼|그러면|그렇다면|근데|그런데)?\s?([A-Za-z가-힣][\w가-힣 .\-]{0,24}?)\s?(?:이?랑은|이?랑|와는|과는|하고는|하고|와|과)\s?(?:뭐가|무엇이|뭔가|어떻게|무슨)?\s?(?:달라|다르|다른|차이)[가-힣 ]{0,8}[?.!]*$")
+
+
+def then(q: str, prev: str) -> str:
+    """'BGP 가 뭐야' 다음의 '그럼 OSPF 랑은 뭐가 달라' → 'BGP 와 OSPF 차이'"""
+    m = _THEN.match(q.strip()) if prev and len(q) < 50 else None
+    if not m:
+        return ""
+    K.IDX.build()
+    hit = sorted((x.start() - x.end(), x.start(), x[0].strip()) for it in K.IDX.items for _, _, rx in it.get("gn") or () for x in [rx.search(prev)] if x)
+    a = hit[0][2] if hit else ""
+    return f"{a} 와 {m[1].strip()} 차이" if a and a.lower() != m[1].strip().lower() else ""
+
+
+def choice(q: str) -> str:
+    """'지점 30개인데 DMVPN 이랑 SD-WAN 중에 뭐가 나아' 처럼 둘 가운데 고르는 말을 '둘의 차이' 로 바꿈. 아니면 빈 글자"""
+    if len(q) > 120 or "\n" in q or not _PICK.search(q):
+        return ""
+    K.IDX.build()
+    best: tuple = ()
+    for it in K.IDX.items:
+        got: dict = {}
+        for n, w, rx in it.get("vs") or ():
+            if m := rx.search(q):
+                got.setdefault(n, (m.start(), m[0].strip()))
+        if len(got) > 1:
+            x = (len(got) - 0.1 * len(it["vs"]), sum(len(b) for _, b in got.values()))
+            if not best or x > best[0]:
+                best = (x, [b for _, b in sorted(got.values())])
+    if not best:
+        hit = sorted({(m.start(), m.end()) for it in K.IDX.items for _, _, rx in it.get("gn") or () for m in rx.finditer(q)}, key=lambda x: x[0] - x[1])
+        at: list = []
+        for a, b in hit:
+            if all(b <= y or a >= z for y, z in at):
+                at.append((a, b))
+        L = list(dict.fromkeys(q[a:b].strip() for a, b in sorted(at)))
+        best = (0, L) if len(L) == 2 else ()
+    return " 와 ".join(best[1][:3]) + " 차이" if best else ""
+
+
 ADVICE = re.compile(r"(?:써|해|꺼|켜|둬|꽂아|섞어|없어|안 ?해|안 ?써)도 ?(?:돼|되|괜찮)|필요(?:해|한가|하나|할까|없|성)|안전(?:해|한가|하나)|위험(?:해|한가|하나)|(?:해|써|켜|꺼|둬)야 ?(?:해|돼|하나|되나|할까)|같이 ?(?:써|쓰)|(?<![가-힣])왜(?![가-힣])|언제|뭐가 ?(?:좋|나아|문제)|효과|이유|안 ?좋아|괜찮|나은 ?점|충분|몇 ?(?:대|개|퍼센트|%|비트|분|초|번|메가|기가)\S{0,3} ?(?:좋|적당|해|둬|써|필요|까지)")
 _HOWTO = re.compile(r"설정|명령|커맨드|방법|어떻게|하는 ?법|구성|예시|알려 ?줘")
 
@@ -156,6 +200,17 @@ def recipe(r: dict, q: str) -> dict:
     """설정서나 대응서를 답으로. 같은 것을 다룬 지식 카드를 함께 볼 자료로"""
     c = [x for x in K.IDX.search(q, 6, kinds={"base"}, loose=True) if x["fit"] and x["cover"] >= 0.6][:4] if r["id"] else []
     return _out(r["kind"], r, c) | {"id": r["id"]}
+
+
+def valued(q: str, hint: str = "") -> dict | None:
+    """주소나 번호를 적어 설정을 물었으면 그 값을 넣은 설정서. 초안이 모두 알아들은 것이면 초안이 먼저"""
+    r = RC.valued(q, hint)
+    if not r:
+        return None
+    d = DR.answer(q, hint)
+    if d and not (d.get("req") and d["req"].miss) and (d["kinds"] > 1 or r["t"] in ("ospf", "dhcp", "dhcprelay", "hsrp", "vrrp")):
+        return None
+    return recipe(r, q)
 
 
 def unknown(q: str, why: str, cards: list, names: list, odd: list, box: dict | None) -> dict:

@@ -2,7 +2,7 @@
 # switch | 스위치와 포트 | 포트 상태 오류 광 신호 켜기 끄기 버전 라이선스
 switchshow :: 스위치 상태와 모든 포트에 붙은 장비 @if.brief
 switchstatusshow :: 전체 상태와 나쁜 이유
-version :: FOS 버전. firmwareshow 와 함께 확인 @sys.version
+version :: FOS 버전. firmwareshow와 함께 확인 @sys.version
 firmwareshow :: 두 영역의 펌웨어 @os.show
 chassisshow :: 부품과 일련번호 @sys.inv
 portshow 5 :: 포트 하나의 상태 @if.detail
@@ -24,14 +24,14 @@ portcfgdefault 5 :: !포트 설정 처음으로 @if.default
 portbuffershow :: 버퍼 크레딧. 먼 거리 연결에서 중요
 islshow :: 스위치끼리 이은 링크
 trunkshow :: ISL 묶음 @lag.show
-fabricshow :: 패브릭의 스위치. > 가 주 스위치 @fc.fabric
-topologyshow :: 다른 스위치로 가는 길
+fabricshow :: 패브릭의 스위치. >가 주 스위치 @fc.fabric
+topologyshow :: 다른 스위치로 가는 경로
 mapsdb --show :: 감시(MAPS) 결과와 경고 @log.fault
 licenseshow :: 라이선스. 새 버전은 license --show @lic.show
 # login | 로그인과 이름 | nsshow wwn 서버 스토리지 찾기 별칭
 nsshow :: 이 스위치에 로그인한 장비 @fc.flogi
 nscamshow :: 다른 스위치에 로그인한 장비 @fc.ns
-nodefind 10:00:00:10:9b:12:34:56 :: WWN 이 어느 포트에 있는지, 어느 별칭인지
+nodefind 10:00:00:10:9b:12:34:56 :: WWN이 어느 포트에 있는지, 어느 별칭인지
 portloginshow 5 :: 포트에 로그인한 WWN(NPIV 포함)
 alicreate "SRV01_HBA1","10:00:00:10:9b:12:34:56" :: 별칭 만들기 @fc.addalias
 alishow :: 별칭 목록 @fc.alias
@@ -45,7 +45,7 @@ zoneadd "SRV01_STG01","STG01_P2" :: 존에 넣기 @fc.zadd
 zoneremove "SRV01_STG01","STG01_P2" :: !존에서 빼기
 zonedelete "SRV01_STG01" :: !존 지우기
 zoneshow "SRV01_STG01" :: 존 하나 보기
-zonecreate --peerzone STG01_PEER -principal "50:0a:09:81:00:00:00:01" -members "10:00:00:10:9b:12:34:56" :: 피어 존 만들기
+zonecreate --peerzone STG01_PEER -principal "50:0a:09:81:00:00:00:01" -members "10:00:00:10:9b:12:34:56" :: peer 존 만들기
 cfgadd "PROD_CFG","SRV01_STG01" :: 설정에 존 넣기
 cfgsave :: 저장만. 아직 적용되지 않음
 cfgenable "PROD_CFG" :: !조닝 적용. 전체 설정이 이것으로 바뀜 @fc.zapply

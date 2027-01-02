@@ -20,7 +20,7 @@ request system zeroize :: 설정, 로그, 열쇠를 모두 지움. 되돌릴 수
 request system storage cleanup :: 쓰지 않는 파일을 지워 자리를 만듦
 request system snapshot ** :: 지금 상태를 예비 저장 공간에 복사
 request system software add * ** :: 새 OS 파일 {1:을} 설치. 재부팅해야 적용
-request system software rollback :: 바로 전 OS 로 되돌림
+request system software rollback :: 바로 전 OS로 되돌림
 request system license add terminal :: 라이선스 열쇠를 붙여 넣어 등록
 request system license delete * :: 라이선스 {1:을} 지움
 request virtual-chassis vc-port set pic-slot * port * :: 스택(버추얼 섀시) 선으로 {1}번 모듈의 {2}번 포트를 씀
@@ -55,15 +55,15 @@ set system tacplus-server * secret ** :: TACACS+ 서버 {1:과} 비밀 열쇠
 set system tacplus-server * source-address * :: TACACS+ 서버에 {2} 주소로 물음
 set system accounting events ** :: 기록할 일 {1}
 set system accounting destination ** :: 기록을 보낼 곳 {1}
-set system services ssh :: SSH 를 켬
-set system services ssh root-login deny :: root 로 바로 SSH 접속하지 못하게 함
-set system services ssh protocol-version v2 :: 안전한 SSH 버전 2 만 받음
+set system services ssh :: SSH를 켬
+set system services ssh root-login deny :: root로 바로 SSH 접속하지 못하게 함
+set system services ssh protocol-version v2 :: 안전한 SSH 버전 2만 받음
 set system services ssh connection-limit * :: 동시에 {1}명까지만 접속
 set system services netconf ssh :: 프로그램으로 설정하는 통로(NETCONF)를 켬
-set system services rest https port * :: 웹 방식 API 를 HTTPS {1}번 포트로 켬
+set system services rest https port * :: 웹 방식 API를 HTTPS {1}번 포트로 켬
 set system services dhcp-local-server group * interface * :: {2} 에서 DHCP 서버를 켬(묶음 {1})
 set system services dhcp-local-server dhcpv6 group * interface * :: {2} 에서 DHCPv6 서버를 켬(묶음 {1})
-set system services web-management https ** :: 웹 관리를 HTTPS 로 켬: {1}
+set system services web-management https ** :: 웹 관리를 HTTPS로 켬: {1}
 set system services ** :: 장비가 받을 서비스: {1}
 set system no-redirects :: 더 좋은 길이 있다는 알림을 보내지 않음
 set system management-instance :: 관리 포트를 따로 된 라우팅 표(mgmt_junos)로 나눔
@@ -85,36 +85,36 @@ set vlans * vlan-id * :: VLAN {1:을} 번호 {2:로} 만듦
 set vlans * l3-interface * :: VLAN {1} 의 게이트웨이는 {2}
 set vlans * vxlan vni * :: VLAN {1:을} VXLAN 번호 {2:와} 짝지음
 set vlans * interface * :: {2:을} VLAN {1} 에 넣음
-set vlans * private-vlan isolated :: VLAN {1:을} 서로 통신하지 못하는 보조 VLAN 으로
-set vlans * private-vlan community :: VLAN {1:을} 같은 묶음끼리만 통하는 보조 VLAN 으로
+set vlans * private-vlan isolated :: VLAN {1:을} 서로 통신하지 못하는 보조 VLAN으로
+set vlans * private-vlan community :: VLAN {1:을} 같은 묶음끼리만 통하는 보조 VLAN으로
 set vlans * isolated-vlan * :: 주 VLAN {1} 에 보조 VLAN {2:을} 묶음
 set vlans * community-vlans * :: 주 VLAN {1} 에 보조 VLAN {2:을} 묶음
 set vlans * forwarding-options dhcp-security :: VLAN {1} 에서 가짜 DHCP 서버를 막음
-set vlans * forwarding-options dhcp-security arp-inspection :: VLAN {1} 에서 거짓 ARP 를 버림
-set vlans * forwarding-options dhcp-security ip-source-guard :: VLAN {1} 에서 받은 IP 와 다른 주소로 보내면 버림
+set vlans * forwarding-options dhcp-security arp-inspection :: VLAN {1} 에서 거짓 ARP를 버림
+set vlans * forwarding-options dhcp-security ip-source-guard :: VLAN {1} 에서 받은 IP와 다른 주소로 보내면 버림
 set vlans * forwarding-options dhcp-security group * overrides trusted :: 묶음 {2} 의 포트는 진짜 서버 쪽이라 믿음
 set vlans * forwarding-options dhcp-security group * interface * :: {3:을} 묶음 {2} 에 넣음
 set vlans * forwarding-options ** :: VLAN {1} 의 처리: {2}
 set vlans * ** :: VLAN {1} 의 값: {2}
 set interfaces * description ** :: {1} 포트의 설명 {2}
 set interfaces * disable :: {1} 포트를 끔
-set interfaces * mtu * :: {1} 의 MTU 를 {2}바이트로
+set interfaces * mtu * :: {1} 의 MTU를 {2}바이트로
 set interfaces * unit * family inet address * :: {1}.{2} 에 IP {3:을} 넣음
-set interfaces * unit * family inet address * primary :: {1}.{2} 의 대표 IP 를 {3:로}
+set interfaces * unit * family inet address * primary :: {1}.{2} 의 대표 IP를 {3:로}
 set interfaces * unit * family inet6 address * :: {1}.{2} 에 IPv6 {3:을} 넣음
-set interfaces * unit * family inet dhcp :: {1}.{2} 의 IP 를 DHCP 로 받음
-set interfaces * unit * family inet negotiate-address :: 통신사가 주는 IP 를 받음
+set interfaces * unit * family inet dhcp :: {1}.{2} 의 IP를 DHCP로 받음
+set interfaces * unit * family inet negotiate-address :: 통신사가 주는 IP를 받음
 set interfaces * unit * family inet mtu * :: {1}.{2} 의 IP 최대 크기를 {3}바이트로
 set interfaces * unit * family inet tcp-mss * :: 지나가는 TCP 조각 크기를 {3}바이트로 줄임
 set interfaces * unit * family inet filter input * :: {1}.{2} 로 들어오는 것에 필터 {3:을} 적용
 set interfaces * unit * family inet filter output * :: {1}.{2} 에서 나가는 것에 필터 {3:을} 적용
-set interfaces * unit * family inet6 filter input * :: {1}.{2} 로 들어오는 IPv6 에 필터 {3:을} 적용
-set interfaces * unit * family iso :: 이 포트에서 IS-IS 를 쓸 수 있게 함
+set interfaces * unit * family inet6 filter input * :: {1}.{2} 로 들어오는 IPv6에 필터 {3:을} 적용
+set interfaces * unit * family iso :: 이 포트에서 IS-IS를 쓸 수 있게 함
 set interfaces * unit * family iso address * :: IS-IS 주소 {3}. 장비마다 달라야 함
-set interfaces * unit * family mpls :: 이 포트에서 MPLS 라벨을 받게 함
+set interfaces * unit * family mpls :: 이 포트에서 MPLS label을 받게 함
 set interfaces * unit * family ethernet-switching interface-mode access :: {1:을} PC 한 대가 붙는 포트로
 set interfaces * unit * family ethernet-switching interface-mode trunk :: {1:을} VLAN 여러 개가 지나가는 포트로
-set interfaces * unit * family ethernet-switching vlan members all :: 모든 VLAN 이 지나가게 함
+set interfaces * unit * family ethernet-switching vlan members all :: 모든 VLAN이 지나가게 함
 set interfaces * unit * family ethernet-switching vlan members ** :: {1} 포트에 VLAN {3} 을 넣음
 set interfaces * unit * family ethernet-switching storm-control * :: {1} 포트에 방송 제한 {3:을} 적용
 set interfaces * unit * family ethernet-switching recovery-timeout * :: 닫힌 포트를 {3}초 뒤 다시 엶
@@ -125,15 +125,15 @@ set interfaces * unit * output-vlan-map pop :: 나갈 때 붙인 태그를 뗌
 set interfaces * unit * encapsulation * ** :: {1}.{2} 의 감싸는 방식 {3} {4}
 set interfaces * unit * tunnel source * :: 터널의 이쪽 끝은 {3}
 set interfaces * unit * tunnel destination * :: 터널의 저쪽 끝은 {3}
-set interfaces * unit * mac * :: 게이트웨이 MAC 을 {3:로}. 모든 리프가 같아야 함
+set interfaces * unit * mac * :: 게이트웨이 MAC을 {3:로}. 모든 리프가 같아야 함
 set interfaces * unit * virtual-gateway-v4-mac * :: 함께 쓰는 게이트웨이의 MAC {3}
 set interfaces * unit * family inet address * virtual-gateway-address * :: 내 IP {3}, 함께 쓰는 게이트웨이 IP {4}
-set interfaces * unit * family inet address * vrrp-group * virtual-address * :: 함께 쓸 가상 IP {5} (그룹 {4}). PC 의 게이트웨이
+set interfaces * unit * family inet address * vrrp-group * virtual-address * :: 함께 쓸 가상 IP {5} (그룹 {4}). PC의 게이트웨이
 set interfaces * unit * family inet address * vrrp-group * priority * :: 우선순위 {5}. 큰 쪽이 일함(기본 100)
 set interfaces * unit * family inet address * vrrp-group * preempt hold-time * :: 살아난 뒤 {5}초 기다렸다가 다시 맡음
-set interfaces * unit * family inet address * vrrp-group * accept-data :: 가상 IP 가 핑에 답하게 함
+set interfaces * unit * family inet address * vrrp-group * accept-data :: 가상 IP가 핑에 답하게 함
 set interfaces * unit * family inet address * vrrp-group * track interface * priority-cost * :: {5:이} 끊기면 우선순위를 {6} 낮춤
-set interfaces * unit * pppoe-options underlying-interface * :: PPPoE 를 {3} 포트로 접속
+set interfaces * unit * pppoe-options underlying-interface * :: PPPoE를 {3} 포트로 접속
 set interfaces * unit * pppoe-options auto-reconnect * :: 끊기면 {3}초 뒤 다시 접속
 set interfaces * unit * ppp-options pap local-name * :: 통신사가 준 아이디
 set interfaces * unit * ppp-options pap local-password * :: 통신사가 준 비밀번호
@@ -148,7 +148,7 @@ set interfaces * gigether-options 802.3ad * :: {1:을} 묶음 {2} 에 넣음
 set interfaces * gigether-options redundant-parent * :: {1:을} 이중화 포트 {2} 에 넣음
 set interfaces * ether-options speed * :: {1} 의 속도를 {2:로} 고정
 set interfaces * ether-options link-mode * :: {1} 의 이중 방식을 {2:로}
-set interfaces * aggregated-ether-options lacp active :: {1} 묶음을 LACP 로 맞춤. 먼저 신호를 보냄
+set interfaces * aggregated-ether-options lacp active :: {1} 묶음을 LACP로 맞춤. 먼저 신호를 보냄
 set interfaces * aggregated-ether-options lacp periodic fast :: 1초마다 신호를 보내 죽은 선을 빨리 뺌
 set interfaces * aggregated-ether-options lacp system-id * :: 두 장비가 함께 쓸 LACP 번호 {2}. 짝끼리 같아야 함
 set interfaces * aggregated-ether-options lacp admin-key * :: 두 장비가 함께 쓸 LACP 열쇠 {2}
@@ -162,10 +162,10 @@ set interfaces * redundant-ether-options redundancy-group * :: 이중화 포트 
 set interfaces * fabric-options member-interfaces * :: 두 방화벽이 데이터를 맞추는 선으로 {2:을} 씀
 set interfaces * esi all-active :: 두 장비를 모두 씀
 set interfaces * esi * :: 이 링크의 이름표 {2}. 짝이 되는 장비가 같아야 함
-set chassis aggregated-devices ethernet device-count * :: 묶음 포트(ae)를 {1}개까지 만들 수 있게 함
+set chassis aggregated-devices ethernet device-count * :: port-channel(ae)를 {1}개까지 만들 수 있게 함
 set chassis fpc * pic * port * channel-speed * :: {3}번 포트를 {4} 속도로 나눠 씀
 set chassis fpc * pic * tunnel-services bandwidth * :: 터널을 처리할 자리를 {3} 만큼 잡아 둠
-set chassis auto-image-upgrade :: 켜지면 저절로 OS 를 받게 함
+set chassis auto-image-upgrade :: 켜지면 저절로 OS를 받게 함
 set chassis cluster cluster-id * node * reboot :: 방화벽 두 대를 짝 {1}, 이 장비는 {2}번으로. 재부팅됨
 set chassis cluster reth-count * :: 이중화 포트를 {1}개까지 만듦
 set chassis cluster redundancy-group * node * priority * :: 묶음 {1} 에서 {2}번 장비의 우선순위 {3}. 큰 쪽이 일함
@@ -174,7 +174,7 @@ set virtual-chassis preprovisioned :: 스택 장비의 번호와 역할을 미�
 set virtual-chassis member * serial-number * role routing-engine :: 스택 {1}번은 일련번호 {2}, 대장이 될 수 있음
 set virtual-chassis member * serial-number * role line-card :: 스택 {1}번은 일련번호 {2}, 포트만 맡음
 set virtual-chassis no-split-detection :: 두 대뿐일 때 선이 끊겨도 한쪽이 멈추지 않게 함
-set poe interface * maximum-power * :: {1} 포트에 최대 {2}W 까지 보냄
+set poe interface * maximum-power * :: {1} 포트에 최대 {2}W까지 보냄
 set poe interface * priority * :: 전력이 모자랄 때 {1} 의 순서 {2}
 set poe interface * :: {1} 포트로 전기를 보냄
 set poe management class :: 기기의 등급대로 전력을 잡아 둠
@@ -185,65 +185,65 @@ set protocols rstp interface * mode point-to-point :: {1:은} 스위치끼리 1:
 set protocols rstp interface * no-root-port :: 아래쪽 스위치가 루트가 되려 하면 {1:을} 막음
 set protocols rstp interface * bpdu-timeout-action block :: STP 신호가 끊기면 {1:을} 열지 않고 막음
 set protocols rstp bpdu-block-on-edge :: PC 포트에 스위치가 꽂히면 닫음
-set protocols rstp interface * :: {1} 에서 STP 를 켬
+set protocols rstp interface * :: {1} 에서 STP를 켬
 set protocols mstp configuration-name * :: MST 리전 이름 {1}. 모든 스위치가 같아야 함
 set protocols mstp revision-level * :: MST 버전 번호 {1}. 모든 스위치가 같아야 함
 set protocols mstp msti * vlan ** :: VLAN {2} 를 묶음 {1} 에 넣음
 set protocols mstp msti * bridge-priority * :: 묶음 {1} 의 우선순위 {2}. 작을수록 루트
-set protocols mstp interface all :: 모든 포트에서 MST 를 켬
+set protocols mstp interface all :: 모든 포트에서 MST를 켬
 set protocols layer2-control bpdu-block disable-timeout * :: BPDU 때문에 닫힌 포트를 {1}초 뒤 다시 엶
 set protocols lldp interface all :: 모든 포트에서 옆 장비 알아보기(LLDP)를 켬
-set protocols lldp interface * disable :: {1} 에서는 LLDP 를 끔
+set protocols lldp interface * disable :: {1} 에서는 LLDP를 끔
 set protocols lldp port-id-subtype interface-name :: 상대에게 포트 이름으로 알려 줌
-set protocols lldp-med interface * :: {1} 에서 전화기에 음성 VLAN 을 알려 줌
+set protocols lldp-med interface * :: {1} 에서 전화기에 음성 VLAN을 알려 줌
 set protocols oam ethernet link-fault-management interface * link-discovery active :: {1} 의 상대와 신호를 주고받아 한쪽만 되는 상태를 찾음
 set protocols oam ethernet link-fault-management interface * pdu-interval * :: {2}밀리초마다 확인
 set protocols loop-detect enhanced interface * vlan-id * :: {1} 의 VLAN {2} 에서 루프를 찾음
 set protocols loop-detect enhanced interface * loop-detect-action * :: 루프를 찾으면 포트를 내림({2})
 set protocols loop-detect enhanced interface * revert-interval * :: {2}초 뒤 다시 엶
-set protocols dot1x authenticator authentication-profile-name * :: 802.1X 를 {1} 서버 묶음에 물음
+set protocols dot1x authenticator authentication-profile-name * :: 802.1X를 {1} 서버 묶음에 물음
 set protocols dot1x authenticator interface * supplicant multiple :: {1} 에 붙은 기기마다 따로 인증
-set protocols dot1x authenticator interface * mac-radius :: 802.1X 를 못 하는 기기는 MAC 으로 인증
+set protocols dot1x authenticator interface * mac-radius :: 802.1X를 못 하는 기기는 MAC으로 인증
 set protocols dot1x authenticator interface * server-fail vlan-name * :: 서버가 죽으면 VLAN {2:로} 들여보냄
 set protocols dot1x authenticator interface * reauthentication * :: {2}초마다 다시 인증
 set protocols ospf reference-bandwidth * :: 비용 계산의 기준 속도 {1}. 모든 장비가 같아야 함
-set protocols ospf area * interface * passive :: {2:은} 영역 {1} 에 알리기만 하고 이웃은 맺지 않음
+set protocols ospf area * interface * passive :: {2:은} 영역 {1} 에 알리기만 하고 neighbor는 맺지 않음
 set protocols ospf area * interface * interface-type p2p :: {2:은} 1:1 링크로 봐서 대표를 뽑지 않음
-set protocols ospf area * interface * metric * :: {2} 길의 비용 {3}. 작을수록 먼저 씀
+set protocols ospf area * interface * metric * :: {2} 경로의 비용 {3}. 작을수록 먼저 씀
 set protocols ospf area * interface * hello-interval * :: {2} 에서 {3}초마다 인사(Hello)를 보냄
 set protocols ospf area * interface * dead-interval * :: {3}초 동안 인사가 없으면 죽은 것으로 봄
-set protocols ospf area * interface * authentication md5 * key ** :: {2} 의 이웃을 MD5 열쇠 {3}번으로 확인
-set protocols ospf area * interface * bfd-liveness-detection minimum-interval * :: {3}밀리초마다 이웃이 살았는지 확인(BFD)
+set protocols ospf area * interface * authentication md5 * key ** :: {2} 의 neighbor를 MD5 열쇠 {3}번으로 확인
+set protocols ospf area * interface * bfd-liveness-detection minimum-interval * :: {3}밀리초마다 neighbor가 살았는지 확인(BFD)
 set protocols ospf area * interface * bfd-liveness-detection multiplier * :: {3}번 놓치면 끊긴 것으로 봄
-set protocols ospf area * interface * :: {2:을} OSPF 영역 {1} 에 넣음
+set protocols ospf area * interface * :: {2:을} OSPF area {1} 에 넣음
 set protocols ospf area * stub default-metric * no-summaries :: 영역 {1} 에 기본 경로 하나만 내려 줌(Totally Stub)
 set protocols ospf area * nssa ** :: 영역 {1:을} NSSA 로: {2}
 set protocols ospf area * area-range * :: 영역 {1} 의 경로를 {2} 하나로 묶어 알림
-set protocols ospf area * virtual-link neighbor-id * transit-area * :: 영역 {3:을} 건너 라우터 {2:와} Area 0 를 이음
-set protocols ospf export * :: 규칙 {1} 에 맞는 경로를 OSPF 로 알림
-set protocols ospf traffic-engineering :: 남은 대역폭 정보도 함께 알림(MPLS TE 용)
+set protocols ospf area * virtual-link neighbor-id * transit-area * :: 영역 {3:을} 건너 라우터 {2:와} Area 0를 이음
+set protocols ospf export * :: 규칙 {1} 에 맞는 경로를 OSPF로 알림
+set protocols ospf traffic-engineering :: 남은 대역폭 정보도 함께 알림(MPLS TE용)
 set protocols ospf traceoptions file ** :: 디버그 결과를 남길 파일 {1}
 set protocols ospf traceoptions flag ** :: 디버그로 볼 것 {1}
-set protocols ospf3 area * interface * passive :: {2:은} 영역 {1} 에 알리기만 하고 이웃은 맺지 않음
+set protocols ospf3 area * interface * passive :: {2:은} 영역 {1} 에 알리기만 하고 neighbor는 맺지 않음
 set protocols ospf3 area * interface * interface-type p2p :: {2:은} 1:1 링크로 봄
 set protocols ospf3 area * interface * :: {2:을} OSPFv3(IPv6) 영역 {1} 에 넣음
-set protocols rip group * export * :: RIP 로 규칙 {2} 에 맞는 경로를 알림
-set protocols rip group * neighbor * :: {2} 에서 RIP 를 켬
+set protocols rip group * export * :: RIP로 규칙 {2} 에 맞는 경로를 알림
+set protocols rip group * neighbor * :: {2} 에서 RIP를 켬
 set protocols isis level 1 disable :: 1등급은 쓰지 않고 2등급만 씀
 set protocols isis level * wide-metrics-only :: 큰 비용 값을 쓰게 함
 set protocols isis interface * point-to-point :: {1:을} 1:1 링크로 봄
-set protocols isis interface * passive :: {1:은} 알리기만 하고 이웃은 맺지 않음
-set protocols isis source-packet-routing srgb start-label * index-range * :: 모든 장비가 함께 쓸 라벨 범위. {1}부터 {2}개
+set protocols isis interface * passive :: {1:은} 알리기만 하고 neighbor는 맺지 않음
+set protocols isis source-packet-routing srgb start-label * index-range * :: 모든 장비가 함께 쓸 label 범위. {1}부터 {2}개
 set protocols isis source-packet-routing node-segment ipv4-index * :: 이 장비의 세그먼트 번호 {1}
-set protocols bgp group * type external :: 이웃 묶음 {1:은} 다른 회사(AS)
-set protocols bgp group * type internal :: 이웃 묶음 {1:은} 같은 회사(AS)
-set protocols bgp group * peer-as * :: 묶음 {1} 의 상대 AS 는 {2}
+set protocols bgp group * type external :: neighbor 묶음 {1:은} 다른 회사(AS)
+set protocols bgp group * type internal :: neighbor 묶음 {1:은} 같은 회사(AS)
+set protocols bgp group * peer-as * :: 묶음 {1} 의 상대 AS는 {2}
 set protocols bgp group * local-address * :: 묶음 {1:과}는 {2} 주소로 맺음
-set protocols bgp group * neighbor * description ** :: 이웃 {2} 의 설명 {3}
-set protocols bgp group * neighbor * authentication-key ** :: 이웃 {2} 와 맺을 때 쓸 비밀번호
-set protocols bgp group * neighbor * import * :: 이웃 {2} 에게서 받은 경로에 규칙 {3:을} 적용
-set protocols bgp group * neighbor * export * :: 이웃 {2} 에게 보낼 경로에 규칙 {3:을} 적용
-set protocols bgp group * neighbor * :: BGP 이웃 {2} (묶음 {1})
+set protocols bgp group * neighbor * description ** :: neighbor {2} 의 설명 {3}
+set protocols bgp group * neighbor * authentication-key ** :: neighbor {2} 와 맺을 때 쓸 비밀번호
+set protocols bgp group * neighbor * import * :: neighbor {2} 에게서 받은 경로에 규칙 {3:을} 적용
+set protocols bgp group * neighbor * export * :: neighbor {2} 에게 보낼 경로에 규칙 {3:을} 적용
+set protocols bgp group * neighbor * :: BGP neighbor {2} (묶음 {1})
 set protocols bgp group * import * :: 묶음 {1} 에게서 받은 경로에 규칙 {2:을} 적용
 set protocols bgp group * export * :: 묶음 {1} 에게 보낼 경로에 규칙 {2:을} 적용
 set protocols bgp group * cluster * :: 이 장비가 경로를 대신 전해 줌(RR). 묶음 번호 {2}
@@ -252,23 +252,23 @@ set protocols bgp group * family inet-vpn unicast :: 묶음 {1:과} 고객망(VP
 set protocols bgp group * family inet6 unicast :: 묶음 {1:과} IPv6 경로를 주고받음
 set protocols bgp group * family inet unicast prefix-limit maximum * :: 경로가 {2}개 넘게 오면 알림
 set protocols bgp group * family inet unicast prefix-limit maximum * ** :: 경로가 {2}개 넘게 오면 끊음
-set protocols bgp group * bfd-liveness-detection minimum-interval * :: {2}밀리초마다 이웃이 살았는지 확인(BFD)
-set protocols bgp group * multipath multiple-as :: AS 가 달라도 길이가 같으면 함께 씀
+set protocols bgp group * bfd-liveness-detection minimum-interval * :: {2}밀리초마다 neighbor가 살았는지 확인(BFD)
+set protocols bgp group * multipath multiple-as :: AS가 달라도 길이가 같으면 함께 씀
 set protocols bgp group * graceful-shutdown ** :: 묶음 {1} 의 트래픽을 부드럽게 뺌. 점검 전에 씀
-set protocols bgp group * ** :: 이웃 묶음 {1} 의 값: {2}
-set protocols evpn encapsulation vxlan :: EVPN 을 VXLAN 으로 나름
-set protocols evpn extended-vni-list ** :: EVPN 으로 알릴 VXLAN 번호 {1}
+set protocols bgp group * ** :: neighbor 묶음 {1} 의 값: {2}
+set protocols evpn encapsulation vxlan :: EVPN을 VXLAN으로 나름
+set protocols evpn extended-vni-list ** :: EVPN으로 알릴 VXLAN 번호 {1}
 set protocols evpn default-gateway ** :: 게이트웨이 정보를 알리는 방법 {1}
-set protocols mpls interface * :: {1} 에서 MPLS 를 켬
-set protocols mpls label-switched-path * to * :: 길을 정해 보내는 터널 {1:을} {2} 까지 만듦
+set protocols mpls interface * :: {1} 에서 MPLS를 켬
+set protocols mpls label-switched-path * to * :: 경로를 정해 보내는 터널 {1:을} {2} 까지 만듦
 set protocols mpls label-switched-path * bandwidth * :: 터널 {1} 에 {2:을} 예약
 set protocols mpls label-switched-path * fast-reroute :: 끊기면 우회로로 50ms 안에 돌림
-set protocols ldp interface * :: {1} 에서 라벨 나누기(LDP)를 켬
+set protocols ldp interface * :: {1} 에서 label 나누기(LDP)를 켬
 set protocols rsvp interface * bandwidth * :: {1} 에서 {2} 까지 예약해 줌
 set protocols l2circuit neighbor * interface * virtual-circuit-id * :: {2} 포트를 {1} 장비와 가상 회선 {3:로} 이음
 set protocols pim rp static address * :: 멀티캐스트가 모이는 곳(RP)은 {1}
 set protocols pim rp local address * :: 이 장비가 RP. 주소 {1}
-set protocols pim rp local family inet anycast-pim rp-set address * :: 함께 RP 를 맡을 상대 {1}
+set protocols pim rp local family inet anycast-pim rp-set address * :: 함께 RP를 맡을 상대 {1}
 set protocols pim rp local family inet anycast-pim local-address * :: 상대와 이야기할 내 주소 {1}
 set protocols pim interface * ** :: {1} 에서 멀티캐스트 라우팅을 켬
 set protocols igmp interface * version * :: {1} 에서 IGMP 버전 {2:을} 씀
@@ -301,13 +301,13 @@ set routing-options static route 0.0.0.0/0 qualified-next-hop * preference * :: 
 set routing-options static route * discard :: {1:로} 가는 것을 버림. 요약 광고의 바탕
 set routing-options static route * next-hop * :: {1} 대역은 {2:로} 보냄
 set routing-options static route ** :: 정적 경로 {1}
-set routing-options rib inet6.0 static route ::/0 next-hop * :: 모르는 IPv6 는 모두 {1:로} 보냄
+set routing-options rib inet6.0 static route ::/0 next-hop * :: 모르는 IPv6는 모두 {1:로} 보냄
 set routing-options rib * static route * discard :: {2:로} 가는 것을 버림
-set routing-options forwarding-table export * :: 같은 값의 길에 나눠 보내는 규칙 {1:을} 실제 전달 표에 적용
+set routing-options forwarding-table export * :: 같은 값의 경로에 나눠 보내는 규칙 {1:을} 실제 전달 표에 적용
 set routing-options interface-routes rib-group inet * :: 직접 붙은 대역을 묶음 {1} 의 표에도 넣음
 set routing-options rib-groups * import-rib ** :: 묶음 {1}: 경로를 함께 넣을 표 {2}
 set routing-options aggregate route * ** :: 여러 대역을 {1} 하나로 묶음
-set routing-options graceful-restart :: 재시작하는 동안 이웃이 기다리게 함
+set routing-options graceful-restart :: 재시작하는 동안 neighbor가 기다리게 함
 set routing-options validation group * session * port * :: RPKI 검증 서버 {2}:{3}
 set routing-options ** :: 라우팅 공통 값: {1}
 set routing-instances * instance-type virtual-router :: 따로 된 라우팅 표 {1:을} 만듦
@@ -316,37 +316,37 @@ set routing-instances * instance-type forwarding :: 정책 라우팅에 쓸 전�
 set routing-instances * interface * :: {2:을} 라우팅 표 {1} 에 넣음
 set routing-instances * route-distinguisher * :: {1} 의 겹치는 대역을 구별하는 번호 {2}
 set routing-instances * vrf-target * :: {1} 의 꼬리표 {2}. 같은 꼬리표끼리 경로를 나눔
-set routing-instances * vrf-table-label :: {1} 의 라벨 하나로 모든 대역을 처리
+set routing-instances * vrf-table-label :: {1} 의 label 하나로 모든 대역을 처리
 set routing-instances * routing-options static route 0.0.0.0/0 next-hop * :: {1} 에서 모르는 곳은 모두 {2:로} 보냄
 set routing-instances * routing-options static route * next-hop * :: {1} 의 {2} 대역은 {3:로} 보냄
 set routing-instances * routing-options instance-import * :: {1} 이 규칙 {2} 에 맞는 다른 표의 경로를 가져옴
 set routing-instances * protocols evpn ip-prefix-routes advertise direct-nexthop :: {1} 의 대역을 EVPN(타입 5)으로 알림
-set routing-instances * protocols evpn ip-prefix-routes encapsulation vxlan :: VXLAN 으로 감싸 보냄
+set routing-instances * protocols evpn ip-prefix-routes encapsulation vxlan :: VXLAN으로 감싸 보냄
 set routing-instances * protocols evpn ip-prefix-routes vni * :: {1} 의 대역 사이 통로 번호(L3VNI) {2}
 set routing-instances * protocols bgp group * type external :: {1} 안의 BGP 묶음 {2:은} 다른 회사(AS)
-set routing-instances * protocols bgp group * peer-as * :: {1} 안의 BGP 상대 AS 는 {3}
-set routing-instances * protocols bgp group * neighbor * :: {1} 안의 BGP 이웃 {3}
+set routing-instances * protocols bgp group * peer-as * :: {1} 안의 BGP peer AS는 {3}
+set routing-instances * protocols bgp group * neighbor * :: {1} 안의 BGP neighbor {3}
 set routing-instances * ** :: 라우팅 표 {1} 의 값: {2}
 set policy-options prefix-list * * :: 대역 목록 {1} 에 {2:을} 넣음
-set policy-options community * members * :: 커뮤니티 {1} 의 값은 {2}
+set policy-options community * members * :: community {1} 의 값은 {2}
 set policy-options policy-statement * term * from prefix-list * :: 규칙 {1}: 대역 목록 {3} 에 있으면
 set policy-options policy-statement * term * from route-filter * exact :: 규칙 {1}: 정확히 {3:이면}
 set policy-options policy-statement * term * from route-filter * upto * :: 규칙 {1}: {3} 안에서 {4} 까지의 대역이면
 set policy-options policy-statement * term * from route-filter * orlonger :: 규칙 {1}: {3:과} 그 안의 대역이면
 set policy-options policy-statement * term * from protocol bgp validation-database * :: 규칙 {1}: RPKI 검사 결과가 {3:이면}
 set policy-options policy-statement * term * from protocol ** :: 규칙 {1}: {3} 에서 온 경로면
-set policy-options policy-statement * term * from community * :: 규칙 {1}: 커뮤니티 {3:이} 붙었으면
+set policy-options policy-statement * term * from community * :: 규칙 {1}: community {3:이} 붙었으면
 set policy-options policy-statement * term * from instance * :: 규칙 {1}: 라우팅 표 {3} 의 경로면
 set policy-options policy-statement * term * from route-type external :: 규칙 {1}: 다른 회사(AS)에서 온 경로면
 set policy-options policy-statement * term * from ** :: 규칙 {1}: 조건 {3}
 set policy-options policy-statement * term * then accept :: 규칙 {1} ({2}번): 통과시킴
 set policy-options policy-statement * term * then reject :: 규칙 {1} ({2}번): 버림
-set policy-options policy-statement * term * then next-hop self :: 규칙 {1}: 다음 홉을 내 주소로 바꿈
+set policy-options policy-statement * term * then next-hop self :: 규칙 {1}: next-hop을 내 주소로 바꿈
 set policy-options policy-statement * term * then local-preference * :: 규칙 {1}: 우선순위를 {3:로}. 클수록 먼저 씀
-set policy-options policy-statement * term * then as-path-prepend * :: 규칙 {1}: 우리 AS 를 여러 번 붙여 멀어 보이게 함
-set policy-options policy-statement * term * then community add * :: 규칙 {1}: 커뮤니티 {3:을} 더함
+set policy-options policy-statement * term * then as-path-prepend * :: 규칙 {1}: 우리 AS를 여러 번 붙여 멀어 보이게 함
+set policy-options policy-statement * term * then community add * :: 규칙 {1}: community {3:을} 더함
 set policy-options policy-statement * term * then validation-state * :: 규칙 {1}: 검사 결과를 {3:로} 표시
-set policy-options policy-statement * then load-balance per-packet :: 규칙 {1}: 같은 값의 길에 나눠 보냄(이름과 달리 통신별로 나눔)
+set policy-options policy-statement * then load-balance per-packet :: 규칙 {1}: 같은 값의 경로에 나눠 보냄(이름과 달리 통신별로 나눔)
 set policy-options policy-statement * then local-preference * :: 규칙 {1}: 우선순위를 {2:로}. 클수록 먼저 씀
 set policy-options policy-statement * then accept :: 규칙 {1}: 통과시킴
 set policy-options ** :: 라우팅 규칙 재료: {1}
@@ -368,7 +368,7 @@ set forwarding-options analyzer * input ingress interface * :: 미러링 {1}: {2
 set forwarding-options analyzer * input egress interface * :: 미러링 {1}: {2} 에서 나가는 것을 복사
 set forwarding-options analyzer * output interface * :: 미러링 {1}: 복사한 것을 {2:로} 보냄
 set forwarding-options analyzer * output vlan * :: 미러링 {1}: 복사한 것을 VLAN {2:로} 보냄
-set forwarding-options storm-control-profiles * all bandwidth-percentage * :: 방송 제한 {1}: 포트 속도의 {2}% 까지
+set forwarding-options storm-control-profiles * all bandwidth-percentage * :: 방송 제한 {1}: 포트 속도의 {2}%까지
 set forwarding-options storm-control-profiles * all no-registered-multicast :: 방송 제한 {1}: 신청한 멀티캐스트는 빼고 셈
 set forwarding-options dhcp-relay server-group * * :: DHCP 서버 묶음 {1}: {2}
 set forwarding-options dhcp-relay group * active-server-group * :: 묶음 {1} 의 요청을 서버 묶음 {2:로} 넘김
@@ -378,12 +378,12 @@ set forwarding-options access-security router-advertisement-guard interface * ma
 set forwarding-options access-security router-advertisement-guard ** :: 가짜 IPv6 라우터 광고 막기: {1}
 set switch-options voip interface * vlan * :: {1} 의 전화기는 VLAN {2:을} 쓰게 함
 set switch-options voip interface * forwarding-class * :: {1} 의 전화 통신을 급한 등급으로
-set switch-options interface * interface-mac-limit * :: {1} 에 MAC 을 {2}개까지 허용
+set switch-options interface * interface-mac-limit * :: {1} 에 MAC을 {2}개까지 허용
 set switch-options interface * interface-mac-limit packet-action * :: 넘으면 버리고 기록({2})
-set switch-options interface * persistent-learning :: 처음 붙은 MAC 을 재부팅해도 기억
+set switch-options interface * persistent-learning :: 처음 붙은 MAC을 재부팅해도 기억
 set switch-options vtep-source-interface * :: VXLAN 터널의 출발 주소는 {1}
-set switch-options route-distinguisher * :: EVPN 에서 이 장비를 구별하는 번호 {1}
-set switch-options vrf-target ** :: EVPN 에서 주고받을 꼬리표 {1}
+set switch-options route-distinguisher * :: EVPN에서 이 장비를 구별하는 번호 {1}
+set switch-options vrf-target ** :: EVPN에서 주고받을 꼬리표 {1}
 set switch-options service-id * :: 두 장비가 함께 쓸 서비스 번호 {1}
 set access radius-server * secret ** :: RADIUS 서버 {1:과} 비밀 열쇠
 set access radius-server * source-address * :: RADIUS 서버에 {2} 주소로 물음
@@ -394,8 +394,8 @@ set access address-assignment pool * family inet network * :: 주소 묶음 {1}:
 set access address-assignment pool * family * range * low * :: 주소 묶음 {1}: {4} 부터
 set access address-assignment pool * family * range * high * :: 주소 묶음 {1}: {4} 까지 나눠 줌
 set access address-assignment pool * family inet dhcp-attributes maximum-lease-time * :: 주소를 {2}초 동안 빌려줌
-set access address-assignment pool * family inet dhcp-attributes router * :: PC 에 알려 줄 게이트웨이 {2}
-set access address-assignment pool * family inet dhcp-attributes name-server * :: PC 에 알려 줄 DNS {2}
+set access address-assignment pool * family inet dhcp-attributes router * :: PC에 알려 줄 게이트웨이 {2}
+set access address-assignment pool * family inet dhcp-attributes name-server * :: PC에 알려 줄 DNS {2}
 set access address-assignment pool * family inet dhcp-attributes option * ** :: DHCP 옵션 {2}번을 알려 줌: {3}
 set access address-assignment pool * family inet host * hardware-address * :: 고정 할당 {2}: MAC {3}
 set access address-assignment pool * family inet host * ip-address * :: 고정 할당 {2}: 늘 {3:을} 줌
@@ -432,14 +432,14 @@ set services analytics export-profile * ** :: 보내는 방법 {1}: {2}
 set services analytics sensor * server-name * export-name * resource * :: 정보 {4:을} 서버 {2:로} 보냄
 set class-of-service classifiers dscp * import default :: 분류 {1}: 기본 표에서 시작
 set class-of-service classifiers dscp * forwarding-class * loss-priority * code-points * :: 분류 {1}: DSCP {4:을} {2} 등급으로
-set class-of-service schedulers * buffer-size percent * :: 대기열 {1}: 버퍼의 {2}% 를 씀
+set class-of-service schedulers * buffer-size percent * :: 대기열 {1}: 버퍼의 {2}%를 씀
 set class-of-service schedulers * priority strict-high :: 대기열 {1}: 늘 먼저 보냄
 set class-of-service schedulers * ** :: 대기열 {1}: {2}
 set class-of-service scheduler-maps * forwarding-class * scheduler * :: 표 {1}: {2} 등급은 대기열 {3:을} 씀
 set class-of-service interfaces * scheduler-map * :: {1} 에 대기열 표 {2:을} 적용
 set class-of-service interfaces * unit * classifiers dscp * :: {1:로} 들어오는 것을 분류 {3:로} 나눔
-set schedulers scheduler * daily start-time * stop-time * :: 시간 틀 {1}: 날마다 {2}~{3}
-set schedulers scheduler * * exclude :: 시간 틀 {1}: {2:은} 뺌
+set schedulers scheduler * daily start-time * stop-time * :: 시간 템플릿 {1}: 날마다 {2}~{3}
+set schedulers scheduler * * exclude :: 시간 템플릿 {1}: {2:은} 뺌
 set applications application * protocol * destination-port * :: 서비스 {1}: {2} {3}번 포트
 set security macsec connectivity-association * cipher-suite * :: 선 암호화 {1}: 암호 방식 {2}
 set security macsec connectivity-association * security-mode static-cak :: 선 암호화 {1}: 미리 정한 열쇠를 씀
@@ -463,7 +463,7 @@ set security policies from-zone * to-zone * policy * then deny :: 규칙 {3}: �
 set security policies from-zone * to-zone * policy * then log ** :: 규칙 {3}: 기록을 남김
 set security policies from-zone * to-zone * policy * then count :: 규칙 {3}: 맞은 횟수를 셈
 set security policies from-zone * to-zone * policy * then permit application-services utm-policy * :: 규칙 {3}: 허용하면서 보안 검사 {4:을} 함
-set security policies from-zone * to-zone * policy * scheduler-name * :: 규칙 {3:은} 시간 틀 {4} 에만 켜짐
+set security policies from-zone * to-zone * policy * scheduler-name * :: 규칙 {3:은} 시간 템플릿 {4} 에만 켜짐
 set security nat source rule-set * from zone * :: 나가는 NAT {1}: {2} 구역에서
 set security nat source rule-set * to zone * :: 나가는 NAT {1}: {2} 구역으로 갈 때
 set security nat source rule-set * rule * match source-address * ** :: 나가는 NAT {1}: 출발지 {3} {4}
@@ -477,8 +477,8 @@ set security nat destination rule-set * rule * match destination-port * :: 포�
 set security nat destination rule-set * rule * then destination-nat pool * :: 안쪽 서버 {3:로} 넘김
 set security nat static rule-set * from zone * :: 1대1 NAT {1}: {2} 구역에서 올 때
 set security nat static rule-set * rule * match destination-address * :: 공인 IP {3:이면}
-set security nat static rule-set * rule * then static-nat prefix * :: 안쪽 {3:과} 1대1 로 짝지음
-set security nat proxy-arp interface * address * :: {1} 에서 공인 IP {2} 의 ARP 에 대신 답함
+set security nat static rule-set * rule * then static-nat prefix * :: 안쪽 {3:과} 1대1로 짝지음
+set security nat proxy-arp interface * address * :: {1} 에서 공인 IP {2} 의 ARP에 대신 답함
 set security ike proposal * authentication-method * :: 1단계 {1}: 비밀번호로 서로 확인
 set security ike proposal * dh-group * :: 1단계 {1}: 열쇠를 나누는 DH {2}
 set security ike proposal * authentication-algorithm * :: 1단계 {1}: 확인 방식 {2}
@@ -488,7 +488,7 @@ set security ike policy * pre-shared-key ascii-text ** :: 상대와 미리 정�
 set security ike gateway * ike-policy * :: 상대 {1} 에 정책 {2:을} 씀
 set security ike gateway * address * :: 상대 {1} 의 공인 IP {2}
 set security ike gateway * external-interface * :: 상대 {1:과}는 {2} 포트로 맺음
-set security ike gateway * version v2-only :: IKEv2 만 씀
+set security ike gateway * version v2-only :: IKEv2만 씀
 set security ike gateway * dead-peer-detection interval * threshold * :: {2}초마다 상대가 살았는지 확인하고 {3}번 놓치면 끊음
 set security ipsec proposal * protocol esp :: 2단계 {1}: 데이터를 암호화(ESP)
 set security ipsec proposal * authentication-algorithm * :: 2단계 {1}: 확인 방식 {2}
@@ -500,13 +500,13 @@ set security ipsec vpn * ike gateway * :: VPN {1} 의 상대는 {2}
 set security ipsec vpn * ike ipsec-policy * :: VPN {1} 의 2단계 정책은 {2}
 set security ipsec vpn * establish-tunnels immediately :: 통신을 기다리지 않고 바로 맺음
 set security ipsec vpn * ** :: VPN {1} 의 값: {2}
-set security flow tcp-mss ipsec-vpn mss * :: VPN 으로 가는 TCP 조각 크기를 {1}바이트로 줄임
+set security flow tcp-mss ipsec-vpn mss * :: VPN으로 가는 TCP 조각 크기를 {1}바이트로 줄임
 set security flow tcp-mss all-tcp mss * :: 지나가는 모든 TCP 조각 크기를 {1}바이트로 줄임
-set security screen ids-option * tcp syn-flood attack-threshold * :: 공격 방어 {1}: SYN 이 1초에 {2}개를 넘으면 막음
+set security screen ids-option * tcp syn-flood attack-threshold * :: 공격 방어 {1}: SYN이 1초에 {2}개를 넘으면 막음
 set security screen ids-option * tcp syn-flood timeout * :: 공격 방어 {1}: 덜 맺어진 접속을 {2}초 뒤 버림
 set security screen ids-option * tcp port-scan threshold * :: 공격 방어 {1}: 포트를 훑는 곳을 찾음
 set security screen ids-option * icmp ping-death :: 공격 방어 {1}: 비정상으로 큰 핑을 버림
-set security screen ids-option * ip source-route-option :: 공격 방어 {1}: 길을 마음대로 정한 패킷을 버림
+set security screen ids-option * ip source-route-option :: 공격 방어 {1}: 경로를 마음대로 정한 패킷을 버림
 set security utm custom-objects url-pattern * value ** :: 막을 주소 목록 {1}: {2}
 set security utm custom-objects custom-url-category * value ** :: 주소 묶음 {1:은} {2}
 set security utm feature-profile web-filtering ** :: 웹 필터: {1}
@@ -515,76 +515,76 @@ set security ** :: 보안 설정: {1}
 set vlans * vlan-id * l3-interface * :: VLAN {1:을} 번호 {2:로} 만들고 게이트웨이를 {3:로} 정함
 delete vlans * :: VLAN {1:을} 통째로 지움
 delete vlans * l3-interface :: VLAN {1} 에서 게이트웨이를 뗌
-delete vlans * vxlan :: VLAN {1:을} VXLAN 에서 뺌
-delete vlans * isolated-vlan ** :: 묶어 둔 보조 VLAN 을 뗌
+delete vlans * vxlan :: VLAN {1:을} VXLAN에서 뺌
+delete vlans * isolated-vlan ** :: 묶어 둔 보조 VLAN을 뗌
 delete vlans * forwarding-options dhcp-security :: VLAN {1} 의 가짜 DHCP 막기를 끔
 delete interfaces * :: {1} 포트의 설정을 모두 지움
 delete interfaces * unit * :: {1}.{2} 의 설정을 모두 지움
 delete interfaces * unit * family ethernet-switching :: {1} 포트의 스위치 설정을 지움
-delete interfaces * unit * family ethernet-switching vlan ** :: {1} 포트에서 VLAN 을 뺌
+delete interfaces * unit * family ethernet-switching vlan ** :: {1} 포트에서 VLAN을 뺌
 delete interfaces * unit * family ethernet-switching storm-control :: {1} 포트의 방송 제한을 뗌
 delete interfaces * unit * family * filter ** :: {1}.{2} 에서 필터를 뗌
 delete interfaces * unit * family inet6 :: {1}.{2} 의 IPv6 설정을 지움
 delete interfaces * unit * family inet address * :: {1}.{2} 에서 IP {3:을} 지움
 delete interfaces * unit * family inet address * vrrp-group * :: 가상 IP(VRRP 그룹 {4})를 지움
 delete interfaces * unit * family inet tcp-mss :: TCP 조각 크기 조정을 끔
-delete interfaces * unit * mac :: 게이트웨이 MAC 을 원래대로
-delete interfaces * mtu :: {1} 의 MTU 를 기본값으로
+delete interfaces * unit * mac :: 게이트웨이 MAC을 원래대로
+delete interfaces * mtu :: {1} 의 MTU를 기본값으로
 delete interfaces * disable :: {1} 포트를 다시 켬
 delete interfaces * ether-options ** :: {1} 의 속도, 묶음 같은 이더넷 값을 지움
 delete interfaces * aggregated-ether-options mc-ae :: {1} 을 두 장비에 걸친 묶음에서 뺌
 delete interfaces * aggregated-ether-options minimum-links :: 최소 선 수 조건을 지움
 delete interfaces * esi ** :: {1} 의 링크 이름표를 지움
-delete switch-options voip interface * :: {1} 의 음성 VLAN 을 지움
+delete switch-options voip interface * :: {1} 의 음성 VLAN을 지움
 delete switch-options interface * :: {1} 의 MAC 개수 제한을 지움
 delete protocols rstp :: STP(RSTP) 설정을 모두 지움. 루프가 없는지 먼저 확인
 delete protocols rstp bridge-priority :: STP 우선순위를 기본값으로
-delete protocols rstp bpdu-block-on-edge :: BPDU 로 포트 닫기를 끔
+delete protocols rstp bpdu-block-on-edge :: BPDU로 포트 닫기를 끔
 delete protocols rstp interface * ** :: {1} 의 STP 설정을 지움
 delete protocols mstp :: MST 설정을 모두 지움
 delete protocols layer2-control bpdu-block disable-timeout :: 닫힌 포트를 저절로 여는 것을 끔
 delete protocols oam ethernet link-fault-management :: 링크 상태 확인(OAM)을 끔
-delete protocols lldp :: LLDP 를 끔
+delete protocols lldp :: LLDP를 끔
 delete protocols ospf :: OSPF 설정을 모두 지움
-delete protocols ospf export * :: OSPF 로 넘겨 알리던 규칙 {1:을} 뗌
+delete protocols ospf export * :: OSPF로 넘겨 알리던 규칙 {1:을} 뗌
 delete protocols ospf traceoptions :: OSPF 디버그를 끔. 끝나면 꼭 지움
 delete protocols ospf area * stub :: 영역 {1:을} 보통 영역으로 되돌림
-delete protocols ospf area * interface * authentication :: {2} 의 이웃 인증을 끔
-delete protocols ospf area * interface * metric :: {2} 길의 비용을 기본값으로
+delete protocols ospf area * interface * authentication :: {2} 의 neighbor 인증을 끔
+delete protocols ospf area * interface * metric :: {2} 경로의 비용을 기본값으로
 delete protocols ospf area * virtual-link :: 가상 링크를 지움
 delete protocols ospf3 :: OSPFv3(IPv6) 설정을 모두 지움
 delete protocols rip :: RIP 설정을 모두 지움
 delete protocols isis :: IS-IS 설정을 모두 지움
 delete protocols isis source-packet-routing :: 세그먼트 라우팅을 끔
-delete protocols bgp group * :: BGP 이웃 묶음 {1:을} 통째로 지움
-delete protocols bgp group * neighbor * import :: 이웃 {2} 에게서 받을 때 쓰던 규칙을 뗌
+delete protocols bgp group * :: BGP neighbor 묶음 {1:을} 통째로 지움
+delete protocols bgp group * neighbor * import :: neighbor {2} 에게서 받을 때 쓰던 규칙을 뗌
 delete protocols bgp group * import ** :: 묶음 {1} 에서 받을 때 쓰던 규칙을 뗌
-delete protocols bgp group * bfd-liveness-detection :: 묶음 {1} 의 BFD 를 끔
+delete protocols bgp group * bfd-liveness-detection :: 묶음 {1} 의 BFD를 끔
 delete protocols bgp group * graceful-shutdown :: 점검이 끝나 트래픽을 다시 받음
-delete protocols dot1x authenticator interface * :: {1} 의 802.1X 를 끔
+delete protocols dot1x authenticator interface * :: {1} 의 802.1X를 끔
 delete protocols sflow :: 트래픽 통계(sFlow)를 끔
-delete protocols ldp :: 라벨 나누기(LDP)를 끔
+delete protocols ldp :: label 나누기(LDP)를 끔
 delete protocols l2circuit neighbor * :: {1:과} 이은 L2 가상 회선을 지움
 delete protocols pim :: 멀티캐스트 라우팅을 끔
-delete protocols pim rp local family inet anycast-pim :: RP 를 함께 맡는 설정을 지움
+delete protocols pim rp local family inet anycast-pim :: RP를 함께 맡는 설정을 지움
 delete protocols igmp-snooping vlan * :: VLAN {1} 의 IGMP 스누핑을 끔
 delete protocols protection-group ethernet-ring * :: 링 {1:을} 지움. 루프가 없는지 먼저 확인
 delete protocols mpls label-switched-path * :: 터널 {1:을} 지움
 delete protocols loop-detect :: 루프 찾기를 끔
 delete chassis fpc * pic * port * :: {3}번 포트 나누기를 되돌림
-delete chassis auto-image-upgrade :: 켜질 때 OS 를 저절로 받는 것을 끔
+delete chassis auto-image-upgrade :: 켜질 때 OS를 저절로 받는 것을 끔
 delete virtual-chassis :: 스택 설정을 지움
 delete poe interface * :: {1} 포트로 전기를 보내지 않음
 delete forwarding-options analyzer * :: 미러링 {1:을} 끔
 delete forwarding-options dhcp-relay group * :: DHCP 넘기기 묶음 {1:을} 지움
 delete forwarding-options access-security router-advertisement-guard :: 가짜 IPv6 라우터 광고 막기를 끔
 delete routing-options static route * :: {1} 로 가는 정적 경로를 지움
-delete routing-options forwarding-table export ** :: 같은 값의 길에 나눠 보내기를 끔
+delete routing-options forwarding-table export ** :: 같은 값의 경로에 나눠 보내기를 끔
 delete routing-options aggregate route * :: 묶음 경로 {1:을} 지움
 delete routing-options validation :: RPKI 검증을 끔
 delete routing-instances * :: 라우팅 표 {1:을} 통째로 지움
 delete routing-instances * routing-options instance-import :: 다른 표에서 경로를 가져오던 것을 끊음
-delete routing-instances * protocols evpn ip-prefix-routes :: {1} 의 대역을 EVPN 으로 알리던 것을 끔
+delete routing-instances * protocols evpn ip-prefix-routes :: {1} 의 대역을 EVPN으로 알리던 것을 끔
 delete services ip-monitoring policy * :: 회선 감시 {1:을} 지움
 delete services rpm probe * :: 회선 시험 {1:을} 지움
 delete services analytics :: 텔레메트리를 끔
@@ -607,7 +607,7 @@ delete security zones security-zone * host-inbound-traffic system-services * :: 
 delete security zones security-zone * interfaces * :: 구역 {1} 에서 {2:을} 뺌
 delete security zones security-zone * screen :: 구역 {1} 의 공격 방어를 뗌
 delete security policies from-zone * to-zone * policy * :: 규칙 {3} ({1} → {2})을 지움
-delete security policies from-zone * to-zone * policy * scheduler-name :: 규칙 {3:을} 늘 켜 둠(시간 틀을 뗌)
+delete security policies from-zone * to-zone * policy * scheduler-name :: 규칙 {3:을} 늘 켜 둠(시간 템플릿을 뗌)
 delete security policies from-zone * to-zone * policy * then permit application-services ** :: 규칙 {3} 의 보안 검사를 뗌
 delete security nat source rule-set * ** :: 나가는 NAT {1:을} 지움
 delete security nat destination rule-set * ** :: 들어오는 NAT {1:을} 지움

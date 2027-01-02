@@ -75,7 +75,7 @@ netflow로 뭘 알 수 있어? | base:mo-flow
 arp 테이블이랑 mac 테이블 차이 | base:v-arp-mac
 tcp 3way handshake 설명해줘 | base:gd-tcp
 rst 패킷은 왜 와? | base:b-tcphand
-패킷 손실이랑 지연 원인 | base:b-perf
+패킷 손실이랑 지연 원인 | scene:s-loss
 cat6 케이블 10기가 돼? | base:qa-cablespeed
 무선 2.4랑 5기가 언제 써? | base:v-wifi245
 로밍이 잘 안되는데 왜그래 | scene:s-roam
@@ -175,7 +175,7 @@ ospf area 나누는 기준 | base:qa-ospfarea
 bgp가 ospf보다 좋아? | base:v-ospf-bgp
 bgp local preference랑 med 뭐부터 봐 | base:b-bgpattr
 라우트 맵은 어디에 써 | base:gd-routemap
-vrf랑 vlan 중에 뭘로 나눠야 돼 | pair:gd-vrf+gd-vlan
+vrf랑 vlan 중에 뭘로 나눠야 돼 | base:v-vlan-vrf
 방화벽에서 nat 먼저야 정책 먼저야 | base:qa-natorder
 asa랑 포티게이트 뭐가 나아 | pair:gd-asa+gd-fortigate
 utm이 뭐하는 장비야 | base:gd-utm
@@ -226,6 +226,6 @@ cat5e로 2.5기가 돼? | base:qa-cablespeed
 대역폭 얼마나 필요해 | base:qa-bwneed
 라이선스 만료되면 장비 멈춰? | base:qa-licexp
 eol 장비 계속 써도 돼? | base:m-eol
-시스코랑 아루바 뭐가 나아 | base:qa-ciscoaruba
+시스코랑 아루바 뭐가 나아 | base:v-cisco-aruba
 네트워크 자동화 뭐부터 해 | base:gd-automation
 ansible로 스위치 설정 돼? | base:a-ansible

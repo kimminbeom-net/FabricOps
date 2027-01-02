@@ -25,13 +25,13 @@ ap 0011.2233.4455
 write memory
 ? show wlan summary :: Status UP
 ? show wireless client summary :: 붙은 단말
-? show ap tag summary :: AP 마다 붙은 태그
+? show ap tag summary :: AP마다 붙은 태그
 ~ configure terminal
 ~ wlan OFFICE-PSK 2 OFFICE-PSK
 ~  shutdown
-* wlan 이나 정책 프로파일을 고칠 때는 shutdown 한 뒤 바꾸고 no shutdown 합니다. 그동안 그 무선은 끊깁니다.
-* AP 에 태그를 바꾸면 AP 가 컨트롤러에 다시 붙습니다(잠깐 끊김).
-* 802.1X 목록 ISE 는 aaa authentication dot1x ISE group RAD-GRP 로 먼저 만듭니다.
+* wlan이나 정책 프로파일을 고칠 때는 shutdown 한 뒤 바꾸고 no shutdown 합니다. 그동안 그 무선은 끊깁니다.
+* AP에 태그를 바꾸면 AP가 컨트롤러에 다시 붙습니다(잠깐 끊김).
+* 802.1X 목록 ISE는 aaa authentication dot1x ISE group RAD-GRP로 먼저 만듭니다.
 @ aireos
 config wlan create 2 OFFICE-PSK OFFICE-PSK
 config wlan interface 2 vlan10
@@ -59,11 +59,11 @@ wlan virtual-ap OFFICE-PSK
 ap-group HQ
  virtual-ap OFFICE-PSK
 write memory
-? show ap active :: AP 마다 채널과 단말 수
+? show ap active :: AP마다 채널과 단말 수
 ? show user-table :: 붙은 단말과 역할
 ~ ap-group HQ
 ~  no virtual-ap OFFICE-PSK
-* Mobility Conductor 를 쓰면 해당 /md 경로로 들어가서(cd /md/HQ) 설정합니다.
+* Mobility Conductor를 쓰면 해당 /md 경로로 들어가서(cd /md/HQ) 설정합니다.
 @ fortios
 config wireless-controller vap
     edit "OFFICE"
@@ -108,7 +108,7 @@ ap dot11 5ghz shutdown
 no ap dot11 24ghz shutdown
 no ap dot11 5ghz shutdown
  end
-! 2. AP 가 다른 대역이면 DHCP 옵션 43 (컨트롤러 10.1.99.5 → f104.0a01.6305)
+! 2. AP가 다른 대역이면 DHCP 옵션 43 (컨트롤러 10.1.99.5 → f104.0a01.6305)
 !  ip dhcp pool AP
 !   network 10.1.40.0 255.255.255.0
 !   default-router 10.1.40.1
@@ -118,17 +118,17 @@ no ap dot11 5ghz shutdown
 ? show ap summary :: State Registered
 ? show wireless stats ap join summary :: 실패한 이유
 ~ ap name AP01 reset
-* 옵션 43: f1, 길이(컨트롤러 수 × 4 를 16진수로), 그다음 IP 를 16진수로 적습니다.
-* AP 와 컨트롤러 사이 방화벽에서 UDP 5246, 5247 을 엽니다. 시간이 다르면 인증서에서 거부됩니다.
+* 옵션 43: f1, 길이(컨트롤러 수 × 4를 16진수로), 그다음 IP를 16진수로 적습니다.
+* AP와 컨트롤러 사이 방화벽에서 UDP 5246, 5247을 엽니다. 시간이 다르면 인증서에서 거부됩니다.
 @ arubaos
-! AP 가 컨트롤러를 찾는 법: DHCP 옵션 43 에 컨트롤러 IP(글자 그대로), 옵션 60 은 ArubaAP, 또는 DNS 이름 aruba-master
+! AP가 컨트롤러를 찾는 법: DHCP 옵션 43에 컨트롤러 IP(글자 그대로), 옵션 60은 ArubaAP, 또는 DNS 이름 aruba-master
 configure terminal
 whitelist-db cpsec add mac-address 00:11:22:33:44:55 ap-group HQ ap-name AP01
 write memory
 ? show ap database :: Status Up
 ? show ap database long | include 00:11:22 :: 플래그
 ~ whitelist-db cpsec del mac-address 00:11:22:33:44:55
-* 버전에 따라 whitelist-db 명령은 Mobility Conductor 에서 칩니다.
+* 버전에 따라 whitelist-db 명령은 Mobility Conductor에서 칩니다.
 @ aireos
 config country KR
 save config
@@ -181,9 +181,9 @@ wireless tag policy TAG-HQ
 ~ configure terminal
 ~ wlan GUEST 3 GUEST
 ~  shutdown
-* 스위치의 게이트웨이(interface Vlan30)에 내부 대역을 막는 ACL 을 꼭 거세요.
-* 로그인 화면이 안 뜨면 단말이 DNS 를 쓸 수 있는지부터 봅니다.
-* 새 OWE(암호화된 공개망)를 쓰려면 security wpa akm owe 를 봅니다.
+* 스위치의 게이트웨이(interface Vlan30)에 내부 대역을 막는 ACL을 꼭 거세요.
+* 로그인 화면이 안 뜨면 단말이 DNS를 쓸 수 있는지부터 봅니다.
+* 새 OWE(암호화된 공개망)를 쓰려면 security wpa akm owe를 봅니다.
 @ fortios
 config wireless-controller vap
     edit "GUEST"
@@ -223,8 +223,8 @@ save sys config
 ? show ltm pool POOL-WEB members :: 서버마다 available, 접속 수
 ~ delete ltm virtual VS-WEB
 ~ delete ltm pool POOL-WEB
-* tmsh 에서 칩니다. 서버를 빼는 작업: modify ltm pool POOL-WEB members modify { 10.1.50.11:443 { session user-disabled } } (새 접속만 막고 기존은 유지)
-* automap 을 쓰면 서버에 보이는 출발지가 L4 주소입니다. 진짜 주소가 필요하면 http 프로필의 X-Forwarded-For 를 씁니다.
+* tmsh에서 칩니다. 서버를 빼는 작업: modify ltm pool POOL-WEB members modify { 10.1.50.11:443 { session user-disabled } } (새 접속만 막고 기존은 유지)
+* automap을 쓰면 서버에 보이는 출발지가 L4 주소입니다. 진짜 주소가 필요하면 http 프로필의 X-Forwarded-For를 씁니다.
 * 이중화면 마지막에 run cm config-sync to-group 그룹이름
 @ fortios
 config firewall ldb-monitor
@@ -258,9 +258,9 @@ end
 ~ config firewall vip
 ~     delete "VS-WEB"
 ~ end
-* wan1 → dmz 정책의 목적지에 VS-WEB 을 넣어야 동작합니다.
+* wan1 → dmz 정책의 목적지에 VS-WEB을 넣어야 동작합니다.
 @ linux
-! HAProxy. /etc/haproxy/haproxy.cfg 에 더함
+! HAProxy. /etc/haproxy/haproxy.cfg에 더함
 dnf install -y haproxy
 cat >> /etc/haproxy/haproxy.cfg <<'EOF'
 frontend web_in
@@ -283,4 +283,4 @@ haproxy -c -f /etc/haproxy/haproxy.cfg
 systemctl enable --now haproxy
 ? echo "show stat" | socat stdio /var/lib/haproxy/stats :: 서버마다 UP
 ~ systemctl disable --now haproxy
-* SELinux 에서 막히면 setsebool -P haproxy_connect_any 1
+* SELinux에서 막히면 setsebool -P haproxy_connect_any 1

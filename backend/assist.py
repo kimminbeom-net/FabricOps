@@ -782,6 +782,10 @@ async def api_chat(req: Request):
                 for x in direct(r):
                     yield x
                 return
+            if rule and AB.away(q):      # '오늘 환율 얼마야'. 오늘이라는 말 때문에 관제 상태를 보여 주지 않음
+                for x in direct(await run_in_threadpool(lost, "off")):
+                    yield x
+                return
             may = A.F.allowed_topos(u)
             if rule and b.get("noguide") is not True and (r := await run_in_threadpool(QK.known, q, tid, may)):      # 전에 아는 사람이 답을 남긴 질문
                 for x in direct(r):
@@ -794,13 +798,21 @@ async def api_chat(req: Request):
             rcp = {"r": None, "weak": None, "corr": False, "last": ""}
             if rule and b.get("noguide") is not True and (t0 := await run_in_threadpool(RC.that, q, hist)):      # '그게 뭐야?' 를 'MLAG 뭐야?' 로
                 q = t0
+            if rule and b.get("noguide") is not True and (t0 := await run_in_threadpool(QK.then, q, prev) or await run_in_threadpool(QK.choice, q)):      # 'A 랑 B 중에 뭐가 나아?' 는 둘의 차이와 고르는 기준으로
+                q = t0
             if rule and b.get("noguide") is not True and (r := await run_in_threadpool(QK.pair, q)):      # 'A 와 B 는 언제 각각 써?'
+                for x in direct(r):
+                    yield x
+                return
+            if rule and b.get("noguide") is not True and not (top and _named(top, q)) and (r := await run_in_threadpool(QK.valued, q)):      # '내 AS 65010, 이웃 10.10.10.2 AS 65020 으로 bgp'
                 for x in direct(r):
                     yield x
                 return
             if rule and b.get("noguide") is not True and not await run_in_threadpool(K.named, q):      # 기술 하나의 설정 전체나 장애 대응 순서. 앞에서 말한 기술과 장비를 기억함
                 names = _named(top, q) if top else []
                 rcp = await run_in_threadpool(RC.answer, _nameless(q, names), hist, " ".join(f"{n.get('vendor', '')} {n.get('os', '')} {n.get('model', '')}" for n in names))
+                if not names and (rcp["r"] or rcp["weak"]) and await run_in_threadpool(AB.maker, q):
+                    rcp = {**rcp, "r": None, "weak": None}
                 if rcp["r"] and rcp["r"].get("k") == "set" and not rcp["corr"] and (t0 := await run_in_threadpool(K.meant, q, rcp["r"].get("t") or "")):      # '초기 설정이 뭐야' 는 명령이 아니라 뜻을 물은 것
                     q, rcp = t0 + " 뭐야", {"r": None, "weak": None, "corr": False, "last": "", "q": t0 + " 뭐야"}
                 if rcp["r"] and (rcp["corr"] or not await run_in_threadpool(QK.better, q, rcp["r"]["kind"])):
@@ -864,6 +876,10 @@ async def api_chat(req: Request):
                 L = [x for x in K.beside(cards[0]) if K.about(x["title"]) != K.about(cards[0]["title"]) or not x["id"].startswith("base:b-")]
                 cards = cards[:1] + L + [x for x in cards[1:] if x["id"] not in {y["id"] for y in L}]
             ask1 = rule and b.get("noguide") is not True and not follow
+            if ask1 and not (top and _named(top, q)) and await run_in_threadpool(AB.maker, q):      # 'Voltrix 스위치 vlan 설정' 에 다른 회사 설정을 내놓지 않음
+                for x in direct(await run_in_threadpool(lost, "odd", await run_in_threadpool(AB.odd, q))):
+                    yield x
+                return
             if ask1 and AB.ours(q) and not (cards and cards[0].get("said")) and not ((g1 := await run_in_threadpool(RC.guess, q))["r"] and (await run_in_threadpool(RC.find, q))["k"] == "fail"):      # 회사마다 답이 다른 질문. 올려 둔 문서나 기록에 있으면 그것으로, 없으면 모른다고 함
                 own = [s for s in src if s["kind"] in ("doc", "note") and s["cover"] >= 0.6]
                 if not own and not any(s["kind"] == "live" for s in src):
@@ -983,8 +999,16 @@ async def api_chat(req: Request):
             if not (free and c["model"]):
                 yield found
             if not c["model"]:
+                if cm and ask1 and not adv and not sc and cm["kind"] == "act" and cm.get("cover", 0) >= 0.9 and cm.get("score", 0) >= 0.9 and not CM.SYM.search(q) and any(s["kind"] == "live" for s in src) and not any(s["kind"] == "live" and s["node"] for s in src):      # '스위치 온도 팬 상태' 는 우리 망 전체의 지금 상태보다 그 명령을 물은 것
+                    for x in book():
+                        yield x
+                    return
                 if cards and (not SCREEN.search(q) or not sc) and not any(s["kind"] == "live" for s in src):      # 화면을 읽어 줄 모델이 없으니, 화면을 콕 집어 묻지 않았으면 카드로
                     ok = duo or sure(cards, q)
+                    if not ok and ask1 and not adv and cm and cm["kind"] == "act" and (cm.get("cover", 0) >= 0.85 and cm.get("score", 0) >= 0.7 or cm.get("cover", 0) >= 0.72 and cm.get("score", 0) >= 0.7 and cm.get("gap", 0) >= 0.08) and not CM.SYM.search(q) and not K.ASK_WHAT.search(q) and not close(cards, q):      # 명령이라는 말은 없어도 하려는 일이 명령 하나와 또렷이 맞으면, 카드 목록보다 그 명령부터
+                        for x in book():
+                            yield x
+                        return
                     near1 = not ok and close(cards, q)      # 확실하지는 않아도 질문의 말이 거의 다 든 카드면 목록만 던지지 않고 펼쳐 줌
                     for x in card("nomodel", not (ok or near1), "말씀하신 것과 가장 가까운 것으로 골랐습니다. 다른 뜻이면 아래 '함께 볼 카드' 에서 고르세요.\n" if near1 else ""):
                         yield x

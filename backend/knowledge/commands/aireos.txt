@@ -1,15 +1,15 @@
 % aireos | Cisco 구형 무선 컨트롤러(AireOS) | aireos, 에어os, wlc 5520, wlc 2504, wlc 5508, wlc 3504, 5520, 2504, 5508, 3504, 구형 무선 컨트롤러, 구형 wlc
-# ap | AP 와 단말 | ap 목록 재부팅 단말 접속 끊기 채널 출력
+# ap | AP와 단말 | ap 목록 재부팅 단말 접속 끊기 채널 출력
 show ap summary :: 붙은 AP 목록 @ap.list
 show ap config general AP-3F-01 :: AP 하나의 설정 @ap.detail
-show ap join stats summary all :: AP 가 붙지 못한 기록 @ap.join
-show ap uptime :: AP 가 켜진 시간
-show ap cdp neighbors all :: AP 가 꽂힌 스위치와 포트
+show ap join stats summary all :: AP가 붙지 못한 기록 @ap.join
+show ap uptime :: AP가 켜진 시간
+show ap cdp neighbors all :: AP가 꽂힌 스위치와 포트
 show ap image all :: AP OS 버전
 config ap reset AP-3F-01 :: !AP 재부팅 @ap.reboot
 config ap name AP-3F-01 AP-OLD :: AP 이름 바꾸기. 새 이름을 먼저 씀
-config ap primary-base WLC1 AP-3F-01 10.10.30.30 :: AP 의 첫 번째 컨트롤러 정하기
-config ap group-name HQ AP-3F-01 :: !AP 그룹에 넣기. AP 가 재부팅됨
+config ap primary-base WLC1 AP-3F-01 10.10.30.30 :: AP의 첫 번째 컨트롤러 정하기
+config ap group-name HQ AP-3F-01 :: !AP 그룹에 넣기. AP가 재부팅됨
 config ap led-state flash 60 AP-3F-01 :: 불을 깜빡여 찾기 @hw.beacon
 show client summary :: 붙은 단말 @wl.client
 show client detail 00:1a:2b:3c:4d:5e :: 단말 하나의 신호, 인증, VLAN @wl.detail
@@ -20,15 +20,15 @@ show advanced 802.11a summary :: 5GHz 채널과 출력 @wl.rf
 show advanced 802.11b summary :: 2.4GHz 채널과 출력
 show ap auto-rf 802.11a AP-3F-01 :: 간섭, 잡음, 옆 AP
 config 802.11a channel ap AP-3F-01 36 :: !채널 고정 @wl.channel
-config 802.11a txPower ap AP-3F-01 3 :: 출력 고정. 1 이 가장 셈 @wl.power
+config 802.11a txPower ap AP-3F-01 3 :: 출력 고정. 1이 가장 셈 @wl.power
 show rogue ap summary :: 허가받지 않은 AP @wl.rogue
-# wlan | WLAN 과 시스템 | ssid 인터페이스 저장 버전 이중화 업그레이드 로그
+# wlan | WLAN과 시스템 | ssid 인터페이스 저장 버전 이중화 업그레이드 로그
 show wlan summary :: SSID 목록 @wl.ssid
 show wlan 1 :: SSID 하나의 설정
 config wlan create 10 CORP CORP-WIFI :: SSID 만들기 @wl.create
 config wlan disable 10 :: !SSID 끄기. 설정을 바꾸려면 먼저 꺼야 함
 config wlan enable 10 :: SSID 켜기
-config wlan interface 10 vlan20 :: SSID 를 VLAN 인터페이스에 잇기
+config wlan interface 10 vlan20 :: SSID를 VLAN 인터페이스에 잇기
 show interface summary :: 인터페이스와 VLAN, IP @if.ipbrief
 show port summary :: 포트 상태 @if.brief
 show sysinfo :: 버전, 켜진 시간, 단말 수 @sys.version
@@ -48,7 +48,7 @@ save config :: 저장 @sys.save
 config paging disable :: 화면을 끊지 않기 @term.len
 show time :: 시각과 NTP @ntp.show
 config time ntp server 1 10.10.30.5 :: 시각 서버 @ntp.set
-transfer download start :: !새 OS 받기 시작. 서버 주소 등은 transfer download 로 먼저 정함 @os.install
+transfer download start :: !새 OS 받기 시작. 서버 주소 등은 transfer download로 먼저 정함 @os.install
 reset system :: !재부팅 @sys.reload
 clear config :: !설정 초기화 @sys.erase
 ping 10.10.99.50 :: 핑 @net.ping

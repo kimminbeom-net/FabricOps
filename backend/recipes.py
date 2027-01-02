@@ -15,6 +15,7 @@ import threading
 import time
 
 import cmds as C
+import fillin as FI
 import gloss as G
 import kb as K
 
@@ -179,15 +180,15 @@ def _scenes() -> dict:
 
 # ---------------------------------------------------------------- 말 알아듣기
 JOSA = r"(?:이랑|에서는|에서|으로|이|가|은|는|을|를|도|의|에|로|랑|과|와|만|끼리)?"
-BROKE = re.compile(r"안됨|안켜짐|안열림|안먹힘|안막힘|안 |끊|다운|down|실패|fail|오류|에러|error|장애|높|부족|죽|멈|느려|느림|반복|왔다갔다|못|없|이상|충돌|중복|막힘|고장|사라|날아|겹|만료|경고|의심|둘 다|깜빡|꺼|닫|가득|풀$|폭주|초과|고갈|분리|빠짐|갈라|이중|공격|감염|당함|violation|mismatch|expired|leak|crash|크래시|poor|no-proposal|no proposal|idle|exstart|sync|플랩|플래핑|flap|문제|불일치|바뀜|변경|가짜|rogue|엉뚱|notconnect|169|마비|저절로재부팅|provision|suspend|runts|giants|재계산|과부하|cpu 100|누수|conserve|컨서브|불량|틀림|버벅|뜨거|약해|간섭|비었|초기화됨|unreachable|no route|no matching|duplicate|꽂음|받음|품질|들림|타임아웃|timeout|denied|refused|429|50[234]")
+BROKE = re.compile(r"(?:자꾸|계속|수시로) ?\S{0,8}(?:바뀌|바뀜|변해|변함|떨어|죽|꺼|나가|리셋|재부팅)|안됨|안켜짐|안열림|안먹힘|안막힘|안 |끊|다운|down|실패|fail|오류|에러|error|장애|높|부족|죽|멈|느려|느림|반복|왔다갔다|못|없|이상|충돌|중복|막힘|고장|사라|날아|겹|만료|경고|의심|둘 다|깜빡|꺼|닫|가득|풀$|폭주|초과|고갈|분리|빠짐|갈라|이중|공격|감염|당함|violation|mismatch|expired|leak|crash|크래시|poor|no-proposal|no proposal|idle|exstart|sync|플랩|플래핑|flap|문제|불일치|바뀜|변경|가짜|rogue|엉뚱|notconnect|169|마비|저절로재부팅|provision|suspend|runts|giants|재계산|과부하|cpu 100|누수|conserve|컨서브|불량|틀림|버벅|뜨거|약해|간섭|비었|초기화됨|unreachable|no route|no matching|duplicate|꽂음|받음|품질|들림|타임아웃|timeout|denied|refused|429|50[234]")
 SOLVE = re.compile(r"해결|대응|조치|찾는|잡는|원인|이유|왜|어떻게|어떡|났|발생|생겼|의심|고치|복구|순서|절차|시나리오|멈추|막는")
-_NO = re.compile(r"(?<![가-힣])안\s*(?:되|돼|됨|된|될|됐|맺|붙|올라|보여|보이|보임|보인|나와|나오|나옴|가|갑|간|잡|들어|떠|뜨|뜸|넘어|살|통|묶|이뤄|오름|옴|와|받아|받음|풀|쌓|맞)[가-힣]*")
+_NO = re.compile(r"(?<![가-힣])안\s*(?:되|돼|됨|된|될|됐|맺|붙|올라|보여|보이|보임|보인|나와|나오|나옴|가|갑|간|잡|들어|떠|뜨|뜸|넘어|살|통|묶|이뤄|오름|옴|와|받아|받음|풀|쌓|맞|생[겨기긴김]|만들어)[가-힣]*")
 _ADV = re.compile(r"(?<![가-힣])(?:자꾸|자주|계속|갑자기|또|전혀|아예|잘|그냥|막|어제부터|오늘|방금|지금|아까부터|요즘|가끔|매번|혹시|근데|그런데|그럼|그러면|이제|저희|우리|회사|제가|저는|서로|제대로|도저히|진짜|정말|완전|일단|좀)(?![가-힣])")
 # 묻는 뜻
 _CHK = re.compile(r"확인|조회|점검|검증|상태|보는|보려|볼 ?때|봐야|보고 ?싶|verify|check|\bshow\b|디스플레이|잘 ?됐는지|됐는지|되는지", re.I)
 _UNDO = re.compile(r"삭제|지우|지울|제거|되돌|해제|없애|원복|롤백|취소|끄는|끄려|remove|delete|undo|rollback", re.I)
 _SET = re.compile(r"설정|구성|셋팅|세팅|컨피그|config|만드는|만들|생성|추가|켜는|켜려|켜기|활성|적용|넣는|넣으|넣기|거는|걸기|걸려|잡는 ?법|구축|묶기|나누기|맞추기|보내기|막기|고정|등록|연동|절차|순서|처음부터|뭐 ?(?:쳐|치|입력)|(?:하는|거는) ?(?:법|거)|[가-힣](?:는|은|을)? ?법(?:$| )|방법|예시|예제|템플릿|어떻게 ?(?:해|하|넣|만들|켜|걸|짜|추가|잡|열|묶|나눠)|하는 ?(?:법|방법)|하는거|setup|enable|example", re.I)
-_WHAT = re.compile(r"뭐야|선택 ?순서|뭐뭐|뭐지|뭔지|뭔가|뭐임|뭐예요|뭐에요|무엇|무슨|뜻|의미|차이|비교|개념|원리|이란|장단점|언제 ?(?:써|쓰)|왜 ?(?:써|쓰|필요|나누기|묶기|막기|두|해야|하는)|어떻게 ?(?:돼|되(?!돌|게))|(?<![안됨])(?<!되)면(?:$| ?(?:어떻게|뭐가|무슨))|하는 ?일|종류|vs|뭐가 ?(?:좋|나)|기본값|(?:개수|길이|크기|최대) ?제한|제한이? ?(?:있|몇|얼마)|한계|공부|자격증")
+_WHAT = re.compile(r"어떻게 ?(?:뽑|정해[지져]|결정|선출|동작|작동|돌아가|배우|알아[내채])|왜 ?(?:있|생기|생겨|줄[어]|늘[어]|안 ?좋)|뭐야|선택 ?순서|뭐뭐|뭐지|뭔지|뭔가|뭐임|뭐예요|뭐에요|무엇|무슨|뜻|의미|차이|비교|개념|원리|이란|장단점|언제 ?(?:써|쓰)|왜 ?(?:써|쓰|필요|나누기|묶기|막기|두|해야|하는)|어떻게 ?(?:돼|되(?!돌|게))|(?<![안됨])(?<!되)면(?:$| ?(?:어떻게|뭐가|무슨))|하는 ?일|종류|vs|뭐가 ?(?:좋|나)|기본값|(?:개수|길이|크기|최대) ?제한|제한이? ?(?:있|몇|얼마)|한계|공부|자격증")
 # 남아도 되는 말
 _FILL = re.compile(r"^(?:잘|나서|등록\S*|뭘\S*|그래서|끝나고|나중에|됐\S*|자체\S*|제대로|알려\S*|가르쳐\S*|보여\S*|써\S*|적어\S*|짜\S*|줘\S*|주세요|달라\S*|부탁\S*|전체\S*|전부\S*|모두\S*|모든|다|싹|좀|꼼꼼\S*|자세\S*|정확\S*|순서\S*|절차\S*|방법\S*|법\S*|하는\S*|하려\S*|하고|싶\S*|해\S*|해줘\S*|할|한|했\S*|하\S{0,3}|하기|하면|기본\S*|간단\S*|예\S{0,2}|명령\S*|커맨드\S*|커멘드\S*|설정\S*|구성\S*|세팅\S*|셋팅\S*|컨피그\S*|장비\S*|스위치\S*|라우터\S*|방화벽\S*|에서\S*|로|용\S{0,2}|버전\S*|어떻게\S*|어케\S*|뭐\S{0,3}|뭔\S*|있\S{0,4}|되\S{0,4}|됨|돼\S*|된\S{0,2}|것\S*|거\S{0,3}|걸\S{0,2}|말\S{0,4}|이\S?|그\S?|저\S?|요|네\S*|는데\S*|인데\S*|cli|commands?|cmd|config\S*|configure|setup|set|example\S*|how|to|the|for|on|in|of|please|"
                    r"확인\S*|상태\S*|조회\S*|점검\S*|검증\S*|보는\S*|보려\S*|볼|때\S*|show|verify|check|삭제\S*|지우\S*|제거\S*|되돌\S*|해제\S*|원복\S*|취소\S*|끄\S*|켜\S*|만드\S*|만들\S*|생성\S*|추가\S*|활성\S*|적용\S*|넣\S*|거는\S*|걸\S*|구축\S*|템플릿\S*|처음\S*|부터|끝까지|시작\S*|enable|remove|delete|"
@@ -353,7 +354,8 @@ ONE = re.compile(r"(?:(?:켜|끄|넣|거|적용하|바꾸|지우|삭제하|올�
 LIT = re.compile(r"(?<![a-z0-9-])(?:show|sh|display|dis|get|diagnose|diag|set|debug|undo|clear) [a-z][a-z-]+|(?<![a-z0-9-])config (?:system|firewall|router|vpn|user|log|global|vdom|wireless)")
 
 
-LIVE = re.compile(r"(?:붙|맺|연결|올라오|올라와|정상|established|살아|up|되|됐|잘)[가-힣]{0,20}? ?(?:은|이|는|인|있는|한|됐는)데")
+LIVE = re.compile(r"(?:붙|맺|받|보이|보내|연결|올라오|올라와|정상|established|살아|up|되|됐|잘)[가-힣]{0,20}? ?(?:은|이|는|인|있는|한|됐는)데")
+FINE = re.compile(r"(?:은|는|이|가|도|까지)?\s?(?:다 ?|이미 ?|양쪽 ?|서로 ?)*(?:맞아|맞는데|맞습니다|맞음|맞게 ?(?:했|넣)\S*|똑같\S*|같아|같은데|같습니다|정상\S*|확인했\S*|봤는데\S*|이상 ?없\S*|문제 ?없\S*|괜찮\S*|잘 ?(?:돼|되)\S*)\s*[?.!]*$")
 LIVE_BAD = re.compile(r"안됨|안열림|끊김|느려|없|막힘|못")
 AFTER = [(re.compile(a), b, c) for a, b, c in ((r"bgp", "s-bgpdown", "s-bgppath"), (r"재택|클라이언트|anyconnect", "s-ravpn", "s-ravpn"), (r"vpn|ipsec|터널", "s-vpn1", "s-vpn2"))]
 
@@ -366,6 +368,10 @@ def _covers(words: list[str], text: str) -> bool:
 def kind(q: str) -> str:
     """묻는 뜻: fail(고장) undo(되돌리기) chk(확인) set(설정) all(명령어 모음). 뜻이나 차이를 물으면 빈 글자"""
     c = _canon(q)
+    if re.search(r"(?:없으면|안 ?하면|빼면) ?(?:뭐|어떻|무슨|왜)", _flat(q)):      # '게이트웨이가 없으면 뭐가 안 돼' 는 고장이 아니라 뜻을 물은 것
+        return ""
+    if re.search(r"(?:자꾸|계속|수시로)", _flat(q)) and re.search(r"(?:바뀌|바뀜|변해|변함|떨어)", _flat(q)) and not re.search(r"설정|명령|방법", c):
+        return "fail"
     if NOTFAIL.search(_flat(q)) or NOTFAIL.search(c):
         c = _canon(NOTFAIL.sub(" ", _flat(q)))
         if not _SET.search(c) and not _CHK.search(c) and not _UNDO.search(c) and not _WHAT.search(c):
@@ -669,7 +675,7 @@ def _chips(x: dict, i: str, k: str) -> list[dict]:
     return L
 
 
-def recipe(t: str, os_: list, k: str = "set") -> dict:
+def recipe(t: str, os_: list, k: str = "set", q: str = "") -> dict:
     """설정서 하나. 그 장비 것이 없으면 있는 장비를 알려 줌"""
     x = BOOK.load().r[t]
     i = _of(x["v"], os_)
@@ -678,13 +684,28 @@ def recipe(t: str, os_: list, k: str = "set") -> dict:
                 "md": f"{x['desc']}\n{_short(os_[0])} 에서는 지원하지 않거나, 명령을 확실히 확인하지 못해 적어 두지 않았습니다. 아래 장비의 것은 볼 수 있습니다.", "opts": _chips(x, "", k)[:16]}
     i = i or next(iter(x["v"]))
     v = x["v"][i]
+    put = FI.fill(v, t, q) if q else None      # 질문에 적은 값을 예시 값 자리에
+    v = put[0] if put else v
+    eg = "주소, 번호, 이름, <비밀번호> 는 예시이니 바꿔서 쓰세요."
+    if put:
+        eg = f"**말씀하신 값을 넣었습니다:** {' · '.join(put[1])}\n" + (f"**넣을 자리를 찾지 못한 값:** {', '.join(put[2])}. 직접 넣어 주세요.\n" if put[2] else "") + "나머지 주소, 번호, 이름, <비밀번호> 는 예시이니 바꿔서 쓰세요."
     kin = f"{_short(os_[0])} 는 {_short(i)} 와 명령이 거의 같아 {_short(i)} 것을 보여 드립니다." if os_ and i not in os_ else ""
     H = {"set": f"#### 설정\n{_code(v['cfg'], i)}", "chk": "#### 잘 됐는지 확인\n" + "\n".join(f"`{c}` :: {d}" for c, d in v["chk"]), "tip": "#### 조심할 것\n" + "\n".join("- " + s for s in v["tip"]) if v["tip"] else "",
          "undo": f"#### 되돌리기\n{_code(v['undo'], i)}" if v["undo"] else ""}
     need = [BOOK.r[n]["name"] for n in x["need"] if n in BOOK.r]
     top = [x["desc"], kin, f"**먼저 되어 있어야 하는 것:** {', '.join(need)}" if need and k == "set" else "", "" if os_ or len(x["v"]) == 1 else f"장비를 말하지 않으셔서 {_short(i)} 기준입니다. 다른 장비는 아래에서 고르세요."]
-    body = {"set": [*top, "주소, 번호, 이름, <비밀번호> 는 예시이니 바꿔서 쓰세요.", H["set"], H["chk"], H["tip"], H["undo"]], "chk": [kin, H["chk"], H["tip"]], "undo": [kin, H["undo"] or "되돌리는 명령을 따로 적어 두지 않았습니다.", H["chk"], H["tip"]]}[k]
+    body = {"set": [*top, eg, H["set"], H["chk"], H["tip"], H["undo"]], "chk": [kin, H["chk"], H["tip"]], "undo": [kin, H["undo"] or "되돌리는 명령을 따로 적어 두지 않았습니다.", H["chk"], H["tip"]]}[k]
     return {"kind": "recipe", "id": f"recipe:{t}", "title": f"{x['name']} {WORD.get(t, SHOWN[k]) if k == 'set' else SHOWN[k]}".strip() + f" · {_short(i)}", "md": "\n".join(b for b in body if b), "opts": _chips(x, i, k), "sure": True, "end": True, "diag": "", "os": i, "t": t, "k": k, "v": v}
+
+
+def valued(q: str, hint: str = "") -> dict | None:
+    """값을 적어 설정을 물었으면 그 값을 넣은 설정서"""
+    x = FI.topic(q, find)
+    if not x:
+        return None
+    f = find(x[1])
+    r = recipe(x[0], f["os"] or [i for i in C.which(_flat(hint))[0] if hint], "set", q)
+    return r if r["sure"] and "말씀하신 값을 넣었습니다" in r["md"] else None
 
 
 def sample(t: str) -> tuple[str, str] | None:
@@ -767,6 +788,9 @@ def _card(q: str) -> str:
     return "" if i.startswith(("c-", "q-")) or i in BOOK.cover else i
 
 
+NOBOOK = re.compile(r"(?<![a-z])(?:secui|bluemax|ubiquiti|unifi|opnsense|pfsense|netgear|tp-?link|d-?link|zyxel|axgate|trusguard|peplink|draytek|iptime)(?![a-z])|시큐아이|블루맥스|유비쿼티|유니파이|넷기어|티피링크|디링크|엑스게이트|트러스가드|아이피타임", re.I)      # 이름은 알지만 설정서가 없는 장비
+
+
 def answer(q: str, hist: list[dict] | None = None, hint: str = "") -> dict:
     a = _answer(q, hist, hint)
     if LIVE_Q.search(q) and not (hist and find(q)["t"]):      # 앞에서 OSPF 를 이야기했어도 '지금 문제 있는 장비 있어?' 는 다른 이야기
@@ -780,6 +804,14 @@ def answer(q: str, hist: list[dict] | None = None, hint: str = "") -> dict:
             r = scene(L[0][1], os_) if f["k"] == "fail" else recipe(L[0][1], os_)
             if r["sure"] and (f["k"] == "fail" or not a["weak"] or a["weak"]["t"] == L[0][1]):
                 a["r"] = r
+    if not hist and THINK.search(q) and not DOIT.search(q):      # '영역을 나눠야 할까' 는 명령이 아니라 판단을 물은 것
+        for w in ("r", "weak"):
+            if a[w] and a[w]["kind"] == "recipe":
+                a[w] = None
+    if m := NOBOOK.search(q):
+        for w in ("r", "weak"):
+            if a[w] and a[w]["kind"] == "recipe" and "장비를 말하지 않으셔서" in a[w]["md"]:
+                a[w] = a[w] | {"md": re.sub(r"장비를 말하지 않으셔서 (.{1,40}?) 기준입니다\. 다른 장비는 아래에서 고르세요\.", rf"**{m[0]} 설정은 자료에 없습니다.** 정하는 값을 참고하시라고 \1 설정을 보여 드립니다. 이 명령을 {m[0]} 장비에 그대로 넣으면 안 됩니다.", a[w]["md"])}
     if (a["r"] or a["weak"]) and not a["corr"] and _card(q):
         a["r"] = a["weak"] = None
     return a
@@ -827,6 +859,15 @@ def _answer(q: str, hist: list[dict] | None, hint: str) -> dict:
         if g["t"] and g["t"] != st["t"] and (r := _make(g["t"], "", f["os"] or st["os"], f["k"] if f["k"] in ("chk", "undo") else "set")) and r["sure"]:
             out["r"] = r
             return out
+    if hist and st["s"] and st["k"] == "fail" and not f["os"] and f["k"] != "set" and len(q1) < 40 and FINE.search(q1):      # 'BGP 이웃이 안 붙어' 다음의 'AS 번호는 맞아'
+        r = scene(st["s"], st["os"])
+        w = re.sub(r"\s+", " ", FINE.sub("", q1)).strip(" .,?!")
+        out["r"] = r | {"md": f"{w + ' 쪽은' if w else '그것은'} 이상이 없다고 하셨으니 그 줄은 건너뛰고 나머지를 차례로 보세요. 명령의 출력을 그대로 붙여 넣으면 이상한 곳을 짚어 드립니다.\n" + r["md"]}
+        return out
+    if hist and more and st["t"] and not f["t"] and not f["s"] and not f["os"] and f["k"] != "fail" and 1 <= len(f["left"]) <= 2 and len(q1) < 25:      # 'EIGRP 설정하는 법' 다음의 '그럼 인증은 어떻게 걸어?'
+        a0 = next((a for a in BOOK.r[st["t"]]["al"] if _flat(a) in _flat(st["q"])), BOOK.r[st["t"]]["name"])
+        out["q"] = f"{_call(st['os'][0]) + ' ' if st['os'] else ''}{a0} {' '.join(_bare(f['left']))}" + (" 확인 명령어" if f["k"] == "chk" else " 명령어" if f["k"] in ("set", "all") else "")
+        return out
     if f["k"] == "fail" and not f["t"] and not f["s"] and st["t"] and len(f["left"]) <= 2 and len(q1) < 30:      # BGP 를 이야기하던 중의 'idle 에서 안 넘어가면?'
         g = find(f"{BOOK.r[st['t']]['name']} {q1}")
         s = g["s"] or BOOK.r[st["t"]]["fail"]
@@ -877,6 +918,10 @@ def wants(q: str) -> bool:
     return bool(re.search(r"설정|구성|셋팅|세팅|방법|하는 ?법|[는은] ?법|예시|절차|바꾸기|추가하", f) or WANT.search(f)) and kind(f) == "set" and not ONE.search(f) and not re.search(r"모음|명령어 ?(?:정리|목록|전부)", f)
 
 
+THINK = re.compile(r"문제점|장단점|장점|단점|생기는 ?(?:문제|일)|없으면|안 ?하면|(?:해야|나눠야|둬야|써야|바꿔야|필요) ?(?:할까|하나|해|돼|되나|할지)|할까|을까|나을까|뭐가 ?(?:좋|안|문제|달라)|좋은데|어때|헷갈|이유|왜|괜찮|의미 ?있|효과|몇 ?(?:대|개)까지|몇 ?년")
+DOIT = re.compile(r"설정|구성|컨피그|config|명령|방법|하는 ?법|[는은] ?법|켜[고줘기]|넣[어고기]|만들|추가|적용|걸[어고기]|잡아|해 ?줘|하려면|하고 ?싶|막[아기]|허용|차단")
+
+
 def guess(q: str, hint: str = "", said: bool = False) -> dict:
     """딱 맞는 것이 없을 때: 풀어 쓴 말에서 가장 가까운 것 {r: 답 또는 None, card: 설정서보다 더 가까운 지식 카드, opts: 고를 것, like: 가까운 카드들}. 뜻을 묻는 말에는 쓰지 않음"""
     out: dict = {"r": None, "card": "", "opts": [], "like": []}
@@ -901,6 +946,8 @@ def guess(q: str, hint: str = "", said: bool = False) -> dict:
     r = None
     if L and L[0][1] == i and (v >= 0.55 or v >= 0.42 and v - v2 >= 0.03):
         r = scene(i, os_) if i in BOOK.s else recipe(i, os_, k)
+        if r["sure"] and i in BOOK.r and THINK.search(q1) and not DOIT.search(q1):      # '나눠야 할까', '쓰면 생기는 문제' 는 판단을 물은 것. 설정을 답이라고 하지 않음
+            r = {"sure": False}
         if not r["sure"] or f["k"] == "fail" and i in BOOK.r or f["k"] == "set" and i in BOOK.s:      # 안 된다는 말에 설정하는 법을 답이라고 하지 않음
             r = None
     opts = [{"t": x["name"] + ("" if i in BOOK.s else " " + SHOWN[k]), "q": x["name"] + (" 장애 대응" if i in BOOK.s else {"set": " 설정 명령어", "chk": " 확인 명령어", "undo": " 설정 되돌리는 명령어"}[k])} for w, i, _ in L if w >= max(0.25, v - 0.3) for x in [BOOK.s.get(i) or BOOK.r[i]]]

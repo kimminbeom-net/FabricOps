@@ -114,6 +114,19 @@ def off(q: str, od: list) -> bool:
     return bool(_OFF.search(q)) or bool(od) and not any(w not in od and has(w, _blobs()["head"]) for w in words(q))
 
 
+def away(q: str) -> bool:
+    """짧고, 전산 말이 하나도 없는 바깥 이야기"""
+    return len(q) < 40 and bool(_OFF.search(q)) and not re.search(r"[A-Za-z]|서버|장비|네트워크|스위치|방화벽|회선|인터넷|접속|와이파이|사이트|차단|막", q)
+
+
+_MADE = re.compile(r"(?<![\w가-힣.-])([A-Za-z]{4,20})\s{1,2}(?:방화벽|스위치|라우터|장비|공유기|컨트롤러|무선|로드\s?밸런서|vpn\b)", re.I)
+
+
+def maker(q: str) -> bool:
+    """'Voltrix 방화벽 HA 설정' 처럼 처음 보는 회사나 제품의 장비를 콕 집었나. 다른 회사의 설정을 답으로 내지 않음"""
+    return bool(m := _MADE.search(q)) and m[1].lower() in strange(q)
+
+
 # 때와 자리를 이르는 말. 이름이 아님
 _WHEN = re.compile(r"^(?:이번|저번|다음|지난|요즘|오늘|내일|어제|그제|모레|아침|점심|저녁|새벽|한밤|밤중|오전|오후|평일|주말|월말|월초|연말|연초|명절|연휴|휴일|봄|여름|가을|겨울|장마|한여름|한겨울|[가-힣]{1,2}시|메인|서브|예비|옆자리|윗층|아래층|옆방)$")
 # 물음을 풀어 쓴 말. 카드에 없어도 '모르는 것'으로 세지 않음

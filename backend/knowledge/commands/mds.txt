@@ -7,7 +7,7 @@ show fcns database detail :: 제조사, 노드 이름까지
 show device-alias database :: WWN 별칭 목록 @fc.alias
 {c} device-alias database :: 별칭 넣는 메뉴로
 {da} device-alias name SRV01-HBA1 pwwn 10:00:00:10:9b:12:34:56 :: 별칭 만들기 @fc.addalias
-{c} device-alias commit :: 별칭 적용(enhanced, distribute 를 쓸 때)
+{c} device-alias commit :: 별칭 적용(enhanced, distribute를 쓸 때)
 show fcs ie :: 패브릭의 스위치
 fcping device-alias SRV01-HBA1 vsan 10 :: FC 핑 @net.ping
 fctrace device-alias SRV01-HBA1 vsan 10 :: FC 경로 추적
@@ -19,7 +19,7 @@ show zone status vsan 10 :: 조닝 방식과 잠금 상태
 show zone pending-diff vsan 10 :: 적용 전 바뀐 내용(enhanced) @cfg.diff
 {c} zone name SRV01-STG01 vsan 10 :: 존 만들기 @fc.zcreate
 {zone} member device-alias SRV01-HBA1 :: 존에 넣기 @fc.zadd
-{zone} member pwwn 50:0a:09:81:00:00:00:01 :: WWN 으로 넣기
+{zone} member pwwn 50:0a:09:81:00:00:00:01 :: WWN으로 넣기
 {c} zoneset name ZS-A vsan 10 :: 존셋 만들기
 {zset} member SRV01-STG01 :: 존셋에 존 넣기
 {c} zoneset activate name ZS-A vsan 10 :: !조닝 적용. 다른 존이 빠지면 통신이 끊김 @fc.zapply
@@ -27,12 +27,12 @@ show zone pending-diff vsan 10 :: 적용 전 바뀐 내용(enhanced) @cfg.diff
 {c} zone mode enhanced vsan 10 :: enhanced 방식으로
 zone copy active-zoneset full-zoneset vsan 10 :: 지금 쓰는 조닝을 전체 목록으로 복사
 {c} zoneset distribute full vsan 10 :: 전체 목록도 다른 스위치로 보내기
-# vsan | VSAN 과 포트 | vsan 만들기 포트 상태 isl 트렁크 오류 광
+# vsan | VSAN과 포트 | vsan 만들기 포트 상태 isl 트렁크 오류 광
 show vsan :: VSAN 목록 @fc.vsan
-show vsan membership :: VSAN 별 포트
+show vsan membership :: VSAN별 포트
 {c} vsan database :: VSAN 메뉴로
 {vsan} vsan 10 name PROD-A :: VSAN 만들기
-{vsan} vsan 10 interface fc1/1 :: !포트를 VSAN 에 넣기
+{vsan} vsan 10 interface fc1/1 :: !포트를 VSAN에 넣기
 show interface brief :: 포트 상태 @if.brief
 show interface fc1/1 :: 속도, 트래픽, 오류 @if.detail
 show interface fc1/1 counters :: 오류 카운터 @if.err

@@ -2,7 +2,7 @@
 # all | 서버 관리 | 서비스 상태 재시작 복제 디스크 인증서 버전
 utils service list :: 서비스 상태 @svc.status
 utils service restart Cisco CallManager :: !전화 처리 서비스 다시 시작. 전화기가 다시 등록됨 @svc.restart
-utils dbreplication runtimestate :: 서버 사이 데이터 복제 상태. 2 가 정상 @ha.sync
+utils dbreplication runtimestate :: 서버 사이 데이터 복제 상태. 2가 정상 @ha.sync
 utils diagnose test :: 전체 점검
 show status :: CPU, 메모리, 디스크 @sys.cpu
 show version active :: 지금 쓰는 버전 @sys.version

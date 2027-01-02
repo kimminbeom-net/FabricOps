@@ -1,15 +1,15 @@
 % aci | Cisco ACI(APIC) | aci, apic, 에이씨아이, 에이픽
 # apic | APIC 상태와 패브릭 | 클러스터 노드 패브릭 장애 fault 컨트롤러
-show controller :: APIC 클러스터 상태. fully-fit 이 정상 @ha.show
+show controller :: APIC 클러스터 상태. fully-fit이 정상 @ha.show
 acidiag avread :: 클러스터 멤버와 상태를 자세히
-acidiag fnvread :: 등록된 스위치 번호, 이름, 상태. active 가 정상
+acidiag fnvread :: 등록된 스위치 번호, 이름, 상태. active가 정상
 acidiag verifyapic :: 인증서와 하드웨어 점검
 acidiag rvread :: 데이터베이스 복제 상태
 acidiag touch clean :: !APIC 설정 초기화 준비. 재부팅하면 지워짐 @sys.factory
 acidiag reboot :: !이 APIC 재부팅 @sys.reload
 show fabric membership :: 스위치 등록 상태
 show switch :: 스위치 번호, 역할, 상태
-show version :: APIC 과 스위치 버전 @sys.version
+show version :: APIC과 스위치 버전 @sys.version
 show running-config :: 설정을 CLI 모양으로 보기 @sys.config
 show running-config tenant PROD :: 테넌트 하나의 설정
 show faults :: 지금 난 장애 @log.fault
@@ -17,8 +17,8 @@ show faults severity critical :: 심각한 장애만
 show events :: 일어난 일 기록
 show audits :: 누가 무엇을 바꿨는지 @log.cmd
 show health tenant PROD :: 테넌트 상태 점수
-fabric 101 show interface status :: APIC 에서 리프 101 에 명령 보내기
-ssh leaf-101 :: APIC 에서 스위치로 접속 @ssh.to
+fabric 101 show interface status :: APIC에서 리프 101에 명령 보내기
+ssh leaf-101 :: APIC에서 스위치로 접속 @ssh.to
 show cores :: 죽은 프로세스 기록 @sys.core
 techsupport all status :: 기술 지원 자료 수집 상태 @sys.tech
 # tenant | 테넌트, EPG, 계약 | bd 브리지 도메인 vrf 계약 contract epg 엔드포인트 단말
@@ -34,12 +34,12 @@ show endpoints leaf 101 :: 리프 하나의 단말
 show vpc map :: vPC 묶음과 번호 @vpc.show
 {c} tenant PROD :: 테넌트 설정으로
 {c} leaf 101 :: 리프 설정으로
-# moq | moquery 로 찾기 | 객체 조회 moquery 클래스 검색
+# moq | moquery로 찾기 | 객체 조회 moquery 클래스 검색
 moquery -c fvTenant :: 테넌트 객체 모두 보기
 moquery -c fvAEPg :: EPG 객체 모두
 moquery -c fvBD :: 브리지 도메인 모두
-moquery -c fvCEp -f 'fv.CEp.ip=="10.10.30.10"' :: IP 로 단말 찾기
-moquery -c fvCEp -f 'fv.CEp.mac=="00:1A:2B:3C:4D:5E"' :: MAC 으로 단말 찾기
+moquery -c fvCEp -f 'fv.CEp.ip=="10.10.30.10"' :: IP로 단말 찾기
+moquery -c fvCEp -f 'fv.CEp.mac=="00:1A:2B:3C:4D:5E"' :: MAC으로 단말 찾기
 moquery -c faultInst -f 'fault.Inst.severity=="critical"' :: 심각한 장애만
 moquery -c ethpmPhysIf -f 'ethpm.PhysIf.operSt=="up"' :: 켜진 포트만
 moquery -c fabricNode :: 스위치와 APIC 목록
@@ -50,20 +50,20 @@ moquery -c fvBD -x 'query-target-filter=eq(fvBD.arpFlood,"yes")' :: 조건을 �
 icurl 'http://localhost:7777/api/class/fvTenant.json' :: APIC 안에서 API 부르기
 # leaf | 리프, 스파인에서 확인 | 리프 스위치 명령 coop 정책 zoning 드롭 엔드포인트
 show endpoint ip 10.10.30.10 :: 이 리프가 아는 단말
-show endpoint mac 001a.2b3c.4d5e :: MAC 으로 찾기
+show endpoint mac 001a.2b3c.4d5e :: MAC으로 찾기
 show system internal epm endpoint ip 10.10.30.10 :: 단말 상세와 상태 표시
-show ip route vrf PROD:VRF1 :: 테넌트 VRF 의 경로 @vrf.route
-show ip interface brief vrf PROD:VRF1 :: 게이트웨이 IP 가 이 리프에 있는지
-show vlan extended :: 내부 VLAN 과 EPG 짝 @vlan.list
+show ip route vrf PROD:VRF1 :: 테넌트 VRF의 경로 @vrf.route
+show ip interface brief vrf PROD:VRF1 :: 게이트웨이 IP가 이 리프에 있는지
+show vlan extended :: 내부 VLAN과 EPG 짝 @vlan.list
 show interface ethernet 1/10 :: 포트 상태 @if.detail
 show interface status :: 포트 한 줄씩 @if.status
 show port-channel summary :: 묶음 상태 @lag.show
 show vpc brief :: vPC 상태
 show lldp neighbors :: 옆 장비 @lldp.show
-show isis adjacency vrf overlay-1 :: 리프와 스파인 사이 이웃
+show isis adjacency vrf overlay-1 :: 리프와 스파인 사이 neighbor
 show bgp vpnv4 unicast summary vrf overlay-1 :: 패브릭 안 BGP
-show ip ospf neighbors vrf PROD:VRF1 :: L3Out 의 OSPF 이웃 @ospf.nei
-show bgp ipv4 unicast summary vrf PROD:VRF1 :: L3Out 의 BGP 이웃 @bgp.sum
+show ip ospf neighbors vrf PROD:VRF1 :: L3Out의 OSPF neighbor @ospf.nei
+show bgp ipv4 unicast summary vrf PROD:VRF1 :: L3Out의 BGP neighbor @bgp.sum
 show coop internal info ip-db :: 스파인이 아는 단말 위치(스파인에서)
 show zoning-rule scope 2523136 :: 이 리프에 들어간 계약 규칙 @acl.show
 show zoning-rule src-epg 49153 dst-epg 32771 :: 두 EPG 사이 규칙만
@@ -74,16 +74,16 @@ itraceroute -V PROD:VRF1 10.10.30.10 :: 테넌트 안에서 경로 추적
 clear system internal epm endpoint key vrf PROD:VRF1 ip 10.10.30.10 :: 단말 기록 지우기 @mac.clear
 show dhcp internal event-history traces :: DHCP 릴레이 기록
 # trouble | 문제 추적(ELAM, 드롭) | elam 패킷 추적 ftriage 드롭 카운터
-ftriage route -ii LEAF:101 -sip 10.10.20.15 -dip 10.10.30.10 :: APIC 에서 패킷이 지나는 길 자동 추적
+ftriage route -ii LEAF:101 -sip 10.10.20.15 -dip 10.10.30.10 :: APIC에서 패킷이 지나는 경로 자동 추적
 vsh_lc :: 리프의 하드웨어 셸로 들어가기
 debug platform internal tah elam asic 0 :: ELAM 준비(vsh_lc 안). 장비 세대마다 이름이 다름
-trigger init in-select 6 out-select 1 :: ELAM 조건 틀 고르기
+trigger init in-select 6 out-select 1 :: ELAM 조건 템플릿 고르기
 set outer ipv4 src_ip 10.10.20.15 dst_ip 10.10.30.10 :: 잡을 패킷 정하기
 start :: ELAM 시작
-stat :: 잡혔는지. Triggered 면 잡힘
+stat :: 잡혔는지. Triggered면 잡힘
 ereport :: 잡은 패킷이 어디로 갔는지, 버렸으면 왜인지
 show platform internal counters port 10 :: 포트별 하드웨어 카운터
-tcpdump -i kpm_inb -nn host 10.10.30.10 :: 스위치 CPU 로 오는 패킷 보기 @cap.start
+tcpdump -i kpm_inb -nn host 10.10.30.10 :: 스위치 CPU로 오는 패킷 보기 @cap.start
 # upgrade | 업그레이드, 스위치 초기화 | 펌웨어 리프 재부팅 초기화
 show firmware repository :: 올려 둔 이미지
 show firmware upgrade status :: 업그레이드 진행 @os.show

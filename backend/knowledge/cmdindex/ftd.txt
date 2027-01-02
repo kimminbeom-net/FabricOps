@@ -1,399 +1,759 @@
-# 공식 명령 참고서에 있는 명령 이름. ~~ 뒤는 이름의 낱말을 우리말로 이은 풀이, :: 뒤는 사람이 읽고 쓰듯 따로 적은 설명
+# Cisco 공식 명령 참고서에 있는 명령 이름과 직접 적은 우리말 설명. 개념 이름과 약자는 영어 그대로 둠
 @ 
-app-agent heartbeat ~~ 애플리케이션 에이전트 heartbeat 설정
-asp inspect-dp egress-optimization ~~ ASP 검사 DP 나가는 최적화 켜기
-asp load-balance per-packet ~~ ASP 부하 나누기 마다 패킷 정하기
-asp packet-profile ~~ ASP 패킷 프로필 설정
-asp rule-engine transactional-commit ~~ ASP 규칙 엔진 transactional 적용 설정
-blocks ~~ 블록 설정
-clear aaa-server statistics ~~ AAA 서버 통계 지우기
+app-agent heartbeat :: app-agent heartbeat 간격
+asp inspect-dp egress-optimization :: 나가는 쪽 검사 최적화 켜기
+asp load-balance per-packet :: CPU 코어에 나누는 단위를 패킷별로 바꾸기
+asp packet-profile :: 장비가 트래픽을 어떻게 처리했는지(fast path, Snort 등) 통계 모으기 켜기
+asp rule-engine transactional-commit :: ACL을 바꿀 때 새 규칙이 다 올라갈 때까지 옛 규칙 유지
+blocks :: 블록 진단에 쓸 메모리 더 배정
+clear aaa-server statistics ~~ AAA 서버 통계 0으로 지우기
 clear bfd ~~ BFD 지우기
 clear bgp ~~ BGP 지우기
 clear clns ~~ CLNS 지우기
 clear cluster info ~~ 클러스터 정보 지우기
-clear console-output ~~ 콘솔 나가는 지우기
+clear console-output ~~ console-output 지우기
 clear cpu profile ~~ CPU 프로필 지우기
-clear crashinfo ~~ 충돌 기록 지우기
-clear crypto accelerator statistics ~~ 암호화 가속기 통계 지우기
+clear crashinfo ~~ crashinfo 지우기
+clear crypto accelerator statistics ~~ crypto accelerator 통계 0으로 지우기
 clear crypto ca crls ~~ CA CRLS 지우기
-clear crypto ca trustpool ~~ CA 신뢰 CA 모음 지우기
-clear crypto ikev1 ~~ IKEv1 지우기
-clear crypto isakmp ~~ ISAKMP 지우기
-clear crypto protocol statistics ~~ 암호화 프로토콜 통계 지우기
+clear crypto ca trustpool ~~ CA trustpool 지우기
+clear crypto ikev1 ~~ ikev1 지우기
+clear crypto isakmp ~~ isakmp 지우기
+clear crypto protocol statistics ~~ crypto 프로토콜 통계 0으로 지우기
 clear crypto ssl ~~ SSL 지우기
-clear dhcpd ~~ DHCP 서버 지우기
-clear dhcprelay statistics ~~ DHCP 릴레이 통계 지우기
-clear dns-hosts cache ~~ DNS 호스트 캐시 지우기
-clear efd-throttle ~~ EFD 조절 지우기
+clear dhcpd ~~ dhcpd 지우기
+clear dhcprelay statistics ~~ dhcprelay 통계 0으로 지우기
+clear dns-hosts cache ~~ dns-hosts 캐시 지우기
+clear efd-throttle ~~ efd-throttle 지우기
 clear eigrp events ~~ EIGRP 이벤트 지우기
-clear eigrp neighbors ~~ EIGRP 이웃 지우기
-clear eigrp topology ~~ EIGRP 토폴로지 지우기
-clear facility-alarm output ~~ 분류 경보 나가는 지우기
-clear flow-export counters ~~ 흐름 내보내기 카운터 지우기
-clear flow-offload ~~ 흐름 오프로드 지우기
-clear flow-offload-ipsec ~~ 흐름 오프로드 IPsec 지우기
+clear eigrp neighbors ~~ EIGRP neighbor 지우기
+clear eigrp topology ~~ EIGRP topology 지우기
+clear facility-alarm output ~~ facility-alarm 출력 지우기
+clear flow-export counters ~~ flow-export 카운터 0으로 지우기
+clear flow-offload ~~ flow-offload 지우기
+clear flow-offload-ipsec ~~ flow-offload-ipsec 지우기
 clear fragment ~~ 조각 지우기
 clear gc ~~ GC 지우기
 clear igmp ~~ IGMP 지우기
-clear ikev1 ~~ IKEv1 지우기
+clear ikev1 ~~ ikev1 지우기
 clear ip ~~ IP 지우기
 clear ipv6 dhcp ~~ IPv6 DHCP 지우기
-clear ipv6 dhcprelay ~~ IPv6 DHCP 릴레이 지우기
+clear ipv6 dhcprelay ~~ IPv6 dhcprelay 지우기
 clear ipv6 mld traffic ~~ IPv6 MLD 트래픽 지우기
-clear ipv6 neighbors ~~ IPv6 이웃 지우기
+clear ipv6 neighbors ~~ IPv6 neighbor 지우기
 clear ipv6 ospf ~~ IPv6 OSPF 지우기
-clear ipv6 prefix-list ~~ IPv6 프리픽스 목록 지우기
-clear ipv6 route ~~ IPv6 경로 지우기
+clear ipv6 prefix-list ~~ IPv6 prefix-list 지우기
+clear ipv6 route ~~ IPv6 route 지우기
 clear ipv6 traffic ~~ IPv6 트래픽 지우기
-clear isakmp ~~ ISAKMP 지우기
+clear isakmp ~~ isakmp 지우기
 clear isis ~~ IS-IS 지우기
-clear kernel cgroup-controller ~~ 커널 cgroup 컨트롤러 지우기
+clear kernel cgroup-controller ~~ 커널 cgroup-controller 지우기
 clear lacp ~~ LACP 지우기
-clear lisp eid ~~ LISP EID 지우기
+clear lisp eid ~~ LISP eid 지우기
 clear logging ~~ 로그 지우기
-clear mac-address-table ~~ MAC 표 지우기
+clear mac-address-table ~~ mac-address-table 지우기
 clear memory ~~ 메모리 지우기
-clear monitor ~~ 감시 지우기
-clear mfib counters ~~ MFIB 카운터 지우기
+clear monitor ~~ monitor 지우기
+clear mfib counters ~~ MFIB 카운터 0으로 지우기
 clear object ~~ 객체 지우기
-clear object-group ~~ 객체 묶음 지우기
+clear object-group ~~ object-group 지우기
 clear ospf ~~ OSPF 지우기
-clear packet-debugs ~~ 패킷 디버그 지우기
-clear packet-tracer ~~ 패킷 추적기 지우기
-clear path-monitoring ~~ 길 감시 지우기
-clear pclu ~~ PCLU 지우기
+clear packet-debugs ~~ packet-debugs 지우기
+clear packet-tracer ~~ packet-tracer 지우기
+clear path-monitoring ~~ path-monitoring 지우기
+clear pclu ~~ pclu 지우기
 clear pim ~~ PIM 지우기
-clear prefix-list ~~ 프리픽스 목록 지우기
-clear priority-queue statistics ~~ 우선순위 큐 통계 지우기
+clear prefix-list ~~ prefix-list 지우기
+clear priority-queue statistics ~~ priority-queue 통계 0으로 지우기
 clear process ~~ 프로세스 지우기
 clear resource usage ~~ 자원 사용량 지우기
-clear service-policy ~~ 정책 적용 지우기
-clear service-policy inspect gtp ~~ 정책 적용 검사 GTP 지우기
-clear service-policy inspect m3ua ~~ 정책 적용 검사 m3ua 지우기
-clear service-policy inspect radius-accounting ~~ 정책 적용 검사 RADIUS 사용 기록 지우기
-clear snmp-server statistics ~~ SNMP 통계 지우기
-clear snort tls-offload ~~ SNORT TLS 오프로드 지우기
+clear service-policy ~~ service-policy 지우기
+clear service-policy inspect gtp ~~ service-policy inspect GTP 지우기
+clear service-policy inspect m3ua ~~ service-policy inspect m3ua 지우기
+clear service-policy inspect radius-accounting ~~ service-policy inspect radius-accounting 지우기
+clear snmp-server statistics ~~ SNMP 서버 통계 0으로 지우기
+clear snort tls-offload ~~ SNORT tls-offload 지우기
 clear ssl ~~ SSL 지우기
-clear sunrpc-server active ~~ sunrpc 서버 동작 중 지우기
-clear threat-detection rate ~~ 위협 감지 속도 지우기
-clear threat-detection portscan ~~ 위협 감지 portscan 지우기
-clear threat-detection scanning-threat ~~ 위협 감지 스캔 위협 지우기
-clear threat-detection service ~~ 위협 감지 서비스 지우기
-clear threat-detection statistics ~~ 위협 감지 통계 지우기
-clear vpn-sessiondb statistics ~~ VPN sessiondb 통계 지우기
+clear sunrpc-server active ~~ sunrpc 서버 active 지우기
+clear threat-detection rate ~~ threat-detection 속도 지우기
+clear threat-detection portscan ~~ threat-detection portscan 지우기
+clear threat-detection scanning-threat ~~ threat-detection scanning-threat 지우기
+clear threat-detection service ~~ threat-detection service 지우기
+clear threat-detection statistics ~~ threat-detection 통계 0으로 지우기
+clear vpn-sessiondb statistics ~~ vpn-sessiondb 통계 0으로 지우기
 clear wccp ~~ WCCP 지우기
-clear webvpn statistics ~~ WebVPN 통계 지우기
-clear zero-trust ~~ ZERO 신뢰 지우기
-cluster exec clear rule hits ~~ 클러스터 EXEC 지우기 규칙 HITS 지우기
-cluster exec show rule hits ~~ 클러스터 EXEC 보기 규칙 HITS 보기
-cluster redistribute vpn-sessiondb ~~ 클러스터 재분배 VPN sessiondb 설정
-cluster reset-interface-mode ~~ 클러스터 초기화 포트 방식 설정
-cluster vpn-mode ~~ 클러스터 VPN 방식 설정
-configure cert-update test ~~ 인증서 업데이트 시험 설정
-configure coredump ~~ 코어 덤프 설정
-configure flow-offload ~~ 흐름 오프로드 설정
-configure identity-subnet-filter ~~ 신원 서브넷 필터 설정
-configure inspection ~~ 검사 설정
-configure log-events-to-ramdisk ~~ 로그 이벤트 로 ramdisk 설정
-configure logging tcp-block-reduction ~~ 로그 TCP 차단 줄이기 설정
-configure mini-coredump ~~ MINI 코어 덤프 설정
-configure multi-instance network ipv4 ~~ 여러 인스턴스 네트워크 IPv4 설정
-configure multi-instance network ipv6 ~~ 여러 인스턴스 네트워크 IPv6 설정
-configure network ipv4 dhcp-dp-route ~~ 네트워크 IPv4 DHCP DP 경로 설정
-configure network ipv6 delete ~~ 네트워크 IPv6 지우기
-configure network ipv6 destination-unreachable ~~ 네트워크 IPv6 목적지 도달 불가 설정
-configure network ipv6 dhcp ~~ 네트워크 IPv6 DHCP 설정
-configure network ipv6 dhcp-dp-route ~~ 네트워크 IPv6 DHCP DP 경로 설정
-configure network ipv6 echo-reply ~~ 네트워크 IPv6 ECHO 응답 설정
-configure network management-interface ~~ 네트워크 관리 포트 설정
-configure network management-port ~~ 네트워크 관리 포트 설정
-configure periodic-memstats-dump ~~ 주기 memstats 덤프 설정
-configure raid ~~ RAID 설정
-configure recovery-config ~~ 복구 설정
-configure snort ~~ SNORT 설정
-configure snort3 memory-monitor ~~ snort3 메모리 감시 설정
-configure ssh pubkeys create ~~ SSH pubkeys 만들기
-configure ssh pubkeys delete ~~ SSH pubkeys 지우기
-configure tcp-randomization ~~ TCP randomization 설정
-conn data-rate ~~ 연결 데이터 속도 보기
-cpu hog granular-detection ~~ CPU HOG 세밀한 감지 설정
-cpu profile activate ~~ CPU 프로필 활성화 켜기
-cpu profile dump ~~ CPU 프로필 덤프 옮기기
-crashinfo force ~~ 충돌 기록 강제 설정
-crashinfo test ~~ 충돌 기록 시험 확인
-crypto ca trustpool export ~~ CA 신뢰 CA 모음 내보내기 옮기기
-crypto ca trustpool import ~~ CA 신뢰 CA 모음 가져오기 옮기기
-crypto ca trustpool remove ~~ CA 신뢰 CA 모음 지우기
-debug ~~ 디버그 설정
-debug packet-condition ~~ 패킷 조건 디버그 켜기
-debug packet-module ~~ 패킷 모듈 디버그 켜기
-debug packet-module trace ~~ 패킷 모듈 내부 기록 디버그 켜기
-debug packet-start ~~ 패킷 시작 디버그 켜기
-debug packet-stop ~~ 패킷 멈추기 디버그 켜기
-delete ~~ 지우기 지우기
-dir ~~ DIR 보기
-dns update ~~ DNS 업데이트 켜기
-{config} live-protect shield fetch ~~ 실시간 보호 차폐 가져오기 옮기기
-{config} live-protect shield ~~ 실시간 보호 차폐 설정
-logging savelog ~~ 로그 savelog 옮기기
-logout ~~ 로그아웃 설정
-memory caller-address ~~ 메모리 거는 사람 주소 설정
-memory delayed-free-poisoner ~~ 메모리 지연 빈 poisoner 설정
-memory logging ~~ 메모리 로그 켜기
-memory profile enable ~~ 메모리 프로필 켜기
-memory profile text ~~ 메모리 프로필 글자 설정
-memory tracking ~~ 메모리 추적 켜기
-more ~~ 더 보기
-perfmon ~~ perfmon 보기
-redundant-interface ~~ 이중화 포트 정하기
-show alarm settings ~~ 경보 설정 보기
-show allocate-core ~~ 할당 코어 보기
-show app-agent heartbeat ~~ 애플리케이션 에이전트 heartbeat 보기
-show arp-inspection ~~ ARP 검사 보기
+clear webvpn statistics ~~ WebVPN 통계 0으로 지우기
+clear zero-trust ~~ zero-trust 지우기
+cluster exec clear rule hits :: 클러스터 전체에서 규칙 적중 횟수 지우기
+cluster exec show rule hits :: 클러스터 전체에서 규칙 적중 횟수 보기
+cluster redistribute vpn-sessiondb ~~ 클러스터 redistribute vpn-sessiondb 설정
+cluster reset-interface-mode :: 클러스터를 끈 장비를 단독 모드로 바꾸기
+cluster vpn-mode :: 클러스터의 사이트 간 VPN 방식 지정
+configure cert-update test :: CA 인증서가 최신인지, 업데이트 서버에 붙는지 확인
+configure coredump :: 프로세스가 죽을 때 코어 덤프 만들지 정하기
+configure flow-offload :: 큰 세션을 하드웨어로 빠르게 처리하기 켜고 끄기
+configure identity-subnet-filter :: 사용자-IP 정보를 받을 대역 넣고 빼기
+configure inspection :: 기본 애플리케이션 검사(inspection) 켜고 끄기
+configure log-events-to-ramdisk :: 연결 로그를 RAM 디스크에 쓸지 정하기
+configure logging tcp-block-reduction :: TCP syslog가 막혔을 때 줄이기 켜고 끄기
+configure mini-coredump :: mini-coredump 생성 켜고 끄기
+configure multi-instance network ipv4 :: 샤시를 multi-instance 모드로 바꾸고 IPv4 지정
+configure multi-instance network ipv6 :: 샤시를 multi-instance 모드로 바꾸고 IPv6 지정
+configure network ipv4 dhcp-dp-route :: 관리 포트 IPv4를 데이터 포트 경유 DHCP로 되돌리기
+configure network ipv6 delete :: 장비 관리 인터페이스의 IPv6 설정 끄기
+configure network ipv6 destination-unreachable :: 관리 포트의 ICMPv6 도달 불가 메시지 켜고 끄기
+configure network ipv6 dhcp :: 관리 인터페이스가 DHCP로 IPv6 주소를 받게 하기
+configure network ipv6 dhcp-dp-route :: 관리 포트 IPv6를 데이터 포트 경유 DHCP로 되돌리기
+configure network ipv6 echo-reply :: 관리 포트의 ICMPv6 echo reply 켜고 끄기
+configure network management-interface :: 관리 포트 설정(켜고 끄기, MTU 등)
+configure network management-port :: FMC와 통신할 TCP 포트
+configure periodic-memstats-dump :: preprocessor 메모리 통계를 주기적으로 저장하기 켜고 끄기
+configure raid :: RAID의 SSD 관리
+configure recovery-config :: FMC가 끊겼을 때 쓰는 복구 설정 모드로 들어가기
+configure snort :: Snort 검사 엔진의 고급 동작 설정
+configure snort3 memory-monitor :: Snort 3 메모리 기준값 감시 앱 설정
+configure ssh pubkeys create :: SSH 키 쌍을 만들고 공개 키 설치
+configure ssh pubkeys delete :: 설치된 공개 SSH 키 지우기
+configure tcp-randomization :: TCP 순번 번호 randomization 끄기
+conn data-rate :: 데이터를 많이 보내는 연결 찾아 보기
+cpu hog granular-detection :: CPU를 오래 잡는 프로세스 실시간으로 찾기
+cpu profile activate :: CPU 프로파일링 시작
+cpu profile dump :: CPU 프로파일링 결과를 파일로 저장
+crashinfo force :: 장비를 일부러 crash 시키기
+crashinfo test :: crash 정보를 파일로 저장할 수 있는지 시험
+crypto ca trustpool export :: PKI trustpool 인증서 내보내기
+crypto ca trustpool import :: PKI trustpool 인증서 가져오기
+crypto ca trustpool remove :: PKI trustpool에서 인증서 하나 지우기
+debug :: 기능의 디버그 메시지 보기
+debug packet-condition ~~ packet-condition 디버그 켜기
+debug packet-module ~~ packet-module 디버그 켜기
+debug packet-module trace ~~ packet-module 추적 기록 디버그 켜기
+debug packet-start ~~ packet-start 디버그 켜기
+debug packet-stop ~~ packet-stop 디버그 켜기
+delete :: 관리 객체 지우기
+dir :: 디렉터리 내용 보기
+dns update :: 지금 바로 DNS 이름 다시 찾기
+{config} live-protect shield fetch :: 최신 Live Protect 묶음 내려받기
+{config} live-protect shield :: shield 모드 설정
+logging savelog :: 로그 버퍼를 flash에 저장
+logout :: CLI에서 나가기
+memory caller-address ~~ 메모리 발신자 주소 설정
+memory delayed-free-poisoner :: 풀린 메모리를 검사해 메모리 오류를 찾는 도구 설정
+memory logging :: 메모리 로그 켜기
+memory profile enable :: 메모리 사용량의 감시 켜기
+memory profile text :: 메모리 프로파일링 범위 지정
+memory tracking :: heap 메모리 요청 추적 켜기
+more :: 파일의 내용 보기
+perfmon :: 콘솔에서 성능 정보 보기
+redundant-interface ~~ 이중화 인터페이스 설정
+show alarm settings ~~ 경보 보기
+show allocate-core ~~ allocate-core 보기
+show app-agent heartbeat ~~ app-agent heartbeat 보기
+show arp-inspection ~~ arp-inspection 보기
 show arp statistics ~~ ARP 통계 보기
-show arp vtep-mapping ~~ ARP VTEP 짝짓기 보기
-show as-path-access-list ~~ AS 길 접근 목록 보기
+show arp vtep-mapping ~~ ARP vtep-mapping 보기
+show as-path-access-list ~~ as-path-access-list 보기
 show asp cluster counter ~~ ASP 클러스터 카운터 보기
-show asp dispatch ~~ ASP 나눠 보내기 보기
-show asp inspect-dp ack-passthrough ~~ ASP 검사 DP 확인 응답 통과 보기
-show asp inspect-dp egress-optimization ~~ ASP 검사 DP 나가는 최적화 보기
-show asp inspect-dp snapshot ~~ ASP 검사 DP 스냅샷 보기
-show asp inspect-dp snort counters ~~ ASP 검사 DP SNORT 카운터 보기
-show asp inspect-dp snort counters summary ~~ ASP 검사 DP SNORT 카운터 요약 보기
-show asp inspect-dp snort queues ~~ ASP 검사 DP SNORT 큐 보기
+show asp dispatch ~~ ASP dispatch 보기
+show asp inspect-dp ack-passthrough ~~ ASP inspect-dp ack-passthrough 보기
+show asp inspect-dp egress-optimization ~~ ASP inspect-dp egress-optimization 보기
+show asp inspect-dp snapshot ~~ ASP inspect-dp 스냅샷 보기
+show asp inspect-dp snort counters ~~ ASP inspect-dp SNORT 카운터 보기
+show asp inspect-dp snort counters summary ~~ ASP inspect-dp SNORT 카운터 요약 보기
+show asp inspect-dp snort queues ~~ ASP inspect-dp SNORT 큐 보기
 show asp multiprocessor accelerated- features ~~ ASP multiprocessor accelerated- 기능 보기
 show asp overhead ~~ ASP 오버헤드 보기
-show asp packet-profile ~~ ASP 패킷 프로필 보기
-show asp rule-engine ~~ ASP 규칙 엔진 보기
-show asp table arp ~~ ASP 표 ARP 보기
-show asp table cluster chash-table ~~ ASP 표 클러스터 chash 표 보기
-show asp table interfaces ~~ ASP 표 포트 보기
-show asp table network-object ~~ ASP 표 네트워크 객체 보기
-show asp table network-service ~~ ASP 표 네트워크 서비스 보기
-show asp table routing ~~ ASP 표 라우팅 보기
-show asp table vpn-context ~~ ASP 표 VPN 컨텍스트 보기
-show asp table zone ~~ ASP 표 존 보기
-show audit-log ~~ 감사 기록 로그 보기
-show bfd drops ~~ BFD 버림 보기
-show bfd map ~~ BFD 맵 보기
+show asp packet-profile ~~ ASP packet-profile 보기
+show asp rule-engine ~~ ASP rule-engine 보기
+show asp table arp ~~ ASP 테이블 ARP 보기
+show asp table cluster chash-table ~~ ASP 테이블 클러스터 chash 테이블 보기
+show asp table interfaces ~~ ASP 테이블 인터페이스 보기
+show asp table network-object ~~ ASP 테이블 network-object 보기
+show asp table network-service ~~ ASP 테이블 network-service 보기
+show asp table routing ~~ ASP 테이블 라우팅 보기
+show asp table vpn-context ~~ ASP 테이블 vpn-context 보기
+show asp table zone ~~ ASP 테이블 zone 보기
+show audit-log ~~ 감사 로그 보기
+show bfd drops ~~ BFD 폐기 보기
+show bfd map ~~ BFD map 보기
 show bfd summary ~~ BFD 요약 보기
-show bgp cidr-only ~~ BGP CIDR 전용 보기
-show bgp community ~~ BGP 커뮤니티 보기
-show bgp community-list ~~ BGP 커뮤니티 목록 보기
-show bgp filter-list ~~ BGP 필터 목록 보기
-show bgp injected-paths ~~ BGP 넣은 길 보기
+show bgp cidr-only ~~ BGP cidr-only 보기
+show bgp community ~~ BGP community 보기
+show bgp community-list ~~ BGP community-list 보기
+show bgp filter-list ~~ BGP filter-list 보기
+show bgp injected-paths ~~ BGP injected-paths 보기
 show bgp ipv4 unicast ~~ BGP IPv4 유니캐스트 보기
 show bgp ipv6 unicast ~~ BGP IPv6 유니캐스트 보기
-show bgp ipv4/ipv6 unicast community ~~ BGP IPv4 IPv6 유니캐스트 커뮤니티 보기
-show bgp ipv4/ipv6 unicast community-list ~~ BGP IPv4 IPv6 유니캐스트 커뮤니티 목록 보기
-show bgp ipv4/ ipv6 unicast neighbors ~~ BGP ipv4/ IPv6 유니캐스트 이웃 보기
-show bgp ipv4/ ipv6 unicast paths ~~ BGP ipv4/ IPv6 유니캐스트 길 보기
-show bgp ipv4/ ipv6 unicast prefix-list ~~ BGP ipv4/ IPv6 유니캐스트 프리픽스 목록 보기
-show bgp ipv4/ ipv6 unicast regexp ~~ BGP ipv4/ IPv6 유니캐스트 정규식 보기
-show bgp ipv4/ ipv6 unicast route-map ~~ BGP ipv4/ IPv6 유니캐스트 라우트 맵 보기
+show bgp ipv4/ipv6 unicast community ~~ BGP ipv4/ipv6 유니캐스트 community 보기
+show bgp ipv4/ipv6 unicast community-list ~~ BGP ipv4/ipv6 유니캐스트 community-list 보기
+show bgp ipv4/ ipv6 unicast neighbors ~~ BGP ipv4/ IPv6 유니캐스트 neighbor 보기
+show bgp ipv4/ ipv6 unicast paths ~~ BGP ipv4/ IPv6 유니캐스트 path 보기
+show bgp ipv4/ ipv6 unicast prefix-list ~~ BGP ipv4/ IPv6 유니캐스트 prefix-list 보기
+show bgp ipv4/ ipv6 unicast regexp ~~ BGP ipv4/ IPv6 유니캐스트 regexp 보기
+show bgp ipv4/ ipv6 unicast route-map ~~ BGP ipv4/ IPv6 유니캐스트 route-map 보기
 show bgp ipv4/ ipv6 unicast summary ~~ BGP ipv4/ IPv6 유니캐스트 요약 보기
-show bgp neighbors ~~ BGP 이웃 보기
-show bgp paths ~~ BGP 길 보기
-show bgp prefix-list ~~ BGP 프리픽스 목록 보기
-show bgp regexp ~~ BGP 정규식 보기
-show bgp rib-failure ~~ BGP RIB 실패 보기
-show bgp update-group ~~ BGP 업데이트 그룹 보기
-show bootvar ~~ 부팅 변수 보기
+show bgp neighbors ~~ BGP neighbor 보기
+show bgp paths ~~ BGP path 보기
+show bgp prefix-list ~~ BGP prefix-list 보기
+show bgp regexp ~~ BGP regexp 보기
+show bgp rib-failure ~~ BGP rib-failure 보기
+show bgp update-group ~~ BGP update-group 보기
+show bootvar ~~ bootvar 보기
 show checkheaps ~~ checkheaps 보기
 show checksum ~~ 체크섬 보기
 show chunkstat ~~ chunkstat 보기
 show clns ~~ CLNS 보기
-show cluster rule hits ~~ 클러스터 규칙 HITS 보기
-show cluster vpn-sessiondb distribution ~~ 클러스터 VPN sessiondb 배포 보기
-show community-list ~~ 커뮤니티 목록 보기
-show console-output ~~ 콘솔 나가는 보기
-show crypto accelerator load-balance ~~ 암호화 가속기 부하 나누기 보기
-show crypto accelerator status ~~ 암호화 가속기 상태 보기
-show crypto accelerator usage ~~ 암호화 가속기 사용량 보기
+show cluster rule hits ~~ 클러스터 규칙 hits 보기
+show cluster vpn-sessiondb distribution ~~ 클러스터 vpn-sessiondb distribution 보기
+show community-list ~~ community-list 보기
+show console-output ~~ console-output 보기
+show crypto accelerator load-balance ~~ crypto accelerator load-balance 보기
+show crypto accelerator status ~~ crypto accelerator 상태 보기
+show crypto accelerator usage ~~ crypto accelerator 사용량 보기
 show crypto ca crls ~~ CA CRLS 보기
-show crypto ca trustpoints ~~ CA 신뢰 지점 보기
-show crypto debug-condition ~~ 암호화 디버그 조건 보기
-show crypto ipsec df-bit ~~ IPsec DF 비트 보기
+show crypto ca trustpoints ~~ CA trustpoint 보기
+show crypto debug-condition ~~ crypto debug-condition 보기
+show crypto ipsec df-bit ~~ IPsec df-bit 보기
 show crypto ipsec fragmentation ~~ IPsec 조각화 보기
 show crypto ipsec policy ~~ IPsec 정책 보기
 show crypto ipsec stats ~~ IPsec 통계 보기
-show crypto key mypubkey ~~ 암호화 키 내 공개키 보기
-show crypto protocol statistics ~~ 암호화 프로토콜 통계 보기
-show crypto sockets ~~ 암호화 소켓 보기
+show crypto key mypubkey ~~ crypto 키 mypubkey 보기
+show crypto protocol statistics ~~ crypto 프로토콜 통계 보기
+show crypto sockets ~~ crypto sockets 보기
 show crypto ssl ~~ SSL 보기
 show ctiqbe ~~ ctiqbe 보기
-show ctl-provider ~~ CTL 제공자 보기
+show ctl-provider ~~ ctl-provider 보기
 show curpriv ~~ curpriv 보기
 show database ~~ 데이터베이스 보기
-show data-plane quick-reload status ~~ 데이터 영역 빠른 재시작 상태 보기
+show data-plane quick-reload status ~~ data-plane quick-reload 상태 보기
 show ddns update ~~ DDNS 업데이트 보기
-show debug ~~ 디버그 보기
-show diameter ~~ Diameter 보기
-show dns-hosts ~~ DNS 호스트 보기
+show debug ~~ debug 보기
+show diameter ~~ diameter 보기
+show dns-hosts ~~ dns-hosts 보기
 show eigrp events ~~ EIGRP 이벤트 보기
-show eigrp interfaces ~~ EIGRP 포트 보기
-show eigrp topology ~~ EIGRP 토폴로지 보기
+show eigrp interfaces ~~ EIGRP 인터페이스 보기
+show eigrp topology ~~ EIGRP topology 보기
 show eigrp traffic ~~ EIGRP 트래픽 보기
-show elephant-flow detection-config ~~ elephant 흐름 감지 설정 보기
-show facility-alarm ~~ 분류 경보 보기
-show fault-monitor block-depletion ~~ 장애 감시 차단 고갈 보기
+show elephant-flow detection-config ~~ elephant-flow 감지 보기
+show facility-alarm ~~ facility-alarm 보기
+show fault-monitor block-depletion ~~ fault-monitor block-depletion 보기
 show file ~~ 파일 보기
 show fips ~~ FIPS 보기
 show firewall ~~ 방화벽 보기
-show flash ~~ 플래시 보기
-show flow-export counters ~~ 흐름 내보내기 카운터 보기
-show flow-offload-ipsec ~~ 흐름 오프로드 IPsec 보기
+show flash ~~ flash 보기
+show flow-export counters ~~ flow-export 카운터 보기
+show flow-offload-ipsec ~~ flow-offload-ipsec 보기
 show fragment ~~ 조각 보기
 show gc ~~ GC 보기
-show h225 ~~ H225 보기
-show h245 ~~ H245 보기
-show h323 ~~ H323 보기
-show hardware-bypass ~~ 하드웨어 우회 보기
-show idb ~~ IDB 보기
-show identity-subnet-filter ~~ 신원 서브넷 필터 보기
+show h225 ~~ H.225 보기
+show h245 ~~ H.245 보기
+show h323 ~~ H.323 보기
+show hardware-bypass ~~ hardware-bypass 보기
+show idb ~~ idb 보기
+show identity-subnet-filter ~~ identity-subnet-filter 보기
 show igmp groups ~~ IGMP 그룹 보기
-show igmp interface ~~ IGMP 포트 보기
+show igmp interface ~~ IGMP 인터페이스 보기
 show igmp traffic ~~ IGMP 트래픽 보기
 show ip address dhcp ~~ IP 주소 DHCP 보기
 show ip address pppoe ~~ IP 주소 PPPoE 보기
-show ip audit count ~~ IP 감사 기록 개수 보기
-show ip verify statistics ~~ 확인 통계 보기
-show ipsec df-bit ~~ IPsec DF 비트 보기
+show ip audit count ~~ IP 감사 개수 보기
+show ip verify statistics ~~ verify 통계 보기
+show ipsec df-bit ~~ IPsec df-bit 보기
 show ipsec fragmentation ~~ IPsec 조각화 보기
 show ipsec policy ~~ IPsec 정책 보기
 show ipsec sa summary ~~ IPsec SA 요약 보기
 show ipsec stats ~~ IPsec 통계 보기
 show ipv6 dhcp ~~ IPv6 DHCP 보기
-show ipv6 dhcprelay binding ~~ IPv6 DHCP 릴레이 바인딩 보기
-show ipv6 dhcprelay statistics ~~ IPv6 DHCP 릴레이 통계 보기
-show ipv6 general-prefix ~~ IPv6 일반 대역 보기
+show ipv6 dhcprelay binding ~~ IPv6 dhcprelay 바인딩 보기
+show ipv6 dhcprelay statistics ~~ IPv6 dhcprelay 통계 보기
+show ipv6 general-prefix ~~ IPv6 general-prefix 보기
 show ipv6 icmp ~~ IPv6 ICMP 보기
-show ipv6 interface ~~ IPv6 포트 보기
-show ipv6 local pool ~~ IPv6 로컬 풀 보기
+show ipv6 interface ~~ IPv6 인터페이스 보기
+show ipv6 local pool ~~ IPv6 로컬 pool 보기
 show ipv6 mld traffic ~~ IPv6 MLD 트래픽 보기
 show ipv6 nd ~~ IPv6 ND 보기
-show ipv6 neighbor ~~ IPv6 이웃 보기
+show ipv6 neighbor ~~ IPv6 neighbor 보기
 show ipv6 ospf ~~ IPv6 OSPF 보기
-show ipv6 ospf border-routers ~~ IPv6 OSPF 경계 라우터 보기
+show ipv6 ospf border-routers ~~ IPv6 OSPF border-routers 보기
 show ipv6 ospf database ~~ IPv6 OSPF 데이터베이스 보기
 show ipv6 ospf events ~~ IPv6 OSPF 이벤트 보기
-show ipv6 ospf flood-list ~~ IPv6 OSPF 플러딩 목록 보기
-show ipv6 ospf graceful-restart ~~ IPv6 OSPF 무중단 재시작 보기
-show ipv6 ospf interface ~~ IPv6 OSPF 포트 보기
-show ipv6 ospf neighbor ~~ IPv6 OSPF 이웃 보기
-show ipv6 ospf request-list ~~ IPv6 OSPF 요청 목록 보기
-show ipv6 ospf retransmission-list ~~ IPv6 OSPF 다시 보내기 목록 보기
-show ipv6 ospf statistic ~~ IPv6 OSPF 통계 보기
-show ipv6 ospf summary-prefix ~~ IPv6 OSPF 요약 경로 보기
+show ipv6 ospf flood-list ~~ IPv6 OSPF flood-list 보기
+show ipv6 ospf graceful-restart ~~ IPv6 OSPF graceful-restart 보기
+show ipv6 ospf interface ~~ IPv6 OSPF 인터페이스 보기
+show ipv6 ospf neighbor ~~ IPv6 OSPF neighbor 보기
+show ipv6 ospf request-list ~~ IPv6 OSPF request-list 보기
+show ipv6 ospf retransmission-list ~~ IPv6 OSPF retransmission-list 보기
+show ipv6 ospf statistic ~~ IPv6 OSPF statistic 보기
+show ipv6 ospf summary-prefix ~~ IPv6 OSPF summary-prefix 보기
 show ipv6 ospf timers ~~ IPv6 OSPF 타이머 보기
 show ipv6 ospf traffic ~~ IPv6 OSPF 트래픽 보기
-show ipv6 ospf virtual-links ~~ IPv6 OSPF 가상 링크 보기
-show ipv6 prefix-list ~~ IPv6 프리픽스 목록 보기
-show ipv6 route ~~ IPv6 경로 보기
+show ipv6 ospf virtual-links ~~ IPv6 OSPF virtual-links 보기
+show ipv6 prefix-list ~~ IPv6 prefix-list 보기
+show ipv6 route ~~ IPv6 route 보기
 show ipv6 routers ~~ IPv6 라우터 보기
 show ipv6 traffic ~~ IPv6 트래픽 보기
-show isakmp sa ~~ ISAKMP SA 보기
+show isakmp sa ~~ isakmp SA 보기
 show isis database ~~ IS-IS 데이터베이스 보기
 show isis hostname ~~ IS-IS 호스트 이름 보기
 show isis lsp-log ~~ IS-IS LSP 로그 보기
-show isis neighbors ~~ IS-IS 이웃 보기
+show isis neighbors ~~ IS-IS neighbor 보기
 show isis rib ~~ IS-IS RIB 보기
 show isis spf-log ~~ IS-IS SPF 로그 보기
-show isis topology ~~ IS-IS 토폴로지 보기
-show jumbo-frame reservation ~~ 점보 프레임 예약 보기
+show isis topology ~~ IS-IS topology 보기
+show jumbo-frame reservation ~~ jumbo-frame reservation 보기
 show kernel ~~ 커널 보기
 show lacp cluster ~~ LACP 클러스터 보기
-show lisp eid ~~ LISP EID 보기
-show live-protect shield ~~ 실시간 보호 차폐 보기
-show live-protect status ~~ 실시간 보호 상태 보기
-show live-protect sync ~~ 실시간 보호 동기화 보기
+show lisp eid ~~ LISP eid 보기
+show live-protect shield ~~ live-protect shield 보기
+show live-protect status ~~ live-protect 상태 보기
+show live-protect sync ~~ live-protect SYNC 보기
 show lldp ~~ LLDP 보기
-show log-events-to-ramdisk ~~ 로그 이벤트 로 ramdisk 보기
-show logging tcp-block-reduction ~~ 로그 TCP 차단 줄이기 보기
-show mac-learn ~~ MAC 배우기 보기
+show log-events-to-ramdisk ~~ log-events-to-ramdisk 보기
+show logging tcp-block-reduction ~~ 로그 tcp-block-reduction 보기
+show mac-learn ~~ mac-learn 보기
 show memory all ~~ 메모리 모두 보기
-show memory delayed-free-poisoner ~~ 메모리 지연 빈 poisoner 보기
+show memory delayed-free-poisoner ~~ 메모리 delayed-free-poisoner 보기
 show memory logging ~~ 메모리 로그 보기
 show memory profile ~~ 메모리 프로필 보기
 show memory tracking ~~ 메모리 추적 보기
 show memory webvpn ~~ 메모리 WebVPN 보기
 show mfib ~~ MFIB 보기
 show mgcp ~~ MGCP 보기
-show mini-coredump status ~~ MINI 코어 덤프 상태 보기
-show mode ~~ 방식 보기
-show mrib client ~~ MRIB 단말 보기
-show mrib route ~~ MRIB 경로 보기
-show mroute ~~ 멀티캐스트 경로 보기
-show nat divert-table ~~ NAT 돌리기 표 보기
-show ospf border-routers ~~ OSPF 경계 라우터 보기
+show mini-coredump status ~~ mini-coredump 상태 보기
+show mode ~~ 모드 보기
+show mrib client ~~ MRIB 클라이언트 보기
+show mrib route ~~ MRIB route 보기
+show mroute ~~ mroute 보기
+show nat divert-table ~~ NAT divert 테이블 보기
+show ospf border-routers ~~ OSPF border-routers 보기
 show ospf database ~~ OSPF 데이터베이스 보기
 show ospf events ~~ OSPF 이벤트 보기
-show ospf flood-list ~~ OSPF 플러딩 목록 보기
-show ospf interface ~~ OSPF 포트 보기
+show ospf flood-list ~~ OSPF flood-list 보기
+show ospf interface ~~ OSPF 인터페이스 보기
 show ospf nsf ~~ OSPF NSF 보기
-show ospf request-list ~~ OSPF 요청 목록 보기
-show ospf retransmission-list ~~ OSPF 다시 보내기 목록 보기
+show ospf request-list ~~ OSPF request-list 보기
+show ospf retransmission-list ~~ OSPF retransmission-list 보기
 show ospf rib ~~ OSPF RIB 보기
 show ospf statistics ~~ OSPF 통계 보기
-show ospf summary-address ~~ OSPF 요약 경로 보기
+show ospf summary-address ~~ OSPF 요약 주소 보기
 show ospf traffic ~~ OSPF 트래픽 보기
-show ospf virtual-links ~~ OSPF 가상 링크 보기
-show packet tracer ~~ 패킷 추적기 보기
-show pager ~~ 페이지 나누기 보기
-show packet debugs ~~ 패킷 디버그 보기
+show ospf virtual-links ~~ OSPF virtual-links 보기
+show packet tracer ~~ 패킷 tracer 보기
+show pager ~~ pager 보기
+show packet debugs ~~ 패킷 debugs 보기
 show password encryption ~~ 비밀번호 암호화 보기
 show perfstats ~~ perfstats 보기
-show periodic-memstats-dump status ~~ 주기 memstats 덤프 상태 보기
-show pim bsr-router ~~ PIM BSR 라우터 보기
+show periodic-memstats-dump status ~~ periodic-memstats-dump 상태 보기
+show pim bsr-router ~~ PIM bsr-router 보기
 show pim df ~~ PIM DF 보기
-show pim group-map ~~ PIM 그룹 맵 보기
-show pim interface ~~ PIM 포트 보기
-show pim join-prune statistic ~~ PIM 가입 가지치기 통계 보기
-show pim neighbor ~~ PIM 이웃 보기
-show pim range-list ~~ PIM 범위 목록 보기
-show pim topology ~~ PIM 토폴로지 보기
+show pim group-map ~~ PIM group-map 보기
+show pim interface ~~ PIM 인터페이스 보기
+show pim join-prune statistic ~~ PIM join-prune statistic 보기
+show pim neighbor ~~ PIM neighbor 보기
+show pim range-list ~~ PIM range-list 보기
+show pim topology ~~ PIM topology 보기
 show pim traffic ~~ PIM 트래픽 보기
 show pim tunnel ~~ PIM 터널 보기
-show policy-list ~~ 정책 목록 보기
-show port-channel load-balance ~~ 포트 채널 부하 나누기 보기
-show priority-queue ~~ 우선순위 큐 보기
-show process-tree ~~ 프로세스 나무 보기
+show policy-list ~~ policy-list 보기
+show port-channel load-balance ~~ port-channel load-balance 보기
+show priority-queue ~~ priority-queue 보기
+show process-tree ~~ process-tree 보기
 show ptp ~~ PTP 보기
 show quota ~~ 할당량 보기
-show random-password ~~ 무작위 비밀번호 보기
+show random-password ~~ random-password 보기
 show resource types ~~ 자원 종류 보기
 show rip database ~~ RIP 데이터베이스 보기
 show sctp ~~ SCTP 보기
 show skinny ~~ skinny 보기
-show snmp-server ~~ SNMP 보기
-show snort3 memory-monitor-status ~~ snort3 메모리 감시 상태 보기
-show snort preprocessor-memory-usage ~~ SNORT preprocessor 메모리 사용량 보기
-show software authenticity ~~ 소프트웨어 진위 보기
+show snmp-server ~~ SNMP 서버 보기
+show snort3 memory-monitor-status ~~ snort3 memory-monitor-status 보기
+show snort preprocessor-memory-usage ~~ SNORT preprocessor-memory-usage 보기
+show software authenticity ~~ 소프트웨어 authenticity 보기
 show ssh ~~ SSH 보기
-show ssl-policy-config ~~ SSL 정책 설정 보기
-show startup-config ~~ 저장된 설정 보기
-show sunrpc-server active ~~ sunrpc 서버 동작 중 보기
-show tcpstat ~~ TCP 상태 보기
-show threat-detection memory ~~ 위협 감지 메모리 보기
-show threat-detection portscan ~~ 위협 감지 portscan 보기
-show threat-detection scanning-threat ~~ 위협 감지 스캔 위협 보기
-show threat-detection service ~~ 위협 감지 서비스 보기
-show tls-proxy ~~ TLS 프록시 보기
+show ssl-policy-config ~~ ssl-policy-config 보기
+show startup-config ~~ startup-config 보기
+show sunrpc-server active ~~ sunrpc 서버 active 보기
+show tcpstat ~~ tcpstat 보기
+show threat-detection memory ~~ threat-detection 메모리 보기
+show threat-detection portscan ~~ threat-detection portscan 보기
+show threat-detection scanning-threat ~~ threat-detection scanning-threat 보기
+show threat-detection service ~~ threat-detection service 보기
+show tls-proxy ~~ tls-proxy 보기
 show vm ~~ VM 보기
 show vpdn ~~ VPDN 보기
-show vpn-sessiondb ratio ~~ VPN sessiondb 비율 보기
+show vpn-sessiondb ratio ~~ vpn-sessiondb 비율 보기
 show wccp ~~ WCCP 보기
 show webvpn ~~ WebVPN 보기
-show zero-trust ~~ ZERO 신뢰 보기
-show ztp-troubleshoot-status ~~ ZTP 문제 찾기 상태 보기
-system access-control clear-rule-counts ~~ 시스템 접근 제어 지우기 규칙 개수 다시 시작
-system support ssl-client-hello- commands ~~ 시스템 지원 SSL 단말 hello 명령 설정
-system support appid-cpu-profiling ~~ 시스템 지원 앱 ID CPU 프로파일링 보기
-system support cpu-profiling ~~ 시스템 지원 CPU 프로파일링 설정
-system support flow-ip-profiling ~~ 시스템 지원 흐름 IP 프로파일링 설정
-system support kernel-crash-dump ~~ 시스템 지원 커널 충돌 덤프 켜기
-system support monitor ~~ 시스템 지원 감시 설정
-system support ssl-hw- commands ~~ 시스템 지원 SSL 하드웨어 명령 설정
-system support usb configure ~~ 시스템 지원 USB 설정
-system support usb show ~~ 시스템 지원 USB 보기
-undebug ~~ 디버그 끄기 설정
+show zero-trust ~~ zero-trust 보기
+show ztp-troubleshoot-status ~~ ztp-troubleshoot-status 보기
+system access-control clear-rule-counts :: access control 규칙의 적중 횟수를 0으로
+system support ssl-client-hello- commands :: TLS 1.3을 1.2로 낮추는 동작 조정
+system support appid-cpu-profiling :: Snort 3 AppID의 CPU 사용 정보 보기
+system support cpu-profiling :: Snort 3 CPU 사용 분석하기
+system support flow-ip-profiling :: IP flow 통계 모으기
+system support kernel-crash-dump :: crash가 날 때 kernel 덤프 남기기 켜고 상태 보기
+system support monitor :: 진단용 show 명령을 정한 시간 동안 뒤에서 돌리기
+system support ssl-hw- commands :: TLS 하드웨어 가속 기능 다루기
+system support usb configure :: USB 포트 켜고 끄기
+system support usb show :: USB 포트 상태 보기
+undebug :: 디버그 끄기
+@ https://www.cisco.com/c/en/us/td/docs/security/firepower/fxos/CLI_Reference_Guide/b_FXOS_CLI_reference/b_CLI_reference_chapter_010.html
+{any command} decommission :: 서버 해제
+{any command} decommission-secure :: 서버를 안전하게 지우고 해제
+{connect module} delete hw-crypto :: 컨테이너 인스턴스의 TLS 가속 설정 지우기
+{any command} delete decommissioned server :: 뺀 서버 정보 지우기
+{license} deregister :: Smart License 계정에서 이 장비 빼기
+{scope ssa/scope slot/scope app} disable :: 앱 인스턴스 끄기
+{license} disable reservation :: 영구 라이선스 reservation 끄기
+{scope monitoring/} disable snmp :: SNMP 처리 끄기
+{any command} discard-buffer :: 아직 적용하지 않은 변경 버리기
+{scope firmware/} download image :: FXOS 이미지를 샤시로 복사
+{scope ssa/scope slot/scope app} enable :: 앱 인스턴스 켜기
+{license} enable reservation :: 영구 라이선스 reservation 켜기
+{scope monitoring/} enable snmp :: SNMP 처리 켜기
+{depends on the type of object } enter :: 관리 객체로 들어가기
+{connect local-mgmt/} erase :: 사용자 설정 지우기 또는 장비 내용 완전 삭제
+{scope system/} export-config :: 지금 설정을 XML 파일로 원격 서버에 내보내기
+{scope security} generate password :: 무작위 비밀번호 만들기
+{scope system/} import-config :: 내보냈던 XML 설정 파일 가져오기
+{reservation} install :: 라이선스 예약 승인 코드 넣기
+{firmware installation} install firmware :: 앞서 내려받은 펌웨어 업그레이드 패키지 설치
+{auto install} install platform :: 플랫폼 펌웨어와 소프트웨어 업그레이드
+{connect local-mgmt} mgmt-port :: 관리 포트 정보를 보고 켜고 끄기
+{connect local-mgmt} ping6 ~~ ping6 설정 (connect local-mgmt)
+{service profile} power :: 모듈 전원 켜고 끄기
+{scope slot/scope app/} reinstall :: logical device의 앱을 다시 설치
+{license} register :: Smart License 계정에 이 장비 등록
+{slot} reinitialize :: 모듈을 완전히 포맷
+{any command} remove server :: 해제한 서버를 목록에서 지우기
+{license debug} renew :: Smart Licensing 등록 인증서와 사용 권한 갱신
+{scope security} reset-password :: 다음 로그인 때 비밀번호를 바꾸게 하기
+{reservation} request universal :: 라이선스 예약 요청 코드 만들기
+{scope slot/scope app/} restart :: logical device의 앱 재시작
+{reservation} return :: 영구 라이선스 반납 코드 만들기
+@ https://www.cisco.com/c/en/us/td/docs/security/firepower/fxos/CLI_Reference_Guide/b_FXOS_CLI_reference/b_CLI_reference_chapter_010000.html
+{multiple modes} acknowledge fault :: 시스템 장애 확인 처리
+acknowledge server :: 서버 다시 인식
+acknowledge slot :: 슬롯의 모듈 인식시키기
+{scope system/} activate firmware :: 펌웨어 패키지 켜기
+{any command} backup sel :: 시스템 이벤트 로그(SEL) 백업
+{scope license/scope reservatio} cancel :: 라이선스 예약 요청 취소
+clear lock-status ~~ lock 상태 지우기
+clear message ~~ 메시지 지우기
+clear password-history ~~ 비밀번호 기록 지우기
+clear sel ~~ SEL 지우기
+{any command} connect adapter :: 어댑터 셸에 접속
+{connect module/} connect asa :: ASA CLI에 접속
+{any command} connect cimc :: CIMC 셸에 접속
+{connect module/} connect ftd :: FTD CLI에 접속
+{any command} connect local-mgmt :: local-mgmt 셸에 접속
+{any command} connect module :: 보안 모듈 셸에 접속
+{connect module/} connect vdp :: Radware DefensePro(vDP) CLI에 접속
+{scope ssa/scope slot/} create app-instance :: 앱 인스턴스(ASA, FTD) 만들기
+{scope ssa/create logical-devic} create bootstrap-key :: 처음 설정에 방화벽 모드(routed, transparent) 지정
+{scope ssa/create logical-devic} create bootstrap-key-secret :: 처음 설정에 FMC 등록 키 지정
+{scope cabling/scope fabric a/} create breakout :: breakout 포트 만들기
+{scope security/scope keyring/} create certreq :: keyring 인증서 요청 만들기
+{scope eth-server/scope stats-t} create class :: 통계 기준 정책에 통계 종류 추가
+{scope security/scope ipsec/} create connection :: IPsec 연결 추가
+{scope monitoring/scope callhom} create destination :: Smart Call Home 받는 곳 추가
+{scope system/scope services} create dns :: FXOS에 DNS 서버 추가
+{connect module} create hw-crypto :: 컨테이너 인스턴스에 TLS 가속 설정 만들기
+{scope system/scope services/} create ip-block :: 관리 접속을 허용할 IPv4 대역 추가
+{scope system/scope services/} create ipv6-block :: 관리 접속을 허용할 IPv6 대역 추가
+{scope security/} create keyring :: RSA keyring 추가
+{scope security/} create local-user :: 로컬 사용자 계정 만들기
+{scope eth-uplink/scope fabric } create member-port :: port-channel 멤버 포트 만들기
+{scope system/scope services/} create ntp-server :: FXOS에 NTP 서버 추가
+{scope monitoring/scope callhom} create policy :: Smart Call Home, Smart License 정책 추가
+{scope eth-uplink/scope fabric } create port-channel :: EtherChannel 만들기
+{scope security/scope banner/} create pre-login-banner :: 로그인 화면 앞에 보일 배너 만들기
+{scope monitoring/scope callhom} create profile :: Smart Call Home, Smart License 프로필 추가
+{scope eth-server/scope stats-t} create property :: 통계 기준 정책에 항목 추가
+{scope ssa/} create resource-profile :: 컨테이너 인스턴스용 자원 프로필 추가
+{scope security/scope ldap/} create server :: LDAP 서버 객체 만들기
+{scope monitoring/} create snmp-trap :: SNMP trap 호스트 만들기
+{scope monitoring/} create snmp-user :: SNMPv3 사용자 만들기
+{scope system/scope services/} create ssh-server :: 새 SSH 호스트 키 만들기
+{scope org/} create stats-threshold-policy :: 조직 모드에서 새 통계 기준값 정책 만들기
+{scope eth-uplink/scope fabric } create subinterface :: 컨테이너 인스턴스에 쓸 서브인터페이스 만들기
+{scope eth-server/scope stats-t} create theshold-value :: 수집 항목에 정상 위, 아래 기준값 추가
+{scope security/} create trustpoint :: IKE 인증서 확인용 trustpoint 추가
+{scope service-profile/} cycle :: 보안 모듈 전원을 껐다 켜기
+@ https://www.cisco.com/c/en/us/td/docs/security/firepower/fxos/CLI_Reference_Guide/b_FXOS_CLI_reference/b_CLI_reference_chapter_01000.html
+scope adapter :: 어댑터 설정으로 들어가기
+{scope ssa/} scope app-software :: 앱 소프트웨어 설정으로 들어가기
+{firmware} scope auto-install :: 자동 설치 설정으로 들어가기
+{scope ssa/} scope auto-macpool :: 컨테이너 인스턴스 인터페이스의 MAC 주소 pool 관리
+{scope security/} scope banner :: 배너 관리로 들어가기
+scope cabling :: cabling 설정으로 들어가기
+{monitoring} scope callhome :: callhome 설정으로 들어가기
+{scope fabric-interconnect/} scope card :: fabric card 설정으로 들어가기
+{scope org/} scope cfg-export-policy :: 설정 내보내기 정책 들어가기
+{scope org/} scope cfg-export-reminder :: 설정 내보내기 알림으로 들어가기
+scope chassis :: 섀시 설정으로 들어가기
+{scope chassis scope server} scope cimc :: CIMC 설정으로 들어가기
+scope cloud-connector :: cloud connector 설정으로 들어가기
+{security} scope default-auth :: default-auth(기본 인증) 설정으로 들어가기
+{scope system} scope environment-features :: environment-features 설정으로 들어가기
+scope eth-uplink :: Ethernet 업링크 설정으로 들어가기
+scope eth-server :: Ethernet 서버 설정으로 들어가기
+{scope system/} scope export-config :: 설정 내보내기 항목으로 들어가기
+{scope eth-uplink scope eth-ser} scope fabric :: 패브릭 설정으로 들어가기
+scope fabric-interconnect :: 패브릭 interconnect 설정으로 들어가기
+{scope chassis/} scope fan-module :: 팬 모듈로 들어가기
+{scope monitoring} scope faulty-policy :: fault 정책 설정으로 들어가기
+scope firmware :: 펌웨어 설정으로 들어가기
+{firmware} scope firmware-install :: 펌웨어 설치로 들어가기
+{scope eth-uplink/} scope flow-control :: flow-control 설정으로 들어가기
+{connect module} scope hw-crypto :: 컨테이너 인스턴스의 TLS 가속으로 들어가기
+scope import-config :: 설정 가져오기 항목으로 들어가기
+{scope system} scope info-policy :: info-policy 설정으로 들어가기
+{scope eth-uplink/scope fabric } scope interface :: 인터페이스 설정으로 들어가기
+{security} scope ipsec :: IPSec 설정으로 들어가기
+{fabric interconnect} scope ipv6-config :: 관리 IPv6 설정으로 들어가기
+{scope security/} scope ldap :: LDAP 설정으로 들어가기
+{license} scope licdebug :: 라이선스 디버그로 들어가기
+{any command} scope license :: 라이선스 설정으로 들어가기
+{scope monitoring/scope sysdebu} scope mem-leak-logging :: 프로세스 메모리 누수 기록으로 들어가기
+{any command} scope monitoring :: 시스템 감시 설정으로 들어가기
+{scope system} scope network-features :: network-features 설정으로 들어가기
+{any command} scope org :: 조직 설정으로 들어가기
+{any command} scope packet-capture :: 패킷 캡처 설정으로 들어가기
+{security} scope password-profile :: 비밀번호 프로필 설정으로 들어가기
+{callhome} scope profile :: Smart Call Home, Smart License 프로필로 들어가기
+{scope eth-server} scope qos :: QOS 설정으로 들어가기
+{scope security} scope radius :: RADIUS 설정으로 들어가기
+{license} scope reservation :: 라이선스 reservation 설정으로 들어가기
+{any command} scope security :: 보안 설정으로 들어가기
+scope server :: 서버 설정으로 들어가기
+{scope system} scope server-features :: server-features 설정으로 들어가기
+scope service-profile :: 서비스 프로필 설정으로 들어가기
+{scope system} scope services :: 시스템 services 설정으로 들어가기
+{scope ssa/} scope slot :: 슬롯 설정으로 들어가기
+{scope monitoring/} scope stats-collection-policy :: 통계 수집 정책 설정으로 들어가기
+{scope eth-server/} scope stats-threshold-policy :: 통계 기준값 정책 설정으로 들어가기
+{scope system} scope storage-features :: storage-features 설정으로 들어가기
+scope system :: 시스템 관리로 들어가기
+{scope security} scope tacacs :: TACACS 설정으로 들어가기
+{scope system scope services} scope telemetry :: telemetry 설정으로 들어가기
+scope vnic :: 가상 NIC 설정으로 들어가기
+sub scopes :: 스위치 업링크 설정으로 들어가기
+@ https://www.cisco.com/c/en/us/td/docs/security/firepower/fxos/CLI_Reference_Guide/b_FXOS_CLI_reference/b_CLI_reference_chapter_011.html
+{default authentication} set absolute-session-timeout :: 절대 세션 제한 시간 정하기
+{local user} set account-status :: 로컬 사용자 계정을 활성, 비활성으로 바꾸기
+{scope monitoring/scope callhom} set address :: Call Home이나 Smart Licensing이 보낼 이메일, URL 지정
+{scope monitoring/scope callhom} set admin-state :: Smart Call Home 정책 켜고 끄기
+{default authentication} set auth-server-group :: 기본 인증 서버 그룹 지정
+{scope security} set authentication :: 기본 로그인 인증 방식 지정
+{scope eth-uplink/scope fabric } set auto-negotiation :: 인터페이스의 autonegotiation 켜고 끄기
+{keyring} set cert :: keyring에 RSA 인증서 넣기
+{trustpoint} set certchain :: trustpoint에 인증서 체인 넣기
+{scope security/enter keyring/s} set :: 인증서 요청에 넣을 정보 지정
+{any command} set cli :: CLI 출력의 줄바꿈과 표 모양 지정
+{scope system/scope services} set clock :: FXOS 시각 직접 맞추기
+{scope ssa/create logical-devic} set cluster-control-link network :: cluster control link의 IP 대역 지정
+{scope monitoring/scope stats-c} set collection-interval :: 통계를 모으는 간격 지정
+{default authentication} set con-absolute-session-timeout :: 시리얼 콘솔 절대 세션 제한 시간 정하기
+{default authentication} set con-session-timeout :: 시리얼 콘솔 유휴 세션 제한 시간 정하기
+{scope ssa/create resource-prof} set cpu-core-count :: 자원 프로필의 CPU 코어 수
+{scope ssa/scope slot/create ap} set deploy-type :: 앱 인스턴스 배포 방식(native, container) 지정
+{scope eth-uplink/scope fabric } set descr :: port-channel에 설명 달기
+{scope eth-uplink/scope fabric } set duplex :: port-channel 멤버 전체의 duplex 지정
+{callhome} set email :: 사용자 계정의 연락처 이메일 주소 정하기
+{security} set enforce-strong-password :: 강한 비밀번호 강제 켜고 끄기
+{local user} set expiration :: 로컬 사용자 계정의 만료 날짜 정하기
+{local user} set firstname :: 로컬 사용자 첫 이름 지정
+{scope eth-uplink/scope fabric } set flow-control-policy :: 인터페이스나 port-channel에 flow control 정책 적용
+{scope org/scope} set frequency :: 설정을 이 기간 동안 안 내보냈으면 알리기
+{callhome} set http-proxy-server-enable :: Smart License용 HTTP proxy 켜고 끄기
+{callhome} set http-proxy-server-port :: Smart License용 HTTP proxy 포트
+{callhome} set http-proxy-server-url :: Smart License용 HTTP proxy 주소
+{services} set https :: HTTPS 서비스 값 지정
+{scope fabric-interconnect/scop} set ipv6 :: IPv6 지원 켜고 끄기
+{scope fabric-interconnect/scop} set ipv6-auto eui64 :: EUI-64 방식으로 IPv6 주소 만들기
+{scope fabric-interconnect/scop} set ipv6-auto stablesec :: stable secret 방식으로 IPv6 주소 만들기
+{scope fabric-interconnect/scop} set ipv6-ready :: 자동으로 만든 IPv6 주소 적용
+{connection} set keyring-name :: IPsec 연결에 keyring 지정
+{local user} set lastname :: 로컬 사용자 마지막 이름 지정
+{scope ssa} set link-state-sync :: 데이터 포트의 동작 상태를 물리 링크 상태에 맞추기
+{connection} set local-address :: IPSec 연결의 로컬 IP 주소 지정
+{ipsec} set log-level :: IPSec 로그 레벨 지정
+{security} set max-login-attempts :: 로그인을 틀릴 수 있는 최대 횟수
+{scope security/scope banner/sc} set message :: 로그인 앞 배너의 문구 넣기
+{security} set min-password-length :: 사용자 비밀번호의 최소 길이 지정
+{connection} set mode :: IPSec 연결 모드 지정
+{keyring} set modulus :: 비트에서 RSA 키 modulus 지정
+{scope fabric-interconnect/scop} set nd :: IPv6 ND 지원 켜고 끄기
+{ipv4 address fabric interconne} set out-of-band :: 관리 IP 주소 바꾸기
+{scope security/  to change the} set password :: 사용자 계정의 비밀번호 지정
+{scope security/} set password-encryption-key :: 내보낼 설정의 민감한 값을 암호화할 키
+{local user} set phone :: 사용자 계정의 연락처 전화 번호 정하기
+{scope eth-uplink/scope fabric } set port-channel-mode :: EtherChannel의 port-channel 모드 정하기
+{scope eth-uplink/scope fabric } set port-type :: FCoE가 아닌 포트 종류 지정
+{scope ssa/scope auto-macpool/} set prefix :: 컨테이너 인스턴스용 자동 MAC의 앞부분 지정
+set protocol :: 원격 서버와 주고받을 프로토콜 지정
+{default authentication} set realm :: 기본 인증 서비스 지정
+{default authentication} set refresh-period :: 웹 세션이 유지되려면 새로 고쳐야 하는 최대 시간
+{keyring} set regenerate :: 기본 keyring의 키 다시 만들기
+{connection} set remote-address :: IPSec 연결의 원격 IP 주소 지정
+{connection} set remote-ike-ident :: IPsec peer의 IKE ID 지정
+{connection} set remote-subnet :: IPSec 터널 연결의 원격 서브넷 지정
+{security} set remote-user :: 역할이 정해진 사용자만 로그인 허용
+{scope monitoring/scope stats-c} set reporting-interval :: 통계를 보고하는 간격 지정
+{scope ssa/scope slot/create ap} set resource-profile-name :: 앱 인스턴스의 자원 프로필 정하기
+{default authentication} set session-timeout :: 쉬는 웹, SSH, Telnet 세션을 끊을 시간
+{scope monitoring} set snmp-adminappinstance :: SNMP를 맡을 앱 인스턴스 지정
+{scope monitoring/} set snmp :: SNMP 값 설정
+{scope eth-uplink/scope fabric } set speed :: 인터페이스 속도 지정
+{services} set ssh-server :: SSH 호스트 키 크기 정하기
+{local user} set sshkey :: 비밀번호 없이 로그인할 SSH 키 등록
+{scope ssa} set startup-version :: 앱 시작 버전 지정
+{scope system/scope services} set timezone :: FXOS 시간대 지정
+{scope security/scope keyring/} set trustpoint :: keyring에 쓸 trustpoint 지정
+{default authentication} set use-2-factor :: 인증 realm의 2단계 인증 켜고 끄기
+{security} set user-account-unlock-time :: 비밀번호를 여러 번 틀린 사용자를 잠가 둘 시간
+{scope chassis/} set user-label :: 사용자가 알아볼 이름표 달기
+{scope ssa/create logical-devic} set value :: 부트스트랩에서 방화벽 모드(routed, transparent) 지정
+{scope eth-uplink/scope fabric } set vlan :: 서브인터페이스의 VLAN ID 지정
+@ https://www.cisco.com/c/en/us/td/docs/security/firepower/fxos/CLI_Reference_Guide/b_FXOS_CLI_reference/b_CLI_reference_chapter_0101.html
+{any command} terminal :: 터미널 화면의 줄 수와 너비 지정
+{connect local-mgmt} traceroute6 :: IPv6 패킷이 지나가는 경로 보기
+{any command} up :: 한 단계 위 자리로 올라가기
+{firmware} verify platform-pack :: 내려받은 FXOS 번들이 온전한지 검사
+{any command} where :: 지금 CLI의 어느 자리에 있는지 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/firepower/fxos/CLI_Reference_Guide/b_FXOS_CLI_reference/b_FXOS_CLI_reference_chapter_01010.html
+connect adapter: Command List :: 어댑터 셸 명령 목록(나갈 때 exit)
+connect cimc: Command List :: CIMC 셸 명령 목록(나갈 때 exit)
+connect fxos: Command List :: FXOS 셸 명령 목록(나갈 때 exit)
+connect local-mgmt: Command List :: local-mgmt 셸 명령 목록(나갈 때 exit)
+@ https://www.cisco.com/c/en/us/td/docs/security/firepower/fxos/CLI_Reference_Guide/b_FXOS_CLI_reference/b_CLI_reference_chapter_0100.html
+show aggr-interface expand ~~ aggr 인터페이스 expand 보기
+show app ~~ app 보기
+show audit-logs ~~ audit-logs 보기
+show auth-domain ~~ auth-domain 보기
+show auth-realm fsm status ~~ auth-realm FSM 상태 보기
+show authentication ~~ 인증 보기
+show breakout ~~ breakout 보기
+show callhome ~~ callhome 보기
+show card detail ~~ 카드 자세히 보기
+show cc-mode ~~ CC 모드 보기
+show certreq ~~ certreq 보기
+show cfg-export-policy ~~ cfg-export-policy 보기
+show cli ~~ CLI 보기
+show clock ~~ 클럭 보기
+show cloud-connector ~~ cloud-connector 보기
+show configuration ~~ 설정 보기
+show connection ~~ 연결 보기
+show console-auth ~~ console-auth 보기
+show controller fsm status ~~ 컨트롤러 FSM 상태 보기
+show core-export-target ~~ core-export-target 보기
+show cores-detail ~~ cores-detail 보기
+show default-auth detail ~~ default-auth 자세히 보기
+show domain-env-feature ~~ domain-env-feature 보기
+show domain-name ~~ 도메인 이름 보기
+show domain-nw-feature ~~ domain-nw-feature 보기
+show domain-server-feature ~~ domain-server-feature 보기
+show domain-storage-feature ~~ domain-storage-feature 보기
+show download-task ~~ download-task 보기
+show enforce-strong-password ~~ enforce-strong-password 보기
+show eth-uplink ~~ eth-uplink 보기
+show export-config detail ~~ 내보내기 설정 자세히 보기
+show fabric ~~ 패브릭 보기
+show fabric-interconnect ~~ fabric-interconnect 보기
+show fan-module ~~ fan-module 보기
+show fault ~~ 장애 보기
+show fc ~~ FC 보기
+show fips-mode ~~ FIPS 모드 보기
+show firmware ~~ 펌웨어 보기
+show filter expand detail ~~ 필터 expand 자세히 보기
+show flexflash-controller ~~ flexflash-controller 보기
+show fsm status ~~ FSM 상태 보기
+show fw-infra-pack ~~ fw-infra-pack 보기
+show hardware-bypass-ports ~~ hardware-bypass-ports 보기
+show health-led ~~ health-led 보기
+show https ~~ HTTPS 보기
+show hw-crypto ~~ hw-crypto 보기
+show image ~~ 이미지 보기
+show image detail ~~ 이미지 자세히 보기
+show import-config detail ~~ 가져오기 설정 자세히 보기
+show identity ~~ identity 보기
+show interface counter errors ~~ 인터페이스 카운터 오류 보기
+show interface transceiver ~~ 인터페이스 transceiver 보기
+show ip-block ~~ ip-block 보기
+show ip-pool ~~ ip-pool 보기
+show ipsec-log ~~ IPsec 로그 보기
+show ipv6-block ~~ ipv6-block 보기
+show ipv6-if ~~ ipv6-if 보기
+show keyring ~~ keyring 보기
+show license ~~ 라이선스 보기
+show load-stats ~~ 부하 통계 보기
+show local-user ~~ local-user 보기
+show local-user tech-support ~~ local-user 기술 지원 정보 보기
+show logical-device ~~ logical-device 보기
+show logical-device-template ~~ logical-device-template 보기
+show mac-address ~~ MAC 주소 보기
+show mgmt-iface in-band expand detail ~~ mgmt-iface in-band expand 자세히 보기
+show member-port ~~ member-port 보기
+show mac-pool ~~ mac-pool 보기
+show mgmt-port ~~ mgmt-port 보기
+show nfs-mount-def ~~ nfs-mount-def 보기
+show nm-fpga-version ~~ nm-fpga-version 보기
+show ntp-overall-status ~~ ntp-overall-status 보기
+show ntp server ~~ NTP 서버 보기
+show ntp sysinfo ~~ NTP sysinfo 보기
+show nw-ctrl-policy ~~ nw-ctrl-policy 보기
+show org ~~ org 보기
+show package ~~ 패키지 보기
+show password-profile ~~ password-profile 보기
+show pki fsm status ~~ PKI FSM 상태 보기
+show pmon state ~~ pmon 상태 보기
+show post ~~ post 보기
+show pre-login-banner ~~ pre-login-banner 보기
+show provider-load-stats ~~ provider-load-stats 보기
+show power-control-policy ~~ power-control-policy 보기
+show psu ~~ psu 보기
+show psu-policy ~~ psu-policy 보기
+show registry-repository ~~ registry-repository 보기
+show remote-user ~~ remote-user 보기
+show resource-profile ~~ resource-profile 보기
+show role ~~ 역할 보기
+show schedule infra-fw ~~ 일정 infra-fw 보기
+show security ~~ 보안 보기
+show sel ~~ SEL 보기
+show server actual-boot-order ~~ 서버 actual-boot-order 보기
+show server adapter ~~ 서버 어댑터 보기
+show server assoc ~~ 서버 assoc 보기
+show server bios ~~ 서버 BIOS 보기
+show server boot-order ~~ 서버 boot-order 보기
+show server cpu ~~ 서버 CPU 보기
+show server decommissioned ~~ 서버 decommissioned 보기
+show server detail ~~ 서버 자세히 보기
+show server environment ~~ 서버 환경 보기
+show server firmware ~~ 서버 펌웨어 보기
+show server fsm status ~~ 서버 FSM 상태 보기
+show server identity ~~ 서버 identity 보기
+show server inventory ~~ 서버 부품 목록 보기
+show server memory ~~ 서버 메모리 보기
+show server status ~~ 서버 상태 보기
+show server storage ~~ 서버 스토리지 보기
+show server version ~~ 서버 버전 보기
+show service-profile ~~ service-profile 보기
+show session expand detail ~~ 세션 expand 자세히 보기
+show shell-session-limits ~~ shell-session-limits 보기
+show slot ~~ 슬롯 보기
+show snmp ~~ SNMP 보기
+show snmp-trap ~~ snmp-trap 보기
+show snmp-user ~~ snmp-user 보기
+show ssh-server ~~ SSH 서버 보기
+show storage ~~ 스토리지 보기
+show subinterface ~~ subinterface 보기
+show sup ~~ sup 보기
+show system reset-reason ~~ 시스템 reset-reason 보기
+show stats system-stats ~~ 시스템 통계 보기
+show system uptime ~~ 시스템 uptime 보기
+show timezone ~~ 시간대 보기
+show trustpoint ~~ trustpoint 보기
+show user-sessions ~~ user-sessions 보기
+show validate-task ~~ validate-task 보기
+show web-session-limits ~~ web-session-limits 보기

@@ -7,9 +7,9 @@ show sdwan control valid-vsmarts :: 등록된 컨트롤러
 show sdwan certificate installed :: 장비 인증서와 기한
 show sdwan certificate root-ca-cert :: 루트 인증서
 request platform software sdwan port_hop color mpls :: 포트 번호를 바꿔 다시 붙여 보기
-request nms all status :: (vManage 에서) 서비스들의 상태
-request nms application-server restart :: !(vManage 에서) 화면 서비스 다시 켜기
-request nms configuration-db backup path /home/admin/db :: (vManage 에서) 설정 DB 백업
+request nms all status :: (vManage에서) 서비스들의 상태
+request nms application-server restart :: !(vManage에서) 화면 서비스 다시 켜기
+request nms configuration-db backup path /home/admin/db :: (vManage에서) 설정 DB 백업
 # data | 터널과 BFD | -
 show sdwan bfd history :: 터널이 끊기고 붙은 기록
 show sdwan bfd summary :: 터널 수와 상태
@@ -18,24 +18,24 @@ show sdwan app-route stats remote-system-ip 10.255.0.12 :: 그 지점까지의 �
 show sdwan app-route sla-class :: 앱마다 요구하는 품질
 show sdwan app-fwd cflowd flows :: 지금 지나는 통신
 show platform hardware qfp active statistics drop :: 버린 까닭별 수
-# omp | OMP 와 경로 | -
+# omp | OMP와 경로 | -
 show sdwan omp peers :: 컨트롤러와의 경로 교환 상태
 show sdwan omp tlocs :: 지점마다 회선 자리(TLOC)
-show sdwan omp routes vpn 10 :: VPN 10 의 경로
+show sdwan omp routes vpn 10 :: VPN 10의 경로
 show sdwan omp services :: 나눠 쓰는 서비스(방화벽)
 # policy | 정책과 경로 추적 | -
 show sdwan policy from-vsmart :: 컨트롤러가 내려 준 정책
-show sdwan policy service-path vpn 10 interface GigabitEthernet3 source-ip 10.1.10.20 dest-ip 10.2.10.20 protocol 6 dest-port 443 all :: 이 통신이 쓸 수 있는 길
-show sdwan policy access-list-counters :: ACL 마다 맞은 수
+show sdwan policy service-path vpn 10 interface GigabitEthernet3 source-ip 10.1.10.20 dest-ip 10.2.10.20 protocol 6 dest-port 443 all :: 이 통신이 쓸 수 있는 경로
+show sdwan policy access-list-counters :: ACL마다 맞은 수
 show sdwan policy data-policy-filter :: 데이터 정책이 맞은 수
 {c} policy app-visibility :: 앱 이름으로 통계 모으기
 {c} policy flow-visibility :: 통신 기록 모으기
 {pol} lists :: 사이트, 대역, 앱 목록
-{pol} data-policy DP1 :: 통신마다 길을 정하는 정책
+{pol} data-policy DP1 :: 통신마다 경로를 정하는 정책
 {pol} sla-class VOICE :: 품질 기준 만들기
-{slac} latency 150 :: 지연 150ms 까지
-{slac} loss 1 :: 손실 1% 까지
-{slac} jitter 30 :: 흔들림 30ms 까지
+{slac} latency 150 :: 지연 150ms까지
+{slac} loss 1 :: 손실 1%까지
+{slac} jitter 30 :: 흔들림 30ms까지
 {pol} policer P1 :: 속도 제한 만들기
 {seq} match app-list OFFICE365 :: 이 앱이면
 {seq} action accept set tloc color biz-internet :: 이 회선으로
@@ -59,14 +59,14 @@ show configuration commit list :: 적용한 기록
 {sdtun} allow-service sshd :: 이 회선으로 SSH 받기. 인터넷 쪽이면 켜지 않기
 {sdtun} max-control-connections 0 :: 이 회선으로는 컨트롤러에 붙지 않기
 {sdtun} last-resort-circuit :: 다른 회선이 모두 죽을 때만(LTE)
-{sdtun} vbond-as-stun-server :: NAT 뒤의 공인 IP 를 알아내기
+{sdtun} vbond-as-stun-server :: NAT 뒤의 공인 IP를 알아내기
 {if} tloc-extension GigabitEthernet1 :: 옆 라우터가 내 회선을 쓰게
 # tracker | 트래커(Tracker) 회선 감시 | endpoint-tracker 트래커 인터넷 회선 감시 dia nat fallback 회선 죽음
 {c} endpoint-tracker INET-TR :: 인터넷이 정말 되는지 확인하는 감시 만들기
 {trk} endpoint-ip 8.8.8.8 :: 확인할 곳
 {trk} interval 60 :: 60초마다
 {trk} multiplier 3 :: 3번 안 되면 죽은 것으로
-{trk} threshold 300 :: 300ms 를 넘으면 실패
+{trk} threshold 300 :: 300ms를 넘으면 실패
 {trk} tracker-type interface :: 회선용
 show endpoint-tracker :: 감시 결과
 # cell | LTE, 5G 회선 | cellular lte 5g 유심 sim apn 셀룰러 모뎀

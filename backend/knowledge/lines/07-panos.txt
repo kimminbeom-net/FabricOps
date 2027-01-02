@@ -23,7 +23,7 @@ request license fetch ** :: 산 라이선스를 제조사 서버에서 받아 �
 request high-availability state suspend :: 이 장비를 이중화에서 빼서 상대에게 넘김
 request high-availability state functional :: 이 장비를 다시 이중화에 넣음
 request ** :: 작업을 실행: {1}
-debug swm revert :: 바로 전 OS 로 되돌림
+debug swm revert :: 바로 전 OS로 되돌림
 debug dataplane packet-diag clear all :: 전에 켜 둔 캡처와 필터를 모두 지움
 debug dataplane packet-diag set filter match ** :: 담을 통신을 고름: {1}
 debug dataplane packet-diag set filter on :: 고르기를 켬. 켜지 않으면 모든 통신이 담겨 위험
@@ -37,20 +37,20 @@ debug dataplane packet-diag aggregate-logs :: 흩어진 기록을 하나로 모�
 delete software version * :: 쓰지 않는 OS {1} 파일을 지움
 set deviceconfig system hostname * :: 장비 이름을 {1:로}
 set deviceconfig system ip-address * netmask * default-gateway * :: 관리 IP {1}, 게이트웨이 {3}
-set deviceconfig system type static :: 관리 IP 를 직접 정한 값으로 씀
+set deviceconfig system type static :: 관리 IP를 직접 정한 값으로 씀
 set deviceconfig system permitted-ip * :: {1} 에서만 관리 접속을 허용
 set deviceconfig system timezone * :: 시간대를 {1:로}
 set deviceconfig system dns-setting servers primary * secondary * :: DNS 서버 {1}, {2}
 set deviceconfig system dns-setting servers primary * :: DNS 서버 {1}
 set deviceconfig system ntp-servers primary-ntp-server ntp-server-address * :: 시각을 {1} 서버에 맞춤
 set deviceconfig system ntp-servers secondary-ntp-server ntp-server-address * :: 둘째 시각 서버 {1}
-set deviceconfig system service disable-telnet yes :: 텔넷 관리를 끔
+set deviceconfig system service disable-telnet yes :: Telnet 관리를 끔
 set deviceconfig system service disable-http yes :: 암호화 없는 웹 관리를 끔
 set deviceconfig system service disable-https no :: 웹 관리(HTTPS)를 켬
-set deviceconfig system service disable-snmp no :: SNMP 를 켬
+set deviceconfig system service disable-snmp no :: SNMP를 켬
 set deviceconfig system login-banner ** :: 로그인 화면에 보일 경고문
 set deviceconfig system authentication-profile * :: 관리자 로그인을 {1} 방법으로 확인
-set deviceconfig system snmp-setting access-setting version v3 views * ** :: SNMPv3 로 볼 수 있는 범위 {1}
+set deviceconfig system snmp-setting access-setting version v3 views * ** :: SNMPv3로 볼 수 있는 범위 {1}
 set deviceconfig system snmp-setting access-setting version v3 users * ** :: SNMPv3 사용자 {1}. 비밀번호와 암호화 열쇠
 set deviceconfig system snmp-setting access-setting version v2c snmp-community-string * :: 읽기 전용 암호 {1}
 set deviceconfig setting management idle-timeout * :: {1}분 동안 아무것도 안 하면 로그아웃
@@ -78,12 +78,12 @@ set network interface ethernet * layer3 ip * :: {1} 포트에 IP {2:을} 넣음
 set network interface ethernet * layer3 units * tag * ip * :: {2:은} VLAN {3}, IP {4}
 set network interface ethernet * aggregate-group * :: {1} 포트를 묶음 {2} 에 넣음
 set network interface ethernet * layer3 interface-management-profile * :: {1} 포트에서 {2} 에 적은 관리 접속만 받음
-set network interface ethernet * layer3 ipv6 enabled yes :: {1} 에서 IPv6 를 켬
+set network interface ethernet * layer3 ipv6 enabled yes :: {1} 에서 IPv6를 켬
 set network interface ethernet * layer3 ipv6 address * ** :: {1} 의 IPv6 주소 {2}
 set network interface ethernet * layer3 adjust-tcp-mss enable yes ipv4-mss-adjustment * :: 지나가는 TCP 조각 크기를 {2}바이트만큼 줄임
 set network interface ethernet * layer3 pppoe ** :: PPPoE 접속 값: {2}
 set network interface ethernet * ** :: {1} 포트의 값: {2}
-set network interface aggregate-ethernet * layer3 lacp enable yes :: 묶음 {1:을} LACP 로 맞춤
+set network interface aggregate-ethernet * layer3 lacp enable yes :: 묶음 {1:을} LACP로 맞춤
 set network interface aggregate-ethernet * layer3 lacp mode active :: LACP 신호를 먼저 보냄
 set network interface aggregate-ethernet * layer3 ip * :: 묶음 {1} 의 IP {2}
 set network interface tunnel units * ip * :: 터널 {1} 의 IP {2}
@@ -99,56 +99,56 @@ set network virtual-router * routing-table ip static-route * path-monitor enable
 set network virtual-router * routing-table ip static-route * path-monitor failure-condition * :: 하나라도 실패하면(any) 뺄지, 모두 실패해야(all) 뺄지: {3}
 set network virtual-router * routing-table ip static-route * path-monitor monitor-destinations * ** :: 확인할 곳 {3}: {4}
 set network virtual-router * routing-table ipv6 static-route * ** :: IPv6 경로 {2}: {3}
-set network virtual-router * protocol ospf enable yes :: OSPF 를 켬
-set network virtual-router * protocol ospf enable no :: OSPF 를 끔
+set network virtual-router * protocol ospf enable yes :: OSPF를 켬
+set network virtual-router * protocol ospf enable no :: OSPF를 끔
 set network virtual-router * protocol ospf router-id * :: OSPF 고유 번호 {2}
-set network virtual-router * protocol ospf area * type ** :: OSPF 영역 {2} 의 종류 {3}
-set network virtual-router * protocol ospf area * interface * enable yes passive yes :: {3:은} 알리기만 하고 이웃은 맺지 않음
+set network virtual-router * protocol ospf area * type ** :: OSPF area {2} 의 종류 {3}
+set network virtual-router * protocol ospf area * interface * enable yes passive yes :: {3:은} 알리기만 하고 neighbor는 맺지 않음
 set network virtual-router * protocol ospf area * interface * enable yes :: {3:을} 영역 {2} 에 넣음
 set network virtual-router * protocol ospf area * interface * link-type p2p :: {3:은} 1:1 링크로 봄
-set network virtual-router * protocol ospf export-rules * ** :: 묶음 {2} 의 경로를 OSPF 로 알림
-set network virtual-router * protocol bgp enable yes :: BGP 를 켬
-set network virtual-router * protocol bgp enable no :: BGP 를 끔
+set network virtual-router * protocol ospf export-rules * ** :: 묶음 {2} 의 경로를 OSPF로 알림
+set network virtual-router * protocol bgp enable yes :: BGP를 켬
+set network virtual-router * protocol bgp enable no :: BGP를 끔
 set network virtual-router * protocol bgp router-id * :: BGP 고유 번호 {2}
 set network virtual-router * protocol bgp local-as * :: 우리 AS 번호 {2}
 set network virtual-router * protocol bgp install-route yes :: 받은 경로를 실제로 씀. 기본이 꺼져 있어 빠뜨리기 쉬움
-set network virtual-router * protocol bgp peer-group * type * ** :: 이웃 묶음 {2} 의 종류 {3}
-set network virtual-router * protocol bgp peer-group * peer * enable yes :: 이웃 {3:을} 켬
-set network virtual-router * protocol bgp peer-group * peer * peer-as * :: 이웃 {3} 의 AS 번호 {4}
-set network virtual-router * protocol bgp peer-group * peer * local-address interface * :: 이웃 {3:과}는 {4:로} 맺음
+set network virtual-router * protocol bgp peer-group * type * ** :: neighbor 묶음 {2} 의 종류 {3}
+set network virtual-router * protocol bgp peer-group * peer * enable yes :: neighbor {3:을} 켬
+set network virtual-router * protocol bgp peer-group * peer * peer-as * :: neighbor {3} 의 AS 번호 {4}
+set network virtual-router * protocol bgp peer-group * peer * local-address interface * :: neighbor {3:과}는 {4:로} 맺음
 set network virtual-router * protocol bgp peer-group * peer * local-address ip * :: 맺을 때 쓸 내 주소 {4}
-set network virtual-router * protocol bgp peer-group * peer * peer-address ip * :: 이웃 {3} 의 주소 {4}
-set network virtual-router * protocol bgp peer-group * peer * bfd profile * :: 이웃 {3:이} 죽은 것을 BFD 로 빨리 알아챔
+set network virtual-router * protocol bgp peer-group * peer * peer-address ip * :: neighbor {3} 의 주소 {4}
+set network virtual-router * protocol bgp peer-group * peer * bfd profile * :: neighbor {3:이} 죽은 것을 BFD로 빨리 알아챔
 set network virtual-router * protocol bgp policy import rules * action allow update local-preference * :: 받는 규칙 {2}: 우선순위를 {3:로}. 클수록 먼저 씀
-set network virtual-router * protocol bgp policy export rules * action allow update as-path prepend * :: 보내는 규칙 {2}: 우리 AS 를 {3}번 붙여 멀어 보이게 함
-set network virtual-router * protocol bgp policy (import|export) rules * used-by * :: 규칙 {3:을} 이웃 묶음 {4} 에 적용
+set network virtual-router * protocol bgp policy export rules * action allow update as-path prepend * :: 보내는 규칙 {2}: 우리 AS를 {3}번 붙여 멀어 보이게 함
+set network virtual-router * protocol bgp policy (import|export) rules * used-by * :: 규칙 {3:을} neighbor 묶음 {4} 에 적용
 set network virtual-router * protocol bgp policy (import|export) rules * enable yes :: 규칙 {3:을} 켬
 set network virtual-router * protocol bgp policy (import|export) rules * match ** :: 규칙 {3}: 조건 {4}
 set network virtual-router * protocol bgp policy (import|export) rules * action ** :: 규칙 {3}: {4}
 set network virtual-router * protocol redist-profile * priority * action redist :: 다른 라우팅으로 넘길 경로 묶음 {2}
 set network virtual-router * protocol redist-profile * filter ** :: 넘길 경로 {2}: {3}
-set network virtual-router * ecmp enable yes :: 비용이 같은 길을 함께 씀
-set network virtual-router * ecmp enable no :: 길 하나만 씀
+set network virtual-router * ecmp enable yes :: 비용이 같은 경로를 함께 씀
+set network virtual-router * ecmp enable no :: 경로 하나만 씀
 set network virtual-router * ecmp algorithm ** :: 나누는 기준 {2}
 set network virtual-router * ecmp symmetric-return yes :: 들어온 회선으로 답을 돌려보냄
 set network virtual-router * ** :: 라우팅 표 {1} 의 값: {2}
 set network profiles interface-management-profile * ping yes :: 관리 허용 {1}: 핑에 답함
 set network profiles interface-management-profile * ** :: 관리 허용 {1}: {2}
 set network profiles bfd-profile * ** :: 빠른 장애 감지 {1}: {2}
-set network profiles zone-protection-profile * flood tcp-syn ** :: 공격 방어 {1}: SYN 이 몰리면 막음. {2}
+set network profiles zone-protection-profile * flood tcp-syn ** :: 공격 방어 {1}: SYN이 몰리면 막음. {2}
 set network profiles zone-protection-profile * scan * action block-ip ** :: 공격 방어 {1}: 포트를 훑는 곳을 막음. {3}
 set network profiles zone-protection-profile * scan * interval * :: 공격 방어 {1}: {3}초 동안
 set network profiles zone-protection-profile * scan * threshold * :: 공격 방어 {1}: {3}번 넘게 훑으면
 set network profiles qos-profile * class-bandwidth-type mbps class * priority * :: QoS {1}: {2:은} {3} 순서로 보냄
-set network profiles qos-profile * class-bandwidth-type mbps class * class-bandwidth egress-guaranteed * :: QoS {1}: {2} 에 {3}Mbps 를 보장
-set network qos interface * enabled yes :: {1} 에서 QoS 를 켬
-set network qos interface * interface-bandwidth egress-max * :: {1} 에서 나가는 속도를 {2}Mbps 로 맞춤
+set network profiles qos-profile * class-bandwidth-type mbps class * class-bandwidth egress-guaranteed * :: QoS {1}: {2} 에 {3}Mbps를 보장
+set network qos interface * enabled yes :: {1} 에서 QoS를 켬
+set network qos interface * interface-bandwidth egress-max * :: {1} 에서 나가는 속도를 {2}Mbps로 맞춤
 set network qos interface * regular-traffic default-group qos-profile * :: {1} 에 QoS {2:을} 적용
 set network dhcp interface * server mode enabled :: {1} 에서 DHCP 서버를 켬
 set network dhcp interface * server ip-pool * :: {2:을} 나눠 줌
-set network dhcp interface * server option gateway * :: PC 에 알려 줄 게이트웨이 {2}
-set network dhcp interface * server option subnet-mask * :: PC 에 알려 줄 마스크 {2}
-set network dhcp interface * server option dns primary * :: PC 에 알려 줄 DNS {2}
+set network dhcp interface * server option gateway * :: PC에 알려 줄 게이트웨이 {2}
+set network dhcp interface * server option subnet-mask * :: PC에 알려 줄 마스크 {2}
+set network dhcp interface * server option dns primary * :: PC에 알려 줄 DNS {2}
 set network dhcp interface * server option lease timeout * :: 주소를 {2}분 동안 빌려줌
 set network dhcp interface * server reserved * mac * :: MAC {3} 에는 늘 {2:을} 줌
 set network dhcp interface * relay ip enabled yes :: {1} 의 DHCP 요청을 다른 서버로 넘김
@@ -180,10 +180,10 @@ set network ** :: 네트워크 설정: {1}
 set global-protect ** :: 원격 접속(GlobalProtect): {1}
 set address * ip-netmask * :: 주소 {1}: {2}
 set address * ip-range * :: 주소 {1}: {2}
-set address * fqdn * :: 주소 {1}: 이름 {2}. 방화벽이 DNS 로 찾음
+set address * fqdn * :: 주소 {1}: 이름 {2}. 방화벽이 DNS로 찾음
 set address-group * static ** :: 주소 묶음 {1} 에 {2} 를 넣음
 set service * protocol * port * :: 서비스 {1}: {2} {3}번 포트
-set schedule * schedule-type recurring weekly * * :: 시간 틀 {1}: {2} {3}
+set schedule * schedule-type recurring weekly * * :: 시간 템플릿 {1}: {2} {3}
 set rulebase security rules * from * to * source * destination * application * service * action * :: 규칙 {1}: {2} → {3}, 출발지 {4}, 목적지 {5}, 앱 {6}, 서비스 {7}, {8}
 set rulebase security rules * from * :: 규칙 {1}: 출발 구역 {2}
 set rulebase security rules * to * :: 규칙 {1}: 도착 구역 {2}
@@ -198,11 +198,11 @@ set rulebase security rules * action * :: 규칙 {1}: 막음({2})
 set rulebase security rules * log-end yes :: 규칙 {1}: 끝날 때 기록을 남김
 set rulebase security rules * log-setting * :: 규칙 {1}: 기록을 {2:로} 보냄
 set rulebase security rules * profile-setting group * :: 규칙 {1}: 보안 검사 묶음 {2:을} 함
-set rulebase security rules * schedule * :: 규칙 {1:은} 시간 틀 {2} 에만 켜짐
+set rulebase security rules * schedule * :: 규칙 {1:은} 시간 템플릿 {2} 에만 켜짐
 set rulebase security rules * disabled yes :: 규칙 {1:을} 끔
 set rulebase security rules * disabled no :: 규칙 {1:을} 다시 켬
 set rulebase nat rules * from * to * source * destination * service * source-translation dynamic-ip-and-port interface-address interface * :: NAT {1}: {2} → {3}, 목적지 {5} 일 때 {7} 의 주소로 바꿔 보냄
-set rulebase nat rules * from * to * source * destination * service * source-translation static-ip translated-address * bi-directional yes :: NAT {1}: {4:과} {7:을} 1대1 로 짝지음(양방향)
+set rulebase nat rules * from * to * source * destination * service * source-translation static-ip translated-address * bi-directional yes :: NAT {1}: {4:과} {7:을} 1대1로 짝지음(양방향)
 set rulebase nat rules * from * to * source * destination * service * :: NAT {1}: {4} 에서 {5:로} 갈 때는 주소를 바꾸지 않음(NAT 예외)
 set rulebase nat rules * from * :: NAT {1}: 출발 구역 {2}
 set rulebase nat rules * to * :: NAT {1}: 도착 구역 {2}. 바뀌기 전 주소로 봄
@@ -230,7 +230,7 @@ set shared server-profile radius * protocol * :: RADIUS 방식 {2}
 set shared server-profile radius * server * ** :: RADIUS 서버 {2}: {3}
 set shared server-profile ldap * server * ** :: AD(LDAP) 서버 {2}: {3}
 set shared server-profile ldap * base ** :: 사용자를 찾기 시작할 위치 {2}
-set shared server-profile ldap * bind-dn ** :: AD 를 읽을 계정 {2}
+set shared server-profile ldap * bind-dn ** :: AD를 읽을 계정 {2}
 set shared server-profile ldap * bind-password ** :: 그 계정의 비밀번호
 set shared ssl-tls-service-profile * ** :: 접속 화면에 쓸 인증서와 TLS 버전 {1}: {2}
 set shared certificate ** :: 인증서 {1}

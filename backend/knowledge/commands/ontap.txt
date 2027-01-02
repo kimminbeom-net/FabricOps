@@ -5,7 +5,7 @@ system node show :: 노드 모델, 일련번호, 켜진 시간 @sys.inv
 version :: 버전 @sys.version
 system health alert show :: 지금 난 경고 @log.fault
 storage failover show :: 이중화 상태 @ha.show
-storage failover takeover -ofnode node1 :: !상대가 node1 의 일을 넘겨받기 @ha.switch
+storage failover takeover -ofnode node1 :: !상대가 node1의 일을 넘겨받기 @ha.switch
 storage failover giveback -ofnode node1 :: !돌려주기
 event log show -severity ERROR :: 오류 로그 @sys.log
 storage disk show -container-type broken :: 고장 난 디스크
@@ -25,7 +25,7 @@ volume snapshot create -vserver svm1 -volume vol1 -snapshot before :: 스냅숏 
 volume snapshot restore -vserver svm1 -volume vol1 -snapshot before :: !스냅숏으로 되돌리기 @cfg.rollback
 lun show :: LUN 목록
 lun create -vserver svm1 -path /vol/vol1/lun1 -size 100g -ostype vmware :: LUN 만들기
-lun mapping show :: LUN 이 어느 서버에 보이는지
+lun mapping show :: LUN이 어느 서버에 보이는지
 lun mapping create -vserver svm1 -path /vol/vol1/lun1 -igroup esx01 :: 서버에 LUN 보이기
 igroup show :: 서버(WWN, IQN) 묶음
 igroup add -vserver svm1 -igroup esx01 -initiator 10:00:00:10:9b:12:34:56 :: 서버 넣기
@@ -38,8 +38,8 @@ snapmirror show :: 복제 상태와 늦은 정도
 snapmirror update -destination-path svm_dr:vol1_dr :: 복제 지금 맞추기
 snapmirror break -destination-path svm_dr:vol1_dr :: !복제를 끊고 상대 쪽을 쓰기 가능하게
 # net | 네트워크 | lif ip 포트 이동 ifgrp vlan fc
-network interface show :: LIF 의 IP 와 있는 노드 @if.ipbrief
-network interface revert -vserver * -lif * :: LIF 를 원래 자리로
+network interface show :: LIF의 IP와 있는 노드 @if.ipbrief
+network interface revert -vserver * -lif * :: LIF를 원래 자리로
 network interface migrate -vserver svm1 -lif lif1 -destination-node node2 -destination-port e0c :: LIF 옮기기
 network port show :: 포트 상태와 속도 @if.brief
 network port ifgrp show :: 포트 묶음 @lag.show

@@ -8,7 +8,7 @@ remove server 1/3 :: !물리로 뺀 서버를 목록에서 지우기
 decommission chassis 2 :: !섀시 내리기
 scope chassis 1 :: 섀시 자리로
 scope server 5 :: 랙 서버 자리로(번호 5)
-reset slot 1/3 :: !슬롯 전원을 끊었다 켜기. CIMC 까지 멈췄을 때
+reset slot 1/3 :: !슬롯 전원을 끊었다 켜기. CIMC까지 멈췄을 때
 show chassis inventory :: 섀시와 부품
 show server adapter :: 서버의 네트워크 카드
 show cimc-sessions local :: 원격 화면에 붙어 있는 사람
@@ -44,53 +44,53 @@ show cimc-sessions local :: 원격 화면에 붙어 있는 사람
 {usvr} scope tpm 1 :: TPM 자리로
 # fi | UCSM: 패브릭 인터커넥트와 포트 | fi 전환 주 업링크 서버 포트 포트 채널 vlan 만들기 end-host 모드
 scope fabric-interconnect a :: FI A 자리로
-{umgmt} cluster lead b :: !주 FI 를 B 로
-{umgmt} cluster force primary :: !상대가 죽어 주가 없을 때 이 FI 를 강제로 주로
+{umgmt} cluster lead b :: !주 FI를 B로
+{umgmt} cluster force primary :: !상대가 죽어 주가 없을 때 이 FI를 강제로 주로
 {umgmt} show cluster extended-state :: 이중화 상태와 왜 안 되는지
 {umgmt} show pmon state :: FI 안의 프로세스 상태
 {umgmt} show mgmt-ip-debug ifconfig :: 관리 포트 상태
-{umgmt} ping 10.1.1.1 :: FI 에서 핑
+{umgmt} ping 10.1.1.1 :: FI에서 핑
 {umgmt} erase configuration :: !FI 설정을 모두 지우고 초기화
 {umgmt} reboot :: !FI 재부팅
 {ufi} set out-of-band ip 10.1.1.11 netmask 255.255.255.0 gw 10.1.1.1 :: !FI 관리 IP 바꾸기
-{ufi} stop server traffic :: !이 FI 로 가는 서버 통신을 멈추고 반대쪽으로 넘기기. 업그레이드 전에
+{ufi} stop server traffic :: !이 FI로 가는 서버 통신을 멈추고 반대쪽으로 넘기기. 업그레이드 전에
 {ufi} start server traffic :: 멈춘 서버 통신 다시 열기
-{ufi} show vlan-port-count :: VLAN 과 포트 곱이 한도에 얼마나 가까운지
+{ufi} show vlan-port-count :: VLAN과 포트 곱이 한도에 얼마나 가까운지
 {ufi} show detail :: FI 모델, 펌웨어, 관리 IP
 scope eth-uplink :: 위쪽 이더넷 자리로
-{uupl} set mode end-host :: !FI 를 서버처럼 보이게(기본). 바꾸면 두 FI 가 재부팅됨
-{uupl} set mode switch :: !FI 를 스위치처럼. 바꾸면 두 FI 가 재부팅됨
-{uupl} set mac-aging mode-default :: MAC 을 기억하는 시간
-{uupl} create vlan VLAN10 10 :: 두 FI 에 VLAN 만들기
+{uupl} set mode end-host :: !FI를 서버처럼 보이게(기본). 바꾸면 두 FI가 재부팅됨
+{uupl} set mode switch :: !FI를 스위치처럼. 바꾸면 두 FI가 재부팅됨
+{uupl} set mac-aging mode-default :: MAC을 기억하는 시간
+{uupl} create vlan VLAN10 10 :: 두 FI에 VLAN 만들기
 {uupl} delete vlan VLAN10 :: !VLAN 지우기
 {uupl} scope vlan VLAN10 :: VLAN 자리로
 {uupl} create vlan-group GRP1 :: VLAN 묶음 만들기
 {uupl} create pin-group PIN1 :: 서버가 쓸 위쪽 포트를 정하는 묶음
-{uupl} set vlan-port-count-optimization enable :: VLAN 이 많을 때 자원 아끼기
+{uupl} set vlan-port-count-optimization enable :: VLAN이 많을 때 자원 아끼기
 {uupl} scope fabric a :: 위쪽 패브릭 A 자리로
-{uufab} create interface 1 31 :: 1/31 을 위쪽 포트로
+{uufab} create interface 1 31 :: 1/31을 위쪽 포트로
 {uufab} delete interface 1 31 :: !위쪽 포트에서 빼기
-{uufab} create port-channel 10 :: 위쪽 포트 채널 만들기
-{uufab} scope port-channel 10 :: 포트 채널 자리로
-{uufab} create vlan VLAN20 20 :: 패브릭 A 에만 VLAN 만들기
-{uufab} show port-channel :: 위쪽 포트 채널 상태
-{uupc} create member-port 1 31 :: 포트 채널에 포트 넣기
-{uupc} delete member-port 1 31 :: !포트 채널에서 빼기
-{uupc} enable :: 포트 채널 켜기
-{uupc} disable :: !포트 채널 끄기
+{uufab} create port-channel 10 :: 위쪽 port-channel 만들기
+{uufab} scope port-channel 10 :: port-channel 자리로
+{uufab} create vlan VLAN20 20 :: 패브릭 A에만 VLAN 만들기
+{uufab} show port-channel :: 위쪽 port-channel 상태
+{uupc} create member-port 1 31 :: port-channel에 포트 넣기
+{uupc} delete member-port 1 31 :: !port-channel에서 빼기
+{uupc} enable :: port-channel 켜기
+{uupc} disable :: !port-channel 끄기
 {uupc} set lacp-policy-name LACP1 :: LACP 정책 걸기
-{uvlan} create member-port a 1 31 :: 이 VLAN 을 그 위쪽 포트로만
-{uvlan} create member-port-channel a 10 :: 이 VLAN 을 그 포트 채널로만. 위쪽 망이 둘로 나뉠 때
+{uvlan} create member-port a 1 31 :: 이 VLAN을 그 위쪽 포트로만
+{uvlan} create member-port-channel a 10 :: 이 VLAN을 그 port-channel로만. 위쪽 망이 둘로 나뉠 때
 {uvlan} set mcastpolicy MC1 :: 멀티캐스트 정책 걸기
-{uvlan} set sharing isolated :: 사설 VLAN 으로
+{uvlan} set sharing isolated :: 사설 VLAN으로
 scope eth-server :: 서버 쪽 이더넷 자리로
-{uesv} create interface 1 1 :: 1/1 을 서버 포트로. 섀시나 랙 서버를 붙임
+{uesv} create interface 1 1 :: 1/1을 서버 포트로. 섀시나 랙 서버를 붙임
 {uesv} delete interface 1 1 :: !서버 포트에서 빼기
 {uesv} show interface :: 서버 포트
 scope eth-storage :: 스토리지 쪽 이더넷(어플라이언스) 자리로
 scope fc-uplink :: 위쪽 FC 자리로
-{ufcu} create port-channel 100 :: 위쪽 FC 포트 채널 만들기
-{ufcu} create vsan VSAN10 10 10 :: VSAN 10 을 FCoE VLAN 10 으로 만들기
+{ufcu} create port-channel 100 :: 위쪽 FC port-channel 만들기
+{ufcu} create vsan VSAN10 10 10 :: VSAN 10을 FCoE VLAN 10으로 만들기
 {ufcu} show interface :: 위쪽 FC 포트
 scope fc-storage :: 스토리지를 바로 붙이는 FC 자리로
 {uqos} scope eth-classified platinum :: 그 등급 자리로
@@ -121,21 +121,21 @@ scope cabling :: 포트를 쪼개는(breakout) 자리로
 {usp} set host-fw-policy FW1 :: 펌웨어 묶음 걸기
 {usp} set local-disk-policy DISK1 :: 로컬 디스크 정책 걸기
 {usp} set power-control-policy PWR1 :: 전력 정책 걸기
-{usp} set identity uuid-suffix-pool UUID1 :: UUID 를 풀에서 받기
-{usp} set ext-mgmt-ip-state pooled :: 원격 화면 IP 를 풀에서 받기
+{usp} set identity uuid-suffix-pool UUID1 :: UUID를 풀에서 받기
+{usp} set ext-mgmt-ip-state pooled :: 원격 화면 IP를 풀에서 받기
 {usp} set lan-connectivity-policy-name LAN1 :: vNIC 묶음 정책 걸기
-{usp} create vnic eth0 fabric a :: 패브릭 A 로 나가는 vNIC 만들기
-{usp} create vhba fc0 fabric a :: 패브릭 A 로 나가는 vHBA 만들기
+{usp} create vnic eth0 fabric a :: 패브릭 A로 나가는 vNIC 만들기
+{usp} create vhba fc0 fabric a :: 패브릭 A로 나가는 vHBA 만들기
 {usp} show vnic :: 서버의 vNIC
-{usp} show vhba :: 서버의 vHBA 와 WWPN
-{uvnic} create eth-if VLAN10 :: vNIC 에 VLAN 넣기
+{usp} show vhba :: 서버의 vHBA와 WWPN
+{uvnic} create eth-if VLAN10 :: vNIC에 VLAN 넣기
 {uvnic} set template-name VT1 :: vNIC 템플릿 걸기
-{uvnic} set identity mac-pool MAC1 :: MAC 을 풀에서 받기
+{uvnic} set identity mac-pool MAC1 :: MAC을 풀에서 받기
 {uvnic} set adapter-policy VMWare :: 운영체제에 맞는 카드 설정
-{uvnic} set mtu 9000 :: vNIC MTU. 위쪽 QoS 등급의 MTU 도 맞춰야 함
+{uvnic} set mtu 9000 :: vNIC MTU. 위쪽 QoS 등급의 MTU도 맞춰야 함
 {uvnic} set order 1 :: 운영체제가 보는 순서
-{uvhba} create fc-if VSAN10 :: vHBA 에 VSAN 넣기
-{uvhba} set identity wwpn-pool WWPN1 :: WWPN 을 풀에서 받기
+{uvhba} create fc-if VSAN10 :: vHBA에 VSAN 넣기
+{uvhba} set identity wwpn-pool WWPN1 :: WWPN을 풀에서 받기
 {uorg} create boot-policy BOOT1 purpose operational :: 부팅 정책 만들기
 {uboot} create storage :: 로컬이나 SAN 부팅 넣기
 {uboot} create lan :: PXE 부팅 넣기
@@ -154,12 +154,12 @@ scope cabling :: 포트를 쪼개는(breakout) 자리로
 {uorg} create server-pool POOL1 :: 서버 풀 만들기
 {uorg} create server-qual QUAL1 :: 서버 조건(CPU, 메모리) 만들기
 {uorg} create server-pool-policy PP1 :: 조건에 맞는 서버를 풀에 넣는 정책
-{upool} create block 00:25:B5:00:00:01 00:25:B5:00:00:40 :: MAC 이나 WWN 범위 넣기
+{upool} create block 00:25:B5:00:00:01 00:25:B5:00:00:40 :: MAC이나 WWN 범위 넣기
 {upool} create block 10.1.1.50 10.1.1.80 10.1.1.1 255.255.255.0 :: IP 범위, 게이트웨이, 마스크
 {upool} set assignmentorder sequential :: 앞에서부터 차례로 나눠 주기
 {upool} show pooled :: 누가 어느 값을 쓰는지
 {uorg} create vnic-templ VT1 fabric a :: vNIC 템플릿 만들기
-{utmpl} set type updating-template :: 템플릿을 고치면 vNIC 도 바뀌게
+{utmpl} set type updating-template :: 템플릿을 고치면 vNIC도 바뀌게
 {utmpl} set mac-pool MAC1 :: 템플릿이 쓸 MAC 풀
 {utmpl} create eth-if VLAN10 :: 템플릿에 VLAN 넣기
 {utmpl} set nw-control-policy NCP1 :: 네트워크 제어 정책 걸기
@@ -173,7 +173,7 @@ scope cabling :: 포트를 쪼개는(breakout) 자리로
 {uorg} create nw-ctrl-policy NCP1 :: 네트워크 제어 정책 만들기
 {uncp} enable cdp :: 서버 쪽 CDP 켜기
 {uncp} set uplink-fail-action link-down :: 위쪽이 죽으면 서버 링크도 내리기
-{uncp} set mac-registration-mode all-host-vlans :: 모든 VLAN 에서 MAC 을 알리기
+{uncp} set mac-registration-mode all-host-vlans :: 모든 VLAN에서 MAC을 알리기
 {uorg} create qos-policy QOS1 :: QoS 정책 만들기
 {uorg} create bios-policy BIOS1 :: BIOS 정책 만들기
 {uorg} create local-disk-config-policy DISK1 :: 로컬 디스크 정책 만들기
@@ -181,14 +181,14 @@ scope cabling :: 포트를 쪼개는(breakout) 자리로
 {uorg} create power-control-policy PWR1 :: 전력 정책 만들기
 {uorg} create lan-connectivity-policy LAN1 :: vNIC 묶음 정책 만들기
 {uorg} create eth-policy ETH1 :: 이더넷 카드 정책 만들기
-{uorg} create vmedia-policy VM1 :: 서버에 ISO 를 물리는 정책 만들기
+{uorg} create vmedia-policy VM1 :: 서버에 ISO를 물리는 정책 만들기
 {uorg} create sol-policy SOL1 :: 시리얼 콘솔 정책 만들기
 {uorg} create ipmi-access-profile IPMI1 :: IPMI 계정 묶음 만들기
 {uorg} create lacppolicy LACP1 :: LACP 정책 만들기
 {uorg} create mcast-policy MC1 :: 멀티캐스트 정책 만들기
 {uorg} scope chassis-disc-policy :: 섀시 발견 정책 자리로
-{udisc} set action 4-link :: 섀시와 FI 를 잇는 링크가 4개는 돼야 인식
-{udisc} set link-aggregation-pref port-channel :: 섀시 링크를 포트 채널로 묶기. 섀시를 다시 인식해야 적용
+{udisc} set action 4-link :: 섀시와 FI를 잇는 링크가 4개는 돼야 인식
+{udisc} set link-aggregation-pref port-channel :: 섀시 링크를 port-channel로 묶기. 섀시를 다시 인식해야 적용
 # fw | UCSM: 펌웨어 | 펌웨어 업그레이드 자동 설치 번들 받기 적용 순서
 scope firmware :: 펌웨어 자리로
 {ufwm} download image scp://admin@10.1.1.9/ucs-k9-bundle-infra.A.bin :: 펌웨어 묶음 받기
@@ -199,7 +199,7 @@ scope firmware :: 펌웨어 자리로
 {uauto} install infra infra-vers 4.3A :: !UCSM, IOM, FI 차례로 업그레이드
 {uauto} install server blade-vers 4.3B rack-vers 4.3C :: !서버 펌웨어 업그레이드. 서버가 재부팅될 수 있음
 {uauto} show fsm status expand :: 어느 단계까지 갔는지
-{uauto} acknowledge primary fabric-interconnect reboot :: !주 FI 재부팅을 허락. 보조 FI 가 다 올라온 뒤에
+{uauto} acknowledge primary fabric-interconnect reboot :: !주 FI 재부팅을 허락. 보조 FI가 다 올라온 뒤에
 {uauto} cancel install infra :: 예약한 인프라 업그레이드 취소
 {uorg} create fw-host-pack FW1 :: 서버에 걸 펌웨어 묶음 만들기
 {ufw} set blade-vers 4.3B :: 블레이드에 쓸 버전
@@ -241,7 +241,7 @@ scope system :: 시스템 자리로
 {usys} set virtual-ip 10.1.1.10 :: !UCSM 접속 주소(클러스터 IP) 바꾸기
 {usys} set name UCS01 :: 시스템 이름
 {usys} create backup scp://admin@10.1.1.9/ucs.tgz full-state enabled :: 전체 백업. 되살릴 때 씀
-{usys} create backup scp://admin@10.1.1.9/ucs.xml all-configuration enabled :: 설정만 XML 로 백업
+{usys} create backup scp://admin@10.1.1.9/ucs.xml all-configuration enabled :: 설정만 XML로 백업
 {usys} create import-config scp://admin@10.1.1.9/ucs.xml enabled merge :: !백업한 설정 들여오기
 {usys} show version :: UCSM 버전
 {usys} scope services :: 서비스 자리로
@@ -250,16 +250,16 @@ scope system :: 시스템 자리로
 {usrvc} set timezone Asia/Seoul :: 시간대
 {usrvc} set https keyring KR1 :: !웹에 쓸 인증서. 웹 접속이 끊김
 {usrvc} set https port 443 :: 웹 포트
-{usrvc} disable telnet-server :: 텔넷 끄기
-{usrvc} enable http-redirect :: HTTP 로 오면 HTTPS 로
+{usrvc} disable telnet-server :: Telnet 끄기
+{usrvc} enable http-redirect :: HTTP로 오면 HTTPS로
 {uorg} scope backup-policy default :: 자동 백업 정책 자리로
 {ubk} set schedule daily :: 날마다 백업
 {ubk} set remote-file /backup/ucs.tgz :: 백업을 둘 곳
 {ubk} set adminstate enabled :: 자동 백업 켜기
 scope monitoring :: 감시 자리로
 {umon} enable snmp :: SNMP 켜기
-{umon} set snmp community :: SNMP 커뮤니티
-{umon} create snmp-trap 10.1.1.50 :: 트랩을 보낼 곳
+{umon} set snmp community :: SNMP community
+{umon} create snmp-trap 10.1.1.50 :: trap을 보낼 곳
 {umon} create snmp-user snmp1 :: SNMPv3 사용자
 {umon} set snmp syslocation SEOUL :: 장비가 있는 곳
 {umon} enable syslog remote-destination server-1 :: 로그를 바깥 서버로
@@ -293,7 +293,7 @@ scope power-cap-mgmt :: 전력 제한 자리로
 {icha} show hdd :: 디스크
 {icha} scope fan-policy :: 팬 정책 자리로
 {icha} inventory-refresh :: 부품 목록 다시 읽기
-{icha} factory-default bmc :: !CIMC 초기화. IP 도 지워짐
+{icha} factory-default bmc :: !CIMC 초기화. IP도 지워짐
 {icha} reset-power-profile-to-defaults :: 전력 설정을 처음으로
 {isen} show temperature :: 온도
 {isen} show fan :: 팬 속도
@@ -303,7 +303,7 @@ scope power-cap-mgmt :: 전력 제한 자리로
 {ipcap} set pow-cap-enable yes :: 전력 제한 켜기
 {ipcap} set pow-limit 500 :: 전력 한도(W)
 # cnet | CIMC: 네트워크와 접속 | cimc ip 바꾸기 nic 모드 vlan dns 원격 화면 웹 포트 차단
-{inet} set dhcp-enabled no :: 고정 IP 로 바꾸기 전에 DHCP 끄기
+{inet} set dhcp-enabled no :: 고정 IP로 바꾸기 전에 DHCP 끄기
 {inet} set v4-addr 10.1.1.61 :: !CIMC IP. commit 하면 접속이 끊김
 {inet} set v4-netmask 255.255.255.0 :: 넷마스크
 {inet} set v4-gateway 10.1.1.1 :: 게이트웨이
@@ -315,23 +315,23 @@ scope power-cap-mgmt :: 전력 제한 자리로
 {inet} set vlan-enabled yes :: 관리 통신에 VLAN 태그
 {inet} set vlan-id 100 :: 관리 VLAN 번호
 {inet} show detail :: 네트워크 설정
-{inet} ping 10.1.1.1 :: CIMC 에서 핑
+{inet} ping 10.1.1.1 :: CIMC에서 핑
 {inet} scope ntp :: NTP 자리로
-{inet} scope ipblocking :: 로그인을 여러 번 틀린 IP 를 막는 자리로
-{inet} scope ipfiltering :: 들어올 수 있는 IP 를 정하는 자리로
+{inet} scope ipblocking :: 로그인을 여러 번 틀린 IP를 막는 자리로
+{inet} scope ipfiltering :: 들어올 수 있는 IP를 정하는 자리로
 {ihttp} set https-port 443 :: 웹 포트
 {ihttp} set http-enabled no :: HTTP 끄기
 {ikvm} set enabled yes :: 원격 화면 켜기
 {ikvm} set max-sessions 4 :: 원격 화면 동시 접속 수
 {ikvm} set encrypted yes :: 원격 화면 암호화
-{ivm} map-nfs VOL1 10.1.1.9:/iso os.iso :: NFS 에 있는 ISO 를 가상 CD 로
-{ivm} map-cifs VOL1 //10.1.1.9/iso os.iso :: 공유 폴더의 ISO 를 가상 CD 로
-{ivm} map-www VOL1 http://10.1.1.9/iso os.iso :: 웹에 있는 ISO 를 가상 CD 로
+{ivm} map-nfs VOL1 10.1.1.9:/iso os.iso :: NFS에 있는 ISO를 가상 CD로
+{ivm} map-cifs VOL1 //10.1.1.9/iso os.iso :: 공유 폴더의 ISO를 가상 CD로
+{ivm} map-www VOL1 http://10.1.1.9/iso os.iso :: 웹에 있는 ISO를 가상 CD로
 {ivm} show mappings detail :: 물려 있는 가상 미디어와 오류
 {ivm} unmap VOL1 :: 가상 미디어 빼기
 {iipmi} set enabled yes :: IPMI 켜기
-{iipmi} set privilege-level admin :: IPMI 로 할 수 있는 최대 권한
-show user-session :: CIMC 에 들어와 있는 사람
+{iipmi} set privilege-level admin :: IPMI로 할 수 있는 최대 권한
+show user-session :: CIMC에 들어와 있는 사람
 {iusr} set name oper1 :: 사용자 이름
 {iusr} set password :: 비밀번호
 {iusr} set role admin :: 권한. readonly, user, admin
@@ -358,7 +358,7 @@ show user-session :: CIMC 에 들어와 있는 사람
 {isto} set-boot-drive :: 부팅할 디스크 정하기
 {ipd} locator-led on :: 바꿀 디스크의 불 켜기
 {ipd} make-global-hot-spare :: 모두가 쓰는 예비 디스크로
-{ipd} make-dedicated-hot-spare :: 한 RAID 만 쓰는 예비 디스크로
+{ipd} make-dedicated-hot-spare :: 한 RAID만 쓰는 예비 디스크로
 {ipd} remove-hot-spare :: 예비 디스크에서 빼기
 {ipd} make-unconfigured-good :: !쓸 수 있는 빈 디스크로 되돌리기
 {ipd} prepare-for-removal :: 디스크를 빼기 전에 멈추기
@@ -374,33 +374,33 @@ show user-session :: CIMC 에 들어와 있는 사람
 {ibios} remove-boot-device PXE1 :: 부팅 장치 빼기
 {ibios} enter-bios-setup :: 다음에 켤 때 BIOS 화면으로
 {ibios} clear-cmos :: !BIOS 설정 지우기
-{ibios} bios-setup-default :: !BIOS 를 처음 값으로
+{ibios} bios-setup-default :: !BIOS를 처음 값으로
 {ibios} re-apply :: 부팅 순서 다시 적용
 {iadp} show host-eth-if :: 카드의 vNIC
-{iadp} show host-fc-if :: 카드의 vHBA 와 WWPN
+{iadp} show host-fc-if :: 카드의 vHBA와 WWPN
 {iadp} show ext-eth-if :: 카드의 바깥 포트와 링크
 {iadp} create host-eth-if eth2 :: vNIC 더하기
 {iadp} adapter-reset-defaults :: !카드 설정을 처음으로
 {ivnic} set mtu 9000 :: vNIC MTU
-{ivnic} set uplink 0 :: vNIC 이 나갈 포트
-{ivnic} set vlan 10 :: vNIC 의 기본 VLAN
-{ivhba} set wwpn 20:00:00:25:B5:00:00:01 :: vHBA 의 WWPN
-{ivhba} create-boot-entry 50:06:01:60:AA:BB:CC:DD 0 :: SAN 부팅할 스토리지 WWPN 과 LUN
+{ivnic} set uplink 0 :: vNIC이 나갈 포트
+{ivnic} set vlan 10 :: vNIC의 기본 VLAN
+{ivhba} set wwpn 20:00:00:25:B5:00:00:01 :: vHBA의 WWPN
+{ivhba} create-boot-entry 50:06:01:60:AA:BB:CC:DD 0 :: SAN 부팅할 스토리지 WWPN과 LUN
 {ivhba} show boot :: SAN 부팅 설정
 {ifw} update tftp 10.1.1.9 cimc.bin :: CIMC 펌웨어 받기
-{ifw} activate :: !받은 CIMC 펌웨어 적용. CIMC 가 재부팅됨
+{ifw} activate :: !받은 CIMC 펌웨어 적용. CIMC가 재부팅됨
 {ifw} show detail :: 쓰는 펌웨어와 받아 둔 것
 {ilog} show entries detail :: CIMC 로그
 {ilog} clear :: CIMC 로그 지우기
 {ilog} send-test-syslog :: 시험 로그 보내기
-{icim} reboot :: !CIMC 만 재부팅. 서버는 그대로
-{icim} factory-default :: !CIMC 를 공장 초기화
+{icim} reboot :: !CIMC만 재부팅. 서버는 그대로
+{icim} factory-default :: !CIMC를 공장 초기화
 {icim} timezone-select :: 시간대 고르기
 {iexp} export-config tftp 10.1.1.9 cimc.cfg :: CIMC 설정 내보내기
 {iexp} import-config tftp 10.1.1.9 cimc.cfg :: !CIMC 설정 들여오기
 {itech} set remote-ip 10.1.1.9 :: 기술 지원 파일을 받을 서버
 {itech} start :: 기술 지원 파일 보내기 시작
-{isnmp} set community-str READ1 :: SNMP 커뮤니티
+{isnmp} set community-str READ1 :: SNMP community
 {isnmp} set enabled yes :: SNMP 켜기
-{isnmp} scope trap-destinations 1 :: 트랩을 보낼 곳 자리로
-{isnmp} sendSNMPtrap :: 시험 트랩 보내기
+{isnmp} scope trap-destinations 1 :: trap을 보낼 곳 자리로
+{isnmp} sendSNMPtrap :: 시험 trap 보내기

@@ -34,9 +34,9 @@ show interface phy-eth 1/1/49 transceiver :: 광 신호 세기 @if.optic
 {if} no switchport :: !라우팅 포트로 @if.l3
 {if} ip address 10.1.1.1/30 :: IP @if.ip
 show vlan :: VLAN 목록 @vlan.list
-{c} interface vlan 20 :: VLAN 만들기. OS10 은 인터페이스로 만듦 @vlan.create
-{if} switchport access vlan 20 :: VLAN 에 넣기 @vlan.access
-{if} switchport mode trunk :: 트렁크로 @trunk.mode
+{c} interface vlan 20 :: VLAN 만들기. OS10은 인터페이스로 만듦 @vlan.create
+{if} switchport access vlan 20 :: VLAN에 넣기 @vlan.access
+{if} switchport mode trunk :: trunk로 @trunk.mode
 {if} switchport trunk allowed vlan 20,30 :: 허용 VLAN 넣기 @trunk.add
 show mac address-table :: MAC 표 @mac.show
 show ip arp :: ARP 표 @arp.show
@@ -44,19 +44,19 @@ show lldp neighbors :: 옆 장비 @lldp.show
 show spanning-tree active :: STP 상태 @stp.show
 {if} spanning-tree port type edge :: 서버 포트를 바로 열기 @stp.edge
 show port-channel summary :: 묶음 상태 @lag.show
-{if} channel-group 10 mode active :: LACP 로 묶기 @lag.join
+{if} channel-group 10 mode active :: LACP로 묶기 @lag.join
 show vlt 1 :: VLT(두 대 이중화) 상태 @vpc.show
 show vlt 1 vlt-port-detail :: VLT 포트별 상태
 show vlt 1 mismatch :: 두 대의 설정이 다른 곳 @vpc.consist
 {c} vlt-domain 1 :: VLT 도메인 설정으로 @vpc.domain
 {vlt} discovery-interface ethernet 1/1/53-1/1/54 :: 두 대를 잇는 링크 @vpc.peerlink
 {vlt} backup destination 10.10.99.12 :: 상대 확인 신호 @vpc.setkeep
-{vlt} peer-routing :: 상대 MAC 으로 온 패킷도 처리
-{po} vlt-port-channel 10 :: 이 묶음을 VLT 10 으로 @vpc.member
+{vlt} peer-routing :: 상대 MAC으로 온 패킷도 처리
+{po} vlt-port-channel 10 :: 이 묶음을 VLT 10으로 @vpc.member
 show ip route :: 라우팅 표 @route.show
 {c} ip route 0.0.0.0/0 10.10.99.1 :: 기본 경로 @route.default
-show ip ospf neighbor :: OSPF 이웃 @ospf.nei
-show ip bgp summary :: BGP 이웃 @bgp.sum
+show ip ospf neighbor :: OSPF neighbor @ospf.nei
+show ip bgp summary :: BGP neighbor @bgp.sum
 show vrrp brief :: VRRP 상태 @fhrp.show
 ping 10.10.30.10 :: 핑 @net.ping
 ping vrf management 10.10.99.1 :: 관리 포트로 핑 @vrf.ping

@@ -3,7 +3,7 @@
 /info/slb/dump :: 서버, 그룹, 가상 서버 상태 한꺼번에 @lb.vs
 /info/slb/real 3 :: 실서버 하나의 상태 @lb.member
 /info/slb/virt 1 :: 가상 서버 하나의 상태
-/info/slb/sess/cip 10.10.20.15 :: 한 IP 의 세션 @fw.sessip
+/info/slb/sess/cip 10.10.20.15 :: 한 IP의 세션 @fw.sessip
 /stat/slb/real 3 :: 실서버 통계
 /stat/slb/virt 1 :: 가상 서버 통계
 /oper/slb/dis 3 n :: 실서버 3번에 새 연결 막기. 있던 연결은 유지 @lb.drain

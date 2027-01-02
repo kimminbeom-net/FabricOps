@@ -27,7 +27,7 @@ display current-configuration | include ospf :: 글자가 든 줄만 @filter.inc
 # intf | 인터페이스 | 포트 상태 설정 오류 광모듈 poe
 display interface brief :: 포트 한 줄씩 @if.brief
 display interface GigabitEthernet1/0/10 :: 상태, 트래픽, 오류 @if.detail
-display ip interface brief :: IP 가 있는 인터페이스 @if.ipbrief
+display ip interface brief :: IP가 있는 인터페이스 @if.ipbrief
 display interface brief description :: 설명을 끝까지 @if.desc
 display transceiver diagnosis interface Ten-GigabitEthernet1/0/49 :: 광 신호 세기 @if.optic
 display packet-drop interface GigabitEthernet1/0/10 :: 버린 수
@@ -53,13 +53,13 @@ display vlan 20 :: VLAN 하나의 포트
 {c} vlan 20 :: VLAN 만들기 @vlan.create
 {vlan} name USERS :: 이름 @vlan.name
 {c} undo vlan 20 :: !VLAN 지우기 @vlan.delete
-{if} port link-type access :: 액세스 포트로 @vlan.mode
-{if} port access vlan 20 :: VLAN 에 넣기 @vlan.access
-{if} port link-type trunk :: 트렁크로 @trunk.mode
+{if} port link-type access :: access 포트로 @vlan.mode
+{if} port access vlan 20 :: VLAN에 넣기 @vlan.access
+{if} port link-type trunk :: trunk로 @trunk.mode
 {if} port trunk permit vlan 20 30 :: 허용 VLAN 더하기 @trunk.add
 {if} undo port trunk permit vlan 30 :: !허용 VLAN 빼기 @trunk.del
 {if} port trunk pvid vlan 999 :: 네이티브 VLAN @trunk.native
-display port trunk :: 트렁크 포트와 VLAN @trunk.show
+display port trunk :: trunk 포트와 VLAN @trunk.show
 {c} interface Vlan-interface20 :: VLAN 게이트웨이 @svi.create
 display mac-address :: MAC 표 @mac.show
 display mac-address 001a-2b3c-4d5e :: MAC 하나 찾기 @mac.find
@@ -76,10 +76,10 @@ display stp root :: 루트 @stp.root
 {if} stp edged-port :: PC 포트를 바로 열기 @stp.edge
 {c} stp bpdu-protection :: edge 포트에 스위치가 꽂히면 끄기 @stp.bpdug
 {if} stp root-protection :: 루트를 뺏지 못하게 @stp.rootg
-display link-aggregation verbose Bridge-Aggregation 10 :: 묶음 상태. S 가 묶인 포트 @lag.show
+display link-aggregation verbose Bridge-Aggregation 10 :: 묶음 상태. S가 묶인 포트 @lag.show
 display link-aggregation summary :: 묶음 요약
 {c} interface Bridge-Aggregation10 :: 묶음 만들기 @lag.enter
-{po} link-aggregation mode dynamic :: LACP 로
+{po} link-aggregation mode dynamic :: LACP로
 {if} port link-aggregation group 10 :: 포트를 묶음에 넣기 @lag.join
 {if} undo port link-aggregation group :: !묶음에서 빼기 @lag.leave
 # irf | IRF, M-LAG | 스택 irf 우선순위 mad 멤버
@@ -98,27 +98,27 @@ display ip routing-table :: 라우팅 표 @route.show
 display ip routing-table 10.20.0.10 :: IP 하나의 경로 @route.find
 {c} ip route-static 0.0.0.0 0 203.0.113.1 :: 기본 경로 @route.default
 {c} ip route-static 10.20.0.0 16 10.1.1.2 :: 정적 경로 @route.static
-display ospf peer :: OSPF 이웃 @ospf.nei
+display ospf peer :: OSPF neighbor @ospf.nei
 {c} ospf 1 router-id 10.255.0.1 :: OSPF 켜기 @ospf.enable
 {area} network 10.1.1.0 0.0.0.3 :: 대역 넣기(area 안) @ospf.network
-display bgp peer ipv4 :: BGP 이웃 @bgp.sum
+display bgp peer ipv4 :: BGP neighbor @bgp.sum
 display bgp routing-table ipv4 10.20.0.0 16 :: 대역의 경로 @bgp.path
 {c} bgp 65010 :: BGP 켜기 @bgp.enable
-{bgp} peer 203.0.113.1 as-number 64500 :: 이웃 등록 @bgp.addnei
+{bgp} peer 203.0.113.1 as-number 64500 :: neighbor 등록 @bgp.addnei
 display vrrp verbose :: VRRP 상태 @fhrp.show
 {if} vrrp vrid 20 virtual-ip 10.10.20.1 :: 대표 IP @fhrp.vip
 {if} vrrp vrid 20 priority 110 :: 우선순위 @fhrp.prio
 {c} ip vpn-instance CCTV :: VRF 만들기 @vrf.create
-{if} ip binding vpn-instance CCTV :: !인터페이스를 VRF 에 넣기 @vrf.if
+{if} ip binding vpn-instance CCTV :: !인터페이스를 VRF에 넣기 @vrf.if
 {c} local-user admin class manage :: 관리자 계정 @user.add
 {luser} password simple <비밀번호> :: 비밀번호
 {luser} service-type ssh :: SSH 허용
 {luser} authorization-attribute user-role network-admin :: 관리자 권한
 {c} public-key local create rsa :: SSH 열쇠 @ssh.key
 {c} ssh server enable :: SSH 켜기 @ssh.enable
-{c} undo telnet server enable :: !텔넷 끄기 @ssh.only
+{c} undo telnet server enable :: !Telnet 끄기 @ssh.only
 {c} ssh server acl 2000 :: !접속을 허용할 곳 @mgmt.acl
-{c} ntp-service unicast-server 10.10.30.5 :: 시각 서버. ntp-service enable 도 필요 @ntp.set
+{c} ntp-service unicast-server 10.10.30.5 :: 시각 서버. ntp-service enable도 필요 @ntp.set
 display ntp-service status :: 시각 상태 @ntp.show
 {c} info-center loghost 10.10.30.20 :: 로그 서버 @log.host
 {c} snmp-agent community read <문자열> :: SNMP v2c @snmp.v2

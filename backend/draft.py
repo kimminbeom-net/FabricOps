@@ -18,13 +18,13 @@ from calc import _josa, _plen
 OSN = {"ios": ("Cisco IOS · IOS-XE", "ios-sw", "GigabitEthernet1/0/", "시스코"), "nxos": ("Nexus NX-OS", "nxos", "Ethernet1/", "넥서스"), "eos": ("Arista EOS", "eos", "Ethernet", "아리스타"), "aoscx": ("Aruba AOS-CX", "aoscx", "1/1/", "아루바 CX"),
        "junos": ("Juniper Junos", "junos", "ge-0/0/", "주니퍼"), "vrp": ("Huawei VRP", "vrp", "GigabitEthernet0/0/", "화웨이")}
 FROM = {"iosxe": "ios", "nxos": "nxos", "eos": "eos", "aoscx": "aoscx", "junos": "junos", "huawei": "vrp"}
-DO = re.compile(r"(?:파|걸어|뿌려|통과\s*시켜|잡고|등록해?|올려|내려|돌려|끊어|깔아|물려|태워|나눠|심어|채워|띄워|구축해?|(?<!설명)(?<!확인)(?<!정리)(?<!비교)해)\s*(?:줘|주세요|주라|줄래)|(?:해|잡아|걸어|넣어|만들어)\s*(?:주세요|주라|줄래|달라)|부탁|만들|만드|생성|설정|구성|넣어|넣고|넣는|추가|할당|배정|바꿔|바꾸|변경|묶|열어|막아|차단|허용|지정|잡아|짜\s*줘|작성|써\s*줘|해\s*줘|해줄래|꺼\s*줘|끄고|켜\s*줘|켜고|컨피그|config|세팅|셋팅|적용|붙여|연결", re.I)
+DO = re.compile(r"(?:파|걸어|뿌려|통과\s*시켜|잡고|등록해?|올려|내려|돌려|끊어|깔아|물려|태워|나눠|심어|채워|띄워|구축해?|(?<!설명)(?<!확인)(?<!정리)(?<!비교)해)\s*(?:줘|주세요|주라|줄래)|(?:해|잡아|걸어|넣어|만들어)\s*(?:주세요|주라|줄래|달라)|부탁|만들|만드|생성|설정|구성|넣어|넣고|넣는|추가|할당|배정|바꿔|바꾸|변경|묶|열어|막아|차단|허용|지정|잡아|짜\s*줘|작성|써\s*줘|해\s*줘|해줄래|꺼\s*줘|끄고|켜\s*줘|켜고|컨피그|config|세팅|셋팅|적용|붙여|연결|셧\s*다운|shutdown|(?<![가-힣])켜기|끄기|닫기", re.I)
 HOW = re.compile(r"방법|하는\s*법|어떻게|뭐야|뭐지|무엇|왜|차이|예시|예제|샘플|안\s*(?:돼|되|됨|붙|열|잡)|느려|끊|확인|보는|조회|지우|지워|삭제|빼(?!고)|제거|없애|이유|의미|뜻|어디|어느|알려|보여|설명해|(?:[가-힣](?:야|니|까|나요|가요|는지)|요)\s*\?*\s*$(?<!줘요)(?<!세요)(?<!까요)(?<!고요)")
 KO = {"사무실": "OFFICE", "사무": "OFFICE", "서버": "SERVER", "무선": "WIFI", "와이파이": "WIFI", "손님": "GUEST", "게스트": "GUEST", "방문자": "GUEST", "전화": "VOICE", "음성": "VOICE", "관리": "MGMT", "사용자": "USERS", "직원": "STAFF", "프린터": "PRINTER", "개발": "DEV", "회계": "FINANCE", "재무": "FINANCE", "영업": "SALES",
       "인사": "HR", "공장": "FACTORY", "창고": "WAREHOUSE", "cctv": "CCTV", "카메라": "CCTV", "회의실": "MEETING", "임원": "EXEC", "교육": "TRAINING", "보안": "SECURITY", "스토리지": "STORAGE", "백업": "BACKUP"}
 _N1 = r"\d{1,2}(?:\s*번)?(?:\s*(?:,|~|-|부터|에서|와|과|이랑|랑|하고|·|\s)\s*\d{1,2}(?:\s*번)?(?:\s*까지)?(?=[\s,~\-번은는을를까부에와과]))*"
 _N = r"\d{1,4}(?:\s*번)?(?:\s*(?:,|~|-|부터|에서|및|와|과|이랑|랑|하고|·)\s*(?:vlan\s*)?\d{1,4}(?:\s*번)?(?:\s*까지)?)*"
-_EXP = r"(?:(?:TenGigabitEthernet|GigabitEthernet|FastEthernet|Ethernet|TwentyFiveGigE|HundredGigE|XGigabitEthernet|Gi|Te|Fa|Eth|Et|Twe|Hu|GE|XGE|ge-|xe-|et-)\s?)?\d+/\d+(?:/\d+)?(?:\s*[-~]\s*(?:[A-Za-z\-]+)?(?:\d+/)*\d+)?"
+_EXP = r"(?:(?:TenGigabitEthernet|TwoGigabitEthernet|FiveGigabitEthernet|GigabitEthernet|FastEthernet|Ethernet|TwentyFiveGigE|HundredGigE|XGigabitEthernet|Gi|Te|Fa|G(?=\d)|T(?=\d)|Eth|Et|Twe|Hu|GE|XGE|ge-|xe-|et-)\s?)?\d+/\d+(?:/\d+)?(?:\s*[-~]\s*(?:[A-Za-z\-]+)?(?:\d+/)*\d+)?"
 SVC = {"https": ("tcp", "443"), "http": ("tcp", "80"), "ssh": ("tcp", "22"), "rdp": ("tcp", "3389"), "원격 데스크톱": ("tcp", "3389"), "dns": ("udp", "53"), "텔넷": ("tcp", "23"), "telnet": ("tcp", "23"), "smb": ("tcp", "445"), "ftp": ("tcp", "21"), "ntp": ("udp", "123"), "snmp": ("udp", "161"), "mysql": ("tcp", "3306"), "mssql": ("tcp", "1433"), "smtp": ("tcp", "25")}
 
 
@@ -54,9 +54,11 @@ class Req:
         self.trunk, self.access, self.svi, self.lag, self.l3, self.route, self.dhcp, self.relay, self.ospf, self.acl = [], [], [], [], [], [], [], [], [], []
         self.ntp, self.log, self.off, self.on, self.desc = [], [], [], [], []
         self.host = ""
+        self.gw = ""              # 관리 IP 의 게이트웨이
         self.ask: list = []       # 빠진 값
         self.note: list = []      # 이렇게 보았음
         self.miss: list = []      # 알아듣지 못한 부분
+        self.fast = False         # PortFast 를 말했나
         self.guess = False        # 포트 이름을 짐작했나
         self.ips: list = []
         self.pt: list = []
@@ -91,6 +93,7 @@ def names(ps: list) -> str:
 def _clauses(q: str) -> list[str]:
     q = re.sub(r"(?<!\d)(?<!\d )(?<=[가-힣])고\s*,?\s+", "고\n", q)
     q = re.sub(r"\s*(?:그리고|그 다음에?|그다음|그런 다음|다음으로)\s*", "\n", q)
+    q = re.sub(r",\s*(?=(?:Te|Gi|Fa|Eth?|Twe|Hu|G|GE|XGE|ge-|xe-|et-)[A-Za-z]{0,18}\s?\d+/)", " 및 ", q, flags=re.I)
     q = re.sub(r",\s*(?=[^\d\s‹])|;|(?<=[가-힣])\.\s+", "\n", q)
     return [x.strip() for x in q.split("\n") if x.strip()]
 
@@ -98,6 +101,7 @@ def _clauses(q: str) -> list[str]:
 def parse(q: str, o: str) -> Req:
     r = Req(q, o)
     s = " ".join(q.replace("\n", " , ").split())
+    s = re.sub(r"(?<![\w./])(?:ws-)?c?(?:2960|3560|3650|3750|3850|4500|6500|9200|9300|9400|9500|9600)[a-z]{0,2}(?![\w./])(?=\s*(?:에서|에|의|스위치|장비|\d{1,2}\s*번))", " ", s, flags=re.I)      # 모델 번호
 
     def ip_(m):
         a, p = m[1], m[2] or m[3]
@@ -115,6 +119,13 @@ def parse(q: str, o: str) -> Req:
     if m := re.search(r"(?:장비\s*이름|호스트\s*네임|호스트\s*이름|hostname)\s*(?:은|는|을|를|:)?\s*([A-Za-z][A-Za-z0-9\-]{0,62})", s, re.I):
         r.host = m[1]
         s = s.replace(m[0], " , ")
+    def cnt_(m):      # '포트 24개', '24개 포트' 는 24번 포트가 아니라 1~24번
+        n = int(m[1] or m[2])
+        if not 1 < n <= 96:
+            return m[0]
+        r.note.append(f"포트 {n}개를 1번부터 {n}번까지로 보았습니다.")
+        return f" 1~{n}번 포트"
+    s = re.sub(r"(?:포트|port)\s{0,2}(\d{1,2})\s{0,2}개(?:\s{0,2}(?:전부|모두|다))?|(?<![\d‹/])(\d{1,2})\s{0,2}개\s{0,2}(?:의\s{0,2})?(?:포트|port)", cnt_, s, flags=re.I)
     # VLAN 이름: 10(사무실), 10번(USERS)
     nm: dict = {}
 
@@ -128,6 +139,10 @@ def parse(q: str, o: str) -> Req:
             r.ko.append(f"{w} → {v}")
         return m[1]
     s = re.sub(r"(\d{1,4})\s*번?\s*\(\s*([^()\d][^()]{0,30})\)", nm_, s)
+    for m in re.finditer(r"(?:vlan|브이랜)\s*(\d{1,4})\s+([A-Za-z][A-Za-z0-9_\-]{1,30})(?=\s*(?:을|를|로|으로)?\s*(?:만들|생성|추가))", s, re.I):
+        if not re.fullmatch(r"(?i)vlan|access|trunk|port|acl|ospf|hsrp|vrrp|dhcp|svi|native|voice", m[2]):
+            nm[int(m[1])] = m[2].upper()
+            s = s.replace(m[0], f"VLAN {m[1]} ")
     for m in re.finditer(r"(?:vlan|브이랜)\s*(\d{1,4})\s*번?([^\d‹]{0,16}?)이름(?:은|을|:)?\s*([A-Za-z][A-Za-z0-9_\-]{0,31})", s, re.I):
         nm[int(m[1])] = m[3].upper()
         s = s.replace(m[0], f"VLAN {m[1]} {m[2]} ")
@@ -138,6 +153,7 @@ def parse(q: str, o: str) -> Req:
     s = sub(r"((?:vlan|브이랜)\s*)((?:\d{1,4}\s+)+\d{1,4}(?!\d))(?!\s*(?:번\s*)?(?:포트|port)|\s*[~/.\-]|\s*번|\s*부터)", lambda m: m[1] + re.sub(r"\s+", ",", m[2]), s)      # 'vlan 11 12 13'
     s = re.sub(r"(?<![\d‹/])((?:\d{1,4}\s+)+\d{1,4})(?=\s*만?\s*(?:을|를)?\s*(?:허용|통과|지나))", lambda m: re.sub(r"\s+", ",", m[1]), s)
     s = sub(rf"허용\s*(?:할\s*)?(?:vlan|브이랜)\s*(?:은|는|을|를|:)?\s*((?:\d{{1,4}}\s+)+\d{{1,4}}|{_N})(?:\s*(?:으로|로))?", lambda m: f"vlan {re.sub(r'(?<=[0-9]) +(?=[0-9])', ',', m[1])} 허용 ", s)
+    s = sub(r"(?<![가-힣A-Za-z])허용\s*(?:은|는|:)?\s*(\d{1,4}(?:\s*,\s*\d{1,4})+|\d{1,4})(?=\s|$)(?!\s*번?\s*(?:포트|port))", r"vlan \1 허용 ", s)
     s = re.sub(r"(?<![\d‹/])(\d{1,2})\s*번\s+(?=\d{1,2}\s*번)", r"\1번, ", s)      # '23번 24번은'
     # 'VLAN 10은 1~8번' 은 포트가 뒤에 온 것
     s = sub(rf"(?:vlan|브이랜)\s*(\d{{1,4}})\s*번?\s*(?:은|는|에는|에|엔)\s*({_N1})(?:\s*번(?!\s*(?:vlan|브이랜))(?:\s*포트)?|\s*포트)", r" ;포트 \2 vlan \1 ", s)
@@ -164,6 +180,11 @@ def parse(q: str, o: str) -> Req:
         if last is not None and "vlans" in last and not re.search(r"vlan|브이랜|포트|‹", c, re.I) and (m := re.search(rf"^\s*({_N})\s*만?\s*(?:을|를)?\s*(?:허용|통과|지나)", c)):      # '트렁크로 하고 10, 20만 통과'
             last["vlans"] = last["vlans"] + _nums(m[1], "VLAN", 1, 4094)
             continue
+        if re.search(r"port\s?fast|포트\s?패스트", c, re.I):      # 일반 포트에는 늘 함께 넣음
+            r.fast = True
+            c = re.sub(r"(?:그리고\s?)?(?:spanning-tree\s?)?(?:port\s?fast|포트\s?패스트)(?:도|를|을)?\s?(?:켜|넣어|해|적용해?)?\s?(?:줘|주세요|고)?", " ", c, flags=re.I)
+            if len(re.sub(r"[^가-힣A-Za-z0-9]", "", c)) < 3:
+                continue
         if not (DO.search(c) or re.search(r"트렁크|trunk|액세스|access|‹|포트|vlan|(?:으로|로|에)$", c, re.I)):
             if (m := re.search(r"(?:우선\s*순위|priority)\s*(?:은|는)?\s*(\d{1,3})", c, re.I)) and r.svi:
                 r.svi[-1]["pri"] = int(m[1])
@@ -222,6 +243,15 @@ def parse(q: str, o: str) -> Req:
             r.ntp += [a for a, _ in ip]
         elif re.search(r"syslog|시스로그|로그\s*서버|로깅|logging", c, re.I) and ip:
             r.log += [a for a, _ in ip]
+        elif ip and r.vlan and not vs and not ps and re.search(r"관리\s*(?:용\s*)?(?:ip|아이피|주소)|mgmt\s*ip|(?:스위치|장비)\s*(?:ip|아이피|주소)", c, re.I):      # 'VLAN 100 만들고 관리 IP 10.0.100.5/24 게이트웨이 10.0.100.1'
+            g = one(r"게이트웨이|gateway|gw")
+            a = next((x for x in ip if x is not g), ip[0])
+            r.svi.append({"vlan": max(r.vlan), "ip": a, "vip": "", "pri": 0})
+            last = r.svi[-1]
+            if a[1] is None:
+                r.ask.append(f"{a[0]}의 마스크 (예: /24)")
+            if g:
+                r.gw = g[0]
         elif re.search(r"릴레이|relay|헬퍼|helper", c, re.I):
             if not ip:
                 r.ask.append("DHCP 서버 IP")
@@ -243,14 +273,14 @@ def parse(q: str, o: str) -> Req:
                 r.note.append("OSPF 영역을 말하지 않아 area 0으로 보았습니다.")
             if not ip:
                 r.ask.append("OSPF에 넣을 대역 (예: 10.10.0.0/16)")
-        elif re.search(r"막|차단|허용|열어|\bacl\b", c, re.I) and (len(ip) >= 1) and not re.search(r"vlan|트렁크", c0, re.I) and not ps:
+        elif re.search(r"막|차단|허용|열어|\bacl\b", c0, re.I) and len(ip) >= 1 and not ps and not re.search(r"트렁크", c0) and (not re.search(r"vlan|브이랜", c0, re.I) or len(vs) == 1 and re.search(r"acl|에서|(?<![가-힣])막|차단|만\s*(?:허용|열)", c0, re.I)):
             sv = next((v for k, v in SVC.items() if re.search(rf"(?<![A-Za-z]){k}(?![A-Za-z])", c, re.I)), None)
             pn = re.search(r"(?<![\w‹/])(\d{1,5})(?!\s*›)(?:\s*번)?(?:\s*/\s*(tcp|udp))?", re.sub(r"‹\d+›", " ", c), re.I)
             proto, port = sv or (("udp" if re.search(r"udp", c, re.I) else "tcp", pn[1]) if pn else ("ip", ""))
             if port and not 0 < int(port) < 65536:
                 raise Stop(f"포트 번호 {port}은(는) 65535를 넘습니다.")
-            src, dst = (ip[0], ip[1]) if len(ip) > 1 else (None, ip[0]) if re.search(r"(?:로|으로|에|행)\s*(?:가는|접속|나가는)|목적지", c) else (ip[0], None)
-            r.acl.append({"deny": bool(re.search(r"막|차단|deny", c, re.I)), "src": src, "dst": dst, "proto": proto, "port": port})
+            src, dst = (ip[0], ip[1]) if len(ip) > 1 else (None, ip[0]) if vs or re.search(r"(?:로|으로|에|행)\s*(?:가는|접속|나가는)|목적지", c) else (ip[0], None)
+            r.acl.append({"deny": bool(re.search(r"막|차단|deny", c, re.I)), "src": src, "dst": dst, "proto": proto, "port": port, "on": vs[0] if vs else 0})
         elif re.search(r"기본\s*(?:경로|라우트|게이트웨이)|디폴트\s*(?:라우트|경로)?|default\s*route", c, re.I) and ip:
             r.route.append({"net": ("0.0.0.0", 0), "nh": ip[-1][0]})
         elif re.search(r"정적|스태틱|static|경로|라우팅|라우트", c, re.I) and len(ip) >= 2:
@@ -506,13 +536,13 @@ def build(r: Req) -> tuple[list, list, list]:
     for a in r.access:
         v = a["vlan"] or "<VLAN>"
         if js:
-            L = [y for p in ex(a["ports"]) for y in (f"set interfaces {p} unit 0 family ethernet-switching interface-mode access", f"set interfaces {p} unit 0 family ethernet-switching vlan members {vn(a['vlan']) if a['vlan'] else '<VLAN>'}")] + ([f"set switch-options voip interface {p}.0 vlan {vn(a['voice'])}" for p in ex(a["ports"])] if a["voice"] else [])
+            L = [y for p in ex(a["ports"]) for y in (f"set interfaces {p} unit 0 family ethernet-switching interface-mode access", f"set interfaces {p} unit 0 family ethernet-switching vlan members {vn(a['vlan']) if a['vlan'] else '<VLAN>'}")] + ([f"set switch-options voip interface {p}.0 vlan {vn(a['voice'])}" for p in ex(a["ports"])] if a["voice"] else []) + ([f"set protocols rstp interface {p} edge" for p in ex(a["ports"])] if r.fast else [])
         elif hw:
-            L = block(a["ports"], [" port link-type access", f" port default vlan {v}"])
+            L = block(a["ports"], [" port link-type access", f" port default vlan {v}", *([" stp edged-port enable"] if r.fast else [])])
         elif cx:
-            L = block(a["ports"], [" no routing", f" vlan access {v}"])
+            L = block(a["ports"], [" no routing", f" vlan access {v}", *([" spanning-tree port-type admin-edge"] if r.fast else [])])
         else:
-            L = block(a["ports"], [*([" switchport"] if nx else []), " switchport mode access", f" switchport access vlan {v}", *([f" switchport voice vlan {a['voice']}"] if a["voice"] and (ios or nx) else [])])
+            L = block(a["ports"], [*([" switchport"] if nx else []), " switchport mode access", f" switchport access vlan {v}", *([f" switchport voice vlan {a['voice']}"] if a["voice"] and (ios or nx) else []), *([" spanning-tree port type edge" if nx else " spanning-tree portfast"] if r.fast else [])])
         if a["voice"] and not (ios or nx or js):
             no.append(f"음성 VLAN {a['voice']} (이 제조사는 방식이 달라 넣지 않았습니다)")
         S.append((f"일반 포트 (VLAN {v})", L))
@@ -548,11 +578,12 @@ def build(r: Req) -> tuple[list, list, list]:
     for x in r.l3:
         a = x["ip"]
         n = ex(x["ports"])
-        L = [f"set interfaces {n[0]} unit 0 family inet address {a[0]}/{_p(a[1])}"] if js else [f"interface {n[0]}", *({"ios": [" no switchport"], "nxos": [" no switchport"], "eos": [" no switchport"], "vrp": [" undo portswitch"], "aoscx": [" routing"]}[o]), f" ip address {a[0]} {_m(a[1])}" if ios or hw else f" ip address {a[0]}/{_p(a[1])}", " undo shutdown" if hw else " no shutdown", end]
+        L = [f"set interfaces {n[0]} unit 0 family inet address {a[0]}/{_p(a[1])}"] if js else [f"interface {n[0]}", *({"ios": [] if re.search(r"라우터|router|(?<![a-z])(?:isr|asr)", r.q, re.I) else [" no switchport"], "nxos": [" no switchport"], "eos": [" no switchport"], "vrp": [" undo portswitch"], "aoscx": [" routing"]}[o]), f" ip address {a[0]} {_m(a[1])}" if ios or hw else f" ip address {a[0]}/{_p(a[1])}", " undo shutdown" if hw else " no shutdown", end]
         if len(n) > 1:
             r.note.append(f"IP는 포트 하나에만 넣을 수 있어 {n[0]}에만 넣었습니다.")
         if ios:
-            r.note.append("no switchport 는 L3 스위치에서만 씁니다. 라우터 포트면 그 줄을 빼세요.")
+            if not re.search(r"라우터|router|(?<![a-z])(?:isr|asr)", r.q, re.I):
+                r.note.append("no switchport 는 L3 스위치에서만 씁니다. 라우터 포트면 그 줄을 빼세요.")
         S.append((f"{n[0]} IP", L))
         K.append("if.ipbrief")
     if r.svi and (ios or eos) or r.route and eos:
@@ -626,8 +657,10 @@ def build(r: Req) -> tuple[list, list, list]:
             allow = all(x["deny"] for x in r.acl)
             L.append(f" {i} permit ip any any" if allow else f" {i} deny ip any any{' log' if not nx else ''}")
             S.append(("ACL", [*L, "exit"]))
-            S.append(("ACL 걸기", ["interface <출발지 쪽 인터페이스>", " ip access-group FO-ACL in", "exit"]))
-            r.ask.append("ACL을 걸 인터페이스 (출발지 사용자가 붙은 VLAN 인터페이스에 in 방향)")
+            on = next((x["on"] for x in r.acl if x.get("on")), 0)
+            S.append(("ACL 걸기", [f"interface Vlan{on}" if on else "interface <출발지 쪽 인터페이스>", " ip access-group FO-ACL in", "exit"]))
+            if not on:
+                r.ask.append("ACL을 걸 인터페이스 (출발지 사용자가 붙은 VLAN 인터페이스에 in 방향)")
             r.note.append("마지막 줄에서 나머지를 모두 허용합니다. 적은 것만 막습니다." if allow else "**마지막 줄에서 나머지를 모두 막습니다.** DNS, DHCP처럼 꼭 필요한 통신까지 막힐 수 있으니 필요한 허용 줄을 먼저 더하세요.")
             K.append("acl.show")
     for k, ps, a, b, c in (("포트 끄기", r.off, " shutdown", " shutdown", "disable"), ("포트 켜기", r.on, " no shutdown", " undo shutdown", "")):
@@ -641,6 +674,10 @@ def build(r: Req) -> tuple[list, list, list]:
         t = t or "<설명>"
         S.append(("포트 설명", [f"set interfaces {p} description \"{t}\"" for p in ex(x["ports"])] if js else block(x["ports"], [f" description {t}"])))
         K.append("if.desc")
+    if r.gw:
+        S.append(("관리용 게이트웨이", [f"set routing-options static route 0.0.0.0/0 next-hop {r.gw}"] if js else [f"ip route-static 0.0.0.0 0.0.0.0 {r.gw}"] if hw else [f"ip default-gateway {r.gw}"] if ios else [f"ip route 0.0.0.0/0 {r.gw}"]))
+        if ios:
+            r.note.append(f"ip default-gateway 는 라우팅을 하지 않는 L2 스위치에서만 씁니다. ip routing 을 켠 L3 스위치면 `ip route 0.0.0.0 0.0.0.0 {r.gw}` 로 바꾸세요.")
     if r.ntp:
         S.append(("시각 서버", [f"set system ntp server {x}" if js else f"ntp-service unicast-server {x}" if hw else f"ntp server {x}" for x in _uniq(r.ntp)]))
         K.append("ntp.peer")
@@ -661,14 +698,15 @@ def _said(r: Req) -> list[str]:
         L.append("**VLAN 만들기:** " + ", ".join(f"{v}({n})" if n else str(v) for v, n in sorted(r.vlan.items())))
     L += [f"**포트 묶기:** {names(x['ports'])}, 묶음 {x['lag']}번, {'고정(LACP 없음)' if x.get('on') else 'LACP'}" for x in r.lag]
     L += ["**트렁크:** " + (f"묶음 {x['lag']}번" if x["lag"] else names(x["ports"]) or "<포트>") + (", 모든 VLAN 허용" if x["all"] else f", VLAN {P.vtext(sorted(set(x['vlans'])))} 허용" if x["vlans"] else "") + (f", 네이티브 {x['native']}" if x["native"] else "") for x in r.trunk]
-    L += [f"**일반 포트:** {names(x['ports'])}, VLAN {x['vlan'] or '<VLAN>'}" + (f", 전화기용 VLAN {x['voice']}" if x["voice"] else "") for x in r.access]
+    L += [f"**일반 포트:** {names(x['ports'])}, VLAN {x['vlan'] or '<VLAN>'}" + (f", 전화기용 VLAN {x['voice']}" if x["voice"] else "") + (", PortFast" if r.fast else "") for x in r.access]
     L += [f"**게이트웨이:** VLAN {x['vlan'] or '<VLAN>'}, 이 장비 IP {_a(x.get('ip'))}" + (f", 가상 IP {x['vip']}" if x.get("vip") else "") + (f", 우선순위 {x['pri']}" if x.get("pri") else "") for x in r.svi]
+    L += [f"**게이트웨이(관리용):** {r.gw}"] * bool(r.gw)
     L += [f"**포트 IP:** {names(x['ports'])}, {_a(x['ip'])}" for x in r.l3]
     L += [f"**{'기본 경로' if x['net'] == ('0.0.0.0', 0) else '정적 경로'}:** " + ("" if x["net"] == ("0.0.0.0", 0) else f"목적지 {_a(x['net'])}, ") + f"다음 홉 {x['nh']}" for x in r.route]
     L += [f"**DHCP 서버:** 대역 {_a(x['net']) if x['net'] else '<대역>'}, 게이트웨이 {x['gw'] or '<게이트웨이>'}, DNS {', '.join(x['dns']) or '<DNS 서버>'}" + (f", 제외 {x['ex'][0]} ~ {x['ex'][1]}" if x["ex"] else "") for x in r.dhcp]
     L += [f"**DHCP 릴레이:** VLAN {', '.join(map(str, x['vlan'])) or '<VLAN>'}, 서버 {', '.join(x['ip']) or '<DHCP 서버 IP>'}" for x in r.relay]
     L += [f"**OSPF:** area {x['area']}, 대역 {', '.join(map(_a, x['nets'])) or '<대역>'}" for x in r.ospf]
-    L += [f"**ACL {'차단' if x['deny'] else '허용'}:** 출발지 {_a(x['src']) if x['src'] else '전체'}, 목적지 {_a(x['dst']) if x['dst'] else '전체'}, {x['proto'].upper() + ' ' + x['port'] if x['port'] else '모든 통신'}" for x in r.acl]
+    L += [f"**ACL {'차단' if x['deny'] else '허용'}:** 출발지 {_a(x['src']) if x['src'] else f"VLAN {x['on']} 의 단말" if x.get('on') else '전체'}, 목적지 {_a(x['dst']) if x['dst'] else '전체'}, {x['proto'].upper() + ' ' + x['port'] if x['port'] else '모든 통신'}" for x in r.acl]
     L += [f"**포트 끄기:** {names(r.off)}"] * bool(r.off) + [f"**포트 켜기:** {names(r.on)}"] * bool(r.on) + [f"**포트 설명:** {names(x['ports'])}, {x['text']}" for x in r.desc]
     return L + [f"**시각 서버:** {', '.join(_uniq(r.ntp))}"] * bool(r.ntp) + [f"**로그 서버:** {', '.join(_uniq(r.log))}"] * bool(r.log)
 
@@ -683,9 +721,10 @@ def _left(r: Req, s: str) -> list[str]:
             use |= {str(n) for n in range(p[1], p[2] + 1)} | set(re.findall(r"\d+", p[0]))
     for x in [*r.svi, *r.relay, *r.ospf, *r.acl]:
         v = x.get("vlan")
-        use |= {str(y) for y in [*(v if isinstance(v, list) else [v]), x.get("pri"), x.get("area"), x.get("port")] if y}
+        use |= {str(y) for y in [*(v if isinstance(v, list) else [v]), x.get("on"), x.get("pri"), x.get("area"), x.get("port")] if y}
     use |= set(re.findall(r"\d+", " ".join([r.host, *r.vlan.values(), *(x["text"] for x in r.desc), *(" ".join(x["ex"]) for x in r.dhcp if x["ex"])])))
-    t = re.sub(r"‹\d+›|802\.\w+|[A-Za-z가-힣]*\d+층|\d+\s*(?:개|대|명|팀)|(?<=[A-Za-z])\d+(?=[A-Za-z-])", " ", s)
+    t = re.sub(r"(?i)(?<![A-Za-z0-9])(?:sw|rtr?|r|fw|core|acc|dist|leaf|spine|idf|mdf|ap)[-_]?\d{1,3}(?![\d/.])", " ", s)      # 장비 이름
+    t = re.sub(r"‹\d+›|802\.\w+|[A-Za-z가-힣]*\d+층|\d+\s*(?:개|대|명|팀)|(?<=[A-Za-z])\d+(?=[A-Za-z-])", " ", t)
     return [x for x in _uniq(re.findall(r"\d+", t)) if x.lstrip("0") not in use and x not in use]
 
 
@@ -717,7 +756,7 @@ def answer(q: str, hint: str = "") -> dict | None:
     big = k >= 2 or r.svi or r.l3 or r.trunk and r.trunk[0]["ports"] and (r.trunk[0]["vlans"] or r.trunk[0]["all"]) or r.route or r.acl and re.search(r"해\s*줘|만들어|설정", q)
     if HOW.search(q) and not (k >= 2 and re.search(r"해\s*줘|만들어\s*줘|짜\s*줘|작성", q)) or C.ASK.search(q) and not big:
         return None
-    if k == 1 and (r.ntp or r.log or r.host or r.off or r.on or r.desc) and not re.search(r"줘|주세요|줄래|부탁|만들어|설정해|넣어|꺼|켜", q):
+    if k == 1 and (r.ntp or r.log or r.host or r.off or r.on or r.desc) and not re.search(r"줘|주세요|줄래|부탁|만들어|설정해|넣어|꺼|켜|끄기|닫기|셧\s*다운|shutdown", q):
         return None
     try:
         check(r)

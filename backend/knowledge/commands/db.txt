@@ -31,7 +31,7 @@ pg_dump -Fc -f appdb.dump appdb :: 백업 @sys.backup
 pg_restore -d appdb appdb.dump :: !백업 되돌리기 @sys.restore
 pg_isready -h 10.10.30.30 :: 접속을 받는지 @net.port
 # redis | Redis | 접속 메모리 키 지우기 복제
-redis-cli -h 10.10.30.31 ping :: 살아 있는지. PONG 이 정상 @net.port
+redis-cli -h 10.10.30.31 ping :: 살아 있는지. PONG이 정상 @net.port
 redis-cli info memory :: 메모리 @sys.mem
 redis-cli info replication :: 복제 상태 @ha.show
 redis-cli --bigkeys :: 큰 키 찾기

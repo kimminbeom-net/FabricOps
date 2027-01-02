@@ -166,7 +166,7 @@ def r_bgp(t: str, f: str) -> dict | None:
             continue
         when = "한 번도 붙은 적이 없습니다." if x["up"] == "never" else f"{_ago(x['up'])} 전에 바뀐 뒤 이 상태입니다. 전에는 붙었을 수 있으니 그때 바뀐 것부터 찾으세요." if x["up"] and x["st"] in ("Idle", "Active") else ""
         why = {"Idle": "연결을 시작하지 못했습니다. 상대 IP로 가는 경로가 없거나, 출발지로 정한 인터페이스가 내려갔거나, 오류로 끊긴 뒤 다시 시도하기를 기다리는 중입니다.",
-               "Active": "이름과 달리 비정상입니다. TCP 179로 연결을 걸지만 맺어지지 않습니다. 상대에 이쪽이 이웃으로 등록됐는지, 양쪽이 적은 IP와 실제 출발지 IP가 같은지, 중간에서 179가 막혔는지, 비밀번호가 같은지 봅니다.",
+               "Active": "이름과 달리 비정상입니다. TCP 179로 연결을 걸지만 맺어지지 않습니다. 상대에 이쪽이 neighbor로 등록됐는지, 양쪽이 적은 IP와 실제 출발지 IP가 같은지, 중간에서 179가 막혔는지, 비밀번호가 같은지 봅니다.",
                "Connect": "TCP 연결을 맺는 중입니다. 계속 이 상태면 상대까지 닿지 않거나 179가 막힌 것입니다.",
                "OpenSent": "TCP는 연결됐고 서로의 값을 맞추다 멈췄습니다. AS 번호가 양쪽 설정과 맞는지부터 봅니다.",
                "OpenConfirm": "TCP와 OPEN은 됐고 마지막 확인을 기다립니다. 계속 이 상태면 라우터 ID가 겹치지 않는지, 큰 패킷이 중간에서 막히지 않는지 봅니다."}[x["st"]]
@@ -176,7 +176,7 @@ def r_bgp(t: str, f: str) -> dict | None:
         bad.append(_b(f"{who} {x['st']}{'(' + x['why'] + ')' if x['why'] else ''}", f"{why} {when}{rx}".strip()))
     for x in L:
         if x["st"] == "ok" and x["pf"] == 0:
-            bad.append(_b(f"{x['ip']} (AS {x['as']}) 받은 경로 0개", "이웃은 붙었지만 경로를 하나도 받지 못했습니다. 상대가 보내지 않거나 이쪽 필터(route-map, prefix-list)에서 모두 걸러진 것입니다."))
+            bad.append(_b(f"{x['ip']} (AS {x['as']}) 받은 경로 0개", "neighbor는 붙었지만 경로를 하나도 받지 못했습니다. 상대가 보내지 않거나 이쪽 필터(route-map, prefix-list)에서 모두 걸러진 것입니다."))
     x = next((x for x in down if x["why"] != "Admin"), None)
     if x:
         if x["why"] == "PfxCt":
@@ -186,11 +186,11 @@ def r_bgp(t: str, f: str) -> dict | None:
         else:
             nxt += [go(f, "route.find", "상대 IP로 가는 경로가 있는지", ip=x["ip"]), go(f, "net.ping", "상대까지 닿는지. Loopback으로 맺는 이웃이면 출발지도 Loopback으로", ip=x["ip"]), go(f, "bgp.nei", "마지막으로 끊긴 이유, 출발지 IP", ip=x["ip"])]
             if f in ("ios", "nxos", "eos"):
-                nxt.append(raw(f"telnet {x['ip']} 179", "179 포트가 열리는지. 바로 거절되면 상대에 이쪽이 이웃으로 없는 것") if f != "eos" else "")
+                nxt.append(raw(f"telnet {x['ip']} 179", "179 포트가 열리는지. 바로 거절되면 상대에 이쪽이 neighbor로 없는 것") if f != "eos" else "")
                 nxt.append(raw("show running-config | section router bgp", "AS 번호, update-source, 비밀번호가 상대와 짝이 맞는지"))
     zero = [x for x in L if x["st"] == "ok" and x["pf"] == 0]
     if zero:
-        nxt += [go(f, "bgp.nei", "이웃에 걸린 정책 확인", ip=zero[0]["ip"]), go(f, "bgp.recv", "받아서 통과한 경로", ip=zero[0]["ip"])]
+        nxt += [go(f, "bgp.nei", "neighbor에 걸린 정책 확인", ip=zero[0]["ip"]), go(f, "bgp.recv", "받아서 통과한 경로", ip=zero[0]["ip"])]
     good = [x for x in L if x["st"] == "ok" and x["pf"] != 0]
     new = [x for x in good if (s := _secs(x["up"])) is not None and s < 3600]
     ok = ("정상: " + ", ".join(f"{x['ip']}" + (f" (경로 {x['pf']:,}개)" if x["pf"] is not None else "") for x in good[:8]) + (f" 등 {len(good)}개" if len(good) > 8 else "")) if good else ""
@@ -198,10 +198,10 @@ def r_bgp(t: str, f: str) -> dict | None:
         ok += ("\n- " if ok else "") + f"관리자가 꺼 둔 이웃: {', '.join(off)}. 일부러 끈 것이 맞는지만 확인하세요."
     tip = f"{', '.join(x['ip'] for x in new[:4])} 장비는 붙은 지 1시간이 안 됐습니다. 최근에 끊겼다 다시 붙었는지 로그를 보세요." if new else ""
     n = len([x for x in down if x["why"] != "Admin"])
-    head = f"BGP 이웃 {len(L)}개 가운데 **{n}개가 안 붙었습니다.**" if n else f"BGP 이웃 {len(L)}개가 모두 붙어 있습니다." if not off or len(off) < len(L) else "이웃이 모두 꺼져 있습니다(관리자가 끔)."
+    head = f"BGP neighbor {len(L)}개 가운데 **{n}개가 안 붙었습니다.**" if n else f"BGP neighbor {len(L)}개가 모두 붙어 있습니다." if not off or len(off) < len(L) else "neighbor가 모두 꺼져 있습니다(관리자가 끔)."
     if not n and zero:
-        head = f"BGP 이웃은 붙어 있지만 **{len(zero)}개는 받은 경로가 없습니다.**"
-    return _res("BGP 이웃 요약", head, bad, nxt, ok, tip)
+        head = f"BGP neighbor는 붙어 있지만 **{len(zero)}개는 받은 경로가 없습니다.**"
+    return _res("BGP neighbor 요약", head, bad, nxt, ok, tip)
 
 
 # ================================================================ OSPF
@@ -231,7 +231,7 @@ def r_ospf(t: str, f: str) -> dict | None:
          "EXCHANGE": "경로 정보를 주고받다 멈췄습니다. 양쪽 MTU가 다르거나 큰 패킷이 중간에서 버려질 때 이렇게 됩니다.",
          "LOADING": "요청한 경로 정보(LSA)를 다 받지 못했습니다. 회선 오류나 MTU를 봅니다. 잠깐이면 정상일 수 있습니다.",
          "INIT": "상대의 hello는 오는데 그 안에 내 이름이 없습니다. 상대가 내 hello를 받지 못하는 것입니다. ACL이 OSPF(프로토콜 89, 224.0.0.5)를 막는지, 한쪽 방향만 통하는지, 인증이 다른지 봅니다.",
-         "DOWN": "hello를 받지 못했습니다. 링크와 상대 장비 상태부터 봅니다.", "ATTEMPT": "지정한 이웃에게 hello를 보냈지만 답이 없습니다(NBMA)."}
+         "DOWN": "hello를 받지 못했습니다. 링크와 상대 장비 상태부터 봅니다.", "ATTEMPT": "지정한 neighbor에게 hello를 보냈지만 답이 없습니다(NBMA)."}
     bad, nxt = [], []
     for x in L:
         if x["st"] in W:
@@ -242,15 +242,15 @@ def r_ospf(t: str, f: str) -> dict | None:
             nxt += [go(f, "if.detail", "양쪽 장비에서 MTU 값과 오류 수를 비교", port=x["if"]) if x["if"] else "", raw(f"ping {x['ip']} size 1500 df-bit", "1500 바이트가 쪼개지지 않고 가는지") if f == "ios" else go(f, "net.pingmtu", "큰 패킷이 가는지", ip=x["ip"]),
                     go(f, "ospf.proc", "라우터 ID가 상대와 겹치지 않는지")]
         else:
-            nxt += [go(f, "net.ping", "상대까지 닿는지", ip=x["ip"]), go(f, "acl.where", "인터페이스에 걸린 ACL", port="") if f == "ios" else "", go(f, "ospf.if", "영역, 타이머, 이웃 수를 양쪽에서 비교")]
+            nxt += [go(f, "net.ping", "상대까지 닿는지", ip=x["ip"]), go(f, "acl.where", "인터페이스에 걸린 ACL", port="") if f == "ios" else "", go(f, "ospf.if", "영역, 타이머, neighbor 수를 양쪽에서 비교")]
     way = [x for x in L if x["st"] == "2WAY"]
     full = [x for x in L if x["st"] == "FULL"]
     ok = f"정상(FULL): {', '.join(x['id'] for x in full[:8])}" if full else ""
     if way:
-        ok += ("\n- " if ok else "") + f"{', '.join(x['id'] for x in way[:6])} 장비는 2WAY입니다. 여러 대가 붙은 구간에서 DR도 BDR도 아닌 장비끼리는 이 상태가 정상입니다." + ("" if full else " FULL인 이웃이 하나도 없다면 모두 priority가 0이라 DR을 뽑지 못한 것일 수 있습니다.")
+        ok += ("\n- " if ok else "") + f"{', '.join(x['id'] for x in way[:6])} 장비는 2WAY입니다. 여러 대가 붙은 구간에서 DR도 BDR도 아닌 장비끼리는 이 상태가 정상입니다." + ("" if full else " FULL인 neighbor가 하나도 없다면 모두 priority가 0이라 DR을 뽑지 못한 것일 수 있습니다.")
     n = len(bad)
-    return _res("OSPF 이웃", f"OSPF 이웃 {len(L)}개 가운데 **{n}개가 다 맺어지지 않았습니다.**" if n else f"OSPF 이웃 {len(L)}개가 모두 정상입니다.", bad, nxt, ok,
-                "" if n else "있어야 할 이웃이 목록에 아예 없다면 영역, hello 시간, 마스크, 인증이 다르거나 passive로 되어 있는 것입니다.")
+    return _res("OSPF neighbor", f"OSPF neighbor {len(L)}개 가운데 **{n}개가 다 맺어지지 않았습니다.**" if n else f"OSPF neighbor {len(L)}개가 모두 정상입니다.", bad, nxt, ok,
+                "" if n else "있어야 할 neighbor가 목록에 아예 없다면 영역, hello 시간, 마스크, 인증이 다르거나 passive로 되어 있는 것입니다.")
 
 
 # ================================================================ 인터페이스
@@ -614,9 +614,15 @@ def r_optic(t: str, f: str) -> dict | None:
 
 # ================================================================ 로그
 LOG = {  # 이름: (뜻, 할 일)
+    "MAXPFX": ("받은 경로 수가 정해 둔 한도(maximum-prefix)에 가까워졌거나 닿았습니다.", "넘으면 BGP 세션이 끊깁니다. 상대가 경로를 잘못 쏟아 내는지 먼저 보고, 맞는 양이면 한도를 올립니다."), "MAXPFXEXCEED": ("받은 경로가 한도(maximum-prefix)를 넘어 BGP 세션을 끊었습니다.", "상대가 경로를 잘못 쏟아 내는지 먼저 봅니다. 맞는 양이면 한도를 올리고 clear ip bgp 로 다시 맺습니다."), "NBR_RESET": ("BGP neighbor 세션을 다시 시작했습니다.", "괄호 안의 이유를 봅니다."), "NBR_HIGH_RESTARTS": ("BGP neighbor가 짧은 시간에 여러 번 끊겼습니다.", "회선과 상대 장비를 봅니다."),
+    "ERRRCV": ("잘못된 OSPF 패킷을 받았습니다.", "area, 인증, 마스크가 상대와 같은지 봅니다."), "DUP_RTRID_NBR": ("neighbor와 OSPF router ID가 같습니다.", "한쪽의 router-id를 바꾸고 OSPF를 다시 시작합니다."), "DUP_RTRID_AREA": ("같은 area 안에 router ID가 같은 장비가 있습니다.", "한쪽의 router-id를 바꿉니다."), "NBRCHG": ("LDP나 PIM neighbor가 붙거나 끊겼습니다.", "회선과 상대 router ID로 가는 경로를 봅니다."), "DRCHG": ("멀티캐스트 DR이 바뀌었습니다.", "PIM neighbor가 끊기지 않았는지 봅니다."),
+    "BFD_SESS_DOWN": ("BFD가 상대와 끊긴 것을 알아냈습니다.", "함께 끊긴 BGP나 OSPF의 원인입니다. 회선 품질과 상대 CPU를 봅니다."), "BFD_SESS_UP": ("BFD 세션이 붙었습니다.", ""), "CLASH": ("같은 IP를 쓰는 장비가 있습니다.", "로그의 MAC을 찾아 IP를 바꿉니다."), "PING_CONFLICT": ("DHCP가 주려던 IP를 이미 누가 쓰고 있습니다.", "손으로 IP를 넣은 단말입니다. 그 주소를 DHCP 대역에서 빼거나 단말을 DHCP로 바꿉니다."),
+    "RADIUS_DEAD": ("RADIUS 서버가 답하지 않습니다.", "서버까지 닿는지, 공유 키와 포트(1812)가 맞는지 봅니다."), "RADIUS_ALIVE": ("RADIUS 서버가 다시 답합니다.", ""), "ALLDEADSERVER": ("인증 서버가 모두 답하지 않습니다.", "서버와 경로를 봅니다. 로컬 계정으로 들어갈 수 있는지도 확인합니다."),
+    "AUTHMGR": ("포트 인증 상태가 바뀌었습니다.", ""), "SECURITY_VIOLATION": ("인증 포트에 허용하지 않은 단말이 붙었습니다.", "host-mode와 붙은 MAC을 봅니다."), "LOST_ALL": ("스택이나 이중화 상대와 연결이 끊겼습니다.", "연결 케이블과 상대 장비 전원을 봅니다."), "INVALID_ARP": ("DAI가 이상한 ARP를 막았습니다.", "IP를 손으로 넣은 단말이거나 ARP 속이기입니다. 로그의 MAC을 찾습니다."),
+    "STANDBY_NOT_READY": ("예비 RP가 준비되지 않았습니다.", "예비 모듈 상태와 버전을 봅니다."), "FMD_LICENSE_FAIL": ("FEX나 기능 라이선스가 없습니다.", "show license usage 로 봅니다."), "IF_DOWN_ERROR_DISABLED": ("보호 기능이 포트를 껐습니다.", "로그에 적힌 이유를 없앤 뒤 살립니다."), "IF_DOWN_NEIGHBOR": ("상대 쪽 문제로 포트가 내려갔습니다.", "상대 장비를 봅니다."),
     "UPDOWN": ("포트나 회선이 붙거나 끊겼습니다.", "같은 포트가 반복되면 케이블, 광모듈, 상대 장비를 봅니다."), "CHANGED": ("관리자가 포트를 켜거나 껐습니다(shutdown).", "일부러 한 것인지 확인합니다."),
-    "ADJCHG": ("OSPF 이웃 상태가 바뀌었습니다.", "Dead timer expired면 hello가 끊긴 것이고, Interface down이면 회선이 먼저 끊긴 것입니다."), "ADJCHANGE": ("BGP 이웃이 붙거나 끊겼습니다.", "뒤에 적힌 이유와 바로 앞 NOTIFICATION 로그를 봅니다."),
-    "NOTIFICATION": ("BGP가 끊으면서 이유를 알렸습니다.", "4/0은 hold time 만료, 6/2는 관리자가 끔, 2/2는 AS 번호 불일치입니다."), "NBRCHANGE": ("EIGRP 이웃이 붙거나 끊겼습니다.", "holding time expired면 hello가 끊긴 것입니다."), "BADAUTH": ("라우팅 인증이 상대와 다릅니다.", "키 번호와 비밀번호를 맞춥니다."),
+    "ADJCHG": ("OSPF neighbor 상태가 바뀌었습니다.", "Dead timer expired면 hello가 끊긴 것이고, Interface down이면 회선이 먼저 끊긴 것입니다."), "ADJCHANGE": ("BGP neighbor가 붙거나 끊겼습니다.", "뒤에 적힌 이유와 바로 앞 NOTIFICATION 로그를 봅니다."),
+    "NOTIFICATION": ("BGP가 끊으면서 이유를 알렸습니다.", "4/0은 hold time 만료, 6/2는 관리자가 끔, 2/2는 AS 번호 불일치입니다."), "NBRCHANGE": ("EIGRP neighbor가 붙거나 끊겼습니다.", "holding time expired면 hello가 끊긴 것입니다."), "BADAUTH": ("라우팅 인증이 상대와 다릅니다.", "키 번호와 비밀번호를 맞춥니다."),
     "ERR_DISABLE": ("보호 기능이 포트를 껐습니다.", "로그에 적힌 이유를 없앤 뒤 살립니다."), "ERR_RECOVER": ("꺼진 포트를 자동으로 되살리는 중입니다.", "원인이 남아 있으면 다시 꺼집니다."),
     "BLOCK_BPDUGUARD": ("단말 포트에 스위치나 공유기가 꽂혀 BPDU가 들어왔고, 루프를 막으려고 포트를 껐습니다.", "꽂힌 장비를 찾아 뺀 뒤 포트를 껐다 켭니다."), "ROOTGUARD_BLOCK": ("Root Guard 포트로 더 우선인 스위치가 들어와 막았습니다.", "아래쪽 스위치의 STP 우선순위를 봅니다."),
     "LOOPGUARD_BLOCK": ("BPDU가 갑자기 끊겨 Loop Guard가 막았습니다.", "광케이블 한 가닥이 끊겼는지 봅니다."), "BLOCK_PVID_LOCAL": ("양쪽 네이티브 VLAN이 달라 그 VLAN을 막았습니다.", "네이티브 VLAN을 맞춥니다."), "BLOCK_PVID_PEER": ("양쪽 네이티브 VLAN이 달라 상대 VLAN을 막았습니다.", "네이티브 VLAN을 맞춥니다."), "RECV_1Q_NON_TRUNK": ("트렁크가 아닌 포트로 태그가 붙은 BPDU가 왔습니다.", "상대는 트렁크, 이쪽은 액세스입니다. 방식을 맞춥니다."),
@@ -641,6 +647,12 @@ ASA = {"106023": ("ACL이 막았습니다.", "막혀야 하는 통신인지 보�
        "302015": ("UDP 연결이 만들어졌습니다.", ""), "302016": ("UDP 연결이 끝났습니다.", ""), "305006": ("NAT 변환을 만들지 못했습니다.", "NAT 규칙이 있는지, 주소가 모자라지 않은지 봅니다."), "305013": ("가는 쪽과 오는 쪽의 NAT 규칙이 다릅니다.", "NAT 규칙 순서와 VPN용 예외를 봅니다."), "313001": ("이 장비로 온 ICMP를 막았습니다.", ""), "710003": ("이 장비로 온 접속을 막았습니다.", "관리 접속이면 ssh, http 허용 대역을 봅니다."),
        "713902": ("VPN 협상에 실패했습니다.", "암호 방식과 비밀 키를 비교합니다."), "713903": ("VPN 협상 안내입니다.", ""), "750003": ("IKEv2 협상에 실패했습니다.", "양쪽 제안과 키를 비교합니다."), "104001": ("이중화에서 이 장비가 Active가 됐습니다.", "왜 넘어왔는지 show failover history 를 봅니다."), "104002": ("이중화에서 이 장비가 Standby가 됐습니다.", ""), "105005": ("이중화 감시 신호를 받지 못했습니다.", "이중화 링크를 봅니다."), "411001": ("포트가 올라왔습니다.", ""), "411002": ("포트가 내려갔습니다.", "케이블과 상대 장비를 봅니다."), "201010": ("연결 수 한도를 넘었습니다.", "출발지가 공격인지 봅니다."), "733100": ("위협 탐지 기준을 넘었습니다.", "어떤 대상인지 봅니다.")}
 _SYS = re.compile(r"%([A-Z][A-Z0-9_]*(?:-[A-Z][A-Z0-9_]*)*)-(\d)-([A-Z0-9_]+)\s*:\s*([^\n]*)")
+
+
+WHY = [(re.compile(a, re.I), b) for a, b in (
+    (r"retry limit exceeded", "상대가 유니캐스트 응답을 열여섯 번까지 하지 않았습니다. 한쪽 방향만 통하거나 손실이 많은 회선, MTU 차이를 봅니다."), (r"holding time expired", "상대의 hello 가 정해진 시간 동안 오지 않았습니다. 회선 손실과 상대 CPU 를 봅니다."), (r"peer restarted", "상대 쪽 프로세스가 다시 시작했습니다."), (r"interface goodbye|peer termination", "상대가 스스로 끝냈습니다. 상대 설정이 바뀌었거나 인터페이스가 passive 가 된 것입니다."),
+    (r"K-?value mismatch", "양쪽 EIGRP K 값이 다릅니다. metric weights 를 맞춥니다."), (r"Dead timer expired", "hello 가 dead 시간 동안 오지 않았습니다. 회선 손실과 상대 CPU, hello/dead 값을 봅니다."), (r"Interface down or detached|interface flap", "인터페이스가 먼저 끊겼습니다. 케이블과 광모듈부터 봅니다."), (r"over prefix limit", "받은 경로가 maximum-prefix 한도를 넘었습니다."), (r"hold time expired|BGP Notification sent, hold time", "상대의 keepalive 가 hold time 동안 오지 않았습니다. 회선 손실, MTU, 상대 CPU 를 봅니다."),
+    (r"Admin(?:istrative)? ?(?:shutdown|\.)|User reset|Administratively", "사람이 끄거나 다시 시작했습니다."), (r"BFD (?:adjacency )?down|BFD peer", "BFD 가 먼저 끊김을 알아냈습니다. 회선 품질을 봅니다."), (r"mismatch(?:ed)? area", "양쪽 area 번호가 다릅니다. 같은 링크의 두 포트는 area 가 같아야 합니다."), (r"Mismatch(?:ed)? Authentication", "양쪽 인증 방식이나 키가 다릅니다."), (r"remote AS|Bad Peer AS", "AS 번호가 상대 설정과 다릅니다."))]
 
 
 def r_log(t: str, f: str) -> dict | None:
@@ -671,7 +683,7 @@ def r_log(t: str, f: str) -> dict | None:
         w = (ASA if fac == "ASA" else LOG).get(k)
         on = ", ".join(f"{a}{f' {c}번' if c > 1 else ''}" for a, c in g["on"].most_common(3))
         r = ERRDIS.get(next((y for y in ERRDIS if k == "ERR_DISABLE" and re.search(rf"\b{y}\b", " ".join(g["msg"]))), ""), "")
-        line = _b(f"%{fac}-{g['sev']}-{k}{f' · {g[chr(110)]}번' if g['n'] > 1 else ''}", (f"{w[0]} {r or w[1]}".strip() if w else f"이 로그의 뜻은 적어 두지 않았습니다. 원문: {g['msg'][0]}") + (f" 대상: {on}." if on else ""))
+        line = _b(f"%{fac}-{g['sev']}-{k}{f' · {g[chr(110)]}번' if g['n'] > 1 else ''}", (f"{w[0]} {r or w[1]}".strip() if w else f"이 로그의 뜻은 적어 두지 않았습니다. 원문: {g['msg'][0]}") + "".join(f" **로그에 적힌 이유:** {b}" for b in dict.fromkeys(b for a, b in WHY if a.search(" ".join(g["msg"])))) + (f" 대상: {on}." if on else ""))
         (info if w and not w[1] or not w and g["sev"] >= 6 or k in ("LOGIN_SUCCESS",) or (g["sev"] >= 5 and not g["down"] and k in ("UPDOWN", "IF_UP")) else bad).append(line)
         p = g["on"].most_common(1)[0][0] if g["on"] else ""
         if k in ("UPDOWN", "IF_DOWN_LINK_FAILURE", "DUPLEX_MISMATCH") and p and re.match(IF, p):
@@ -682,9 +694,9 @@ def r_log(t: str, f: str) -> dict | None:
             q = re.search(r"Host (\S+) in vlan (\d+)", " ".join(g["msg"]))
             nxt += [raw(f"show mac address-table address {q[1]}", "그 MAC이 지금 어느 포트에 있는지") if q else "", go(f, "stp.tcn", "STP 변경이 오는 포트")]
         elif k == "ADJCHG":
-            nxt += [go(f, "ospf.nei", "지금 이웃 상태")]
-        elif k in ("ADJCHANGE", "NOTIFICATION"):
-            nxt += [go(f, "bgp.sum", "지금 이웃 상태")]
+            nxt += [go(f, "ospf.nei", "지금 neighbor 상태")]
+        elif k in ("ADJCHANGE", "NOTIFICATION", "MAXPFX", "MAXPFXEXCEED", "NBR_RESET"):
+            nxt += [go(f, "bgp.sum", "지금 neighbor 상태")]
     flap = [(p, G[k]["on"][p]) for k in G if k[1] == "UPDOWN" and k[0] in ("LINK", "LINEPROTO", "ETHPORT") for p in G[k]["on"] if G[k]["on"][p] >= 4]
     stay = [p for p, v in last.items() if v == "down"]
     ok = "참고만 할 로그: " + "; ".join(re.sub(r"^- |\*\*", "", x) for x in info[:3]) if info else ""
@@ -803,7 +815,7 @@ def r_arp(t: str, f: str) -> dict | None:
 def r_route(t: str, f: str) -> dict | None:
     if re.search(r"% ?(?:Network|Subnet) not in table", t):
         return _res("경로 찾기", "**이 목적지로 가는 경로가 없습니다.**", [_b("경로 없음", "딱 맞는 대역이 라우팅 표에 없습니다. 기본 경로가 있으면 그쪽으로 갑니다. 이 명령은 기본 경로를 보여 주지 않으므로 함께 확인합니다.")],
-                    [raw("show ip route 0.0.0.0", "기본 경로가 있는지"), go(f, "route.showstatic"), go(f, "ospf.nei", "동적 라우팅 이웃이 붙어 있는지")])
+                    [raw("show ip route 0.0.0.0", "기본 경로가 있는지"), go(f, "route.showstatic"), go(f, "ospf.nei", "동적 라우팅 neighbor가 붙어 있는지")])
     m = re.search(rf"Routing entry for ({IP}/\d+)[^\n]*\n\s*Known via \"([^\"]+)\", distance (\d+), metric (\d+)", t)
     if m:
         nh = re.findall(rf"^\s*\*?\s*({IP})(?:, from {IP})?(?:, [\w:. ]+ ago)?(?:, via (\S+))?", t[m.end():], re.M)
@@ -817,14 +829,14 @@ def r_route(t: str, f: str) -> dict | None:
         nh = re.search(rf"^0\.0\.0\.0/0, ubest.*\n\s*\*via ({IP})", t, re.M)
         n = len(re.findall(rf"^{IP}/\d+, ubest", t, re.M))
         return _res(f"라우팅 표({h[1]})", f"기본 경로는 {nh[1]}(으)로 나갑니다." if nh else "**기본 경로가 없습니다.**", [] if nh else [_b("기본 경로 없음", "모르는 목적지로 가는 통신은 모두 버립니다. 바깥으로 나가야 하는 장비라면 문제입니다. 표의 일부만 붙여 넣은 것은 아닌지도 보세요.")],
-                    [] if nh else [go(f, "route.showstatic", "정적 경로가 빠졌는지"), go(f, "ospf.nei", "이웃이 끊겨 못 배운 것인지")], f"대역 {n}개가 보입니다.", "특정 목적지가 안 되면 show ip route <목적지 IP> 결과를 붙여 넣어 주세요.")
+                    [] if nh else [go(f, "route.showstatic", "정적 경로가 빠졌는지"), go(f, "ospf.nei", "neighbor가 끊겨 못 배운 것인지")], f"대역 {n}개가 보입니다.", "특정 목적지가 안 되면 show ip route <목적지 IP> 결과를 붙여 넣어 주세요.")
     if re.search(r"^Gateway of last resort is", t, re.M):
         g = re.search(rf"^Gateway of last resort is (?:not set|({IP}))", t, re.M)
         R = re.findall(r"^([A-Z])[\s*]", t.split("Gateway of last resort")[1], re.M)
         c = Counter(R)
         N = {"C": "직접 연결", "L": "내 주소", "S": "정적", "O": "OSPF", "B": "BGP", "D": "EIGRP", "R": "RIP", "i": "IS-IS"}
         bad = [] if g and g[1] else [_b("기본 경로 없음", "모르는 목적지로 가는 통신은 모두 버립니다. 인터넷이나 상위망으로 나가야 하는 장비라면 문제입니다.")]
-        return _res("라우팅 표", "**기본 경로가 없습니다.**" if bad else f"기본 경로는 {g[1]}(으)로 나갑니다.", bad, [go(f, "route.showstatic", "정적 경로가 빠졌는지"), go(f, "ospf.nei", "이웃이 끊겨 못 배운 것인지")] if bad else [], "경로 수: " + ", ".join(f"{N.get(k, k)} {v}" for k, v in c.most_common(7)) if c else "", "특정 목적지가 안 되면 show ip route <목적지 IP> 결과를 붙여 넣어 주세요.")
+        return _res("라우팅 표", "**기본 경로가 없습니다.**" if bad else f"기본 경로는 {g[1]}(으)로 나갑니다.", bad, [go(f, "route.showstatic", "정적 경로가 빠졌는지"), go(f, "ospf.nei", "neighbor가 끊겨 못 배운 것인지")] if bad else [], "경로 수: " + ", ".join(f"{N.get(k, k)} {v}" for k, v in c.most_common(7)) if c else "", "특정 목적지가 안 되면 show ip route <목적지 IP> 결과를 붙여 넣어 주세요.")
     return None
 
 
@@ -1050,7 +1062,9 @@ KINDS = [
 ]
 import serverout as SV  # noqa: E402  위의 도구를 쓰므로 여기서 불러옴
 
-KINDS = SV.KINDS[:-1] + KINDS[:-1] + SV.KINDS[-1:] + KINDS[-1:]
+import readmore as RM  # noqa: E402
+
+KINDS = RM.KINDS + SV.KINDS[:-1] + KINDS[:-1] + SV.KINDS[-1:] + KINDS[-1:]
 _K = [(re.compile(a, re.M), b, re.compile(c, re.I)) for a, b, c in KINDS]
 
 
@@ -1172,7 +1186,7 @@ def lint(t: str) -> dict | None:
         miss = Counter(m[1] for x in every if (m := re.match(rx + r"\b", x)) and m[1] not in have[k] and not (k == "VRF" and m[1] in ("management", "Mgmt-vrf", "Mgmt-intf", "default")))
         for n, c in miss.items():
             if not any(f"**{k} {n} " in y for y in bad):
-                bad.append(_b(f"{k} {n} 안 보임", f"{c}곳에서 쓰는데 이 글에는 만든 줄이 없습니다. " + {"ACL": "없는 ACL을 걸면 장비에 따라 모두 통과하거나 모두 막힙니다.", "route-map": "없는 route-map을 BGP 이웃에 걸면 경로가 모두 막힐 수 있습니다.", "prefix-list": "없는 prefix-list는 모두 통과로 처리되는 장비가 많습니다."}.get(k, "이름의 대소문자까지 같은지 보세요.")))
+                bad.append(_b(f"{k} {n} 안 보임", f"{c}곳에서 쓰는데 이 글에는 만든 줄이 없습니다. " + {"ACL": "없는 ACL을 걸면 장비에 따라 모두 통과하거나 모두 막힙니다.", "route-map": "없는 route-map을 BGP neighbor에 걸면 경로가 모두 막힐 수 있습니다.", "prefix-list": "없는 prefix-list는 모두 통과로 처리되는 장비가 많습니다."}.get(k, "이름의 대소문자까지 같은지 보세요.")))
     # 2) 인터페이스 IP
     L = [(n, x) for n, x in ifs.items() if x["ip"]]
     for i, (n, x) in enumerate(L):
@@ -1193,6 +1207,10 @@ def lint(t: str) -> dict | None:
             note.append(f"정적 경로 {m[1]} 의 다음 홉 {m[3]} 주소가 이 글에 있는 인터페이스 대역에 없습니다. 다른 경로를 거쳐 가는 것이 맞는지 보세요.")
         if (m := re.match(rf"ip route ({IP}) ({IP}) ", x)) and (n := _net(m[1], m[2])) and n.ip != n.network.network_address:
             bad.append(_b(f"정적 경로 {m[1]} {m[2]}", f"마스크와 맞지 않는 주소입니다. {n.network.network_address} 여야 합니다."))
+    for n, x in ifs.items():
+        d = next((m[1] for b in x["b"] if (m := re.match(rf"tunnel destination ({IP})", b))), "") if re.match(r"(?i)tu", n) else ""
+        if d and (r := next((m for y in top if (m := re.match(rf"ip route ({IP})(?: ({IP})|(/\d+)) (\S+)", y)) and m[1] != "0.0.0.0" and _same_if(m[4], n) and (k := _net(m[1], m[2] or m[3])) and ipaddress.ip_address(d) in k.network), None)):
+            bad.append(_b(f"{n} 재귀 라우팅", f"터널 목적지 {d} 로 가는 길이 `{r[0]}` 때문에 그 터널 자신입니다. 터널이 올라오자마자 제 발로 끊겨 올라왔다 내려갔다를 되풀이합니다(recursive routing). 목적지 {d} 는 실제 회선으로 가게 /32 정적 경로를 넣거나 이 경로를 지웁니다."))
     for h, b in S:
         if h.startswith("router ospf"):
             for x in b:
@@ -1203,16 +1221,16 @@ def lint(t: str) -> dict | None:
                     elif L and not any((int(y["ip"].ip) | w) == (int(ipaddress.ip_address(m[1])) | w) for _, y in L):
                         note.append(f"OSPF network {m[1]} {m[2]} 에 맞는 인터페이스가 이 글에 없습니다.")
             if "passive-interface default" in b and not any(x.startswith("no passive-interface") for x in b):
-                bad.append(_b(f"{h}: 모두 passive", "passive-interface default 만 있고 예외(no passive-interface)가 없어 이웃을 하나도 맺지 못합니다."))
+                bad.append(_b(f"{h}: 모두 passive", "passive-interface default 만 있고 예외(no passive-interface)가 없어 neighbor를 하나도 맺지 못합니다."))
         if m := re.match(r"router bgp (\S+)", h):
             asn = {k[1]: k[2] for x in b if (k := re.match(r"neighbor (\S+) remote-as (\S+)", x))}
             grp = {k[1] for x in b if (k := re.match(r"neighbor (\S+) (?:peer-group|inherit)\b", x))}
             for n in dict.fromkeys(k[1] for x in b if (k := re.match(rf"neighbor ({IP}) ", x))):
                 if n not in asn and n not in grp:
-                    bad.append(_b(f"BGP 이웃 {n}", "remote-as 가 없어 이웃이 만들어지지 않습니다."))
+                    bad.append(_b(f"BGP neighbor {n}", "remote-as 가 없어 neighbor가 만들어지지 않습니다."))
             for x in b:
                 if (k := re.match(r"neighbor (\S+) update-source (\S+)", x)) and ifs and not any(_same_if(k[2], i) for i in ifs):
-                    note.append(f"BGP 이웃 {k[1]} 의 출발지 {k[2]} 인터페이스가 이 글에 없습니다.")
+                    note.append(f"BGP neighbor {k[1]} 의 출발지 {k[2]} 인터페이스가 이 글에 없습니다.")
         if m := re.match(r"ip dhcp pool (\S+)", h):
             n = next((_net(k[1], k[2] or k[3]) for x in b if (k := re.match(rf"network ({IP})(?: ({IP})|\s?(/\d+))", x))), None)
             g = next((k[1] for x in b if (k := re.match(rf"default-router ({IP})", x))), "")
@@ -1250,7 +1268,17 @@ def lint(t: str) -> dict | None:
                      (r"enable password", "enable password 사용", "enable secret 으로 바꿉니다."), (r"ip http server$", "웹 관리(HTTP) 켜짐", "쓰지 않으면 no ip http server 로 끕니다.")):
         if any(re.match(rx, x) for x in every):
             bad.append(_b(a, w))
+    flt = [n for n, x in ifs.items() if "spanning-tree bpdufilter enable" in x["b"]]
+    if flt:
+        bad.append(_b(f"BPDU Filter 켜짐({', '.join(flt[:4])})", "이 포트에서는 STP 가 꺼진 것과 같아, 스위치를 꽂거나 선을 잘못 이으면 루프를 막지 못합니다. 단말 포트에는 bpdufilter 대신 `spanning-tree bpduguard enable` 을 씁니다."))
+    edge = [n for n, x in ifs.items() if any(b.startswith("spanning-tree portfast") for b in x["b"]) and not any("bpduguard enable" in b or "bpdufilter" in b for b in x["b"])]
+    if edge and not any("bpduguard default" in x for x in top):
+        note.append(f"PortFast 는 있는데 BPDU Guard 가 안 보이는 포트: {', '.join(edge[:4])}{f' 등 {len(edge)}개' if len(edge) > 4 else ''}")
     vty = [b for h, b in S if h.startswith("line vty")]
+    if any("login" in b and any(x.startswith("password ") for x in b) for b in vty):
+        bad.append(_b("원격 접속이 공용 비밀번호 하나", "line vty 의 password 와 login 은 누가 들어왔는지 구분하지 못합니다. username 으로 계정을 만들고 `login local` 이나 AAA 를 씁니다."))
+    if any(re.search(r"^(?:username \S+ (?:privilege \d+ )?password|password) (?:0 )?(?!7 )\S+", x) for x in every):
+        note.append("비밀번호가 그대로 보이는 줄이 있습니다. username 은 secret 으로 만들고, 이 글을 밖으로 보내기 전에 가리세요.")
     if vty and not any(x.startswith(("access-class", "ip access-class")) for b in vty for x in b):
         note.append("line vty 에 접속 허용 대역(access-class)이 없습니다.")
     off = [n for n, x in ifs.items() if x["off"] and (x["ip"] or any(b.startswith("description") for b in x["b"]))]

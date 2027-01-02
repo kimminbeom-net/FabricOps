@@ -10,7 +10,7 @@ save * :: 지금 설정을 {1} 파일로 저장
 reboot :: 장비를 재부팅
 reset saved-configuration :: 저장된 설정을 모두 지움. 재부팅하면 빈 장비가 됨
 startup saved-configuration * :: 다음 부팅 때 {1} 설정을 씀
-startup system-software * :: 다음 부팅 때 {1} OS 를 씀
+startup system-software * :: 다음 부팅 때 {1} OS를 씀
 rollback configuration ** :: 설정을 되돌림 {1}
 configuration replace file * :: 지금 설정을 {1} 파일의 것으로 통째로 바꿈
 display ** :: 상태를 확인
@@ -29,9 +29,9 @@ header ** :: 로그인 화면에 보일 경고문 :: 로그인 경고문
 interface Vlanif* :: VLAN {1} 의 게이트웨이를 설정 :: VLAN 인터페이스
 interface Vlan-interface* :: VLAN {1} 의 게이트웨이를 설정 :: VLAN 인터페이스
 interface LoopBack* :: Loopback {1}. 꺼지지 않는 가상 포트 :: Loopback
-interface Eth-Trunk* :: 묶음 포트 {1:을} 설정 :: 묶음 포트
-interface Bridge-Aggregation* :: 묶음 포트 {1:을} 설정 :: 묶음 포트
-interface Route-Aggregation* :: 라우터용 묶음 포트 {1:을} 설정 :: 묶음 포트
+interface Eth-Trunk* :: 묶음 포트 {1:을} 설정 :: port-channel
+interface Bridge-Aggregation* :: 묶음 포트 {1:을} 설정 :: port-channel
+interface Route-Aggregation* :: 라우터용 묶음 포트 {1:을} 설정 :: port-channel
 interface Vbdif* :: 브리지 도메인 {1} 의 게이트웨이를 설정 :: 게이트웨이
 interface Vsi-interface* :: 가상 스위치 {1} 의 게이트웨이를 설정 :: 게이트웨이
 interface Nve* :: VXLAN 터널의 끝을 설정 :: VXLAN 터널
@@ -69,10 +69,10 @@ port default vlan * :: 이 포트를 VLAN {1} 에 넣음 :: 포트의 VLAN
 port access vlan * :: 이 포트를 VLAN {1} 에 넣음 :: 포트의 VLAN
 [vlan] port * to * :: {1}~{2} 포트를 이 VLAN 에 넣음 :: VLAN 포트
 [vlan] port * :: {1} 포트를 이 VLAN 에 넣음 :: VLAN 포트
-port trunk allow-pass vlan ** :: VLAN {1} 이 지나가게 함(더해짐) :: 트렁크 허용 목록
-port trunk permit vlan ** :: VLAN {1} 이 지나가게 함(더해짐) :: 트렁크 허용 목록
-undo port trunk allow-pass vlan 1 :: 기본으로 열려 있는 VLAN 1 을 막음
-undo port trunk permit vlan 1 :: 기본으로 열려 있는 VLAN 1 을 막음
+port trunk allow-pass vlan ** :: VLAN {1} 이 지나가게 함(더해짐) :: trunk 허용 목록
+port trunk permit vlan ** :: VLAN {1} 이 지나가게 함(더해짐) :: trunk 허용 목록
+undo port trunk allow-pass vlan 1 :: 기본으로 열려 있는 VLAN 1을 막음
+undo port trunk permit vlan 1 :: 기본으로 열려 있는 VLAN 1을 막음
 port trunk pvid vlan * :: 태그 없이 온 것은 VLAN {1:로} 봄 :: 네이티브 VLAN
 port hybrid pvid vlan * :: 태그 없이 온 것은 VLAN {1:로} 봄 :: 네이티브 VLAN
 port hybrid untagged vlan * :: VLAN {1:은} 태그를 떼고 보냄 :: 태그 없는 VLAN
@@ -87,7 +87,7 @@ vlan-type dot1q vid * :: VLAN {1} 태그가 붙은 것을 이 서브인터페이
 arp broadcast enable :: 이 서브인터페이스에서 ARP 방송을 처리하게 함. 없으면 통신이 안 됨 :: ARP 방송
 mode lacp :: 묶음을 LACP 로 맞춤 :: 묶는 방식
 mode lacp-static :: 묶음을 LACP 로 맞춤 :: 묶는 방식
-trunkport ** :: {1} 포트를 이 묶음에 넣음 :: 묶음 포트
+trunkport ** :: {1} 포트를 이 묶음에 넣음 :: port-channel
 eth-trunk * :: 이 포트를 묶음 {1} 에 넣음 :: 포트 묶음
 link-aggregation mode dynamic :: 묶음을 LACP 로 맞춤 :: 묶는 방식
 port link-aggregation group * :: 이 포트를 묶음 {1} 에 넣음 :: 포트 묶음
@@ -164,7 +164,7 @@ irf member * priority * :: IRF(스택) {1}번의 우선순위 {2}. 큰 쪽이 �
 irf member * renumber * :: IRF 번호를 {1}에서 {2:로}. 재부팅해야 적용
 irf-port * :: IRF 선을 묶는 논리 포트 {1} :: IRF 포트
 port group interface * :: {1:을} IRF 선으로 씀 :: IRF 선
-irf-port-configuration active :: IRF 를 실제로 시작. 우선순위가 낮은 쪽이 재부팅됨
+irf-port-configuration active :: IRF를 실제로 시작. 우선순위가 낮은 쪽이 재부팅됨
 smart-link group * :: 업링크 두 줄 예비(Smart Link) 묶음 {1} :: Smart Link
 protected-vlan reference-instance ** :: 이 묶음이 지켜 줄 VLAN 범위 {1} :: 지킬 VLAN
 preemption mode role :: 주 포트가 살아나면 되돌아옴 :: 되돌아오기
@@ -204,15 +204,15 @@ ospf * router-id * :: OSPF {1:을} 켬. 이 라우터의 고유 번호는 {2} ::
 ospf * router-id * vpn-instance * :: VRF {3} 에서 OSPF {1:을} 켬 :: OSPF
 ospf * :: OSPF {1:을} 켬 :: OSPF
 bandwidth-reference * :: 비용 계산의 기준 속도 {1}Mbps. 모든 장비가 같아야 함 :: 비용 기준
-silent-interface all :: 모든 포트에서 이웃 맺기를 끔 :: 이웃 맺기 막기
-silent-interface * :: {1} 에서는 이웃을 맺지 않음 :: 이웃 맺기 막기
-undo silent-interface * :: {1} 에서는 이웃을 맺음
-area 0.0.0.0 :: 중심 영역(Area 0) :: OSPF 영역
-area * :: OSPF 영역 {1} :: OSPF 영역
+silent-interface all :: 모든 포트에서 이웃 맺기를 끔 :: neighbor 맺기 막기
+silent-interface * :: {1} 에서는 이웃을 맺지 않음 :: neighbor 맺기 막기
+undo silent-interface * :: {1} 에서는 neighbor를 맺음
+area 0.0.0.0 :: 중심 영역(Area 0) :: OSPF area
+area * :: OSPF 영역 {1} :: OSPF area
 [ospf] network * * :: {1} (와일드카드 {2}) 대역의 포트를 이 영역에 넣음 :: OSPF 대역
 stub :: 외부 경로가 안 들어오는 영역으로 :: Stub 영역
 stub no-summary :: 기본 경로 하나만 내려 주는 영역으로 :: Stub 영역
-nssa ** :: 자기 외부 경로는 내보낼 수 있는 Stub 영역으로 :: NSSA 영역
+nssa ** :: 자기 외부 경로는 내보낼 수 있는 Stub 영역으로 :: NSSA area
 abr-summary * * :: 이 영역의 경로를 {1} {2} 하나로 묶어 알림 :: 영역 요약
 asbr-summary * * :: 바깥에서 가져온 경로를 {1} {2} 하나로 묶어 알림 :: 외부 경로 요약
 ospf network-type p2p :: 1:1 링크로 봐서 대표를 뽑지 않음 :: OSPF 링크 종류
@@ -243,27 +243,27 @@ isis enable * :: 이 포트에서 IS-IS {1:을} 켬 :: 포트의 IS-IS
 isis circuit-type p2p :: 1:1 링크로 봐서 대표를 뽑지 않음 :: IS-IS 링크 종류
 bgp * :: BGP 를 켬. 우리 AS 번호는 {1} :: BGP
 router-id * :: 이 라우터의 고유 번호 {1} :: 라우터 ID
-peer * as-number * :: BGP 이웃 {1}, 상대 AS 는 {2} :: BGP 이웃
-peer * description ** :: 이웃 {1} 의 설명 '{2}' :: 이웃 설명
+peer * as-number * :: BGP 이웃 {1}, 상대 AS 는 {2} :: BGP neighbor
+peer * description ** :: 이웃 {1} 의 설명 '{2}' :: neighbor 설명
 peer * connect-interface * :: 이웃 {1:과}는 {2} 의 주소로 맺음 :: 맺는 주소
 peer * enable :: 이웃 {1:과} 이 종류의 경로를 주고받기 시작 :: 경로 주고받기
-peer * password ** :: 이웃 {1:과} 맺을 때 쓸 비밀번호 :: 이웃 비밀번호
+peer * password ** :: 이웃 {1:과} 맺을 때 쓸 비밀번호 :: neighbor 비밀번호
 peer * ip-prefix * export :: 이웃 {1} 에게 대역 목록 {2} 에 있는 것만 알림 :: 보낼 대역
 peer * ip-prefix * import :: 이웃 {1} 에게서 대역 목록 {2} 에 있는 것만 받음 :: 받을 대역
 peer * prefix-list * export :: 이웃 {1} 에게 대역 목록 {2} 에 있는 것만 알림 :: 보낼 대역
 peer * route-policy * import :: 이웃 {1} 에게서 받은 경로에 규칙 {2:을} 적용 :: 받을 때 규칙
 peer * route-policy * export :: 이웃 {1} 에게 보낼 경로에 규칙 {2:을} 적용 :: 보낼 때 규칙
-peer * group * :: 이웃 {1:을} 묶음 {2} 에 넣음 :: 이웃 묶음
+peer * group * :: 이웃 {1:을} 묶음 {2} 에 넣음 :: neighbor 묶음
 peer * reflect-client :: 이웃 {1} 에게 경로를 대신 전해 줌(RR) :: RR 대상
-peer * next-hop-local :: 이웃 {1} 에게 다음 홉을 내 주소로 바꿔 알림 :: 다음 홉 바꾸기
-peer * bfd enable :: 이웃 {1:이} 죽은 것을 BFD 로 빨리 알아챔 :: 이웃 BFD
+peer * next-hop-local :: 이웃 {1} 에게 다음 홉을 내 주소로 바꿔 알림 :: next-hop 바꾸기
+peer * bfd enable :: 이웃 {1:이} 죽은 것을 BFD 로 빨리 알아챔 :: neighbor BFD
 peer * advertise irb :: 이웃 {1} 에게 서버의 MAC 과 IP 를 함께 알림 :: 서버 정보 알리기
-peer * advertise-community :: 이웃 {1} 에게 커뮤니티(꼬리표)도 보냄 :: 커뮤니티 보내기
+peer * advertise-community :: 이웃 {1} 에게 커뮤니티(꼬리표)도 보냄 :: community 보내기
 peer * route-limit * ** :: 이웃 {1} 에게서 경로가 {2}개 넘게 오면 {3} :: 경로 수 제한
-peer * :: 이웃 {1} :: BGP 이웃
-peer * ** :: 이웃 {1} 의 세부 설정: {2} :: 이웃 설정
-group * internal :: 같은 회사(AS) 이웃을 묶은 {1} :: 이웃 묶음
-group * external :: 다른 회사(AS) 이웃을 묶은 {1} :: 이웃 묶음
+peer * :: 이웃 {1} :: BGP neighbor
+peer * ** :: 이웃 {1} 의 세부 설정: {2} :: neighbor 설정
+group * internal :: 같은 회사(AS) 이웃을 묶은 {1} :: neighbor 묶음
+group * external :: 다른 회사(AS) 이웃을 묶은 {1} :: neighbor 묶음
 [bgp] network * * :: 우리 대역 {1} (마스크 {2})을 BGP 로 알림 :: 알릴 대역
 [bgp] network * :: 우리 대역 {1:을} BGP 로 알림 :: 알릴 대역
 ipv4-family unicast :: 여기부터 IPv4 경로 설정 :: IPv4 설정
@@ -276,9 +276,9 @@ address-family ipv4 unicast :: 여기부터 IPv4 경로 설정 :: IPv4 설정
 address-family ipv4 :: 여기부터 IPv4 설정 :: IPv4 설정
 address-family l2vpn evpn :: 여기부터 EVPN 경로 설정 :: EVPN 설정
 address-family ** :: 여기부터 {1} 경로 설정 :: 주소 종류 설정
-advertise l2vpn evpn :: 이 VRF 의 경로를 EVPN 으로도 알림 :: EVPN 으로 알리기
-balance * :: 비용이 같은 길을 {1}개까지 함께 씀 :: 함께 쓸 길 수
-maximum load-balancing * :: 비용이 같은 길을 {1}개까지 함께 씀 :: 함께 쓸 길 수
+advertise l2vpn evpn :: 이 VRF 의 경로를 EVPN 으로도 알림 :: EVPN으로 알리기
+balance * :: 비용이 같은 길을 {1}개까지 함께 씀 :: 함께 쓸 경로 수
+maximum load-balancing * :: 비용이 같은 길을 {1}개까지 함께 씀 :: 함께 쓸 경로 수
 ip ip-prefix * index * permit * * greater-equal * less-equal * :: 대역 목록 {1} 의 {2}번: {3}/{4} 안에서 /{5}~/{6} 인 것 :: 대역 목록
 ip ip-prefix * index * permit * * :: 대역 목록 {1} 의 {2}번: {3}/{4} :: 대역 목록
 ip ip-prefix * permit * * :: 대역 목록 {1}: {2}/{3} :: 대역 목록
@@ -343,7 +343,7 @@ qos lr inbound cir * :: 들어오는 속도를 {1}Kbps 로 제한 :: 속도 제�
 qos lr ** :: 속도를 제한 {1} :: 속도 제한
 qos car inbound any cir * :: 들어오는 속도를 {1}Kbps 로 제한. 넘치면 버림 :: 속도 제한
 qos car ** :: 속도를 제한 {1} :: 속도 제한
-car packet-type * cir * :: {1} 패킷은 {2}Kbps 까지만 CPU 로 보냄 :: CPU 로 오는 양
+car packet-type * cir * :: {1} 패킷은 {2}Kbps 까지만 CPU 로 보냄 :: CPU로 오는 양
 car cir * ** :: {1}Kbps 까지 보내고 넘치면 버림 :: 속도 제한
 queue llq bandwidth pct * :: 늘 먼저 보냄. 회선의 {1}% 까지 :: 우선 처리
 queue af bandwidth pct * :: 막힐 때 회선의 {1}% 는 보장 :: 보장 대역폭
@@ -394,12 +394,12 @@ dfs-group * m-lag * :: 이 묶음의 M-LAG 번호 {2}. 두 대의 같은 번호�
 dfs-group * m-lag :: M-LAG 번호 :: M-LAG 번호
 dual-active detection source ip * vpn-instance * peer * :: 상대({3})가 살았는지 따로 확인 :: 살았는지 확인
 [dfs-group] priority * :: 우선순위 {1}. 큰 쪽이 대장 :: 우선순위
-peer-link * :: 두 대를 잇는 피어 링크로 정함 :: 피어 링크
+peer-link * :: 두 대를 잇는 피어 링크로 정함 :: peer-link
 m-lag system-mac * :: 두 대가 함께 쓸 MAC {1} :: 공용 MAC
 m-lag system-number * :: 짝 안에서 이 장비의 번호 {1}. 서로 달라야 함 :: 짝 안 번호
 m-lag system-priority * :: 두 대가 함께 쓸 우선순위 {1} :: 공용 우선순위
 m-lag keepalive ** :: 상대가 살았는지 따로 확인 {1} :: 살았는지 확인
-port m-lag peer-link * :: 두 대를 잇는 피어 링크로 정함 :: 피어 링크
+port m-lag peer-link * :: 두 대를 잇는 피어 링크로 정함 :: peer-link
 port m-lag group * :: 이 묶음의 M-LAG 번호 {1} :: M-LAG 번호
 port m-lag group :: M-LAG 번호 :: M-LAG 번호
 evpn-overlay enable :: VXLAN 이 서버 위치를 EVPN 으로 배우게 함 :: EVPN
@@ -438,8 +438,8 @@ authorization-mode ** :: 권한을 받는 순서 {1} :: 권한 순서
 protocol inbound ssh :: SSH 만 받고 텔넷은 막음 :: 접속 방법
 protocol inbound ssh port * :: SSH {1}번 포트로 받음 :: 접속 방법
 idle-timeout * ** :: {1}분 동안 아무것도 안 하면 로그아웃 :: 자동 로그아웃
-rsa local-key-pair create :: SSH 에 쓸 열쇠를 만듦
-public-key local create rsa :: SSH 에 쓸 열쇠를 만듦
+rsa local-key-pair create :: SSH에 쓸 열쇠를 만듦
+public-key local create rsa :: SSH에 쓸 열쇠를 만듦
 stelnet server enable :: SSH 접속을 받음 :: SSH 접속
 ssh server enable :: SSH 접속을 받음 :: SSH 접속
 ssh server acl * :: SSH 를 접근 목록 {1} 에 있는 곳에서만 받음 :: SSH 접속 제한
@@ -447,8 +447,8 @@ ssh server acl :: SSH 접속 제한 :: SSH 접속 제한
 ssh server acl-deny-log enable :: 막은 접속을 기록 :: 막은 기록
 ssh user * authentication-type password :: {1} 계정은 비밀번호로 확인 :: SSH 계정
 ssh user * service-type * :: {1} 계정은 {2:로} 접속 :: SSH 계정
-telnet server enable :: 텔넷을 켬 :: 텔넷
-undo telnet server enable :: 암호화 없는 텔넷을 끔
+telnet server enable :: 텔넷을 켬 :: Telnet
+undo telnet server enable :: 암호화 없는 Telnet을 끔
 undo http server enable :: 암호화 없는 웹 관리를 끔
 undo http secure-server enable :: 웹 관리(HTTPS)를 끔
 undo ip http enable :: 암호화 없는 웹 관리를 끔
@@ -559,8 +559,8 @@ snmp-agent usm-user v3 * privacy-mode ** :: 사용자 {1} 의 암호화 방식 {
 snmp-agent usm-user v3 * ** :: SNMPv3 사용자 {1} :: SNMP 사용자
 snmp-agent target-host trap address udp-domain * params securityname * ** :: 문제가 생기면 {1} 서버에 알림 :: 알림 서버
 snmp-agent trap enable ** :: 문제가 생기면 먼저 알리게 함 {1} :: SNMP 알림
-snmp-agent community read ** :: 읽기 전용 암호 {1} :: SNMP 커뮤니티
-snmp-agent community ** :: SNMP 암호(커뮤니티) :: SNMP 커뮤니티
+snmp-agent community read ** :: 읽기 전용 암호 {1} :: SNMP community
+snmp-agent community ** :: SNMP 암호(커뮤니티) :: SNMP community
 snmp-agent ** :: SNMP 의 세부 값 {1} :: SNMP
 sflow collector * ip * ** :: 수집 서버 {2} :: 수집 서버
 sflow collector * :: 수집 서버 {1}번 :: 수집 서버
@@ -611,9 +611,9 @@ ike proposal * :: 1단계(IKE) 암호 방식 {1}. 양쪽이 같아야 함 :: IKE
 encryption-algorithm ** :: 암호 방식 {1} :: 암호 방식
 authentication-algorithm ** :: 내용이 바뀌지 않았는지 확인하는 방식 {1} :: 확인 방식
 dh * :: 열쇠를 나누는 DH 그룹 {1} :: DH 그룹
-ike peer * :: VPN 상대 {1} :: VPN 상대
+ike peer * :: VPN 상대 {1} :: VPN peer
 [ike peer] version 2 :: IKEv2 를 씀 :: IKE 버전
-undo version 1 :: 옛 IKEv1 을 끔
+undo version 1 :: 옛 IKEv1을 끔
 pre-shared-key ** :: 상대와 미리 정한 비밀번호 :: 공유 비밀번호
 ike-proposal * :: 암호 방식 {1:을} 씀 :: IKE 암호
 remote-address * :: 상대의 공인 IP {1} :: 상대 주소
@@ -622,7 +622,7 @@ esp encryption-algorithm ** :: 데이터 암호 방식 {1} :: 암호 방식
 esp authentication-algorithm ** :: 데이터 확인 방식 {1} :: 확인 방식
 ipsec policy * * isakmp :: VPN 규칙 {1} 의 {2}번 :: VPN 규칙
 security acl * :: 접근 목록 {1} 에 맞는 통신을 암호화 :: 암호화할 통신
-ike-peer * :: 상대는 {1} :: VPN 상대
+ike-peer * :: 상대는 {1} :: VPN peer
 [ipsec policy] proposal * :: 데이터 암호 방식 {1:을} 씀 :: 데이터 암호
 ipsec policy * :: 이 포트에 VPN 규칙 {1:을} 적용 :: VPN 적용
 ipsec policy :: VPN 적용 :: VPN 적용

@@ -1,6 +1,6 @@
 % sdwan | Cisco SD-WAN(Catalyst SD-WAN) | sd-wan, sdwan, sd wan, 에스디완, viptela, 비프텔라, cedge, vedge, vmanage, vsmart
 # control | 제어 연결 | control connections 컨트롤러 vbond vsmart 연결 안 됨 인증서
-show sdwan control connections :: 컨트롤러와 연결 상태. up 이 정상
+show sdwan control connections :: 컨트롤러와 연결 상태. up이 정상
 show sdwan control connection-history :: 연결이 끊긴 기록과 오류 코드
 show sdwan control local-properties :: 내 시스템 IP, 사이트, 조직 이름, 인증서, vBond 주소
 show sdwan control summary :: 붙은 컨트롤러 수
@@ -21,18 +21,18 @@ show sdwan tunnel statistics :: 터널별 패킷 수
 show sdwan app-route stats :: 터널별 손실, 지연, 지터
 show sdwan app-route sla-class :: 품질 기준 목록
 request platform software sdwan security ipsec-rekey :: 암호화 열쇠 새로 만들기
-# omp | OMP 와 경로 | omp 경로 tloc vsmart 정책
-show sdwan omp peers :: vSmart 와 OMP 연결 상태
-show sdwan omp routes :: 받은 경로와 상태(C,I,R 이면 선택되어 쓰는 중)
+# omp | OMP와 경로 | omp 경로 tloc vsmart 정책
+show sdwan omp peers :: vSmart와 OMP 연결 상태
+show sdwan omp routes :: 받은 경로와 상태(C,I,R이면 선택되어 쓰는 중)
 show sdwan omp routes vpn 10 :: 서비스 VPN 하나의 경로
 show sdwan omp tlocs :: 상대 지점의 회선 주소(TLOC)
 show sdwan omp summary :: OMP 요약
-show ip route vrf 10 :: 서비스 VPN 의 라우팅 표 @vrf.route
+show ip route vrf 10 :: 서비스 VPN의 라우팅 표 @vrf.route
 clear sdwan omp all :: !OMP 다시 맺기
 # policy | 정책과 경로 추적 | 앱 라우팅 정책 트래픽 어디로 나가는지
-show sdwan policy from-vsmart :: vSmart 에서 받은 정책
+show sdwan policy from-vsmart :: vSmart에서 받은 정책
 show sdwan policy service-path vpn 10 interface GigabitEthernet3 source-ip 10.10.20.15 dest-ip 10.20.0.10 protocol 6 all :: 이 통신이 탈 터널
-show sdwan policy tunnel-path vpn 0 interface GigabitEthernet1 source-ip 203.0.113.1 dest-ip 198.51.100.1 protocol 17 :: 바깥쪽에서 탈 길
+show sdwan policy tunnel-path vpn 0 interface GigabitEthernet1 source-ip 203.0.113.1 dest-ip 198.51.100.1 protocol 17 :: 바깥쪽에서 탈 경로
 show sdwan policy access-list-counters :: ACL 맞은 횟수 @acl.show
 show sdwan policy data-policy-filter :: 데이터 정책 맞은 횟수
 show sdwan cloudexpress applications :: 클라우드 앱별 고른 회선
@@ -48,8 +48,8 @@ show sdwan running-config :: SD-WAN 쪽 설정 @sys.config
 show sdwan software :: 설치된 버전과 확정 상태 @os.show
 request platform software sdwan software activate 17.12.4 :: !다른 버전으로 바꾸기. 재부팅됨 @os.install
 request platform software sdwan software upgrade-confirm :: 바꾼 버전 확정
-request nms all status :: vManage 서비스 상태(vManage 에서)
+request nms all status :: vManage 서비스 상태(vManage에서)
 request nms application-server restart :: !vManage 웹 서비스 재시작
 request nms configuration-db backup path /home/admin/db :: vManage 데이터 백업 @sys.backup
-show control connections :: 컨트롤러와 vEdge 에서는 sdwan 을 빼고 침
+show control connections :: 컨트롤러와 vEdge에서는 sdwan을 빼고 침
 request admin-tech :: 기술 지원 자료 모으기 @sys.tech

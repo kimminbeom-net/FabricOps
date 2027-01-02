@@ -16,7 +16,7 @@ apachectl -M :: 켜진 모듈
 a2ensite web.conf :: 사이트 켜기(우분투)
 a2enmod ssl :: 모듈 켜기(우분투)
 tail -f /var/log/httpd/error_log :: 오류 로그(RHEL 계열) @log.live
-# haproxy | HAProxy 와 인증서 | 서버 빼기 상태 소켓 keepalived 인증서 갱신
+# haproxy | HAProxy와 인증서 | 서버 빼기 상태 소켓 keepalived 인증서 갱신
 haproxy -c -f /etc/haproxy/haproxy.cfg :: 설정 문법 확인 @cfg.check
 echo "show stat" | socat stdio /run/haproxy/admin.sock :: 서버별 상태와 연결 수 @lb.member
 echo "show info" | socat stdio /run/haproxy/admin.sock :: 전체 상태
@@ -24,9 +24,9 @@ echo "disable server web/srv1" | socat stdio /run/haproxy/admin.sock :: !서버 
 echo "set server web/srv1 state drain" | socat stdio /run/haproxy/admin.sock :: 새 연결만 막기 @lb.drain
 echo "enable server web/srv1" | socat stdio /run/haproxy/admin.sock :: 서버 다시 넣기 @lb.up
 systemctl reload haproxy :: 끊지 않고 다시 읽기 @svc.restart
-ip a | grep 203.0.113.10 :: keepalived 의 대표 IP 가 이 서버에 있는지 @fhrp.show
+ip a | grep 203.0.113.10 :: keepalived의 대표 IP가 이 서버에 있는지 @fhrp.show
 certbot certificates :: 받은 인증서와 만료일 @cert.show
 certbot renew --dry-run :: 인증서 갱신 시험
 openssl req -new -newkey rsa:2048 -nodes -keyout web.key -out web.csr :: 인증서 신청 파일 만들기
-openssl x509 -noout -modulus -in web.crt | openssl md5 :: 인증서와 열쇠가 짝인지. 열쇠는 openssl rsa 로 같은 값 비교
+openssl x509 -noout -modulus -in web.crt | openssl md5 :: 인증서와 열쇠가 짝인지. 열쇠는 openssl rsa로 같은 값 비교
 openssl pkcs12 -export -out web.pfx -inkey web.key -in web.crt :: 윈도우용 묶음 파일 만들기

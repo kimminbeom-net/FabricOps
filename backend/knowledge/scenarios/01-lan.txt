@@ -449,7 +449,7 @@ end
 * 서버 팀 방식을 정해 둡니다. 스위치를 안 묶을 거면 active-backup, 묶을 거면 양쪽 LACP.
 & MAC, 두 포트, 그 MAC 의 주인
 
-= s-lacp | 포트채널(LACP)이 안 묶임 | 포트채널 안됨, 이더채널 안 묶임, lacp 안됨, lacp 안 묶임, lag 안됨, port-channel down, 포트채널 다운, 채널 안 올라와, eth-trunk 안됨, 묶음 안됨, suspended | lag, mlag
+= s-lacp | 포트채널(LACP)이 안 묶임 | 포트채널 안됨, 이더채널 안 묶임, lacp 안됨, lacp 안 묶임, lag 안됨, port-channel down, 포트채널 다운, 채널 안 올라와, eth-trunk 안됨, 묶음 안됨, suspended, 포트채널 한쪽 포트만 i 로 나옴, 포트채널 한쪽만 안 묶임, 포트채널 한 포트만 빠짐, 포트채널 i 상태 | lag, mlag
 . 양쪽에서 상태 글자를 보면 대부분 바로 나옵니다.
 # 1. 상태 글자
 $ iosxe show etherchannel summary
@@ -833,7 +833,7 @@ end
 * 콘솔 서버나 별도 관리망(OOB)을 둡니다. exec-timeout 으로 끊긴 접속이 저절로 정리되게 합니다.
 & ping 과 포트 결과, 콘솔 출력, 접속 프로그램 이름과 오류 글
 
-= s-tacacs | TACACS 서버로 로그인이 안 됨 | tacacs 안됨, 타카스 안됨, tacacs 로그인 안됨, aaa 로그인 실패, ise 로그인 안됨, 장비 로그인 실패, authorization failed, command authorization failed | tacacs, radius
+= s-tacacs | TACACS 서버로 로그인이 안 됨 | tacacs 안됨, 타카스 안됨, tacacs 로그인 안됨, aaa 로그인 실패, ise 로그인 안됨, 장비 로그인 실패, authorization failed, command authorization failed, aaa 로그인 안됨, aaa 콘솔 로그인 안됨, aaa 설정 후 로그인 안됨, aaa 켠 뒤 접속 안됨, aaa 잠김 | tacacs, radius
 . 로컬 계정으로 들어갈 수 있는지부터 봅니다. aaa 목록 끝에 local 이 있으면 서버가 '답이 없을 때만' 로컬로 넘어갑니다. 서버가 '거부'하면 로컬로 안 넘어갑니다.
 # 1. 서버가 답하는지
 $ iosxe show tacacs

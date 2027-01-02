@@ -1,11 +1,11 @@
 % ucs | Cisco UCS(UCSM, CIMC) | ucs, cimc, ucsm, 유씨에스, fabric interconnect, 패브릭 인터커넥트, intersight
 # ucsm | UCS Manager(Fabric Interconnect) | 서버 상태 fi 섀시 장애 이중화
-show cluster state :: 두 FI 의 상태. HA READY 가 정상 @ha.show
+show cluster state :: 두 FI의 상태. HA READY가 정상 @ha.show
 show cluster extended-state :: 이중화 상세
-cluster lead b :: !주 FI 를 B 로 바꾸기 @ha.switch
-connect nxos a :: FI A 의 NX-OS 로 들어가기
-connect local-mgmt a :: FI A 의 관리 셸로(ping, dir, reboot)
-connect iom 1 :: 섀시의 IOM 으로 들어가기
+cluster lead b :: !주 FI를 B로 바꾸기 @ha.switch
+connect nxos a :: FI A의 NX-OS로 들어가기
+connect local-mgmt a :: FI A의 관리 셸로(ping, dir, reboot)
+connect iom 1 :: 섀시의 IOM으로 들어가기
 show chassis status :: 섀시 상태
 show server status :: 블레이드 서버 상태
 show server inventory :: 서버 부품 @sys.inv
@@ -14,20 +14,20 @@ show fault severity critical :: 심각한 장애만
 show version :: UCSM 버전 @sys.version
 scope org / :: 조직 설정으로
 show service-profile status :: 서비스 프로파일이 서버에 붙었는지
-scope server 1/3 :: 섀시 1 의 서버 3 으로
+scope server 1/3 :: 섀시 1의 서버 3으로
 power cycle :: !서버 껐다 켜기. commit-buffer 해야 실행 @srv.reset
 commit-buffer :: 바꾼 내용 적용 @sys.save
 discard-buffer :: 바꾼 내용 버리기 @cfg.discard
 show pending :: 적용 전 변경 보기 @cfg.diff
 show fabric-interconnect inventory :: FI 부품
-show npv flogi-table :: 서버 HBA 가 로그인했는지(connect nxos 안) @fc.flogi
+show npv flogi-table :: 서버 HBA가 로그인했는지(connect nxos 안) @fc.flogi
 show pinning server-interfaces :: 서버가 어느 업링크로 나가는지(connect nxos 안)
 # cimc | CIMC(랙 서버) | 랙 서버 원격 관리 전원 콘솔 ip sel 로그
 scope chassis :: 서버 관리로 들어가기
 show chassis detail :: 전원, 일련번호, 이름 @sys.inv
 power on :: 서버 켜기(chassis 안) @srv.on
 power off :: !서버 바로 끄기 @srv.off
-power shutdown :: !OS 를 정상 종료 @srv.shutdown
+power shutdown :: !OS를 정상 종료 @srv.shutdown
 power hard-reset :: !서버 강제 재시작
 scope cimc :: CIMC 설정으로
 show cimc detail :: CIMC 버전과 IP
@@ -41,4 +41,4 @@ connect host :: 서버 화면으로 연결(SOL) @srv.console
 show sensor :: 온도, 팬, 전압 @sys.env
 show faults :: 장애 목록 @log.fault
 scope bios :: BIOS 설정으로
-reboot :: CIMC 만 다시 켜기(scope cimc 안). 서버는 그대로
+reboot :: CIMC만 다시 켜기(scope cimc 안). 서버는 그대로

@@ -8,8 +8,8 @@ exit :: 한 단계 밖으로 나감
 exit-address-family :: 주소 종류별 설정을 끝냄
 exit-af-interface :: 인터페이스별 설정을 끝냄
 exit-vrrp :: VRRP 설정을 끝냄
-exit-peer-policy :: 정책 틀을 끝냄
-exit-peer-session :: 세션 틀을 끝냄
+exit-peer-policy :: 정책 템플릿을 끝냄
+exit-peer-session :: 세션 템플릿을 끝냄
 write memory :: 지금 설정을 저장. 안 하면 재부팅할 때 사라짐
 write :: 지금 설정을 저장
 copy running-config startup-config :: 지금 설정을 저장. 안 하면 재부팅할 때 사라짐
@@ -41,26 +41,26 @@ show version | ** :: OS 버전 줄만 골라 봄
 show switch :: 스택에 든 스위치의 번호와 상태를 봄
 show interfaces status :: 포트마다 연결, VLAN, 속도를 봄
 show cdp neighbors :: 옆에 붙은 Cisco 장비를 봄
-show vlan brief :: VLAN 과 거기에 든 포트를 봄
+show vlan brief :: VLAN과 거기에 든 포트를 봄
 show license summary :: 라이선스 상태를 봄
 show ** :: 상태를 확인
 dir flash: | include free :: 저장 공간이 얼마나 남았는지 봄
 dir ** :: 저장 공간의 파일을 봄
 verify * :: {1} 파일이 깨지지 않았는지 검사
 verify ** :: 파일이 깨지지 않았는지 해시값을 맞춰 봄
-delete /force flash:vlan.dat :: VLAN 목록 파일을 지움. 남기면 옛 VLAN 이 되살아남
+delete /force flash:vlan.dat :: VLAN 목록 파일을 지움. 남기면 옛 VLAN이 되살아남
 delete ** :: 파일을 지움
-clear ip ospf process :: OSPF 를 다시 시작. 이웃이 잠깐 끊김
-clear ip bgp * soft :: BGP 를 끊지 않고 {1} 이웃의 정책만 다시 적용
-clear ip bgp * soft (in|out) :: BGP 를 끊지 않고 {1} 이웃의 {2} 방향 정책만 다시 적용
-clear ip bgp * graceful-shutdown :: {1} 이웃에게서 트래픽을 부드럽게 빼기 시작
-clear bgp ** :: BGP 이웃을 다시 맺거나 정책을 새로 적용
-clear crypto session remote * :: {1} 과의 VPN 을 끊고 새로 맺게 함
+clear ip ospf process :: OSPF를 다시 시작. neighbor가 잠깐 끊김
+clear ip bgp * soft :: BGP를 끊지 않고 {1} neighbor의 정책만 다시 적용
+clear ip bgp * soft (in|out) :: BGP를 끊지 않고 {1} neighbor의 {2} 방향 정책만 다시 적용
+clear ip bgp * graceful-shutdown :: {1} neighbor에게서 트래픽을 부드럽게 빼기 시작
+clear bgp ** :: BGP neighbor를 다시 맺거나 정책을 새로 적용
+clear crypto session remote * :: {1} 과의 VPN을 끊고 새로 맺게 함
 clear ** :: 쌓인 기록이나 상태를 비움
 undebug all :: 켜 둔 디버그를 모두 끔
 debug condition interface * :: 디버그를 {1} 인터페이스 것만 보이게 좁힘
 no debug condition all :: 디버그에 걸어 둔 조건을 모두 지움
-debug ip ospf adj :: OSPF 이웃이 맺어지는 과정을 화면에 보임
+debug ip ospf adj :: OSPF neighbor가 맺어지는 과정을 화면에 보임
 debug ** :: '{1}' 이 처리되는 과정을 화면에 보임. 끝나면 꼭 끔
 terminal monitor :: 원격 접속 화면에도 로그가 나오게 함
 terminal no monitor :: 원격 접속 화면에 로그가 나오지 않게 함
@@ -93,11 +93,11 @@ no ip http secure-server :: 웹 관리 화면(HTTPS)을 끔
 ip http secure-server :: 웹 관리와 API 를 HTTPS 로 켬 :: HTTPS 관리
 ip http authentication local :: 웹 접속을 장비에 만든 계정으로 확인 :: 웹 인증 방식
 ip http client source-interface * :: 장비가 웹에 접속할 때 {1} 의 주소로 나감 :: 웹 접속 출발 주소
-no ip source-route :: 보내는 쪽이 길을 마음대로 정하는 옛 기능을 막음
+no ip source-route :: 보내는 쪽이 경로를 마음대로 정하는 옛 기능을 막음
 no ip redirects :: 더 좋은 길이 있다는 알림을 보내지 않음. 엿보기에 쓰일 수 있어 끔
-no ip unreachables :: 갈 수 없다는 알림을 보내지 않음. 망 구조를 숨기고 CPU 를 아낌
-no ip proxy-arp :: 남의 ARP 에 대신 답하지 않음
-no vstack :: 취약점이 많은 Smart Install 을 끔
+no ip unreachables :: 갈 수 없다는 알림을 보내지 않음. 망 구조를 숨기고 CPU를 아낌
+no ip proxy-arp :: 남의 ARP에 대신 답하지 않음
+no vstack :: 취약점이 많은 Smart Install을 끔
 no platform punt-keepalive disable-kernel-core :: 기본 감시 기능을 되돌림
 banner login ^ :: 로그인 화면에 보일 경고문을 적기 시작. ^ 가 나올 때까지가 내용 :: 로그인 경고문
 banner motd ** :: 접속하면 보일 안내문 :: 접속 안내문
@@ -118,8 +118,8 @@ license ** :: 라이선스 등급이나 등록 방법을 정함 :: 라이선스
 install add file * activate commit :: 새 OS 파일을 풀고, 적용하고, 확정까지 한 번에. 재부팅됨
 install add file * activate commit ** :: 새 OS 파일을 풀고, 적용하고, 확정까지 한 번에. 재부팅됨
 install remove inactive :: 쓰지 않는 옛 OS 파일을 지워 자리를 만듦
-install rollback to committed :: 마지막으로 확정한 OS 로 되돌림
-factory-reset all :: 설정, 로그, OS 까지 모두 지움. 되돌릴 수 없음
+install rollback to committed :: 마지막으로 확정한 OS로 되돌림
+factory-reset all :: 설정, 로그, OS까지 모두 지움. 되돌릴 수 없음
 hw-module ** :: 하드웨어 모듈의 동작 방식을 바꿈 :: 모듈
 hw-module breakout-enable :: 포트 나눠 쓰기를 켬 :: 포트 나누기
 hw-module breakout module * port * switch * :: {3}번 스위치 {1}번 모듈의 {2}번 포트를 네 개로 나눔 :: 포트 나누기
@@ -146,11 +146,11 @@ no username * :: {1} 계정을 지움
 enable algorithm-type scrypt secret * :: 관리자 모드 비밀번호. 풀기 어려운 방식으로 저장 :: 관리자 비밀번호
 enable secret * :: 관리자 모드 비밀번호 :: 관리자 비밀번호
 enable secret ** :: 관리자 모드 비밀번호 :: 관리자 비밀번호
-crypto key generate rsa modulus * :: SSH 에 쓸 {1}비트 열쇠를 만듦
+crypto key generate rsa modulus * :: SSH에 쓸 {1}비트 열쇠를 만듦
 crypto key generate rsa modulus * label * :: {2} 라는 이름으로 {1}비트 열쇠를 만듦
-crypto key generate rsa ** :: SSH 에 쓸 열쇠를 만듦
-crypto key generate ** :: SSH 에 쓸 열쇠를 만듦
-crypto key zeroize rsa :: SSH 열쇠를 지움. SSH 가 꺼짐
+crypto key generate rsa ** :: SSH에 쓸 열쇠를 만듦
+crypto key generate ** :: SSH에 쓸 열쇠를 만듦
+crypto key zeroize rsa :: SSH 열쇠를 지움. SSH가 꺼짐
 ip ssh version 2 :: 안전한 SSH 버전 2 만 받음 :: SSH 버전
 ip ssh time-out * :: 로그인하지 않으면 {1}초 뒤 끊음 :: SSH 대기 시간
 ip ssh authentication-retries * :: 비밀번호를 {1}번 틀리면 끊음 :: SSH 재시도 횟수
@@ -223,7 +223,7 @@ interface Vlan* :: VLAN {1} 의 IP 인터페이스(SVI)를 설정. 보통 PC 의
 interface Vlan * :: VLAN {1} 의 IP 인터페이스(SVI)를 설정. 보통 PC 의 게이트웨이가 됨 :: VLAN 인터페이스
 interface Loopback* :: Loopback {1}. 꺼지지 않는 가상 포트로, 장비를 대표하는 주소를 둠 :: Loopback
 interface Tunnel* :: 터널 {1:을} 만들고 설정 :: 터널
-interface Port-channel* :: 묶음 포트(포트채널) {1:을} 설정 :: 포트채널
+interface Port-channel* :: 묶음 포트(포트채널) {1:을} 설정 :: port-channel
 interface Dialer* :: 전화 걸듯 접속하는 가상 포트 {1:을} 설정 :: Dialer
 interface nve* :: VXLAN 터널의 끝(NVE)을 설정 :: NVE
 interface BDI* :: 브리지 도메인 {1} 의 게이트웨이를 설정 :: BDI
@@ -241,7 +241,7 @@ ip mtu * :: IP 패킷의 최대 크기를 {1}바이트로 :: IP MTU
 ip tcp adjust-mss * :: 지나가는 TCP 의 조각 크기를 {1}바이트로 줄여 큰 패킷이 막히지 않게 함 :: TCP MSS 조정
 bandwidth * :: 라우팅 계산에 쓸 대역폭 {1}Kbps. 실제 속도는 바뀌지 않음 :: 대역폭 값
 delay * :: 라우팅 계산에 쓸 지연 값 :: 지연 값
-no switchport :: 스위치 포트를 라우터 포트처럼 바꿈. IP 를 직접 넣을 수 있음
+no switchport :: 스위치 포트를 라우터 포트처럼 바꿈. IP를 직접 넣을 수 있음
 switchport :: 라우터 포트를 스위치 포트로 되돌림 :: 스위치 포트
 switchport mode access :: PC 나 서버 한 대가 붙는 포트(VLAN 하나)로 정함 :: 포트 모드
 switchport mode trunk :: VLAN 여러 개가 지나가는 포트(트렁크)로 정함 :: 포트 모드
@@ -250,10 +250,10 @@ switchport mode dynamic auto :: 상대가 원하면 트렁크가 되는 방식(�
 switchport mode ** :: 포트의 동작 방식을 {1:로} :: 포트 모드
 switchport access vlan * :: 이 포트를 VLAN {1} 에 넣음 :: 포트의 VLAN
 switchport voice vlan * :: 전화기는 VLAN {1:을} 쓰게 함. PC 의 VLAN 과 따로 :: 음성 VLAN
-switchport trunk allowed vlan * :: VLAN {1} 만 지나가게 함. 기존 목록을 덮어씀 :: 트렁크 허용 목록
+switchport trunk allowed vlan * :: VLAN {1} 만 지나가게 함. 기존 목록을 덮어씀 :: trunk 허용 목록
 switchport trunk allowed vlan add * :: 지금 목록에 VLAN {1:을} 더함
 switchport trunk allowed vlan remove * :: 지금 목록에서 VLAN {1:을} 뺌
-switchport trunk allowed vlan ** :: 지나갈 VLAN 을 정함 :: 트렁크 허용 목록
+switchport trunk allowed vlan ** :: 지나갈 VLAN 을 정함 :: trunk 허용 목록
 switchport trunk native vlan * :: 태그 없이 온 것은 VLAN {1:로} 봄. 양쪽이 같아야 함 :: 네이티브 VLAN
 switchport trunk encapsulation dot1q :: 표준 태그(802.1Q)를 씀. 옛 장비에서만 필요 :: 태그 방식
 switchport nonegotiate :: 트렁크를 저절로 협상하는 신호(DTP)를 끔 :: DTP 끄기
@@ -365,7 +365,7 @@ ip address * * secondary :: 두 번째 IP 주소 {1} 을 더함 :: 보조 IP
 ip address * secondary :: 두 번째 IP 주소 {1} 을 더함 :: 보조 IP
 ip address dhcp :: IP 를 DHCP 로 받음 :: IP 주소
 ip address negotiated :: 통신사가 주는 IP 를 받음 :: IP 주소
-no ip address :: IP 를 비워 둠
+no ip address :: IP를 비워 둠
 ip unnumbered * :: 따로 IP 를 두지 않고 {1} 의 주소를 빌려 씀 :: 빌려 쓰는 IP
 ip routing :: 스위치가 대역 사이를 이어 주게(라우팅) 함 :: 라우팅
 ip helper-address * :: DHCP 요청을 다른 대역의 서버 {1:로} 넘김 :: DHCP 서버 주소
@@ -437,14 +437,14 @@ set metric * :: 비용 값(MED)을 {1:로} :: 비용 값
 set metric-type ** :: 외부 경로의 종류를 {1:로} :: 외부 경로 종류
 set weight * :: 이 라우터 안에서만 쓰는 우선순위 {1} :: Weight
 set tag * :: 꼬리표 {1:을} 붙임. 되돌아오는 경로를 알아보려고 :: 꼬리표
-set community * additive :: 커뮤니티 {1:을} 더함(기존 것은 둠) :: 커뮤니티
-set community ** :: 커뮤니티를 {1:로} 정함(기존 것은 지워짐) :: 커뮤니티
+set community * additive :: 커뮤니티 {1:을} 더함(기존 것은 둠) :: community
+set community ** :: 커뮤니티를 {1:로} 정함(기존 것은 지워짐) :: community
 set ip next-hop verify-availability * * track * :: 감시 {3:이} 살아 있을 때만 {1:로} 보냄 :: 보낼 곳
 set ip next-hop ** :: {1:로} 보냄 :: 보낼 곳
 set ip default next-hop * :: 라우팅 표에 길이 없을 때만 {1:로} 보냄 :: 보낼 곳
 set interface * :: {1} 포트로 내보냄 :: 보낼 포트
 set origin ** :: 출처 표시를 {1:로} :: 출처
-set extcommunity ** :: 확장 커뮤니티를 {1:로} 정함 :: 확장 커뮤니티
+set extcommunity ** :: 확장 커뮤니티를 {1:로} 정함 :: 확장 community
 ip policy route-map * :: 이 포트로 들어온 것은 규칙 {1} 대로 보냄(정책 라우팅) :: 정책 라우팅
 vrf definition * :: 따로 된 라우팅 표(VRF) {1:을} 만듦 :: VRF
 ip vrf * :: 따로 된 라우팅 표(VRF) {1:을} 만듦 :: VRF
@@ -467,9 +467,9 @@ address-family ipv6 unicast :: 여기부터 IPv6 경로 설정 :: IPv6 설정
 address-family vpnv4 ** :: 여기부터 고객망(VPNv4) 경로 설정 :: VPNv4 설정
 address-family vpnv4 :: 여기부터 고객망(VPNv4) 경로 설정 :: VPNv4 설정
 address-family l2vpn evpn :: 여기부터 EVPN 경로 설정 :: EVPN 설정
-address-family ipv4 vrf * :: 여기부터 VRF {1} 의 IPv4 경로 설정 :: VRF 의 경로 설정
-address-family ipv6 vrf * :: 여기부터 VRF {1} 의 IPv6 경로 설정 :: VRF 의 경로 설정
-address-family ipv4 unicast vrf * :: 여기부터 VRF {1} 의 IPv4 경로 설정 :: VRF 의 경로 설정
+address-family ipv4 vrf * :: 여기부터 VRF {1} 의 IPv4 경로 설정 :: VRF의 경로 설정
+address-family ipv6 vrf * :: 여기부터 VRF {1} 의 IPv6 경로 설정 :: VRF의 경로 설정
+address-family ipv4 unicast vrf * :: 여기부터 VRF {1} 의 IPv4 경로 설정 :: VRF의 경로 설정
 address-family * unicast autonomous-system * :: {1} 를 AS {2:로} 돌림. 이웃끼리 같아야 함 :: EIGRP 주소 설정
 address-family * :: 여기부터 {1} 경로 설정 :: 주소 종류 설정
 address-family ** :: 여기부터 {1} 경로 설정 :: 주소 종류 설정
@@ -481,12 +481,12 @@ router ospfv3 * :: OSPFv3(IPv6)를 켬 :: OSPFv3
 ipv6 router ospf * :: OSPFv3(IPv6)를 켬 :: OSPFv3
 router-id * :: 이 라우터의 고유 번호 {1}. 겹치면 안 됨 :: 라우터 ID
 auto-cost reference-bandwidth * :: 비용 계산의 기준 속도를 {1}Mbps 로. 모든 장비가 같아야 함 :: 비용 기준
-passive-interface default :: 모든 포트에서 이웃 맺기를 끔. 필요한 곳만 아래에서 켬 :: 이웃 맺기 막기
-no passive-interface default :: 모든 포트에서 이웃 맺기를 되살림
-no passive-interface * :: {1} 에서는 이웃을 맺음
-no passive-interface :: 여기에서는 이웃을 맺음
-passive-interface * :: {1} 에서는 대역만 알리고 이웃은 맺지 않음 :: 이웃 맺기 막기
-passive-interface :: 대역만 알리고 이웃은 맺지 않음 :: 이웃 맺기 막기
+passive-interface default :: 모든 포트에서 이웃 맺기를 끔. 필요한 곳만 아래에서 켬 :: neighbor 맺기 막기
+no passive-interface default :: 모든 포트에서 neighbor 맺기를 되살림
+no passive-interface * :: {1} 에서는 neighbor를 맺음
+no passive-interface :: 여기에서는 neighbor를 맺음
+passive-interface * :: {1} 에서는 대역만 알리고 이웃은 맺지 않음 :: neighbor 맺기 막기
+passive-interface :: 대역만 알리고 이웃은 맺지 않음 :: neighbor 맺기 막기
 network * * area * :: {1} (와일드카드 {2}) 대역의 포트를 영역 {3} 에 넣음 :: OSPF 대역
 network * area * :: {1} 대역의 포트를 영역 {2} 에 넣음 :: OSPF 대역
 ip ospf * area * :: 이 포트를 OSPF {1} 의 영역 {2} 에 넣음 :: 포트의 OSPF
@@ -510,8 +510,8 @@ area * stub :: 영역 {1:을} 외부 경로가 안 들어오는 Stub 으로. 영
 area * stub no-summary :: 영역 {1} 에 기본 경로 하나만 내려 줌(Totally Stub) :: Stub 영역
 area * range * * :: 영역 {1} 의 경로를 {2} {3} 하나로 묶어 다른 영역에 알림 :: 영역 요약
 area * range * :: 영역 {1} 의 경로를 {2} 하나로 묶어 다른 영역에 알림 :: 영역 요약
-area * nssa default-information-originate :: 영역 {1:을} NSSA 로 두고 기본 경로를 내려 줌 :: NSSA 영역
-area * nssa ** :: 영역 {1:을} NSSA(자기 외부 경로는 내보낼 수 있는 Stub)로 :: NSSA 영역
+area * nssa default-information-originate :: 영역 {1:을} NSSA 로 두고 기본 경로를 내려 줌 :: NSSA area
+area * nssa ** :: 영역 {1:을} NSSA(자기 외부 경로는 내보낼 수 있는 Stub)로 :: NSSA area
 area * virtual-link * :: 영역 {1:을} 건너 라우터 {2} 와 Area 0 를 이음 :: 가상 링크
 area * virtual-link * ** :: 영역 {1:을} 건너 라우터 {2} 와 Area 0 를 이음 :: 가상 링크
 area * authentication message-digest :: 영역 {1} 의 이웃을 MD5 열쇠로 확인 :: 영역 인증
@@ -525,8 +525,8 @@ bfd all-interfaces :: 모든 포트에서 이웃이 죽은 것을 BFD 로 빨리
 bfd interval * min_rx * multiplier * :: {1}밀리초마다 확인하고 {3}번 놓치면 끊긴 것으로 봄 :: BFD 시간
 bfd interval * min-rx * multiplier * :: {1}밀리초마다 확인하고 {3}번 놓치면 끊긴 것으로 봄 :: BFD 시간
 bfd ** :: 빠른 장애 감지(BFD)를 정함 :: BFD
-nsf ietf :: 엔진이 바뀌는 동안 이웃이 기다려 주게 함(표준 방식) :: 무중단 재시작
-nsf ** :: 엔진이 바뀌는 동안 이웃이 기다려 주게 함 :: 무중단 재시작
+nsf ietf :: 엔진이 바뀌는 동안 이웃이 기다려 주게 함(표준 방식) :: graceful restart
+nsf ** :: 엔진이 바뀌는 동안 이웃이 기다려 주게 함 :: graceful restart
 max-metric router-lsa ** :: 이 장비를 가장 나쁜 길로 알려 트래픽이 피해 가게 함. 점검 전에 씀 :: 우회 알림
 distribute-list prefix * in :: 대역 목록 {1} 에 있는 경로만 라우팅 표에 넣음 :: 받을 경로 거르기
 distribute-list ** :: 주고받을 경로를 거름 :: 경로 거르기
@@ -555,8 +555,8 @@ isis metric * :: 이 길의 비용 {1}. 작을수록 먼저 씀 :: IS-IS 비용
 isis circuit-type * :: 이 포트의 IS-IS 등급을 {1:로} :: IS-IS 등급
 isis ** :: 이 포트의 IS-IS 세부 값 :: 포트의 IS-IS
 
-no spanning-tree bpduguard :: BPDU Guard 를 이 포트에서 지움
-no spanning-tree bpduguard ** :: BPDU Guard 를 이 포트에서 지움
+no spanning-tree bpduguard :: BPDU Guard를 이 포트에서 지움
+no spanning-tree bpduguard ** :: BPDU Guard를 이 포트에서 지움
 no login block-for :: 로그인 실패 제한을 지움
 no duplex :: 이중 방식을 기본값(자동)으로
 no service instance * :: 서비스 묶음 {1:을} 지움
@@ -567,46 +567,46 @@ no capture * :: 캡처 {1:을} 지움
 # BGP
 router bgp * :: BGP 를 켬. 우리 AS 번호는 {1} :: BGP
 bgp router-id * :: BGP 고유 번호 {1} :: BGP 라우터 ID
-bgp log-neighbor-changes :: 이웃이 붙고 끊기는 것을 로그에 남김 :: 이웃 변화 기록
-no bgp default ipv4-unicast :: 이웃을 적기만 해서는 IPv4 를 주고받지 않게 함. 아래에서 따로 켬
+bgp log-neighbor-changes :: 이웃이 붙고 끊기는 것을 로그에 남김 :: neighbor 변화 기록
+no bgp default ipv4-unicast :: neighbor를 적기만 해서는 IPv4를 주고받지 않게 함. 아래에서 따로 켬
 bgp bestpath as-path multipath-relax :: AS 번호가 달라도 길이가 같으면 함께 씀 :: 여러 AS 함께 쓰기
-bgp graceful-restart :: 재시작하는 동안 이웃이 경로를 지우지 않고 기다리게 함 :: 무중단 재시작
-bgp graceful-restart ** :: 재시작하는 동안 이웃이 기다릴 시간 등 :: 무중단 재시작
+bgp graceful-restart :: 재시작하는 동안 이웃이 경로를 지우지 않고 기다리게 함 :: graceful restart
+bgp graceful-restart ** :: 재시작하는 동안 이웃이 기다릴 시간 등 :: graceful restart
 bgp rpki server tcp * port * refresh * :: RPKI 검증 서버 {1}:{2} 에서 {3}초마다 표를 받음 :: RPKI 서버
 bgp ** :: BGP 전체에 적용할 값 :: BGP 전체 값
-neighbor * remote-as * :: BGP 이웃 {1}, 상대 AS 는 {2} :: BGP 이웃
-neighbor * description ** :: 이웃 {1} 의 설명 '{2}' :: 이웃 설명
+neighbor * remote-as * :: BGP 이웃 {1}, 상대 AS 는 {2} :: BGP neighbor
+neighbor * description ** :: 이웃 {1} 의 설명 '{2}' :: neighbor 설명
 neighbor * update-source * :: 이웃 {1:과}는 {2} 의 주소로 맺음 :: 맺는 주소
 neighbor * activate :: 이웃 {1:과} 이 종류의 경로를 주고받기 시작 :: 경로 주고받기
-neighbor * password * :: 이웃 {1:과} 맺을 때 쓸 비밀번호. 양쪽이 같아야 함 :: 이웃 비밀번호
-neighbor * password ** :: 이웃 {1:과} 맺을 때 쓸 비밀번호. 양쪽이 같아야 함 :: 이웃 비밀번호
+neighbor * password * :: 이웃 {1:과} 맺을 때 쓸 비밀번호. 양쪽이 같아야 함 :: neighbor 비밀번호
+neighbor * password ** :: 이웃 {1:과} 맺을 때 쓸 비밀번호. 양쪽이 같아야 함 :: neighbor 비밀번호
 neighbor * prefix-list * out :: 이웃 {1} 에게 대역 목록 {2} 에 있는 것만 알림 :: 보낼 대역
 neighbor * prefix-list * in :: 이웃 {1} 에게서 대역 목록 {2} 에 있는 것만 받음 :: 받을 대역
 neighbor * route-map * in :: 이웃 {1} 에게서 받은 경로에 규칙 {2:을} 적용 :: 받을 때 규칙
 neighbor * route-map * out :: 이웃 {1} 에게 보낼 경로에 규칙 {2:을} 적용 :: 보낼 때 규칙
 neighbor * maximum-prefix * :: 이웃 {1} 에게서 경로가 {2}개 넘게 오면 끊음 :: 경로 수 제한
 neighbor * maximum-prefix * ** :: 이웃 {1} 에게서 경로가 {2}개 넘게 오면 끊음 :: 경로 수 제한
-neighbor * next-hop-self :: 이웃 {1} 에게 다음 홉을 내 주소로 바꿔 알림 :: 다음 홉 바꾸기
-neighbor * next-hop-self ** :: 이웃 {1} 에게 다음 홉을 내 주소로 바꿔 알림 :: 다음 홉 바꾸기
-neighbor * peer-group :: 이웃 여러 개에 함께 쓸 틀 {1:을} 만듦 :: 이웃 틀
-neighbor * peer-group * :: 이웃 {1} 에 틀 {2:을} 적용 :: 이웃 틀
+neighbor * next-hop-self :: 이웃 {1} 에게 다음 홉을 내 주소로 바꿔 알림 :: next-hop 바꾸기
+neighbor * next-hop-self ** :: 이웃 {1} 에게 다음 홉을 내 주소로 바꿔 알림 :: next-hop 바꾸기
+neighbor * peer-group :: 이웃 여러 개에 함께 쓸 틀 {1:을} 만듦 :: neighbor 템플릿
+neighbor * peer-group * :: 이웃 {1} 에 틀 {2:을} 적용 :: neighbor 템플릿
 neighbor * route-reflector-client :: 이웃 {1:을} 경로를 대신 전해 줄 대상으로 정함(RR) :: RR 대상
-neighbor * send-community :: 이웃 {1} 에게 커뮤니티(꼬리표)도 보냄 :: 커뮤니티 보내기
-neighbor * send-community both :: 이웃 {1} 에게 커뮤니티를 모두(표준, 확장) 보냄 :: 커뮤니티 보내기
-neighbor * send-community extended :: 이웃 {1} 에게 확장 커뮤니티를 보냄. VPN 과 EVPN 에 필요 :: 커뮤니티 보내기
-neighbor * send-community ** :: 이웃 {1} 에게 커뮤니티를 보냄 :: 커뮤니티 보내기
-neighbor * fall-over bfd :: 이웃 {1:이} 죽은 것을 BFD 로 빨리 알아챔 :: 이웃 BFD
-neighbor * timers * * :: 이웃 {1:과} {2}초마다 확인, {3}초 동안 없으면 끊김 :: 이웃 확인 시간
+neighbor * send-community :: 이웃 {1} 에게 커뮤니티(꼬리표)도 보냄 :: community 보내기
+neighbor * send-community both :: 이웃 {1} 에게 커뮤니티를 모두(표준, 확장) 보냄 :: community 보내기
+neighbor * send-community extended :: 이웃 {1} 에게 확장 커뮤니티를 보냄. VPN 과 EVPN 에 필요 :: community 보내기
+neighbor * send-community ** :: 이웃 {1} 에게 커뮤니티를 보냄 :: community 보내기
+neighbor * fall-over bfd :: 이웃 {1:이} 죽은 것을 BFD 로 빨리 알아챔 :: neighbor BFD
+neighbor * timers * * :: 이웃 {1:과} {2}초마다 확인, {3}초 동안 없으면 끊김 :: neighbor 확인 시간
 neighbor * ttl-security hops * :: 이웃 {1:이} {2}홉 안에 있을 때만 받음. 멀리서 보낸 가짜를 막음 :: 거리 검사
-neighbor * ebgp-multihop * :: 이웃 {1:이} 바로 옆이 아니어도({2}홉까지) 맺음 :: 떨어진 이웃 허용
+neighbor * ebgp-multihop * :: 이웃 {1:이} 바로 옆이 아니어도({2}홉까지) 맺음 :: 떨어진 neighbor 허용
 neighbor * graceful-shutdown ** :: 이웃 {1} 과의 트래픽을 부드럽게 뺌. 점검 전에 씀 :: 부드럽게 빼기
 neighbor * soft-reconfiguration inbound :: 이웃 {1} 에게서 받은 원본을 저장해 둠 :: 받은 경로 저장
-neighbor * shutdown :: 이웃 {1} 과의 연결을 끔 :: 이웃 끄기
+neighbor * shutdown :: 이웃 {1} 과의 연결을 끔 :: neighbor 끄기
 neighbor * as-override :: 고객의 AS 번호를 우리 것으로 바꿔 보냄. 지점끼리 AS 가 같을 때 :: AS 바꾸기
 neighbor * allowas-in ** :: 경로에 우리 AS 가 들어 있어도 받음 :: 우리 AS 허용
 neighbor * default-originate ** :: 이웃 {1} 에게 기본 경로를 알림 :: 기본 경로 알리기
-neighbor * ** :: 이웃 {1} 의 세부 설정: {2} :: 이웃 설정
-no neighbor * :: 이웃 {1} 과의 연결을 지움
+neighbor * ** :: 이웃 {1} 의 세부 설정: {2} :: neighbor 설정
+no neighbor * :: neighbor {1} 과의 연결을 지움
 network * mask * :: 우리 대역 {1} (마스크 {2})을 BGP 로 알림. 라우팅 표에 똑같은 것이 있어야 함 :: 알릴 대역
 network * route-map * :: {1:을} 규칙 {2:을} 거쳐 알림 :: 알릴 대역
 [router bgp] network * :: 우리 대역 {1:을} BGP 로 알림 :: 알릴 대역
@@ -628,12 +628,12 @@ redistribute ** :: 다른 라우팅의 경로를 넘겨 받아 알림: {1} :: �
 aggregate-address * * summary-only :: 안쪽 대역은 숨기고 {1} {2} 하나로 묶어 알림 :: BGP 요약
 aggregate-address * summary-only :: 안쪽 대역은 숨기고 {1} 하나로 묶어 알림 :: BGP 요약
 aggregate-address ** :: 여러 대역을 하나로 묶어 알림 :: BGP 요약
-maximum-paths * :: 비용이 같은 길을 {1}개까지 함께 씀 :: 함께 쓸 길 수
-maximum-paths ibgp * :: iBGP 로 배운 같은 값의 길을 {1}개까지 함께 씀 :: 함께 쓸 길 수
-maximum-paths ** :: 비용이 같은 길을 여러 개 함께 씀 :: 함께 쓸 길 수
-ip bgp-community new-format :: 커뮤니티를 65001:100 처럼 읽기 쉽게 보임 :: 커뮤니티 표시
-ip community-list standard * permit ** :: 커뮤니티 목록 {1}: {2} 인 경로를 고름 :: 커뮤니티 목록
-ip community-list ** :: 커뮤니티로 경로를 고르는 목록 :: 커뮤니티 목록
+maximum-paths * :: 비용이 같은 길을 {1}개까지 함께 씀 :: 함께 쓸 경로 수
+maximum-paths ibgp * :: iBGP 로 배운 같은 값의 길을 {1}개까지 함께 씀 :: 함께 쓸 경로 수
+maximum-paths ** :: 비용이 같은 길을 여러 개 함께 씀 :: 함께 쓸 경로 수
+ip bgp-community new-format :: 커뮤니티를 65001:100 처럼 읽기 쉽게 보임 :: community 표시
+ip community-list standard * permit ** :: 커뮤니티 목록 {1}: {2} 인 경로를 고름 :: community 목록
+ip community-list ** :: 커뮤니티로 경로를 고르는 목록 :: community 목록
 ip as-path access-list ** :: AS 경로로 고르는 목록 :: AS 경로 목록
 
 # IPv6
@@ -743,7 +743,7 @@ ip arp inspection vlan * :: VLAN {1} 에서 거짓 ARP 를 버림(DAI) :: ARP �
 ip arp inspection trust :: 이 포트의 ARP 는 검사하지 않고 믿음 :: 믿는 포트
 ip arp inspection ** :: ARP 검사의 세부 값 :: ARP 검사
 ip verify source :: 받은 IP 와 다른 주소로 보내면 버림(IP Source Guard) :: 출발 주소 검사
-ip verify unicast source reachable-via rx :: 돌아갈 길이 이 포트가 아니면 버림(가짜 출발 주소 막기) :: 되돌아갈 길 검사
+ip verify unicast source reachable-via rx :: 돌아갈 길이 이 포트가 아니면 버림(가짜 출발 주소 막기) :: 되돌아갈 경로 검사
 ip source binding ** :: 고정 IP 기기를 표에 직접 등록 :: 고정 등록
 switchport port-security :: 붙을 수 있는 MAC 을 제한(포트 보안)함 :: 포트 보안
 switchport port-security maximum * :: MAC 을 {1}개까지 허용 :: MAC 개수
@@ -809,7 +809,7 @@ ip access-group * out :: 이 포트로 나가는 것에 목록 {1:을} 적용 ::
 remark ** :: 메모: {1}
 no ip access-list extended * :: 접근 목록 {1:을} 지움
 no ip access-list ** :: 접근 목록을 지움
-time-range * :: 시간 틀 {1} :: 시간 틀
+time-range * :: 시간 틀 {1} :: 시간 템플릿
 periodic weekdays * to * :: 평일 {1}~{2} :: 되풀이 시간
 periodic ** :: 되풀이할 요일과 시각 {1} :: 되풀이 시간
 absolute ** :: 한 번만 쓸 기간 {1} :: 정한 기간
@@ -856,13 +856,13 @@ snmp-server host * version 2c * :: 알림을 {1} 서버로 보냄(v2c) :: 알림
 snmp-server host ** :: 알림을 받을 서버 :: 알림 서버
 snmp-server trap-source * :: 알림을 {1} 의 주소로 보냄 :: 알림 출발 주소
 snmp-server ifindex persist :: 재부팅해도 포트 번호가 바뀌지 않게 함. 그래프가 섞이지 않음 :: 포트 번호 고정
-snmp-server community * RO * :: 읽기 전용 암호 {1}. 목록 {2} 에 있는 곳에서만 :: SNMP 커뮤니티
-snmp-server community * RO :: 읽기 전용 암호 {1} :: SNMP 커뮤니티
-snmp-server community ** :: SNMP 암호(커뮤니티) :: SNMP 커뮤니티
+snmp-server community * RO * :: 읽기 전용 암호 {1}. 목록 {2} 에 있는 곳에서만 :: SNMP community
+snmp-server community * RO :: 읽기 전용 암호 {1} :: SNMP community
+snmp-server community ** :: SNMP 암호(커뮤니티) :: SNMP community
 snmp-server ** :: SNMP 감시 설정 :: SNMP
 
 # NetFlow
-flow record * :: 통신을 무엇으로 묶어 셀지 정하는 틀 {1} :: 기록 틀
+flow record * :: 통신을 무엇으로 묶어 셀지 정하는 틀 {1} :: 기록 템플릿
 match ipv4 protocol :: 프로토콜별로 나눔 :: 묶는 기준
 match ipv4 source address :: 출발지 IP 별로 나눔 :: 묶는 기준
 match ipv4 destination address :: 목적지 IP 별로 나눔 :: 묶는 기준
@@ -881,7 +881,7 @@ flow exporter * :: 결과를 보낼 곳 {1} :: 보낼 곳
 transport udp * :: UDP {1}번 포트로 보냄 :: 보내는 포트
 template data timeout * :: {1}초마다 형식을 다시 알려 줌 :: 형식 알림 주기
 flow monitor * :: 틀과 보낼 곳을 묶은 감시 {1} :: 흐름 감시
-record ** :: 기록 틀 {1:을} 씀 :: 기록 틀
+record ** :: 기록 틀 {1:을} 씀 :: 기록 템플릿
 exporter * :: 보낼 곳 {1:을} 씀 :: 보낼 곳
 cache timeout active * :: 긴 통신도 {1}초마다 중간 결과를 보냄 :: 중간 보고 주기
 cache timeout ** :: 결과를 보내는 때 {1} :: 보고 주기
@@ -911,7 +911,7 @@ monitor capture * buffer size * circular :: 캡처 {1}: {2}MB 까지 담고 차�
 monitor capture * limit duration * :: 캡처 {1}: {2}초 뒤 저절로 멈춤 :: 캡처 시간
 monitor capture * start :: 캡처 {1:을} 시작
 monitor capture * stop :: 캡처 {1:을} 멈춤
-monitor capture * export * :: 캡처 {1:을} {2} 파일로 저장. Wireshark 로 열 수 있음
+monitor capture * export * :: 캡처 {1:을} {2} 파일로 저장. Wireshark로 열 수 있음
 no monitor capture * :: 캡처 {1:을} 지움
 monitor capture ** :: 장비에서 패킷을 담음 :: 캡처
 
@@ -1077,7 +1077,7 @@ ppp pap sent-username * password ** :: 통신사가 준 아이디 {1:과} 비밀
 ppp ** :: PPP 의 세부 값 {1} :: PPP
 
 # MPLS SR L2VPN
-mpls label protocol ldp :: 라벨을 표준 LDP 로 나눔 :: 라벨 방식
+mpls label protocol ldp :: 라벨을 표준 LDP 로 나눔 :: label 방식
 mpls ldp router-id * force :: LDP 의 고유 주소를 {1:로} :: LDP 주소
 mpls ldp ** :: LDP 의 세부 값 :: LDP
 mpls ip :: 이 포트에서 MPLS(LDP)를 켬 :: MPLS
@@ -1087,18 +1087,18 @@ mpls traffic-eng router-id * :: TE 에 쓸 주소는 {1} :: TE 주소
 mpls traffic-eng area * :: 영역 {1} 에 남은 대역폭 정보를 알림 :: TE 영역
 ip rsvp bandwidth * :: 이 회선에서 예약해 줄 수 있는 대역폭 {1}Kbps :: 예약 대역폭
 ip rsvp bandwidth ** :: 이 회선에서 예약해 줄 수 있는 대역폭 {1} :: 예약 대역폭
-ip explicit-path name * enable :: 지나갈 길을 직접 적은 목록 {1} :: 직접 적은 길
+ip explicit-path name * enable :: 지나갈 길을 직접 적은 목록 {1} :: 직접 적은 경로
 next-address * :: 다음은 {1:을} 지나감 :: 지나갈 곳
 index * next-address ** :: {1}번째로 {2:을} 지나감 :: 지나갈 곳
 tunnel mpls traffic-eng bandwidth * :: 이 터널에 {1}Kbps 를 예약 :: 터널 대역폭
-tunnel mpls traffic-eng path-option * explicit name * :: {1}순위 길: 직접 적은 {2} :: 터널 길
-tunnel mpls traffic-eng path-option * dynamic :: {1}순위 길: 장비가 저절로 계산 :: 터널 길
+tunnel mpls traffic-eng path-option * explicit name * :: {1}순위 길: 직접 적은 {2} :: 터널 경로
+tunnel mpls traffic-eng path-option * dynamic :: {1}순위 길: 장비가 저절로 계산 :: 터널 경로
 tunnel mpls traffic-eng fast-reroute :: 끊기면 미리 만든 우회로로 50ms 안에 돌림 :: 빠른 우회
 tunnel mpls traffic-eng autoroute announce :: 이 터널을 라우팅이 저절로 쓰게 함 :: 터널 쓰기
 tunnel mpls ** :: MPLS TE 터널의 세부 값 :: 터널 값
 segment-routing mpls :: 라벨을 라우팅과 함께 나누는 방식(SR)을 켬 :: 세그먼트 라우팅
 segment-routing ** :: 세그먼트 라우팅을 켬 :: 세그먼트 라우팅
-global-block * * :: 모든 장비가 함께 쓸 라벨 범위 {1}~{2} :: 라벨 범위
+global-block * * :: 모든 장비가 함께 쓸 라벨 범위 {1}~{2} :: label 범위
 connected-prefix-sid-map :: 내 주소와 번호를 짝짓는 표 :: 번호 표
 * index * range * :: {1} 의 번호는 {2} :: 번호
 service instance * ethernet :: 이 포트로 들어온 이더넷을 다루는 묶음 {1} :: 서비스 묶음
@@ -1124,7 +1124,7 @@ ip igmp snooping vlan * querier ** :: VLAN {1} 에서 쿼리어를 켬 :: 쿼리
 ip igmp snooping vlan * immediate-leave :: 그만 본다고 하면 바로 끊음. 포트에 한 대만 있을 때 :: 바로 끊기
 ip igmp snooping ** :: IGMP 스누핑의 세부 값 :: IGMP 스누핑
 ip igmp ** :: IGMP 의 세부 값 :: IGMP
-ip msdp peer * connect-source * :: 다른 RP {1:과} 영상 서버 정보를 나눔. {2} 주소로 맺음 :: MSDP 이웃
+ip msdp peer * connect-source * :: 다른 RP {1:과} 영상 서버 정보를 나눔. {2} 주소로 맺음 :: MSDP neighbor
 ip msdp originator-id * :: 정보를 보낼 때 {1} 의 주소로 밝힘 :: MSDP 이름
 ip msdp ** :: RP 끼리 정보를 나눔 :: MSDP
 
@@ -1134,8 +1134,8 @@ l2vpn evpn instance * vlan-based :: VLAN 하나와 짝지을 EVPN 묶음 {1} :: 
 l2vpn evpn ethernet-segment * :: 두 장비에 걸쳐 묶은 링크의 이름표 {1} :: 이더넷 세그먼트
 replication-type ingress :: 방송 패킷을 상대 장비마다 하나씩 복사해 보냄 :: 방송 보내는 방법
 default-gateway advertise :: 게이트웨이의 MAC 과 IP 를 다른 리프에 알림 :: 게이트웨이 알리기
-vlan configuration * :: VLAN {1} 에 EVPN 을 짝지음 :: VLAN 의 EVPN
-member evpn-instance * vni * :: EVPN 묶음 {1:과} VXLAN 번호 {2:을} 이 VLAN 에 붙임 :: VLAN 과 VNI 짝
+vlan configuration * :: VLAN {1} 에 EVPN 을 짝지음 :: VLAN의 EVPN
+member evpn-instance * vni * :: EVPN 묶음 {1:과} VXLAN 번호 {2:을} 이 VLAN 에 붙임 :: VLAN과 VNI 짝
 member vni * :: VXLAN 번호 {1:을} 이 터널에 올림 :: VNI
 member vni * ingress-replication :: 번호 {1} 의 방송 패킷은 상대마다 복사해 보냄 :: VNI
 member vni * vrf * :: 번호 {1:을} VRF {2} 의 대역 사이 통로(L3VNI)로 씀 :: L3VNI
@@ -1144,12 +1144,12 @@ source-interface * :: 터널의 출발 주소는 {1} :: 터널 출발 주소
 host-reachability protocol bgp :: 서버 위치를 BGP(EVPN)로 배움 :: 서버 찾는 방법
 no autostate :: 붙은 포트가 없어도 이 인터페이스를 켜 둠
 mac-address * :: 게이트웨이 MAC 을 {1:로}. 모든 리프가 같아야 함 :: 게이트웨이 MAC
-advertise l2vpn evpn :: 이 VRF 의 경로를 EVPN 으로도 알림 :: EVPN 으로 알리기
+advertise l2vpn evpn :: 이 VRF 의 경로를 EVPN 으로도 알림 :: EVPN으로 알리기
 identifier type * ** :: 링크 이름표 값 {2}. 짝이 되는 장비가 같아야 함 :: 이름표 값
 redundancy single-active :: 두 장비 가운데 한쪽만 씀 :: 함께 쓰는 방식
 redundancy all-active :: 두 장비를 모두 씀 :: 함께 쓰는 방식
 evpn ethernet-segment * :: 이 포트를 이름표 {1} 의 링크로 정함 :: 포트의 이더넷 세그먼트
-no mac-address :: 게이트웨이 MAC 을 기본값으로
+no mac-address :: 게이트웨이 MAC을 기본값으로
 
 # EEM API 텔레메트리 PTP
 event manager applet * :: 저절로 실행할 일 {1} :: 자동 실행

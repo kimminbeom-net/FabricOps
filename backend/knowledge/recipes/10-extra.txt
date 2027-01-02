@@ -38,7 +38,7 @@ interface GigabitEthernet0/0/0
 ~ interface GigabitEthernet0/0/0
 ~  no zone-member security OUTSIDE
 * 존에 넣은 포트와 안 넣은 포트는 서로 통신이 안 됩니다. 모든 포트를 어느 존에 넣을지 먼저 정하세요.
-* 바깥에서 라우터 자신으로 오는 통신(self)을 막으면 DHCP 로 받는 회선, BGP, 원격 관리도 막힙니다. 쓰는 것은 class 에 더하세요.
+* 바깥에서 라우터 자신으로 오는 통신(self)을 막으면 DHCP로 받는 회선, BGP, 원격 관리도 막힙니다. 쓰는 것은 class에 더하세요.
 
 = staticnat | 1대1 NAT 와 NAT 예외 | static nat, 스태틱 nat, 1:1 nat, 1대1 nat, 일대일 nat, nat 예외, nat exempt, identity nat, no nat, vpn nat 제외 | 서버 하나에 공인 IP 하나를 통째로 주거나, VPN 통신은 NAT 를 하지 않게 함 | snat | s-nat
 @ iosxe
@@ -48,15 +48,15 @@ interface GigabitEthernet0/0/1
 interface GigabitEthernet0/0/0
  ip nat outside
 ip nat inside source static 10.1.50.10 203.0.113.10
-! VPN 으로 가는 통신은 NAT 에서 뺌
+! VPN으로 가는 통신은 NAT에서 뺌
 ip access-list extended NAT-ACL
  deny ip 10.1.0.0 0.0.255.255 10.2.0.0 0.0.255.255
  permit ip 10.1.0.0 0.0.255.255 any
 ip nat inside source list NAT-ACL interface GigabitEthernet0/0/0 overload
  end
-? show ip nat translations :: 10.1.50.10 과 203.0.113.10 의 짝
+? show ip nat translations :: 10.1.50.10과 203.0.113.10의 짝
 ~ no ip nat inside source static 10.1.50.10 203.0.113.10
-* 1대1 은 모든 포트가 열립니다. 바깥 인터페이스 ACL 이나 ZBF 로 필요한 포트만 허용하세요.
+* 1대1은 모든 포트가 열립니다. 바깥 인터페이스 ACL이나 ZBF로 필요한 포트만 허용하세요.
 @ asa
 configure terminal
 object network SRV-WEB1
@@ -74,7 +74,7 @@ end
 ? packet-tracer input outside tcp 8.8.8.8 12345 203.0.113.10 443 :: 마지막 줄이 allow
 ~ object network SRV-WEB1
 ~  no nat (inside,outside) static 203.0.113.10
-* 정책의 목적지는 공인 IP 가 아니라 진짜 IP(10.1.50.10)로 적습니다.
+* 정책의 목적지는 공인 IP가 아니라 진짜 IP(10.1.50.10)로 적습니다.
 @ fortios
 config firewall vip
     edit "VIP-WEB1-ALL"
@@ -100,7 +100,7 @@ end
 ~ config firewall vip
 ~     delete "VIP-WEB1-ALL"
 ~ end
-* 정책을 먼저 지워야 vip 가 지워집니다. VPN 정책에는 nat 를 켜지 않으면 그것으로 예외입니다.
+* 정책을 먼저 지워야 vip가 지워집니다. VPN 정책에는 nat를 켜지 않으면 그것으로 예외입니다.
 @ panos
 configure
 set address SRV-WEB1 ip-netmask 10.1.50.10/32
@@ -154,13 +154,13 @@ config firewall policy
         set nat enable
     next
 end
-? diagnose sys session filter dport 443 :: 이어서 diagnose sys session list 로 바뀐 주소
+? diagnose sys session filter dport 443 :: 이어서 diagnose sys session list로 바뀐 주소
 ~ config firewall vip
 ~     edit "VIP-WEB1"
 ~         set extintf "wan1"
 ~     next
 ~ end
-* extintf 가 wan1 이면 안쪽에서 온 접속에는 안 맞습니다. any 로 두세요. 서버와 PC 가 같은 대역이면 nat enable 이 꼭 필요합니다.
+* extintf가 wan1이면 안쪽에서 온 접속에는 안 맞습니다. any로 두세요. 서버와 PC가 같은 대역이면 nat enable이 꼭 필요합니다.
 @ panos
 configure
 set rulebase nat rules UTURN-WEB1 from TRUST to UNTRUST source any destination 203.0.113.10 service service-https source-translation dynamic-ip-and-port interface-address interface ethernet1/3
@@ -183,7 +183,7 @@ nat (inside,inside) source dynamic any interface destination static PUB-WEB1 SRV
 end
 ? show xlate :: 바뀐 짝
 ~ no nat (inside,inside) source dynamic any interface destination static PUB-WEB1 SRV-WEB1-REAL
-* 더 쉬운 방법은 사내 DNS 에서 그 이름을 10.1.50.10 으로 알려 주는 것입니다.
+* 더 쉬운 방법은 사내 DNS에서 그 이름을 10.1.50.10으로 알려 주는 것입니다.
 @ srx
 configure
 set security nat destination pool WEB1 address 10.1.50.10/32
@@ -196,11 +196,11 @@ set security nat source rule-set HAIRPIN to zone TRUST
 set security nat source rule-set HAIRPIN rule S1 match source-address 10.1.0.0/16 destination-address 10.1.50.10/32
 set security nat source rule-set HAIRPIN rule S1 then source-nat interface
 commit
-? show security flow session destination-port 443 :: In, Out 의 주소가 바뀜
+? show security flow session destination-port 443 :: In, Out의 주소가 바뀜
 ~ delete security nat destination rule-set FROM-IN
 ~ delete security nat source rule-set HAIRPIN
 ~ commit
-* TRUST 에서 TRUST 로 가는 정책도 있어야 합니다.
+* TRUST에서 TRUST로 가는 정책도 있어야 합니다.
 
 = snmp2c | SNMP v2c(커뮤니티) | snmp v2, snmp v2c, snmpv2, snmpv2c, snmp 커뮤니티, snmp community, snmp-server community | 암호화가 없는 옛 방식. 감시 서버가 v3 를 못 쓸 때만 | acl | s-snmp
 @ iosxe
@@ -215,7 +215,7 @@ snmp-server trap-source Vlan99
  end
 ? show snmp community :: 이름과 ACL
 ~ no snmp-server community <문자열>
-* 내용이 그대로 보이니 관리망 안에서만 쓰고, public, private 은 쓰지 마세요.
+* 내용이 그대로 보이니 관리망 안에서만 쓰고, public, private은 쓰지 마세요.
 @ nxos
 configure terminal
 ip access-list NMS
@@ -234,7 +234,7 @@ set snmp community <문자열> clients 10.1.100.7/32
 set snmp trap-group NMS version v2
 set snmp trap-group NMS targets 10.1.100.7
 commit
-? show snmp statistics :: Bad community names 가 안 늘어남
+? show snmp statistics :: Bad community names가 안 늘어남
 ~ delete snmp community <문자열>
 ~ commit
 @ eos
@@ -332,12 +332,12 @@ interface TenGigabitEthernet1/1/1
 interface Vlan100
  ip ospf priority 200
  end
-? show ip ospf interface brief :: Cost 와 상태(P2P, DR, BDR)
+? show ip ospf interface brief :: Cost와 상태(P2P, DR, BDR)
 ? show ip ospf interface te1/1/1 | include Timer|Cost|Network :: 바꾼 값
 ~ interface TenGigabitEthernet1/1/1
 ~  no ip ospf cost
-* reference-bandwidth 는 모든 라우터에 똑같이 넣으세요. 타이머와 network 종류는 양쪽이 같아야 이웃이 맺어집니다.
-* passive-interface default 를 넣는 순간 모든 이웃이 끊깁니다. no passive 줄까지 한꺼번에 붙여 넣으세요.
+* reference-bandwidth는 모든 라우터에 똑같이 넣으세요. 타이머와 network 종류는 양쪽이 같아야 neighbor가 맺어집니다.
+* passive-interface default를 넣는 순간 모든 neighbor가 끊깁니다. no passive 줄까지 한꺼번에 붙여 넣으세요.
 @ nxos
 configure terminal
 router ospf 1
@@ -428,14 +428,14 @@ end
 = ospfvlink | OSPF 가상 링크(Virtual Link) | virtual link, virtual-link, 버추얼 링크, 가상 링크, ospf virtual-link | 백본(area 0)에 직접 붙지 못한 영역을 임시로 이음 | ospf, ospfarea | s-ospfdown
 @ iosxe
 configure terminal
-! area 1 을 지나서. 두 ABR 의 router-id 를 서로 적음
+! area 1을 지나서. 두 ABR의 router-id를 서로 적음
 router ospf 1
  area 1 virtual-link 10.255.0.2
  end
 ? show ip ospf virtual-links :: State POINT_TO_POINT, FULL
 ~ router ospf 1
 ~  no area 1 virtual-link 10.255.0.2
-* 지나가는 영역은 stub 이면 안 됩니다. 오래 쓰지 말고 선을 새로 이어 구조를 바로잡으세요.
+* 지나가는 영역은 stub이면 안 됩니다. 오래 쓰지 말고 선을 새로 이어 구조를 바로잡으세요.
 @ nxos
 configure terminal
 router ospf 1
@@ -483,7 +483,7 @@ clear ip bgp * soft out
 ~ router bgp 65001
 ~  address-family ipv4 unicast
 ~   no aggregate-address 203.0.112.0 255.255.252.0 summary-only
-* 속한 작은 경로가 BGP 표에 하나라도 있어야 만들어집니다. summary-only 를 빼면 작은 것도 함께 나갑니다.
+* 속한 작은 경로가 BGP 표에 하나라도 있어야 만들어집니다. summary-only를 빼면 작은 것도 함께 나갑니다.
 @ nxos
 configure terminal
 router bgp 65001
@@ -567,8 +567,8 @@ router bgp 65001
 ? show ip bgp 203.0.113.0/24 :: RPKI validation state valid
 ~ router bgp 65001
 ~  no bgp rpki server tcp 10.1.100.30 port 3323 refresh 600
-* Invalid 는 기본으로 쓰지 않습니다. ttl-security 와 ebgp-multihop 은 함께 쓸 수 없습니다.
-* maximum-prefix 를 넘으면 이웃이 끊깁니다. 처음에는 warning-only 로 보세요.
+* Invalid는 기본으로 쓰지 않습니다. ttl-security와 ebgp-multihop은 함께 쓸 수 없습니다.
+* maximum-prefix를 넘으면 neighbor가 끊깁니다. 처음에는 warning-only로 보세요.
 @ iosxr
 configure
 router bgp 65001
@@ -586,7 +586,7 @@ commit
 ~ router bgp 65001
 ~  no rpki server 10.1.100.30
 ~ commit
-* 버리려면 route-policy 에 if validation-state is invalid then drop endif 를 넣습니다.
+* 버리려면 route-policy에 if validation-state is invalid then drop endif를 넣습니다.
 @ junos
 configure
 set routing-options validation group RPKI session 10.1.100.30 port 3323
@@ -603,7 +603,7 @@ commit
 ? show route validation-state invalid :: 버린 경로
 ~ delete routing-options validation
 ~ commit
-* 마지막 term 이 없으면 나머지(unknown)는 기본 동작(받음)입니다.
+* 마지막 term이 없으면 나머지(unknown)는 기본 동작(받음)입니다.
 @ eos
 configure
 router bgp 65001
@@ -632,7 +632,7 @@ end
 ? show bgp rpki servers :: ESTAB
 ~ router bgp 65001
 ~   no rpki server 10.1.100.30
-* RPKI 는 비교적 새 버전에만 있습니다.
+* RPKI는 비교적 새 버전에만 있습니다.
 
 = bgpgr | 무중단 라우팅(Graceful Restart, NSF) | graceful restart, 그레이스풀 리스타트, nsf, nsr, bgp graceful-restart, ospf nsf, 무중단 라우팅, bgp graceful shutdown, 점검 전 트래픽 빼기 | 장비의 두뇌가 바뀌는 동안에도 통신을 이어 가고, 점검 전에 통신을 미리 옮김 | bgp, ospf |
 @ iosxe
@@ -642,7 +642,7 @@ router bgp 65001
 router ospf 1
  nsf ietf
  end
-! 점검 전에 이웃 하나의 통신을 미리 빼기
+! 점검 전에 neighbor 하나의 통신을 미리 빼기
 configure terminal
 router bgp 65001
  neighbor 198.51.100.1 graceful-shutdown 600 local-preference 10
@@ -651,7 +651,7 @@ clear ip bgp 198.51.100.1 graceful-shutdown
 ? show ip bgp neighbors 198.51.100.1 | include raceful :: advertised and received
 ~ router bgp 65001
 ~  no neighbor 198.51.100.1 graceful-shutdown
-* 이웃도 이 기능을 지원해야 합니다.
+* neighbor도 이 기능을 지원해야 합니다.
 @ nxos
 configure terminal
 router bgp 65001
@@ -664,13 +664,13 @@ system mode maintenance
 ? show system mode :: System Mode: Maintenance
 ? show ip bgp neighbors 198.51.100.1 | include raceful :: 켜짐
 ~ no system mode maintenance
-* system mode maintenance 를 치면 라우팅 이웃과 vPC 를 차례로 내려 통신을 옮깁니다. 끝나면 꼭 no 로 되돌리세요.
+* system mode maintenance를 치면 라우팅 neighbor와 vPC를 차례로 내려 통신을 옮깁니다. 끝나면 꼭 no로 되돌리세요.
 @ junos
 configure
 set routing-options graceful-restart
 set protocols bgp group ISP graceful-shutdown sender local-preference 0
 commit
-? show bgp neighbor 198.51.100.1 | match Restart :: 이웃도 지원
+? show bgp neighbor 198.51.100.1 | match Restart :: neighbor도 지원
 ~ delete protocols bgp group ISP graceful-shutdown
 ~ commit
 @ eos
@@ -684,7 +684,7 @@ end
 ~ maintenance
 ~    unit System
 ~       no quiesce
-* graceful-restart 는 router bgp 아래 graceful-restart restart-time 300 입니다.
+* graceful-restart는 router bgp 아래 graceful-restart restart-time 300 입니다.
 
 = mplste | MPLS TE 와 RSVP | mpls te, mpls-te, rsvp, rsvp-te, traffic engineering, 트래픽 엔지니어링, te 터널, fast reroute, frr | 길을 직접 정한 터널을 만들고 끊기면 바로 우회 | mpls, ospf | s-mpls
 @ iosxe
@@ -775,7 +775,7 @@ nat64 v6v4 list V6-IN pool P64 overload
 ? show nat64 translations :: 바뀐 짝
 ~ no interface Tunnel6
 ~ no nat64 v6v4 list V6-IN pool P64 overload
-* NAT64 는 DNS64(IPv4 주소를 64:FF9B:: 로 바꿔 알려 주는 DNS)가 있어야 이름으로 접속됩니다.
+* NAT64는 DNS64(IPv4 주소를 64:FF9B:: 로 바꿔 알려 주는 DNS)가 있어야 이름으로 접속됩니다.
 @ linux
 ip tunnel add he6 mode sit remote 198.51.100.2 local 198.51.100.1 ttl 255
 ip link set he6 up
@@ -792,15 +792,15 @@ copy tftp://10.1.100.9/cat9k_iosxe.17.12.04.SPA.bin flash:
 copy usbflash0:cat9k_iosxe.17.12.04.SPA.bin flash:
 ! 서버로 보내기
 copy running-config tftp://10.1.100.9/SW1.cfg
-! 내 PC 에서 장비로 밀어 넣으려면 장비에서 먼저
+! 내 PC에서 장비로 밀어 넣으려면 장비에서 먼저
 configure terminal
 ip scp server enable
 ip ssh window-size 131072
  end
 ? dir flash: | include bin :: 파일 크기가 원본과 같음
-? verify /md5 flash:cat9k_iosxe.17.12.04.SPA.bin :: 내려받은 곳의 MD5 와 같음
+? verify /md5 flash:cat9k_iosxe.17.12.04.SPA.bin :: 내려받은 곳의 MD5와 같음
 ~ delete flash:cat9k_iosxe.17.12.04.SPA.bin
-* TFTP 는 큰 파일에서 느리고 자주 끊깁니다. SCP 나 USB 를 쓰세요. 빈 용량은 dir flash: 의 마지막 줄입니다.
+* TFTP는 큰 파일에서 느리고 자주 끊깁니다. SCP 나 USB를 쓰세요. 빈 용량은 dir flash: 의 마지막 줄입니다.
 @ nxos
 copy scp://admin@10.1.100.9/nxos64-cs.10.3.5.M.bin bootflash: vrf management
 copy usb1:nxos64-cs.10.3.5.M.bin bootflash:
@@ -808,7 +808,7 @@ copy running-config scp://admin@10.1.100.9/N9K1.cfg vrf management
 ? dir bootflash: | include nxos :: 크기
 ? show file bootflash:nxos64-cs.10.3.5.M.bin sha512sum :: 내려받은 곳의 값과 같음
 ~ delete bootflash:nxos64-cs.10.3.5.M.bin
-* 내 PC 에서 밀어 넣으려면 feature scp-server 를 켭니다.
+* 내 PC에서 밀어 넣으려면 feature scp-server를 켭니다.
 @ junos
 file copy scp://admin@10.1.100.9/junos-install.tgz /var/tmp/
 file copy /config/juniper.conf.gz scp://admin@10.1.100.9/
@@ -827,7 +827,7 @@ execute backup config tftp FGT1.conf 10.1.100.9
 execute restore config tftp FGT1.conf 10.1.100.9
 ? get system status | grep Version :: 올린 뒤 버전
 ~ execute backup config tftp BEFORE.conf 10.1.100.9
-* restore 는 바로 적용하고 재부팅합니다. 작업 시간에 하고, 먼저 백업하세요.
+* restore는 바로 적용하고 재부팅합니다. 작업 시간에 하고, 먼저 백업하세요.
 @ panos
 scp import software from admin@10.1.100.9:/PanOS_3400-11.1.4
 scp export configuration from running-config.xml to admin@10.1.100.9:/
@@ -845,7 +845,7 @@ tftp 10.1.100.9 get S5735-V200R021C00SPC100.cc
 tftp 10.1.100.9 put vrpcfg.zip SW1.zip
 ? dir flash: :: 크기
 ~ delete /unreserved S5735-V200R021C00SPC100.cc
-* 내 PC 에서 SFTP 로 넣으려면 sftp server enable 과 그 계정의 service-type ssh, ftp-directory flash: 가 필요합니다.
+* 내 PC에서 SFTP로 넣으려면 sftp server enable과 그 계정의 service-type ssh, ftp-directory flash: 가 필요합니다.
 
 = debug | 디버그 켜고 끄기 | debug, 디버그, 디버깅, debug flow, 디버그 끄기, undebug all, 실시간 로그 보기, terminal monitor | 지금 일어나는 일을 자세히 봄. 양이 많으면 장비가 멈출 수 있어 조건을 걸고 짧게 | |
 @ iosxe
@@ -863,7 +863,7 @@ terminal no monitor
 ? show logging :: 모인 내용
 ~ undebug all
 ~ no debug condition all
-* debug ip packet, debug all 은 치지 마세요. CPU 가 먼저 50% 아래인지 보고, 콘솔 로그는 끕니다.
+* debug ip packet, debug all은 치지 마세요. CPU가 먼저 50% 아래인지 보고, 콘솔 로그는 끕니다.
 @ nxos
 debug logfile OSPF size 1000000
 debug ip ospf adjacency
@@ -904,7 +904,7 @@ debug dataplane packet-diag aggregate-logs
 ? less mp-log pan_packet_diag.log :: 모인 내용
 ? show counter global filter packet-filter yes delta yes :: 버린 이유와 수
 ~ debug dataplane packet-diag clear all
-* 필터를 켜지 않고 log on 을 하면 방화벽이 느려집니다.
+* 필터를 켜지 않고 log on을 하면 방화벽이 느려집니다.
 @ asa
 logging monitor debugging
 terminal monitor
@@ -977,12 +977,12 @@ loopback-detection interval-time 30
 @ exos
 enable elrp-client
 configure elrp-client periodic SALES ports all interval 5 log disable-port ingress duration 300
-? show elrp :: 감지된 VLAN 과 포트
+? show elrp :: 감지된 VLAN과 포트
 ~ disable elrp-client
 ~ unconfigure elrp-client SALES
 @ junos
 configure
-! BPDU 가 끊겼을 때 포트를 막음(위로 가는 포트에)
+! BPDU가 끊겼을 때 포트를 막음(위로 가는 포트에)
 set protocols rstp interface xe-0/1/0 bpdu-timeout-action block
 ! 아래에 생긴 루프를 찾아 닫음(지원하는 모델만)
 set protocols loop-detect enhanced interface ge-0/0/1.0 vlan-id 10
@@ -994,7 +994,7 @@ commit
 ~ delete protocols loop-detect
 ~ delete protocols rstp interface xe-0/1/0 bpdu-timeout-action
 ~ commit
-* loop-detect 는 EVPN-VXLAN 을 지원하는 비교적 새 장비에 있습니다. 손으로 풀기: clear loop-detect enhanced interface ge-0/0/1.0
+* loop-detect는 EVPN-VXLAN을 지원하는 비교적 새 장비에 있습니다. 손으로 풀기: clear loop-detect enhanced interface ge-0/0/1.0
 @ eos
 configure
 monitor loop-protection
@@ -1020,7 +1020,7 @@ interface range GigabitEthernet1/0/1 - 24
 ? show interfaces gi1/0/1 switchport | include Protected :: Protected: true
 ~ interface range GigabitEthernet1/0/1 - 24
 ~  no switchport protected
-* 같은 스위치 안에서만 막힙니다. 다른 스위치까지 막으려면 프라이빗 VLAN 을 쓰세요.
+* 같은 스위치 안에서만 막힙니다. 다른 스위치까지 막으려면 프라이빗 VLAN을 쓰세요.
 @ huawei
 system-view
 port-isolate mode l2
@@ -1060,7 +1060,7 @@ configure ports 1-24 isolation on
 = cloudvpn | AWS, Azure 와 VPN | aws vpn, azure vpn, 클라우드 vpn, aws site-to-site, aws 연동, azure 연동, 클라우드 연결, vpn gateway, bgp over ipsec, vti | 클라우드의 VPN 게이트웨이와 터널 두 개를 맺고 BGP 로 경로를 주고받음 | s2svpn, bgp | s-vpn1
 @ iosxe
 configure terminal
-! 클라우드 콘솔에서 내려받은 설정 파일의 주소와 키로 바꿈. 터널 2 도 똑같이
+! 클라우드 콘솔에서 내려받은 설정 파일의 주소와 키로 바꿈. 터널 2도 똑같이
 crypto ikev2 proposal CLOUD
  encryption aes-cbc-256
  integrity sha256
@@ -1101,9 +1101,9 @@ router bgp 65001
  end
 ? show crypto ikev2 sa :: READY
 ? show interfaces tunnel1 :: up/up
-? show ip bgp summary :: 169.254.10.1 이 숫자
+? show ip bgp summary :: 169.254.10.1이 숫자
 ~ no interface Tunnel1
-* AWS 는 터널마다 주소와 키가 다릅니다. 두 개를 모두 맺어야 점검 때 안 끊깁니다. 클라우드 쪽 라우팅 표와 보안 그룹도 열어야 합니다.
+* AWS는 터널마다 주소와 키가 다릅니다. 두 개를 모두 맺어야 점검 때 안 끊깁니다. 클라우드 쪽 라우팅 표와 보안 그룹도 열어야 합니다.
 @ fortios
 config vpn ipsec phase1-interface
     edit "AWS1"
@@ -1153,7 +1153,7 @@ end
 ~ config vpn ipsec phase2-interface
 ~     delete "AWS1"
 ~ end
-* 안쪽에서 AWS1, AWS1 에서 안쪽으로 가는 정책을 두 개 만들어야 통신이 됩니다.
+* 안쪽에서 AWS1, AWS1에서 안쪽으로 가는 정책을 두 개 만들어야 통신이 됩니다.
 @ panos
 configure
 set network ike crypto-profiles ike-crypto-profiles CLOUD encryption aes-256-cbc hash sha256 dh-group group14 lifetime hours 8
@@ -1196,9 +1196,9 @@ sysctl -w net.ipv4.ip_forward=1
 firewall-cmd --permanent --add-port=51820/udp
 firewall-cmd --reload
 systemctl enable --now wg-quick@wg0
-? wg show :: latest handshake 가 2분 안
+? wg show :: latest handshake가 2분 안
 ~ systemctl disable --now wg-quick@wg0
-* PC 쪽 설정의 AllowedIPs 에는 회사 대역(10.1.0.0/16)을 적습니다. 회사 라우터에 10.99.0.0/24 는 이 서버로 가는 경로가 있어야 합니다.
+* PC 쪽 설정의 AllowedIPs에는 회사 대역(10.1.0.0/16)을 적습니다. 회사 라우터에 10.99.0.0/24는 이 서버로 가는 경로가 있어야 합니다.
 @ mikrotik
 /interface wireguard add name=wg0 listen-port=51820
 /ip address add address=10.99.0.1/24 interface=wg0
@@ -1221,7 +1221,7 @@ telemetry ietf subscription 101
  end
 ? show telemetry ietf subscription 101 receiver :: State: Connected
 ~ no telemetry ietf subscription 101
-* periodic 의 단위는 1/100초입니다. 1000 은 10초.
+* periodic의 단위는 1/100초입니다. 1000은 10초.
 @ nxos
 configure terminal
 feature telemetry
@@ -1290,7 +1290,7 @@ ntp master 8
 ? show ntp status :: Clock is synchronized
 ~ no ntp authenticate
 ~ no ntp master
-* ntp master 는 바깥 서버가 모두 끊겼을 때 쓰는 자기 시계입니다. 숫자를 크게(8 이상) 두세요.
+* ntp master는 바깥 서버가 모두 끊겼을 때 쓰는 자기 시계입니다. 숫자를 크게(8 이상) 두세요.
 @ nxos
 configure terminal
 ntp authenticate
@@ -1330,7 +1330,7 @@ show interfaces status
 show cdp neighbors
 show vlan brief
 show license summary
-! 2. 새 장비를 따로 켜서 같은 OS 로 맞춤
+! 2. 새 장비를 따로 켜서 같은 OS로 맞춤
 install add file flash:cat9k_iosxe.17.12.04.SPA.bin activate commit
 ! 3. 설정을 넣고 저장. 인증서와 SSH 키는 새로 만듦
 copy tftp://10.1.100.9/SW1.cfg running-config
@@ -1341,12 +1341,12 @@ write memory
 ! 4. 스택의 한 대라면 번호를 맞춰 끈 채로 꽂고 켬
 switch 1 renumber 2
 reload
-? show switch :: 모두 Ready 이고 버전이 같음
+? show switch :: 모두 Ready이고 버전이 같음
 ? show interfaces status | include connected :: 옮기기 전과 같은 포트
 ? show logging | include ^%|DOWN :: 새 오류가 없음
 ~ show running-config
 * 선에 포트 번호를 적고 사진을 찍은 뒤 뽑으세요. 비밀번호 줄(type 8, 9)은 그대로 옮겨지지만, SNMPv3 사용자와 키는 옮겨지지 않아 다시 만들어야 합니다.
-* 게이트웨이 장비를 바꿨으면 옆 장비의 ARP 를 지우세요.
+* 게이트웨이 장비를 바꿨으면 옆 장비의 ARP를 지우세요.
 @ nxos
 show version
 show running-config
@@ -1358,7 +1358,7 @@ copy running-config startup-config
 ? show vpc brief :: peer is alive, 포트마다 up
 ? show interface status | include connected :: 전과 같음
 ~ show running-config
-* vPC 는 피어 링크와 keepalive 를 먼저 잇고 붙은 것을 본 뒤 서버 선을 꽂습니다. role priority 가 옛 장비와 같으면 됩니다.
+* vPC는 peer-link와 keepalive를 먼저 잇고 붙은 것을 본 뒤 서버 선을 꽂습니다. role priority가 옛 장비와 같으면 됩니다.
 @ fortios
 ! 이중화 한 대를 바꿀 때. 새 장비는 같은 모델, 같은 버전으로 먼저 맞춤
 get system status
@@ -1389,7 +1389,7 @@ commit
 ? show high-availability state :: passive, Synchronized
 ? show system info | match version :: 두 대가 같음
 ~ load config last-saved
-* 버전, 콘텐츠, GlobalProtect 버전을 먼저 맞춥니다. 라이선스는 지원 사이트에서 RMA 로 옮긴 뒤 request license fetch
+* 버전, 콘텐츠, GlobalProtect 버전을 먼저 맞춥니다. 라이선스는 지원 사이트에서 RMA로 옮긴 뒤 request license fetch
 
 = wlan1x | 사내 와이파이(802.1X, 회사 계정으로) | 802.1x 와이파이, 와이파이 802.1x, wpa2 enterprise, wpa3 enterprise, wpa2 엔터프라이즈, 무선 802.1x, 무선 인증, 와이파이 계정 로그인, eap, peap, eap-tls | 공용 비밀번호 대신 회사 계정이나 인증서로 붙음 | wlan, radius | s-wifiauth
 @ wlc
@@ -1425,8 +1425,8 @@ write memory
 ~ wireless tag policy TAG-HQ
 ~  no wlan CORP-1X
 ~ no wlan CORP-1X
-* 새 WLAN 은 처음부터 WPA2 와 802.1X 가 켜져 있습니다. 태그가 AP 에 적용되어야 방송됩니다. 태그를 바꾸면 AP 가 잠깐 끊깁니다.
-* 단말에 인증서(ISE 를 만든 CA)를 미리 깔아야 '신뢰할 수 없는 서버' 창이 안 뜹니다.
+* 새 WLAN은 처음부터 WPA2와 802.1X가 켜져 있습니다. 태그가 AP에 적용되어야 방송됩니다. 태그를 바꾸면 AP가 잠깐 끊깁니다.
+* 단말에 인증서(ISE를 만든 CA)를 미리 깔아야 '신뢰할 수 없는 서버' 창이 안 뜹니다.
 @ aireos
 config radius auth add 1 10.1.100.20 1812 ascii <비밀번호>
 config radius acct add 1 10.1.100.20 1813 ascii <비밀번호>
@@ -1520,7 +1520,7 @@ end
 ~ config firewall schedule recurring
 ~     delete "WORK-HOURS"
 ~ end
-* 이미 열린 세션은 시간이 끝나도 이어집니다. 바로 끊으려면 정책에 set schedule-timeout enable 을 넣으세요.
+* 이미 열린 세션은 시간이 끝나도 이어집니다. 바로 끊으려면 정책에 set schedule-timeout enable을 넣으세요.
 @ panos
 configure
 set schedule WORK-HOURS schedule-type recurring weekly monday 09:00-18:00
@@ -1544,7 +1544,7 @@ ip access-list extended VLAN20-IN
 ? show ip access-lists VLAN20-IN :: 줄 끝에 (active)
 ~ ip access-list extended VLAN20-IN
 ~  no 5
-* 장비 시간이 틀리면 엉뚱한 때 막힙니다. NTP 부터 확인하세요.
+* 장비 시간이 틀리면 엉뚱한 때 막힙니다. NTP부터 확인하세요.
 @ asa
 configure terminal
 time-range WORK
@@ -1578,7 +1578,7 @@ clear ip ospf process
 ? show ip interface brief | include Loopback :: up up
 ? show ip ospf | include ID :: 10.255.0.1
 ~ no interface Loopback0
-* clear ip ospf process 는 이웃을 모두 끊습니다. 작업 시간에 하세요.
+* clear ip ospf process는 neighbor를 모두 끊습니다. 작업 시간에 하세요.
 @ nxos
 configure terminal
 interface loopback0
@@ -1669,7 +1669,7 @@ interface Vlan10
 ? show ip interface vlan 10 | include ddress :: Secondary address
 ~ interface Vlan10
 ~  no ip address 10.1.110.1 255.255.255.0 secondary
-* DHCP 는 보통 첫 주소의 대역만 나눠 줍니다. 오래 쓸 것이면 VLAN 을 나누세요.
+* DHCP는 보통 첫 주소의 대역만 나눠 줍니다. 오래 쓸 것이면 VLAN을 나누세요.
 @ nxos
 configure terminal
 interface Vlan10
@@ -1766,7 +1766,7 @@ logging host 10.1.100.9 vrf Mgmt-vrf
  end
 ? ping vrf Mgmt-vrf 10.1.99.1 :: 관리 게이트웨이까지
 ~ no ip route vrf Mgmt-vrf 0.0.0.0 0.0.0.0 10.1.99.1
-* vrf-also 를 빼면 관리 VRF 로 오는 접속이 막힙니다.
+* vrf-also를 빼면 관리 VRF로 오는 접속이 막힙니다.
 @ nxos
 configure terminal
 interface mgmt0
@@ -1787,7 +1787,7 @@ commit
 ? show route table mgmt_junos.inet.0 :: 기본 경로
 ~ delete system management-instance
 ~ commit
-* 포트 이름은 모델마다 다릅니다(fxp0, em0, me0, vme). 원격으로 할 때는 commit confirmed 를 쓰세요.
+* 포트 이름은 모델마다 다릅니다(fxp0, em0, me0, vme). 원격으로 할 때는 commit confirmed를 쓰세요.
 @ eos
 configure
 vrf instance MGMT
@@ -1865,7 +1865,7 @@ interface Dialer1
 ? show ip interface Tunnel1 | include MTU|adjust :: 바뀐 값
 ~ interface Tunnel1
 ~  no ip tcp adjust-mss 1360
-* MSS 는 MTU 에서 40을 뺀 값입니다. IPsec 은 1360 안팎, PPPoE 는 1452.
+* MSS는 MTU에서 40을 뺀 값입니다. IPsec은 1360 안팎, PPPoE는 1452.
 @ asa
 configure terminal
 sysopt connection tcpmss 1350
@@ -1940,17 +1940,17 @@ ip dhcp pool AP
  default-router 10.1.98.1
  option 43 hex f104.0a01.6306
  end
-? show ip dhcp binding :: Manual 로 표시
+? show ip dhcp binding :: Manual로 표시
 ~ no ip dhcp pool PRINTER-3F
-* 윈도우 PC 는 client-identifier(01 + MAC), 리눅스나 프린터 일부는 hardware-address 로 적어야 맞습니다.
-* option 43 은 f1, 길이(IP 하나면 04), 컨트롤러 IP 의 16진수 순서입니다. 10.1.99.6 은 0a016306.
+* 윈도우 PC는 client-identifier(01 + MAC), 리눅스나 프린터 일부는 hardware-address로 적어야 맞습니다.
+* option 43은 f1, 길이(IP 하나면 04), 컨트롤러 IP의 16진수 순서입니다. 10.1.99.6은 0a016306.
 @ junos
 configure
 set access address-assignment pool SALES family inet host PRINTER hardware-address 00:11:22:33:44:55
 set access address-assignment pool SALES family inet host PRINTER ip-address 10.1.10.50
 set access address-assignment pool SALES family inet dhcp-attributes option 150 ip-address 10.1.100.30
 commit
-? show dhcp server binding :: 그 MAC 의 주소
+? show dhcp server binding :: 그 MAC의 주소
 ~ delete access address-assignment pool SALES family inet host PRINTER
 ~ commit
 @ huawei
@@ -1962,7 +1962,7 @@ ip pool SALES
 ? display ip pool name SALES used :: Static-bind
 ~ ip pool SALES
 ~  undo static-bind ip-address 10.1.10.50
-* option 43 sub-option 3 은 화웨이 AP 용입니다.
+* option 43 sub-option 3은 화웨이 AP 용입니다.
 @ fortios
 config system dhcp server
     edit 1
@@ -1982,7 +1982,7 @@ config system dhcp server
         end
     next
 end
-? execute dhcp lease-list internal :: 그 MAC 의 주소
+? execute dhcp lease-list internal :: 그 MAC의 주소
 ~ config system dhcp server
 ~     edit 1
 ~         config reserved-address
@@ -2040,7 +2040,7 @@ router bgp 65001
       remote-as 65100
       address-family ipv4 unicast
 end
-? show nve vni :: 50999 가 L3 [TENANT-A] Up
+? show nve vni :: 50999가 L3 [TENANT-A] Up
 ? show bgp l2vpn evpn route-type 5 :: 바깥 경로
 ? show ip route vrf TENANT-A :: 바깥 경로가 다른 리프에도 보임
 ~ interface nve1
@@ -2074,7 +2074,7 @@ router bgp 65001
       route-target export evpn 65001:999
       redistribute connected
 end
-? show vxlan vni :: 50999 가 TENANT-A
+? show vxlan vni :: 50999가 TENANT-A
 ? show bgp evpn route-type ip-prefix ipv4 :: Type 5
 ~ interface Vxlan1
 ~    no vxlan vrf TENANT-A vni 50999

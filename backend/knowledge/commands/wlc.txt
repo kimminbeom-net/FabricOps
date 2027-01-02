@@ -2,28 +2,28 @@
 # ap | AP 확인과 관리 | ap 목록 접속 상태 조인 재시작 이름 태그
 show ap summary :: 붙은 AP 목록, IP, 모델 @ap.list
 show ap name AP-3F-01 config general :: AP 하나의 설정과 상태 @ap.detail
-show ap uptime :: AP 가 켜진 시간과 붙은 시간
+show ap uptime :: AP가 켜진 시간과 붙은 시간
 show ap status :: AP 켜짐 여부
-show ap image :: AP 별 OS 버전, 미리 받은 이미지
-show ap cdp neighbors :: AP 가 꽂힌 스위치와 포트
-show ap tag summary :: AP 별 정책, 사이트, RF 태그
-show wireless stats ap join summary :: AP 가 붙은 결과와 붙지 못한 이유 @ap.join
-show wireless stats ap history :: AP 가 붙고 끊긴 시각
+show ap image :: AP별 OS 버전, 미리 받은 이미지
+show ap cdp neighbors :: AP가 꽂힌 스위치와 포트
+show ap tag summary :: AP별 정책, 사이트, RF 태그
+show wireless stats ap join summary :: AP가 붙은 결과와 붙지 못한 이유 @ap.join
+show wireless stats ap history :: AP가 붙고 끊긴 시각
 ap name AP-3F-01 reset :: !AP 재부팅 @ap.reboot
 ap name AP-OLD name AP-3F-01 :: AP 이름 바꾸기
 ap name AP-3F-01 led flash start duration 60 :: AP 불을 깜빡여 찾기 @hw.beacon
 ap name AP-3F-01 shutdown :: !AP 끄기
 ap name AP-3F-01 no shutdown :: AP 켜기
 {c} ap 001a.2b3c.4d5e :: AP 하나의 태그 설정으로
-{ap} policy-tag PT-HQ :: 어떤 SSID 를 내보낼지 묶음 붙이기. AP 가 다시 붙음
+{ap} policy-tag PT-HQ :: 어떤 SSID를 내보낼지 묶음 붙이기. AP가 다시 붙음
 {ap} site-tag ST-HQ :: 동작 방식 묶음 붙이기
 {ap} rf-tag RF-HQ :: 전파 설정 묶음 붙이기
 capwap ap primary-base WLC1 10.10.30.30 :: AP 콘솔에서 컨트롤러 지정
 capwap ap ip 10.10.99.50 255.255.255.0 10.10.99.1 :: AP 콘솔에서 IP 직접 넣기
 show capwap client rcb :: AP 콘솔에서 붙은 컨트롤러 보기
 # client | 무선 단말 | 클라이언트 단말 접속 안 됨 신호 세기 mac 로밍 끊기
-show wireless client summary :: 붙은 단말 목록과 상태. Run 이 정상 @wl.client
-show wireless client mac-address 001a.2b3c.4d5e detail :: 단말 하나의 신호, 속도, VLAN, 인증 @wl.detail
+show wireless client summary :: 붙은 단말 목록과 상태. Run이 정상 @wl.client
+show wireless client mac-address 001a.2b3c.4d5e detail :: 단말 하나의 신호 세기(RSSI), 속도, VLAN, 인증 @wl.detail
 show wireless client mac-address 001a.2b3c.4d5e mobility history :: 옮겨 다닌 기록
 show wireless stats client delete reasons :: 단말이 끊긴 이유별 수
 show wireless stats client detail :: 단말 통계 전체
@@ -33,12 +33,12 @@ no debug wireless mac 001a.2b3c.4d5e :: 기록 끝내기
 show logging profile wireless filter mac 001a.2b3c.4d5e to-file bootflash:ra.txt :: 지난 기록을 파일로
 show wireless exclusionlist :: 차단된 단말
 show arp :: 단말 IP 확인 @arp.show
-# wlan | WLAN 과 정책 | ssid 만들기 보안 psk 802.1x 숨김 vlan 정책 프로파일
+# wlan | WLAN과 정책 | ssid 만들기 보안 psk 802.1x 숨김 vlan 정책 프로파일
 show wlan summary :: SSID 목록과 켜짐 여부 @wl.ssid
 show wlan name CORP :: SSID 하나의 설정
 show wireless profile policy summary :: 정책 프로파일 목록
-show wireless profile policy detailed PP-CORP :: VLAN 과 전달 방식
-show wireless tag policy detailed PT-HQ :: SSID 와 정책의 짝
+show wireless profile policy detailed PP-CORP :: VLAN과 전달 방식
+show wireless tag policy detailed PT-HQ :: SSID와 정책의 짝
 {c} wlan CORP 10 CORP-WIFI :: SSID 만들기(이름, 번호, 보이는 이름) @wl.create
 {wlan} security wpa psk set-key ascii 0 <비밀번호> :: 비밀번호 방식 열쇠
 {wlan} security wpa akm psk :: 비밀번호 방식 켜기
@@ -52,37 +52,37 @@ show wireless tag policy detailed PT-HQ :: SSID 와 정책의 짝
 {c} wireless profile policy PP-CORP :: 정책 프로파일 만들기
 {wpol} vlan 20 :: 단말이 들어갈 VLAN
 {wpol} central switching :: 트래픽을 컨트롤러로 보내기
-{wpol} no central switching :: AP 에서 바로 스위치로 보내기(FlexConnect)
+{wpol} no central switching :: AP에서 바로 스위치로 보내기(FlexConnect)
 {wpol} session-timeout 28800 :: 다시 인증할 때까지 시간
-{wpol} aaa-override :: 인증 서버가 준 VLAN 을 쓰기
+{wpol} aaa-override :: 인증 서버가 준 VLAN을 쓰기
 {c} wireless tag policy PT-HQ :: 정책 태그 만들기
-{wtag} wlan CORP policy PP-CORP :: SSID 와 정책 묶기
+{wtag} wlan CORP policy PP-CORP :: SSID와 정책 묶기
 # rf | 전파(RF) | 채널 출력 간섭 채널 사용률 2.4 5 6ghz 대역폭
-show ap dot11 5ghz summary :: AP 별 채널, 출력, 대역폭 @wl.rf
+show ap dot11 5ghz summary :: AP별 채널, 출력, 대역폭 @wl.rf
 show ap dot11 24ghz summary :: 2.4GHz 쪽
 show ap dot11 6ghz summary :: 6GHz 쪽
-show ap dot11 5ghz load-info :: AP 별 채널 사용률과 단말 수
+show ap dot11 5ghz load-info :: AP별 채널 사용률과 단말 수
 show ap name AP-3F-01 auto-rf dot11 5ghz :: 간섭, 잡음, 옆 AP
 show ap dot11 5ghz channel :: 채널 자동 배정 설정과 기록
 show ap dot11 5ghz txpower :: 출력 자동 조절 설정
-show ap auto-rf dot11 5ghz :: 모든 AP 의 전파 상태
+show ap auto-rf dot11 5ghz :: 모든 AP의 전파 상태
 ap name AP-3F-01 dot11 5ghz channel 36 :: 채널 고정 @wl.channel
-ap name AP-3F-01 dot11 5ghz txpower 3 :: 출력 고정. 1 이 가장 셈 @wl.power
+ap name AP-3F-01 dot11 5ghz txpower 3 :: 출력 고정. 1이 가장 셈 @wl.power
 ap name AP-3F-01 dot11 5ghz channel auto :: 채널을 다시 자동으로
 {c} ap dot11 24ghz shutdown :: !2.4GHz 전체 끄기
 show wireless wps rogue ap summary :: 허가받지 않은 AP @wl.rogue
 show ap dot11 5ghz cleanair device type all :: 전파 간섭원
 # sys | 컨트롤러 상태와 이중화 | 이중화 ha sso 인증 서버 라이선스 업그레이드
-show wireless management trustpoint :: AP 와 맺을 인증서 상태
+show wireless management trustpoint :: AP와 맺을 인증서 상태
 show wireless interface summary :: 무선 관리 인터페이스
 show wireless mobility summary :: 다른 컨트롤러와의 연결
 show chassis :: 컨트롤러 두 대의 상태 @ha.show
-show redundancy :: 이중화 상태. SSO, STANDBY HOT 이 정상
+show redundancy :: 이중화 상태. SSO, STANDBY HOT이 정상
 chassis redundancy ha-interface GigabitEthernet3 local-ip 169.254.1.1 /24 remote-ip 169.254.1.2 :: !이중화 링크 설정. 재부팅 필요
 redundancy force-switchover :: !예비로 넘기기 @ha.switch
 show radius statistics :: 인증 서버 응답 수
 show aaa servers :: 인증 서버 상태 @aaa.show
-ap image predownload :: 재부팅 전에 AP 로 새 이미지 미리 보내기
+ap image predownload :: 재부팅 전에 AP로 새 이미지 미리 보내기
 show ap image summary :: 미리 받은 진행 상황
 install add file bootflash:C9800.bin activate commit :: !컨트롤러 업그레이드. 재부팅됨 @os.install
 show tech-support wireless :: 무선 기술 지원 자료 @sys.tech

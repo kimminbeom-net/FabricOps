@@ -127,7 +127,7 @@ ip 헤더 구조 / mtu 1500 이 뭐야 / vlan 태그 몇 바이트 / crc 가 무
 같은 비용 경로 두 개 / 부하 분산 해시 / maximum-paths 가 뭐야 / 회선 두 줄인데 한 연결은 왜 하나만 | b-ecmp
 허브 스위치 차이 / 스위치 라우터 뭐가 달라 / l3 스위치면 라우터 필요 없어 / 방화벽이랑 라우터 차이 / 네트워크 장비 종류 | b-l2l3
 루프백 인터페이스 용도 / 왜 loopback 으로 관리해 / loopback0 이 뭐야 | b-loopback
-garp 가 뭐야 / 이중화 넘어갈 때 arp 어떻게 돼 / 프록시 arp 꺼도 돼 | b-garp
+garp 가 뭐야 / 이중화 넘어갈 때 arp 어떻게 돼 / 프록시 arp 꺼도 돼 / proxy arp 켜 두면 안 좋아 / 프록시 arp 꺼야 해 / proxy arp 가 왜 위험해 | b-garp
 ipv6 는 arp 없어 / ra 가 뭐야 / nd 가 뭐야 ipv6 / slaac dhcpv6 차이 / icmpv6 막으면 / fe80 주소가 뭐야 | b-ipv6nd
 오버레이가 뭐야 / 언더레이가 뭐야 / sdn 설명 / 가상 네트워크 원리 / 컨트롤러 기반 네트워크 | b-planes
 snmp oid 목록 / mib 가 뭐야 / 트래픽 oid / 온도 oid / 64비트 카운터 / ifindex 가 뭐야 | b-mib
@@ -491,6 +491,7 @@ ssh 접속 가능하게 설정하기 | ios-ssh-setup
 스위치 반납하기 전에 초기화 | ios-factory
 ospf랑 eigrp 재분배 | route-redist c-redist
 ibgp 라우트 리플렉터 | bgp-rr
+ibgp full mesh 가 왜 필요해 / ibgp 풀메시 이유 / ibgp 끼리 다 연결해야 하는 이유 | r-ibgp bgp-rr
 라우터에서 사설 ip를 공인 ip로 변환하는 설정 | nat-config c-pat q-nat
 gre 터널이 안 올라와 | gre-tunnel
 회선 속도 100메가에 맞춰서 셰이핑 | qos-shape
@@ -2528,7 +2529,7 @@ ospf hello 타이머 다르면 어떻게 돼 / ospf 타이머 안 맞으면 / �
 bgp 유지 시간 기본값 얼마야 / bgp keepalive hold 기본값 / bgp 타이머 몇 초야 / bgp 홀드타임 | qa-bgptimer
 이더채널 포트 속도 다르면 묶여 / 1g랑 10g 같이 묶을 수 있어 / 속도 다른 포트 lacp | qa-lagspeed
 방화벽 이중화할 때 뭐 필요해 / 방화벽 ha 하려면 뭐가 있어야 해 / 방화벽 이중화 준비물 | qa-fwhaneed
-stp 루트 브리지 어떻게 정해져 / 루트 브리지 선출 방법 / 누가 루트 브리지가 돼 | qa-stproot
+stp 루트 브리지 어떻게 정해져 / 루트 브리지 선출 방법 / 누가 루트 브리지가 돼 / stp root 는 어떻게 뽑혀 / 스패닝트리 루트 선출 기준 | qa-stproot
 ospf 이웃 맺는 조건 / ospf 네이버 조건이 뭐야 / ospf 이웃 맺으려면 뭐가 같아야 해 | qa-ospfneigh
 ospf dr은 왜 뽑아 / dr bdr 왜 필요해 / ospf 대표 라우터 왜 있어 | qa-ospfdr
 vlan 1 쓰면 안되는 이유 / vlan 1 왜 쓰지 말라고 해 / 기본 vlan 그대로 쓰면 안 돼 | qa-vlan1
@@ -2886,3 +2887,18 @@ vcf 비밀번호 바꾸기 / sddc manager 비밀번호 rotate / vcf password rem
 nsx edge 크기 / nsx edge vm 사양 / edge node sizing | wx-nsxedge
 bgp 경로 여러개 동시에 쓰기 / bgp 회선 두 개 부하분산 / bgp maximum-paths / bgp multipath 안됨 | on-ecmpbgp
 qos 큐 길이 늘리기 / queue-limit 설정 / 라우터 tail drop 줄이기 | ok-queuelimit
+게이트웨이를 방화벽에 둘까 코어에 둘까 / 서버팜 게이트웨이를 방화벽에 둘까 코어에 둘까 / 서버 대역 게이트웨이 어디에 두는 게 좋아 / svi 를 코어에 둬야 해 방화벽에 둬야 해 / 내부 방화벽 구성하면 게이트웨이는 어디 | ds-gwplace
+stp 대신 l3 로 액세스까지 내리는 거 어때 / 액세스까지 라우팅으로 내릴까 / 라우티드 액세스 장단점 / 층 스위치를 l3 로 쓰는 게 나아 / l2 l3 경계 어디에 둬 | ds-l3access
+관리망 따로 만들어야 해 / oob 꼭 필요해 / 관리용 네트워크 분리해야 하나 | ds-oob
+스택 몇 대까지 묶어도 돼 / 스위치 8대 스택해도 괜찮아 | ds-stack8
+ospf 영역 나눠야 할까 / ospf area 몇 대부터 나눠 / 라우터 몇 대면 area 나눠야 해 / ospf 단일 area 로 둬도 돼 / ospf 영역 나누는 기준 | ds-ospfsplit
+방화벽 앞에 스위치 둬야 해 / 방화벽 전단에 스위치 필요해 / 회선과 방화벽 사이에 스위치 / 방화벽 상단 스위치 꼭 있어야 해 | ds-fwfront
+네트워크 장비 교체 주기 / 스위치 몇 년 쓰고 바꿔 / 장비 언제 교체해야 해 / 오래된 스위치 계속 써도 돼 / 방화벽 몇 년마다 교체 / 스위치 오래됐는데 바꿔야 하나 / 10년 된 스위치 바꿔야 해 / 노후 장비 교체 기준 | ds-refresh
+2.5g 스위치 필요해 / 멀티기가 스위치 사야 해 / ap 연결에 1g 로 충분해 / mgig 포트 꼭 필요해 | ds-mgig
+ipv6 도입해야 해 / ipv6 지금 해야 해 / 우리 회사도 ipv6 필요해 / ipv6 전환 꼭 해야 하나 | ds-ipv6
+포트 채널이면 속도가 두 배야 / 이더채널 묶으면 속도 2배 / lacp 로 묶었는데 속도가 그대로야 / 1g 두 개 묶으면 2g 나와 | ds-lagspeed
+route reflector 단점 / rr 쓰면 생기는 문제 / route reflector 문제점 / rr 주의할 점 | ds-rrcon
+vtp 왜 위험해 / vtp 쓰면 안 되는 이유 / vtp 위험하다는데 왜 | vtp
+라우터가 패킷 받으면 무슨 순서로 처리해 / 라우터 패킷 처리 순서 / 패킷이 라우터에 들어오면 뭐부터 해 | b-order
+bgp 세션 하나만 리셋 / bgp 끊지 않고 정책 다시 적용 / bgp 부드럽게 리셋 | r-softreset
+포트 보안 위반이 반복돼 / 포트 시큐리티로 자꾸 닫혀 / 포트 보안 위반으로 닫힌 포트 살리기 | qa-psviolate

@@ -26,12 +26,12 @@ ORDER = ["iosxe", "nxos", "junos", "eos", "aoscx", "aoss", "huawei", "h3c", "exo
 KIN = {"srx": "junos", "ftd": "asa", "wlc": "iosxe", "sdwan": "iosxe", "mds": "nxos", "aci": "nxos"}      # 이 장비 표에 없으면 바탕이 같은 장비의 표도 봄
 # 모드 → (화면에 보일 이름, Cisco 계열에서 들어가는 명령)
 MODE = {"c": ("설정 모드", ""), "if": ("인터페이스 설정", "interface <포트>"), "subif": ("서브 인터페이스 설정", "interface <포트>.<번호>"), "vlan": ("VLAN 설정", "vlan <번호>"), "mst": ("MST 설정", "spanning-tree mst configuration"),
-        "po": ("포트 묶음 설정", ""), "line": ("접속 회선 설정", "line vty 0 15"), "vty": ("접속 회선 설정", "user-interface vty 0 4"), "ospf": ("OSPF 설정", ""), "ospfif": ("OSPF 인터페이스 설정", ""), "area": ("OSPF 영역 설정", ""),
-        "bgp": ("BGP 설정", ""), "af": ("BGP 주소 체계 설정", ""), "nei": ("BGP 이웃 설정", ""), "neiaf": ("BGP 이웃의 주소 체계 설정", ""), "eigrp": ("EIGRP 설정", ""), "isis": ("IS-IS 설정", ""), "rmap": ("route-map 설정", "route-map <이름> permit 10"),
-        "vrf": ("VRF 설정", ""), "vrfaf": ("VRF 주소 체계 설정", ""), "sla": ("IP SLA 설정", "ip sla <번호>"), "acl": ("ACL 설정", ""), "dhcp": ("DHCP 풀 설정", "ip dhcp pool <이름>"), "cmap": ("class-map 설정", ""), "pmap": ("policy-map 설정", "policy-map <이름>"),
-        "pclass": ("policy-map 의 class 설정", ""), "log": ("설정 기록(log config)", "archive → log config"), "tac": ("TACACS+ 서버 설정", "tacacs server <이름>"), "rad": ("RADIUS 서버 설정", "radius server <이름>"), "svl": ("StackWise Virtual 설정", "stackwise-virtual"),
+        "po": ("port-channel 설정", ""), "line": ("접속 회선 설정", "line vty 0 15"), "vty": ("접속 회선 설정", "user-interface vty 0 4"), "ospf": ("OSPF 설정", ""), "ospfif": ("OSPF 인터페이스 설정", ""), "area": ("OSPF area 설정", ""),
+        "bgp": ("BGP 설정", ""), "af": ("BGP address-family 설정", ""), "nei": ("BGP neighbor 설정", ""), "neiaf": ("BGP neighbor의 address-family 설정", ""), "eigrp": ("EIGRP 설정", ""), "isis": ("IS-IS 설정", ""), "rmap": ("route-map 설정", "route-map <이름> permit 10"),
+        "vrf": ("VRF 설정", ""), "vrfaf": ("VRF address-family 설정", ""), "sla": ("IP SLA 설정", "ip sla <번호>"), "acl": ("ACL 설정", ""), "dhcp": ("DHCP 풀 설정", "ip dhcp pool <이름>"), "cmap": ("class-map 설정", ""), "pmap": ("policy-map 설정", "policy-map <이름>"),
+        "pclass": ("policy-map의 class 설정", ""), "log": ("설정 기록(log config)", "archive → log config"), "tac": ("TACACS+ 서버 설정", "tacacs server <이름>"), "rad": ("RADIUS 서버 설정", "radius server <이름>"), "svl": ("StackWise Virtual 설정", "stackwise-virtual"),
         "archive": ("archive 설정", "archive"), "eem": ("EEM 규칙 설정", "event manager applet <이름>"), "rpl": ("경로 정책 설정", "route-policy <이름>"), "vpc": ("vPC 도메인 설정", "vpc domain <번호>"), "hsrp": ("HSRP 그룹 설정", "hsrp <번호>"),
-        "nve": ("nve 의 VNI 설정", "interface nve1 → member vni <번호>"), "evpn": ("EVPN 설정", "evpn"), "evvni": ("VNI 별 EVPN 설정", ""), "mon": ("미러링 세션 설정", "monitor session 1"), "mir": ("미러링 세션 설정", "mirror session 1"), "vlancfg": ("VLAN 별 설정", "vlan configuration <번호>"),
+        "nve": ("NVE의 VNI 설정", "interface nve1 → member vni <번호>"), "evpn": ("EVPN 설정", "evpn"), "evvni": ("VNI별 EVPN 설정", ""), "mon": ("미러링 세션 설정", "monitor session 1"), "mir": ("미러링 세션 설정", "mirror session 1"), "vlancfg": ("VLAN별 설정", "vlan configuration <번호>"),
         "vsx": ("VSX 설정", "vsx"), "mlag": ("MLAG 설정", "mlag configuration"), "obj": ("object 설정", "object network <이름>"), "ssh": ("SSH 설정", "management ssh"), "api": ("eAPI 설정", "management api http-commands"), "irf": ("IRF 포트 설정", ""),
         "luser": ("계정 설정", "local-user <이름> class manage"), "aaa": ("AAA 설정", ""), "repo": ("저장소 설정", "repository <이름>"), "da": ("별칭 메뉴", "device-alias database"), "zone": ("존 설정", "zone name <이름> vsan <번호>"), "zset": ("존셋 설정", "zoneset name <이름> vsan <번호>"),
         "vsan": ("VSAN 메뉴", "vsan database"), "ap": ("AP 설정", "ap <MAC>"), "wlan": ("WLAN 설정", "wlan <이름>"), "wpol": ("정책 프로파일 설정", "wireless profile policy <이름>"), "wtag": ("정책 태그 설정", "wireless tag policy <이름>"),
@@ -39,20 +39,20 @@ MODE = {"c": ("설정 모드", ""), "if": ("인터페이스 설정", "interface 
         "fst": ("정적 경로 설정", "config router static → edit <번호>"), "fadm": ("관리자 계정 설정", "config system admin → edit <이름>")}
 # 공식 안내서에서 더한 명령의 설정 메뉴. 이름과 그 메뉴로 들어가는 명령
 MODE |= {k: tuple(x.strip() for x in v.split("|")) for k, v in {
-    "red": "이중화 설정|redundancy", "srv": "서비스 인스턴스 설정|service instance <번호> ethernet", "track": "추적 설정|track <번호> ...", "rip": "RIP 설정|router rip", "kc": "키 묶음 설정|key chain <이름>", "kckey": "키 설정|key chain <이름> → key <번호>",
-    "afif": "EIGRP 포트 설정|address-family → af-interface <포트>", "vmap": "VACL 설정|vlan access-map <이름> 10", "acl6": "IPv6 ACL 설정|ipv6 access-list <이름>", "trust": "인증서 자리 설정|crypto pki trustpoint <이름> (ASA 는 crypto ca trustpoint)", "ikprop": "IKEv2 암호 묶음 설정|crypto ikev2 proposal <이름>",
-    "ikkr": "IKEv2 비밀번호 묶음 설정|crypto ikev2 keyring <이름>", "ikpeer": "IKEv2 상대 설정|crypto ikev2 keyring <이름> → peer <이름>", "ikprof": "IKEv2 프로필 설정|crypto ikev2 profile <이름>", "tset": "2단계 암호 묶음 설정|crypto ipsec transform-set <이름> ...", "ipsprof": "IPsec 프로필 설정|crypto ipsec profile <이름>",
-    "cmapv": "crypto map 설정|crypto map <이름> 10 ipsec-isakmp", "gdoi": "GETVPN 그룹 설정|crypto gdoi group <이름>", "expath": "TE 경로 설정|ip explicit-path name <이름>", "pwc": "가상 전선 설정|pseudowire-class <이름>", "vfi": "VPLS 설정|l2vpn vfi context <이름>", "xcon": "점대점 L2 연결 설정|l2vpn xconnect context <이름>",
-    "lisp": "LISP 설정|router lisp", "mka": "MACsec 정책 설정|mka policy <이름>", "zpair": "구역 짝 설정|zone-pair security <이름> ...", "pinsp": "방화벽 값 설정|parameter-map type inspect <이름>", "redapp": "라우터 이중화 설정|redundancy → application redundancy", "redgrp": "라우터 이중화 묶음 설정|redundancy → application redundancy → group 1",
+    "red": "이중화 설정|redundancy", "srv": "service instance 설정|service instance <번호> ethernet", "track": "추적 설정|track <번호> ...", "rip": "RIP 설정|router rip", "kc": "key chain 설정|key chain <이름>", "kckey": "키 설정|key chain <이름> → key <번호>",
+    "afif": "EIGRP 포트 설정|address-family → af-interface <포트>", "vmap": "VACL 설정|vlan access-map <이름> 10", "acl6": "IPv6 ACL 설정|ipv6 access-list <이름>", "trust": "trustpoint 설정|crypto pki trustpoint <이름> (ASA는 crypto ca trustpoint)", "ikprop": "IKEv2 proposal 설정|crypto ikev2 proposal <이름>",
+    "ikkr": "IKEv2 keyring 설정|crypto ikev2 keyring <이름>", "ikpeer": "IKEv2 peer 설정|crypto ikev2 keyring <이름> → peer <이름>", "ikprof": "IKEv2 프로필 설정|crypto ikev2 profile <이름>", "tset": "transform-set 설정|crypto ipsec transform-set <이름> ...", "ipsprof": "IPsec 프로필 설정|crypto ipsec profile <이름>",
+    "cmapv": "crypto map 설정|crypto map <이름> 10 ipsec-isakmp", "gdoi": "GETVPN 그룹 설정|crypto gdoi group <이름>", "expath": "TE 경로 설정|ip explicit-path name <이름>", "pwc": "pseudowire-class 설정|pseudowire-class <이름>", "vfi": "VPLS 설정|l2vpn vfi context <이름>", "xcon": "xconnect 설정|l2vpn xconnect context <이름>",
+    "lisp": "LISP 설정|router lisp", "mka": "MACsec 정책 설정|mka policy <이름>", "zpair": "zone-pair 설정|zone-pair security <이름> ...", "pinsp": "방화벽 값 설정|parameter-map type inspect <이름>", "redapp": "라우터 이중화 설정|redundancy → application redundancy", "redgrp": "라우터 이중화 묶음 설정|redundancy → application redundancy → group 1",
     "utd": "UTD 엔진 설정|utd engine standard", "utdt": "UTD 탐지 설정|utd engine standard → threat-inspection", "utdg": "UTD 켜는 곳 설정|utd", "pumb": "Umbrella 설정|parameter-map type umbrella global", "erspan": "ERSPAN 설정|monitor session 1 type erspan-source", "erspand": "ERSPAN 받는 곳 설정|monitor session 1 type erspan-source → destination",
     "tmap": "table-map 설정|table-map <이름>", "slaop": "IP SLA 항목 설정|ip sla <번호> → udp-jitter ...", "bfdt": "BFD 템플릿 설정|bfd-template single-hop <이름>", "frec": "flow record 설정|flow record <이름>", "fexp": "flow exporter 설정|flow exporter <이름>", "fmon": "flow monitor 설정|flow monitor <이름>",
     "sg": "인증 서버 묶음 설정|aaa group server radius <이름>", "cc": "비밀번호 규칙 설정|aaa common-criteria policy <이름>", "view": "역할별 CLI 설정|parser view <이름>", "coa": "CoA 설정|aaa server radius dynamic-author", "ctsm": "TrustSec 링크 설정|interface <포트> → cts manual", "dtpol": "단말 추적 정책 설정|device-tracking policy <이름>",
     "pprof": "포트 묶음 설정(port-profile)|port-profile type ethernet <이름>", "ngld": "루프 감지 설정|ngoam loop-detection", "secg": "보안 그룹 설정|security-group <번호> name <이름>", "sqos": "전체 QoS 설정|system qos", "dlb": "DLB 설정|hardware profile dlb", "mvr": "MVR 설정|mvr", "xcvr": "광모듈 감시 설정|transceiver type all", "spwr": "전원 묶음 설정|stack-power stack <이름>", "spsw": "전원 묶음의 스위치 설정|stack-power switch <번호>", "netpol": "전화기 정책 설정|network-policy profile <번호>", "igmpp": "IGMP 그룹 목록 설정|ip igmp profile <번호>", "ctsps": "TrustSec 정책 서버 설정|cts policy-server name <이름>",
-    "ptpp": "PTP 묶음 설정|ptp property <이름>", "xconn": "가상 전선 설정|interface <포트> → xconnect ...", "samp": "sampler 설정|sampler <이름>", "stmpl": "인증 결과 묶음 설정|service-template <이름>", "cpol": "인증 순서 정책 설정|policy-map type control subscriber <이름>", "csub": "인증 조건 설정|class-map type control subscriber match-all <이름>",
-    "pweb": "웹 로그인 설정|parameter-map type webauth <이름>", "pregex": "글자 모양 목록 설정|parameter-map type regex <이름>", "mtpl": "점검 템플릿 설정|maintenance-template <이름>", "redm": "예비 장치 설정|redundancy → main-cpu", "dccond": "장비 인식 조건 설정|device classifier condition <이름>", "tmpl": "템플릿 설정|template <이름>", "ptptr": "PTP 상대 설정|ptp property <이름> → transport unicast ipv4 local Loopback0", "eta": "암호화 통신 분석 설정|et-analytics", "sshu": "SSH 사용자 키 설정|ip ssh pubkey-chain → username <이름>", "mdnsq": "mDNS 설정|mdns-sd gateway", "sensm": "mDNS 센서 목록 설정|device-sensor filter-list mdns list <이름>", "swc": "클라우드 분석 설정|stealthwatch-cloud-monitor", "vrrp3": "VRRPv3 설정|interface <포트> → vrrpv3 <번호> address-family ipv4",
-    "smlic": "스마트 라이선스 설정|license smart", "chome": "call-home 설정|call-home", "ctx": "가상 방화벽 설정|context <이름>", "rcls": "자원 등급 설정|class <이름>", "ogrp": "객체 묶음 설정|object-group ... <이름>", "umb": "Umbrella 설정|umbrella-global", "clu": "클러스터 설정|cluster group <이름>",
-    "ike2": "IKEv2 정책 설정|crypto ikev2 policy 10", "ipsprop": "2단계 암호 묶음 설정|crypto ipsec ikev2 ipsec-proposal <이름>", "tgi": "터널 그룹 IPsec 설정|tunnel-group <상대> ipsec-attributes", "wvpn": "webvpn 설정|webvpn", "gpol": "그룹 정책 설정|group-policy <이름> attributes", "tgg": "터널 그룹 공통 설정|tunnel-group <이름> general-attributes",
-    "tgw": "터널 그룹 접속 화면 설정|tunnel-group <이름> webvpn-attributes", "aaag": "인증 서버 묶음 설정|aaa-server <이름> protocol radius", "aaah": "인증 서버 설정|aaa-server <이름> (inside) host <IP>", "uattr": "계정 세부 설정|username <이름> attributes",
+    "ptpp": "PTP 묶음 설정|ptp property <이름>", "xconn": "pseudowire 설정|interface <포트> → xconnect ...", "samp": "sampler 설정|sampler <이름>", "stmpl": "인증 결과 묶음 설정|service-template <이름>", "cpol": "인증 순서 정책 설정|policy-map type control subscriber <이름>", "csub": "인증 조건 설정|class-map type control subscriber match-all <이름>",
+    "pweb": "웹 로그인 설정|parameter-map type webauth <이름>", "pregex": "글자 모양 목록 설정|parameter-map type regex <이름>", "mtpl": "점검 템플릿 설정|maintenance-template <이름>", "redm": "예비 장치 설정|redundancy → main-cpu", "dccond": "장비 인식 조건 설정|device classifier condition <이름>", "tmpl": "템플릿 설정|template <이름>", "ptptr": "PTP peer 설정|ptp property <이름> → transport unicast ipv4 local Loopback0", "eta": "암호화 통신 분석 설정|et-analytics", "sshu": "SSH 사용자 키 설정|ip ssh pubkey-chain → username <이름>", "mdnsq": "mDNS 설정|mdns-sd gateway", "sensm": "mDNS 센서 목록 설정|device-sensor filter-list mdns list <이름>", "swc": "클라우드 분석 설정|stealthwatch-cloud-monitor", "vrrp3": "VRRPv3 설정|interface <포트> → vrrpv3 <번호> address-family ipv4",
+    "smlic": "스마트 라이선스 설정|license smart", "chome": "call-home 설정|call-home", "ctx": "context 설정|context <이름>", "rcls": "자원 등급 설정|class <이름>", "ogrp": "객체 묶음 설정|object-group ... <이름>", "umb": "Umbrella 설정|umbrella-global", "clu": "클러스터 설정|cluster group <이름>",
+    "ike2": "IKEv2 정책 설정|crypto ikev2 policy 10", "ipsprop": "ipsec-proposal 설정|crypto ipsec ikev2 ipsec-proposal <이름>", "tgi": "tunnel-group IPsec 설정|tunnel-group <상대> ipsec-attributes", "wvpn": "webvpn 설정|webvpn", "gpol": "group-policy 설정|group-policy <이름> attributes", "tgg": "tunnel-group 공통 설정|tunnel-group <이름> general-attributes",
+    "tgw": "tunnel-group 접속 화면 설정|tunnel-group <이름> webvpn-attributes", "aaag": "인증 서버 묶음 설정|aaa-server <이름> protocol radius", "aaah": "인증 서버 설정|aaa-server <이름> (inside) host <IP>", "uattr": "계정 세부 설정|username <이름> attributes",
     "apt": "AP 태그 설정|ap <AP 의 MAC>", "apf": "AP 태그 규칙 설정|ap filter name <이름>", "aprof": "AP 접속 프로필 설정|ap profile <이름>", "sitetag": "사이트 태그 설정|wireless tag site <이름>", "flexp": "Flex 프로필 설정|wireless profile flex <이름>", "flexv": "Flex VLAN 설정|wireless profile flex <이름> → vlan-name <이름>",
     "rftag": "전파 태그 설정|wireless tag rf <이름>", "rrule": "로그 AP 규칙 설정|wireless wps rogue rule <이름> priority 1", "mdnsl": "mDNS 목록 설정|mdns-sd service-list <이름> IN", "meshp": "메시 프로필 설정|wireless profile mesh <이름>", "cal": "시간표 설정|wireless profile calendar-profile name <이름>",
     "pol": "SD-WAN 정책 설정|policy", "slac": "SLA 기준 설정|policy → sla-class <이름>", "seq": "정책 줄 설정|policy → data-policy → vpn-list → sequence <번호>", "sdsys": "시스템 설정|system", "sdw": "SD-WAN 회선 설정|sdwan", "sdif": "SD-WAN 포트 설정|sdwan → interface <포트>", "sdtun": "터널 설정|sdwan → interface <포트> → tunnel-interface",
@@ -327,11 +327,19 @@ READ = re.compile(r"결과|출력|읽는|읽어|해석|보는\s*(?:법|방법)|�
 # 같은 뜻의 말을 한 가지로 (표의 설명과 질문 양쪽)
 _SYN = [(re.compile(a, re.I | re.A), b) for a, b in (
     (r"시리얼\s*(?:번호|넘버)?|\bserial\b|s/n|제조\s*번호", "일련번호"), (r"(?:켜진|가동|작동|구동)\s*시간|업\s*타임|\buptime\b", "켜진시간"), (r"단말기?|클라이언트|\bclients?\b", "단말"), (r"내보내[가-힣]*|쫓아내[가-힣]*|강퇴", "끊기"), (r"제거[가-힣]*|없애[가-힣]*|날리[가-힣]*|(?<![가-힣])빼[기는고줘려][가-힣]*|(?<![가-힣])빼(?=\s|$)", "빼기"),
-    (r"끊[기는어을고겨긴김][가-힣]*|해제[가-힣]*", "끊기"), (r"램(?=\s|$)|메모리|\bmem(?:ory)?\b", "메모리"), (r"남은\s*(?:용량|공간)|용량|저장\s*공간|여유\s*공간", "용량"), (r"접속한\s*사람|접속자|로그인한\s*(?:사람|사용자)|누가\s*(?:접속|들어)[가-힣]*", "접속한사람"), (r"인터페이스|\binterfaces?\b", "포트"),
+    (r"끊[기는어을고겨긴김][가-힣]*|해제[가-힣]*", "끊기"), (r"램(?=\s|$)|메모리|\bmem(?:ory)?\b", "메모리"), (r"남은\s*(?:용량|공간)|용량|저장\s*공간|여유\s*공간", "용량"), (r"접속한\s*사람|접속자|(?:로그인|접속)한\s*(?:사람|사용자|관리자|계정)(?:\s?(?:이|가)?\s?누구\S*)?|누가\s*(?:접속|로그인|들어)[가-힣]*", "접속한사람"), (r"인터페이스|\binterfaces?\b", "포트"),
     (r"(?<![가-힣])(?:만들|만드)[가-힣]*|생성[가-힣]*|등록[가-힣]*", "추가"), (r"인스턴스|가상\s*(?:머신|서버)|브이엠|\bvms?\b", "가상머신"), (r"컨테이너", "컨테이너"), (r"내용|현황", " "), (r"광\s*(?:신호|세기|레벨|파워)|빛\s*세기|신호\s*세기", "신호세기"), (r"전체\s*설정|현재\s*설정|지금\s*설정|돌고\s*있는\s*설정", "지금설정"), (r"공장\s*초기화|초기화|리셋", "초기화"),
     (r"스냅[숏샷]|\bsnapshots?\b", "스냅숏"), (r"가짜|불법", "가짜"), (r"기록|이력|히스토리|\bhistory\b", "기록"), (r"열렸는지|열려\s*있는지|열려\s*있나|열렸나", "접속시험"), (r"열린|열려[가-힣]*", "열린"), (r"(연결|세션|경로|접속자|단말|mac)\s*(?:개수|갯수|수)(?=\s|$|를|가)", r"\1 개수"), (r"형식|형태|모양", "형식"), (r"막혔는지|막히는[가-힣]*|막힌|막혔[가-힣]*|차단\s*된", "막힌"), (r"이유|원인|왜", "이유"), (r"허용[가-힣]*|열어\s*주[가-힣]*|열기|여는", "허용"), (r"찾[기는고아을][가-힣]*|검색[가-힣]*", "찾기"),
     (r"멤버|구성원", "멤버"), (r"살[리려아][가-힣]*|켜기|켜는|켜고|켜려[가-힣]*|켠[가-힣]*", "켜기"), (r"끄기|끄는|끄고|끄려[가-힣]*|꺼[가-힣]*|내리[기는고려][가-힣]*|셧\s*다운|죽이[가-힣]*", "끄기"), (r"저장[가-힣]*|세이브|\bsave\b", "저장"), (r"되돌[가-힣]*|롤백[가-힣]*|원복[가-힣]*|복구[가-힣]*|원래대로", "되돌리기"), (r"예약[가-힣]*", "예약"), (r"재시작[가-힣]*|다시\s*(?:시작|켜)[가-힣]*", "다시기동"), (r"재부팅[가-힣]*|리부팅[가-힣]*|리부트[가-힣]*|껐다\s*켜[가-힣]*", "재부팅"), (r"압축\s*(?:해제|푸는|풀기|풀어)[가-힣]*", "압축 풀기"), (r"프로그램|프로세스", "프로그램"), (r"엑스퍼트", "expert"), (r"피처|기능", "기능"), (r"켜져[가-힣]*", "켜기"), (r"문법|검사", "검사"),
-    (r"인증서[가-힣]*", "인증서"), (r"만료[가-힣]*", "만료일"), (r"옆\s*장비|이웃\s*장비|상대\s*장비|붙은\s*(?:장비|스위치)", "옆장비"), (r"어느\s*포트|몇\s*번\s*포트", "포트 찾기"), (r"넘기[가-힣]*|전환[가-힣]*|절체[가-힣]*|페일\s*오버", "넘기기"), (r"백업[가-힣]*", "백업"), (r"업그레이드[가-힣]*|업데이트[가-힣]*|펌웨어\s*올[가-힣]*|올리[기는][가-힣]*", "업그레이드"), (r"합치[가-힣]*|묶[가-힣]*", "묶기"), (r"비밀번호|암호(?!화)|패스워드|비번", "비밀번호"), (r"계정|유저|사용자", "계정"))]
+    (r"인증서[가-힣]*", "인증서"), (r"만료[가-힣]*", "만료일"), (r"옆\s*장비|이웃\s*장비|상대\s*장비|붙은\s*(?:장비|스위치)", "옆장비"), (r"어느\s*포트|몇\s*번\s*포트", "포트 찾기"), (r"넘기[가-힣]*|전환[가-힣]*|절체[가-힣]*|페일\s*오버", "넘기기"), (r"백업[가-힣]*", "백업"), (r"업그레이드[가-힣]*|업데이트[가-힣]*|펌웨어\s*올[가-힣]*|올리[기는][가-힣]*", "업그레이드"), (r"합치[가-힣]*|묶[가-힣]*", "묶기"), (r"비밀번호|암호(?!화)|패스워드|비번", "비밀번호"), (r"계정|유저|사용자", "계정"),
+    (r"(?:오류|에러|드롭)?\s?(?:카운터|카운트|횟수|통계)\s?(?:를|을|값을?)?\s?(?:초기화|리셋|지우\S*|클리어)|오류\s?수를\s?0으로|드롭\s?수를\s?다시\s?세기", "카운터비우기"), (r"컨트롤러?와?|(?<![가-힣])제어(?=\s?연결)", "컨트롤러"), (r"(?<![가-힣])큐(?![가-힣]{2})|\bqueues?\b|대기열[가-힣]*", "대기열"), (r"(?<![가-힣])드롭(?:된|되는)?|\bdrops?\b|버린", "드롭"),
+    (r"(?<![가-힣])(?:지금|현재)(?=\s|$)", " "), (r"(?:붙어|연결돼|연결되어|접속해)\s?있는|접속\s?중인|(?<![가-힣])붙은(?=\s)|연결된", "접속"),
+    (r"초기값|처음\s?(?:상태|값|설정)(?:으로|로)?|공장\s?출하\s?(?:상태|값)", "초기화"), (r"(?:설정을?\s?)?(?:바꾼|변경한|고친|건드린)\s?(?:사람|놈|범인|이력|기록)|누가\s?(?:설정을?\s?)?(?:바꿨|변경|고쳤|건드렸|무슨\s?명령을?\s?쳤)[가-힣]*", "누가쳤나"), (r"타임\s?아웃|시간\s?초과|(?:\d+분\s?)?쓰지\s?않으면\s?끊기|자동\s?로그아웃", "자동끊김"),
+    (r"펌웨어(?!\s?(?:올|업))|소프트웨어\s?버전|os\s?버전", "버전"), (r"(?<![가-힣])(?:한눈에|한꺼번에|얼마나|쓰는지|누구인지|누군지|어제|그제|방금|제발|빨리)(?![가-힣])", " "), (r"(?<=[가-힣A-Za-z0-9])(?:이랑|랑|하고)(?=\s)", " "),
+    # 표에는 개념 이름이 영어로 적혀 있음. 우리말로 물어도 같은 말로 찾게 함
+    (r"이웃|네이버|\bneighbou?rs?\b", "neighbor"), (r"신뢰\s?지점|\btrust-?points?\b", "trustpoint"), (r"라우트\s?맵|\broute-maps?\b", "routemap"), (r"커뮤니티|\bcommunit(?:y|ies)\b", "community"), (r"메트릭|\bmetrics?\b", "metric"), (r"트랩|\btraps?\b", "trap"),
+    (r"가상\s?전선|슈도\s?와이어|\bpseudo-?wires?\b", "pseudowire"), (r"루프백|\bloopback\d*\b", "loopback"), (r"다음\s?홉|넥스트\s?홉|\bnext-?hops?\b", "nexthop"), (r"프리픽스|\bprefix(?:es)?\b", "prefix"), (r"트렁크|\btrunk\b", "trunk"), (r"라벨|레이블|\blabels?\b", "label"), (r"반사기|리플렉터|\breflectors?\b", "reflector"),
+    (r"텔넷|\btelnet\b", "telnet"), (r"(?<![가-힣])길(?=\s|$|을|로|은|과|의|에|마다|도)", "경로"))]
 _VERB = {"change", "add", "바꾸기", "설정", "정하", "하기", "지정", "넣기", "입력", "적용", "구성", "세팅", "셋팅", "이름", "번호", "주소", "정보", "상태", "네트", "트워", "워크"}      # 표에는 '포트 설명' 처럼 적혀 있어, 이런 말은 있으면 좋고 없어도 그만
 _SEEQ = re.compile(r"는지|있나|확인|조회|보는|보기|보려|볼\s*때|보고|상태|점검|목록|체크|찾[기는아]|얼마|몇|누가|\bshow\b|\bdisplay\b", re.I)
 _SETQ = re.compile(r"바꾸|바꿔|변경|설정|구성|만들|만드|추가|생성|등록|넣|지우|삭제|제거|빼|켜|끄|꺼|내리|살리|막[는기아]|허용|열어|여는|걸[기어]|적용|저장|되돌|롤백|원복|재부팅|재시작|종료|끊|초기화|예약|업그레이드|설치|백업|복사|넘기|묶|고정|비교|늘리|늘려|옮기")
@@ -364,6 +372,7 @@ def _prep(o: dict) -> None:
 
 def _want(q: str) -> list[str]:
     q = re.sub(r"(?:옆|이웃|상대|붙은|연결된|연결되어\s*있는)\s*(?:장비|스위치)", "옆장비", q)
+    q = re.sub(r"(?<![\w.])(?:ws-)?c?(?:2960|3560|3650|3750|3850|4500|6500|9200|9300|9400|9500|9600|9800)[a-z]{0,2}(?![\w.])", " ", q, flags=re.I)      # 모델 번호는 찾는 말이 아님
     a = _SEEW.sub(" ", _ACT.sub(" ", q))
     b = _DEV.sub(" ", a)      # '스위치 재부팅 예약' 의 스위치는 찾는 말이 아님
     t = lambda x: [w for w in dict.fromkeys(_tok(x)) if len(w) > 1 or w.isdigit()]
@@ -410,8 +419,10 @@ def seek(q: str, os_: list[str], k: int = 8, name: str = "") -> list[tuple[float
             look = not r.mode and bool(SEE.search(r.cmd))
             s = c - 0.16 * e + (0.06 if r.key else 0) + (0.06 if any(w in qs for w, _ in r.w[1:4]) else 0) - 0.0003 * (r.at - t["rows"][0].at)
             s, c = max(s, 1.12 * way) + pn.get(r.tid, 0.0) - (0.1 if i != os_[0] else 0), max(c, way)
+            if see and not put and r.warn:      # '부팅 이미지 확인' 에 지우는 명령을 내지 않음
+                s -= 0.35
             if see != put or see:
-                s += 0.1 if look == (see and not put) else -0.06 if see and not put else 0.0
+                s += 0.1 if look == (see and not put) else (-0.25 if r.mode else -0.06) if see and not put else 0.0
             out.append((s, c, r))
     out.sort(key=lambda x: -x[0])
     return out[:k]
@@ -660,9 +671,46 @@ def _left(q: str) -> str:
     return re.sub(r"[^가-힣A-Za-z0-9]+", "", _REST.sub(" ", _REST.sub(" ", _ACT.sub(" ", q))))
 
 
+_ABOUT = re.compile(r"^\s*([a-z][\x21-\x7e]*(?: [\x21-\x7e]+){1,14}?)\s*(?:(?:이건|이거|이게|요건|이 ?명령어?)(?:은|는|이)?|은|는|가|이)?\s*(?:뭐|뭘|무엇을?|무슨|어떤)\s?(?:보는|하는|볼|할)?\s?(?:거|것|건|때|명령|뜻)?[가-힣 ]{0,12}[?.!\s]*$", re.I)
+_BUT = re.compile(r"(?<!\S)\S{1,20} (?:말고|아니고|대신) ")
+
+
+def _tidy(q: str) -> str:
+    """'show … 이건 뭐 보는 거야' 는 그 명령을 물은 것, 'FMC 말고 FTD 에서' 는 FTD 를 물은 것"""
+    if len(q) > 200:
+        return q
+    if (m := _ABOUT.match(q)) and len(m[1].split()) > 1:
+        return m[1] + " 가 뭐야"
+    return _BUT.sub("", q, count=1) if _BUT.sub("", q, count=1).strip() else q
+
+
+def _two(q: str, hint: str) -> dict | None:
+    """'부팅 이미지 확인하고 업그레이드 미리 점검하는 명령' 처럼 두 가지를 함께 물으면 하나씩 찾아 나란히"""
+    m = re.fullmatch(r"(.{4,60}?)(?:하고|고|이랑|랑) (.{4,60})", q.strip())
+    if not m or not (ASK.search(q) or _SOFT.search(q) or re.search(r"[가-힣]기\s*[?.!]*$", q)) or K.DIFF.search(q) or literal(q):
+        return None
+    os_, _ = which(q)
+    if len(os_) > 1:
+        return None
+    i = os_ or which(hint)[0][:1] or ["iosxe"]
+    got = []
+    for x in (m[1] + "기", m[2]):
+        S = [y for y in seek(which(x)[1] if os_ else x, i[:1], 6) if y[1] >= (0.6 if ASK.search(q) else 0.8) and not (y[2].warn and (not _SETQ.search(x) or re.search(r'미리|점검|확인|보', x)))]
+        if not S or not (_SEEQ.search(x) or _SETQ.search(x)):
+            return None
+        got.append([S[0][2], *(y[2] for y in S[1:3] if y[0] > S[0][0] - 0.12)])
+    if got[0][0].cmd == got[1][0].cmd:
+        return None
+    L = [r for g in got for r in g]
+    md = "\n".join(f"#### {k}. {x.strip()}\n" + "\n".join(_d(r) for r in g) for k, (x, g) in enumerate(zip((m[1] + "하기", re.sub(r"\s*(?:하는 )?명령\S*.*$", "", m[2])), got), 1))
+    return _ans(f"명령 두 가지: {short(i[0])}", md, [_chip(r.os, BOOK.os[r.os]["topics"][r.tid]) for r in (got[0][0], got[1][0])], L, "two", sure=True, named=bool(os_), cover=1.0, ask=True)
+
+
 def answer(q: str, hint: str = "") -> dict | None:
     """자주 쓰는 명령 사전에서 먼저 찾고, 없거나 덜 맞으면 공식 참고서의 명령 색인에서"""
-    return _more(q, hint, _answer(q, hint))
+    BOOK.load()
+    q = _tidy(K.chat(q))
+    return _two(q, hint) or _more(q, hint, _answer(q, hint))
 
 
 def _row(e: CR.Ent) -> Row:
@@ -675,7 +723,7 @@ def _rare(e: CR.Ent, L: list[CR.Ent], sure: bool) -> dict:
     sib = [x for _, x in zip(range(6), (x for x in CR.IX.first.get(e.w[0], []) if x.os == e.os and x is not e and x.w != e.w and x.w[:n] == e.w[:n]))]
     own = [x for x in CR.IX.first.get(e.w[0], []) if x.os == e.os and x is not e and x.w == e.w and (x.mode, x.desc) != (e.mode, e.desc)][:4]      # 이름은 같고 치는 자리가 다른 것
     oth = [i for i in dict.fromkeys(x.os for x in L if x.w == e.w) if i != e.os]
-    md = f"`{e.cmd}` :: \n- **{'하는 일' if e.hand else '이름 풀이'}:** {e.desc}\n- **장비:** {BOOK.os[e.os]['name']}\n- **치는 곳:** {CR.place(e)}"
+    md = f"`{e.cmd}` :: \n- **하는 일:** {e.desc}\n- **장비:** {BOOK.os[e.os]['name']}\n- **치는 곳:** {CR.place(e)}"
     md += "\n- **영향:** 조심하세요. 장비가 느려지거나 통신이 끊기거나 되돌리기 어려울 수 있는 명령입니다." if e.warn else ""
     md += f"\n- **이름이 같은 명령이 있는 장비:** {', '.join(short(i) for i in oth[:6])}" if oth else ""
     md += "" if e.hand else "\n\n" + CR.NOTE
@@ -876,11 +924,14 @@ def _answer(q: str, hint: str = "") -> dict | None:
     if c < 0.7:      # 확실하지 않으면 하나로 단정하지 않고 가까운 것을 나란히
         L = [r, *near]
         return _ans(f"가까운 명령: {short(r.os)}", note(r.os) + "딱 맞는 명령인지 확실하지 않아 가까운 것부터 보여 드립니다. 하려는 일을 조금 더 적으면 정확해집니다.\n" + "\n".join(_d(x) + (f" ({short(x.os)})" if x.os != r.os else "") for x in L), [_chip(i, BOOK.os[i]["topics"][t]) for i, t in dict.fromkeys((y.os, y.tid) for y in L)][:4], L, "near", sure=False, named=named, cover=round(c, 2), ask=ask)
-    return {**detail(r, near), "sure": ask, "named": named, "score": round(s, 2), "cover": round(c, 2), "ask": ask, "md": note(r.os) + detail(r, near)["md"]}
+    soft = not ask and len(q) <= 45 and c >= 0.9 and s >= 0.75 and bool(_SOFT.search(q) if named else _SOFT0.search(q)) and not SYM.search(q)
+    return {**detail(r, near), "sure": ask or soft, "named": named, "score": round(s, 2), "gap": round(s - (S[1][0] if len(S) > 1 else 0), 2), "cover": round(c, 2), "ask": ask, "md": note(r.os) + detail(r, near)["md"]}
 
 
 USUAL = ["linux", "windows", "nxos", "junos", "fortios", "esxi", "docker", "k8s", "asa", "panos"]
-SYM = re.compile(r"(?<!안 )(?<!안)(?:끊[겨겼긴김기]\S*)|안\s*(?:붙|돼|되|된|될|됨|올라|뜨|맺|보여|열려|나와|넘어|잡|먹|켜)|못\s|멈[춰췄춤]|막혀|막힘|느려|느린|실패|에러|오류|장애|죽었|다운됐|높아|이상해")
+_SOFT = re.compile(r"(?:보기|확인|조회|초기화|목록|상태|찾기|지우기|보는 ?(?:법|거|것)|보여 ?줘)\s*[?.!]*$")
+_SOFT0 = re.compile(r"(?:보기|조회|초기화|찾기|지우기)\s*[?.!]*$")
+SYM = re.compile(r"(?:둘|양쪽|두 ?대) ?(?:다|모두)\s?(?:active|master|액티브|마스터|살)|(?<!안 )(?<!안)(?:끊[겨겼긴김기]\S*)|안\s*(?:붙|돼|되|된|될|됨|올라|뜨|맺|보여|열려|나와|넘어|잡|먹|켜)|못\s|멈[춰췄춤]|막혀|막힘|느려|느린|실패|에러|오류|장애|죽었|다운됐|높아|이상해")
 
 
 def follow(q: str, prev: str) -> str:

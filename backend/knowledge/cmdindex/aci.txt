@@ -1,616 +1,616 @@
-# 공식 명령 참고서에 있는 명령 이름. ~~ 뒤는 이름의 낱말을 우리말로 이은 풀이, :: 뒤는 사람이 읽고 쓰듯 따로 적은 설명
+# Cisco 공식 명령 참고서에 있는 명령 이름과 직접 적은 우리말 설명. 개념 이름과 약자는 영어 그대로 둠
 @ 
-clear core-status controller ~~ 코어 상태 컨트롤러 지우기
-clear core-status switch ~~ 코어 상태 스위치 지우기
-clear core controller ~~ 코어 컨트롤러 지우기
-clear core switch-all ~~ 코어 스위치 모두 지우기
-clear core switch-range ~~ 코어 스위치 범위 지우기
-clear core switch ~~ 코어 스위치 지우기
-clear endpoints leaf tenant bridge-domain ~~ 단말 리프 테넌트 브리지 도메인 지우기
-clear endpoints leaf tenant bridge-domain vlan ~~ 단말 리프 테넌트 브리지 도메인 VLAN 지우기
+clear core-status controller ~~ core 상태 컨트롤러 지우기
+clear core-status switch ~~ core 상태 스위치 지우기
+clear core controller ~~ core 컨트롤러 지우기
+clear core switch-all ~~ core switch-all 지우기
+clear core switch-range ~~ core switch-range 지우기
+clear core switch ~~ core 스위치 지우기
+clear endpoints leaf tenant bridge-domain ~~ 엔드포인트 leaf tenant bridge-domain 지우기
+clear endpoints leaf tenant bridge-domain vlan ~~ 엔드포인트 leaf tenant bridge-domain VLAN 지우기
 clear firmware ~~ 펌웨어 지우기
 clear snapshot job ~~ 스냅샷 작업 지우기
-clear techsupport controllers ~~ 기술 지원 컨트롤러 지우기
-clear tenant bridge-domain ~~ 테넌트 브리지 도메인 지우기
-clear tenant bridge-domain first-hop-security statistics arp ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 ARP 지우기
-clear tenant bridge-domain first-hop-security statistics dhcpv4 ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 DHCPv4 지우기
-clear tenant bridge-domain first-hop-security statistics dhcpv6 ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 DHCPv6 지우기
-clear tenant bridge-domain first-hop-security statistics neighbor-discovery ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 이웃 발견 지우기
-clear tenant bridge-domain first-hop-security violation-event all ~~ 테넌트 브리지 도메인 첫 홉 보안 위반 이벤트 모두 지우기
-clear tenant bridge-domain first-hop-security violation-event feature ~~ 테넌트 브리지 도메인 첫 홉 보안 위반 이벤트 기능 지우기
-clear troubleshoot report ~~ 문제 찾기 보고 지우기
-controller-group ~~ 컨트롤러 그룹 정하기
+clear techsupport controllers ~~ techsupport 컨트롤러 지우기
+clear tenant bridge-domain ~~ tenant bridge-domain 지우기
+clear tenant bridge-domain first-hop-security statistics arp ~~ tenant bridge-domain first-hop-security 통계 ARP 지우기
+clear tenant bridge-domain first-hop-security statistics dhcpv4 ~~ tenant bridge-domain first-hop-security 통계 DHCPv4 지우기
+clear tenant bridge-domain first-hop-security statistics dhcpv6 ~~ tenant bridge-domain first-hop-security 통계 DHCPv6 지우기
+clear tenant bridge-domain first-hop-security statistics neighbor-discovery ~~ tenant bridge-domain first-hop-security 통계 neighbor-discovery 지우기
+clear tenant bridge-domain first-hop-security violation-event all ~~ tenant bridge-domain first-hop-security violation-event 모두 지우기
+clear tenant bridge-domain first-hop-security violation-event feature ~~ tenant bridge-domain first-hop-security violation-event 기능 지우기
+clear troubleshoot report ~~ troubleshoot 보고 지우기
+controller-group :: 컨트롤러 업그레이드 설정 모드로 들어가기
 debug log reset ~~ 로그 초기화 디버그 켜기
-debug log set ~~ 로그 설정 디버그 켜기
-description ~~ 설명 만들기
-exec ~~ EXEC 설정
-firmware-version ~~ 펌웨어 버전 정하기
-firmware retrigger-download switch-group ~~ 펌웨어 retrigger 내려받기 스위치 그룹 설정
-lastlogin ~~ lastlogin 보기
-license smart hostname ~~ 라이선스 스마트 호스트 이름 설정
-license smart import certificate ~~ 라이선스 스마트 가져오기 인증서 설정
-license smart remove ~~ 라이선스 스마트 지우기
-license smart renew auth ~~ 라이선스 스마트 갱신 인증 설정
-license smart renew id ~~ 라이선스 스마트 갱신 ID 설정
-license smart reservation cancel ~~ 라이선스 스마트 예약 취소 설정
-license smart reservation enable ~~ 라이선스 스마트 예약 켜기
-license smart reservation install ~~ 라이선스 스마트 예약 설치 설정
-license smart reservation request ~~ 라이선스 스마트 예약 요청 설정
-license smart reservation return ~~ 라이선스 스마트 예약 돌아가기 설정
-license smart reservation return auth ~~ 라이선스 스마트 예약 돌아가기 인증 설정
-logging audit ~~ 로그 감사 기록 켜기
-logging description ~~ 로그 설명 만들기
-logging event ~~ 로그 이벤트 켜기
-logging fault ~~ 로그 장애 켜기
-logging server-group ~~ 로그 서버 그룹 설정
-logging session ~~ 로그 세션 켜기
-logging severity ~~ 로그 심각도 설정
-logit ~~ logit 설정
-logit severity dest-grp server node ~~ logit 심각도 목적지 GRP 서버 노드 설정
-run-mode ~~ 실행 방식 정하기
-schedule ~~ 일정 걸기
-scheduler ~~ 스케줄러 설정
+debug log set ~~ 로그 set 디버그 켜기
+description :: 스위치 그룹에 설명 달기
+exec ~~ exec 설정
+firmware-version :: 업그레이드할 펌웨어 버전 지정
+firmware retrigger-download switch-group :: 스위치 그룹의 펌웨어 내려받기 다시 시작
+lastlogin :: 사용자의 마지막 로그인 시각 보기
+license smart hostname :: 라이선스 등록에 쓸 장비 호스트 이름 지정
+license smart import certificate :: CSSM, CSSM 위성 서버, Transport Gateway의 인증서 가져오기
+license smart remove :: Smart License 인증서 지우기
+license smart renew auth :: 쓰고 있는 Smart License의 권한 갱신
+license smart renew id :: Smart License 등록 갱신
+license smart reservation cancel :: SMART 라이선스 reservation 요청 취소
+license smart reservation enable :: 영구 라이선스 Reservation 켜기
+license smart reservation install :: Smart License 승인 코드 설치
+license smart reservation request :: 라이선스 reservation 요청
+license smart reservation return :: 영구 라이선스 되돌리기
+license smart reservation return auth :: 라이선스 영구 예약 코드 돌려주기
+logging audit :: 감사(audit) 로그를 syslog로 보내기
+logging description :: syslog 정책에 설명 달기
+logging event :: 이벤트 로그를 syslog로 보내기
+logging fault :: 장애(fault) 로그를 syslog로 보내기
+logging server-group :: syslog 서버 그룹 설정
+logging session :: 세션 로그를 syslog로 보내기
+logging severity :: 남길 로그의 최소 심각도
+logit :: syslog 메시지 보내기
+logit severity dest-grp server node ~~ logit 심각도 dest-grp 서버 노드 설정
+run-mode :: run-mode 정하기
+schedule :: 실행 일정(scheduler) 연결
+scheduler :: 유지보수 정책 scheduler 멈추기
 show aaa groups ~~ AAA 그룹 보기
-show accounting log ~~ 사용 기록 로그 보기
-show acllog deny l2 flow ~~ ACL 로그 거부 L2 흐름 보기
-show acllog deny l2 flow tenant vrf ~~ ACL 로그 거부 L2 흐름 테넌트 VRF 보기
-show acllog deny l2 flow tenant vrf detail ~~ ACL 로그 거부 L2 흐름 테넌트 VRF 자세히 보기
-show acllog deny l2 pkt ~~ ACL 로그 거부 L2 패킷 보기
-show acllog deny l2 pkt tenant vrf ~~ ACL 로그 거부 L2 패킷 테넌트 VRF 보기
-show acllog permit l2 flow tenant vrf ~~ ACL 로그 허용 L2 흐름 테넌트 VRF 보기
-show acllog permit l2 flow tenant vrf detail ~~ ACL 로그 허용 L2 흐름 테넌트 VRF 자세히 보기
-show acllog permit l2 pkt tenant vrf ~~ ACL 로그 허용 L2 패킷 테넌트 VRF 보기
-show acllog permit l3 pkt tenant vrf ~~ ACL 로그 허용 L3 패킷 테넌트 VRF 보기
-show analytics ~~ 분석 보기
-show audits tenant application ~~ 테넌트 애플리케이션 감사 기록 보기
-show audits tenant application epg ~~ 테넌트 애플리케이션 EPG 감사 기록 보기
-show audits tenant application esg ~~ 테넌트 애플리케이션 ESG 감사 기록 보기
-show audits tenant bridge-domain ~~ 테넌트 브리지 도메인 감사 기록 보기
-show audits tenant bridge-domain detail ~~ 테넌트 브리지 도메인 자세히 감사 기록 보기
-show audits tenant bridge-domain first-hop-security binding-table ~~ 테넌트 브리지 도메인 첫 홉 보안 바인딩 표 감사 기록 보기
-show audits tenant dnsservergroup ~~ 테넌트 dnsservergroup 감사 기록 보기
-show audits tenant dnsservergroup server ~~ 테넌트 dnsservergroup 서버 감사 기록 보기
-show audits tenant dnsservergroup server domain ~~ 테넌트 dnsservergroup 서버 도메인 감사 기록 보기
-show audits tenant interface bridge-domain ~~ 테넌트 포트 브리지 도메인 감사 기록 보기
-show audits tenant interface bridge-domain detail ~~ 테넌트 포트 브리지 도메인 자세히 감사 기록 보기
-show audits tenant multicast-route-maps ~~ 테넌트 멀티캐스트 경로 맵 감사 기록 보기
-show audits tenant vrf ~~ 테넌트 VRF 감사 기록 보기
-show audits tenant vrf acllog l2 ~~ 테넌트 VRF ACL 로그 L2 감사 기록 보기
-show audits tenant vrf detail ~~ 테넌트 VRF 자세히 감사 기록 보기
-show audits tenant vrf external-l3 bgp ~~ 테넌트 VRF 외부 L3 BGP 감사 기록 보기
-show audits tenant vrf external-l3 bgp node ~~ 테넌트 VRF 외부 L3 BGP 노드 감사 기록 보기
-show audits tenant vrf external-l3 eigrp ~~ 테넌트 VRF 외부 L3 EIGRP 감사 기록 보기
-show audits tenant vrf external-l3 eigrp detail ~~ 테넌트 VRF 외부 L3 EIGRP 자세히 감사 기록 보기
-show audits tenant vrf external-l3 epg ~~ 테넌트 VRF 외부 L3 EPG 감사 기록 보기
-show audits tenant vrf external-l3 epg detail ~~ 테넌트 VRF 외부 L3 EPG 자세히 감사 기록 보기
-show audits tenant vrf external-l3 interfaces ~~ 테넌트 VRF 외부 L3 포트 감사 기록 보기
-show audits tenant vrf external-l3 interfaces detail ~~ 테넌트 VRF 외부 L3 포트 자세히 감사 기록 보기
-show audits tenant vrf external-l3 ospf ~~ 테넌트 VRF 외부 L3 OSPF 감사 기록 보기
-show audits tenant vrf external-l3 ospf detail ~~ 테넌트 VRF 외부 L3 OSPF 자세히 감사 기록 보기
-show audits tenant vrf external-l3 scale ~~ 테넌트 VRF 외부 L3 규모 감사 기록 보기
-show audits tenant vrf external-l3 scale detail ~~ 테넌트 VRF 외부 L3 규모 자세히 감사 기록 보기
-show audits tenant vrf external-l3 static-route ~~ 테넌트 VRF 외부 L3 고정 경로 감사 기록 보기
-show audits tenant vrf external-l3 static-route detail ~~ 테넌트 VRF 외부 L3 고정 경로 자세히 감사 기록 보기
-show audits tenant vrf external-l3 static-route node ~~ 테넌트 VRF 외부 L3 고정 경로 노드 감사 기록 보기
-show audits tenant vrf external-l3 static-route node detail ~~ 테넌트 VRF 외부 L3 고정 경로 노드 자세히 감사 기록 보기
-show audits tenant vrf ipv6multicast ~~ 테넌트 VRF ipv6multicast 감사 기록 보기
-show audits tenant vrf multicast ~~ 테넌트 VRF 멀티캐스트 감사 기록 보기
-show bridge-domain first-hop-security binding-table ~~ 브리지 도메인 첫 홉 보안 바인딩 표 보기
-show bridge-domain first-hop-security statistics arp ~~ 브리지 도메인 첫 홉 보안 통계 ARP 보기
-show bridge-domain first-hop-security statistics dhcpv4 ~~ 브리지 도메인 첫 홉 보안 통계 DHCPv4 보기
-show bridge-domain first-hop-security statistics dhcpv6 ~~ 브리지 도메인 첫 홉 보안 통계 DHCPv6 보기
-show bridge-domain first-hop-security statistics neighbor-discovery ~~ 브리지 도메인 첫 홉 보안 통계 이웃 발견 보기
-show callhome common destination-profile ~~ Call Home 공통 목적지 프로필 보기
-show callhome common query-profile ~~ Call Home 공통 질의 프로필 보기
-show callhome common transport-email ~~ Call Home 공통 전송 이메일 보기
+show accounting log ~~ accounting 로그 보기
+show acllog deny l2 flow ~~ acllog deny L2 flow 보기
+show acllog deny l2 flow tenant vrf ~~ acllog deny L2 flow tenant VRF 보기
+show acllog deny l2 flow tenant vrf detail ~~ acllog deny L2 flow tenant VRF 자세히 보기
+show acllog deny l2 pkt ~~ acllog deny L2 PKT 보기
+show acllog deny l2 pkt tenant vrf ~~ acllog deny L2 PKT tenant VRF 보기
+show acllog permit l2 flow tenant vrf ~~ acllog permit L2 flow tenant VRF 보기
+show acllog permit l2 flow tenant vrf detail ~~ acllog permit L2 flow tenant VRF 자세히 보기
+show acllog permit l2 pkt tenant vrf ~~ acllog permit L2 PKT tenant VRF 보기
+show acllog permit l3 pkt tenant vrf ~~ acllog permit L3 PKT tenant VRF 보기
+show analytics ~~ analytics 보기
+show audits tenant application ~~ tenant 애플리케이션 설정 변경 기록(audit) 보기
+show audits tenant application epg ~~ tenant 애플리케이션 EPG 설정 변경 기록(audit) 보기
+show audits tenant application esg ~~ tenant 애플리케이션 esg 설정 변경 기록(audit) 보기
+show audits tenant bridge-domain ~~ tenant bridge-domain 설정 변경 기록(audit) 보기
+show audits tenant bridge-domain detail ~~ tenant bridge-domain 상세 설정 변경 기록(audit) 보기
+show audits tenant bridge-domain first-hop-security binding-table ~~ tenant bridge-domain first-hop-security 바인딩 테이블 설정 변경 기록(audit) 보기
+show audits tenant dnsservergroup ~~ tenant dnsservergroup 설정 변경 기록(audit) 보기
+show audits tenant dnsservergroup server ~~ tenant dnsservergroup 서버 설정 변경 기록(audit) 보기
+show audits tenant dnsservergroup server domain ~~ tenant dnsservergroup 서버 도메인 설정 변경 기록(audit) 보기
+show audits tenant interface bridge-domain ~~ tenant 인터페이스 bridge-domain 설정 변경 기록(audit) 보기
+show audits tenant interface bridge-domain detail ~~ tenant 인터페이스 bridge-domain 상세 설정 변경 기록(audit) 보기
+show audits tenant multicast-route-maps ~~ tenant multicast-route-maps 설정 변경 기록(audit) 보기
+show audits tenant vrf ~~ tenant VRF 설정 변경 기록(audit) 보기
+show audits tenant vrf acllog l2 ~~ tenant VRF acllog L2 설정 변경 기록(audit) 보기
+show audits tenant vrf detail ~~ tenant VRF 상세 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 bgp ~~ tenant VRF external-l3 BGP 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 bgp node ~~ tenant VRF external-l3 BGP 노드 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 eigrp ~~ tenant VRF external-l3 EIGRP 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 eigrp detail ~~ tenant VRF external-l3 EIGRP 상세 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 epg ~~ tenant VRF external-l3 EPG 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 epg detail ~~ tenant VRF external-l3 EPG 상세 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 interfaces ~~ tenant VRF external-l3 인터페이스 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 interfaces detail ~~ tenant VRF external-l3 인터페이스 상세 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 ospf ~~ tenant VRF external-l3 OSPF 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 ospf detail ~~ tenant VRF external-l3 OSPF 상세 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 scale ~~ tenant VRF external-l3 규모 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 scale detail ~~ tenant VRF external-l3 규모 상세 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 static-route ~~ tenant VRF external-l3 static-route 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 static-route detail ~~ tenant VRF external-l3 static-route 상세 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 static-route node ~~ tenant VRF external-l3 static-route 노드 설정 변경 기록(audit) 보기
+show audits tenant vrf external-l3 static-route node detail ~~ tenant VRF external-l3 static-route 노드 상세 설정 변경 기록(audit) 보기
+show audits tenant vrf ipv6multicast ~~ tenant VRF ipv6multicast 설정 변경 기록(audit) 보기
+show audits tenant vrf multicast ~~ tenant VRF 멀티캐스트 설정 변경 기록(audit) 보기
+show bridge-domain first-hop-security binding-table ~~ bridge-domain first-hop-security 바인딩 테이블 보기
+show bridge-domain first-hop-security statistics arp ~~ bridge-domain first-hop-security 통계 ARP 보기
+show bridge-domain first-hop-security statistics dhcpv4 ~~ bridge-domain first-hop-security 통계 DHCPv4 보기
+show bridge-domain first-hop-security statistics dhcpv6 ~~ bridge-domain first-hop-security 통계 DHCPv6 보기
+show bridge-domain first-hop-security statistics neighbor-discovery ~~ bridge-domain first-hop-security 통계 neighbor-discovery 보기
+show callhome common destination-profile ~~ callhome common destination-profile 보기
+show callhome common query-profile ~~ callhome common query-profile 보기
+show callhome common transport-email ~~ callhome common transport-email 보기
 show catalog ~~ catalog 보기
 show cli command ~~ CLI 명령 보기
-show cli path ~~ CLI 길 보기
+show cli path ~~ CLI path 보기
 show cloudave ~~ cloudave 보기
 show cloudsec summary ~~ cloudsec 요약 보기
-show communication ciphers ~~ 통신 암호 방식 보기
+show communication ciphers ~~ 통신 암호 보기
 show communication controller ~~ 통신 컨트롤러 보기
 show communication http ~~ 통신 HTTP 보기
 show communication performance ~~ 통신 성능 보기
-show communication performance config ~~ 통신 성능 설정 보기
+show communication performance config ~~ 통신 성능 보기
 show communication performance results ~~ 통신 성능 결과 보기
 show communication shellinabox ~~ 통신 shellinabox 보기
-show communication ssh-service ~~ 통신 SSH 서비스 보기
+show communication ssh-service ~~ 통신 ssh-service 보기
 show communication telnet ~~ 통신 telnet 보기
-show communication web-requests ~~ 통신 웹 요청 보기
-show contract-type ~~ 계약 종류 보기
-show debug counter ~~ 디버그 카운터 보기
-show debug log ~~ 디버그 로그 보기
-show deployment endpoint node ~~ 배포 단말 노드 보기
+show communication web-requests ~~ 통신 web-requests 보기
+show contract-type ~~ contract 종류 보기
+show debug counter ~~ 카운터 디버그 보기
+show debug log ~~ 로그 디버그 보기
+show deployment endpoint node ~~ 배포 엔드포인트 노드 보기
 show discoveryissues node ~~ discoveryissues 노드 보기
-show dns-domain ~~ DNS 도메인 보기
+show dns-domain ~~ dns-domain 보기
 show dot1q-tunnel ~~ 802.1Q 터널 보기
-show dwdm interface ~~ DWDM 포트 보기
-show endpoints leaf interface port-channel ~~ 단말 리프 포트 포트 채널 보기
-show esg detail ~~ ESG 자세히 보기
-show events controller detail ~~ 컨트롤러 자세히 이벤트 보기
-show events leaf fex ~~ 리프 FEX 이벤트 보기
-show events leaf fex module ~~ 리프 FEX 모듈 이벤트 보기
-show events leaf interface ethernet ~~ 리프 포트 이더넷 이벤트 보기
-show events leaf interface fc ~~ 리프 포트 FC 이벤트 보기
-show events leaf interface fcportchannel ~~ 리프 포트 fcportchannel 이벤트 보기
-show events leaf interface l3instance ~~ 리프 포트 l3instance 이벤트 보기
-show events leaf interface mgmt ~~ 리프 포트 관리 이벤트 보기
-show events leaf interface portchannel ~~ 리프 포트 portchannel 이벤트 보기
-show events leaf interface tunnel ~~ 리프 포트 터널 이벤트 보기
-show events leaf interface vethernet ~~ 리프 포트 vethernet 이벤트 보기
-show events leaf inventory chassis ~~ 리프 부품 목록 섀시 이벤트 보기
-show events leaf inventory fans ~~ 리프 부품 목록 팬 이벤트 보기
-show events leaf inventory module ~~ 리프 부품 목록 모듈 이벤트 보기
-show events leaf inventory module fabricport ~~ 리프 부품 목록 모듈 fabricport 이벤트 보기
-show events leaf inventory module leafport ~~ 리프 부품 목록 모듈 leafport 이벤트 보기
-show events leaf inventory powersupply ~~ 리프 부품 목록 전원 장치 이벤트 보기
-show events leaf inventory supervisor ~~ 리프 부품 목록 수퍼바이저 이벤트 보기
-show events leaf protocol ~~ 리프 프로토콜 이벤트 보기
-show events leaf vpc ~~ 리프 VPC 이벤트 보기
-show events leaf vrf ~~ 리프 VRF 이벤트 보기
-show events spine ~~ 스파인 이벤트 보기
-show events spine interface ethernet ~~ 스파인 포트 이더넷 이벤트 보기
-show events spine interface l3instance ~~ 스파인 포트 l3instance 이벤트 보기
-show events spine interface mgmt ~~ 스파인 포트 관리 이벤트 보기
-show events spine interface tunnel ~~ 스파인 포트 터널 이벤트 보기
-show events spine inventory chassis ~~ 스파인 부품 목록 섀시 이벤트 보기
-show events spine inventory fabric ~~ 스파인 부품 목록 패브릭 이벤트 보기
-show events spine inventory fans ~~ 스파인 부품 목록 팬 이벤트 보기
-show events spine inventory module ~~ 스파인 부품 목록 모듈 이벤트 보기
-show events spine inventory module fabricport ~~ 스파인 부품 목록 모듈 fabricport 이벤트 보기
-show events spine inventory powersupply ~~ 스파인 부품 목록 전원 장치 이벤트 보기
-show events spine inventory supervisor ~~ 스파인 부품 목록 수퍼바이저 이벤트 보기
-show events spine inventory system ~~ 스파인 부품 목록 시스템 이벤트 보기
-show events spine protocol ~~ 스파인 프로토콜 이벤트 보기
-show events spine vrf ~~ 스파인 VRF 이벤트 보기
-show events tenant application ~~ 테넌트 애플리케이션 이벤트 보기
-show events tenant application epg ~~ 테넌트 애플리케이션 EPG 이벤트 보기
-show events tenant application esg ~~ 테넌트 애플리케이션 ESG 이벤트 보기
-show events tenant bridge-domain ~~ 테넌트 브리지 도메인 이벤트 보기
-show events tenant bridge-domain detail ~~ 테넌트 브리지 도메인 자세히 이벤트 보기
-show events tenant bridge-domain first-hop-security binding-table ~~ 테넌트 브리지 도메인 첫 홉 보안 바인딩 표 이벤트 보기
-show events tenant dnsservergroup ~~ 테넌트 dnsservergroup 이벤트 보기
-show events tenant dnsservergroup server ~~ 테넌트 dnsservergroup 서버 이벤트 보기
-show events tenant dnsservergroup server domain ~~ 테넌트 dnsservergroup 서버 도메인 이벤트 보기
-show events tenant interface bridge-domain ~~ 테넌트 포트 브리지 도메인 이벤트 보기
-show events tenant interface bridge-domain detail ~~ 테넌트 포트 브리지 도메인 자세히 이벤트 보기
-show events tenant multicast-route-maps ~~ 테넌트 멀티캐스트 경로 맵 이벤트 보기
-show events tenant vrf ~~ 테넌트 VRF 이벤트 보기
-show events tenant vrf acllog l2 ~~ 테넌트 VRF ACL 로그 L2 이벤트 보기
-show events tenant vrf detail ~~ 테넌트 VRF 자세히 이벤트 보기
-show events tenant vrf external-l3 bgp ~~ 테넌트 VRF 외부 L3 BGP 이벤트 보기
-show events tenant vrf external-l3 bgp node ~~ 테넌트 VRF 외부 L3 BGP 노드 이벤트 보기
-show events tenant vrf external-l3 eigrp ~~ 테넌트 VRF 외부 L3 EIGRP 이벤트 보기
-show events tenant vrf external-l3 eigrp detail ~~ 테넌트 VRF 외부 L3 EIGRP 자세히 이벤트 보기
-show events tenant vrf external-l3 epg ~~ 테넌트 VRF 외부 L3 EPG 이벤트 보기
-show events tenant vrf external-l3 epg detail ~~ 테넌트 VRF 외부 L3 EPG 자세히 이벤트 보기
-show events tenant vrf external-l3 interfaces ~~ 테넌트 VRF 외부 L3 포트 이벤트 보기
-show events tenant vrf external-l3 interfaces detail ~~ 테넌트 VRF 외부 L3 포트 자세히 이벤트 보기
-show events tenant vrf external-l3 ospf ~~ 테넌트 VRF 외부 L3 OSPF 이벤트 보기
-show events tenant vrf external-l3 ospf detail ~~ 테넌트 VRF 외부 L3 OSPF 자세히 이벤트 보기
-show events tenant vrf external-l3 route-map ~~ 테넌트 VRF 외부 L3 라우트 맵 이벤트 보기
-show events tenant vrf external-l3 scale ~~ 테넌트 VRF 외부 L3 규모 이벤트 보기
-show events tenant vrf external-l3 scale detail ~~ 테넌트 VRF 외부 L3 규모 자세히 이벤트 보기
-show events tenant vrf external-l3 static-route ~~ 테넌트 VRF 외부 L3 고정 경로 이벤트 보기
-show events tenant vrf external-l3 static-route detail ~~ 테넌트 VRF 외부 L3 고정 경로 자세히 이벤트 보기
-show events tenant vrf external-l3 static-route node ~~ 테넌트 VRF 외부 L3 고정 경로 노드 이벤트 보기
-show events tenant vrf external-l3 static-route node detail ~~ 테넌트 VRF 외부 L3 고정 경로 노드 자세히 이벤트 보기
-show events tenant vrf ipv6multicast ~~ 테넌트 VRF ipv6multicast 이벤트 보기
-show events tenant vrf multicast ~~ 테넌트 VRF 멀티캐스트 이벤트 보기
-show external-l2 epg name ~~ 외부 L2 EPG 이름 보기
-show external-l2 epg tenant ~~ 외부 L2 EPG 테넌트 보기
-show external-l3 bgp tenant ~~ 외부 L3 BGP 테넌트 보기
-show external-l3 bgp tenant vrf ~~ 외부 L3 BGP 테넌트 VRF 보기
-show external-l3 bgp tenant vrf node ~~ 외부 L3 BGP 테넌트 VRF 노드 보기
-show external-l3 eigrp ~~ 외부 L3 EIGRP 보기
-show external-l3 eigrp detail ~~ 외부 L3 EIGRP 자세히 보기
-show external-l3 eigrp node ~~ 외부 L3 EIGRP 노드 보기
-show external-l3 eigrp node detail ~~ 외부 L3 EIGRP 노드 자세히 보기
-show external-l3 eigrp tenant ~~ 외부 L3 EIGRP 테넌트 보기
-show external-l3 eigrp tenant detail ~~ 외부 L3 EIGRP 테넌트 자세히 보기
-show external-l3 eigrp tenant vrf ~~ 외부 L3 EIGRP 테넌트 VRF 보기
-show external-l3 eigrp tenant vrf detail ~~ 외부 L3 EIGRP 테넌트 VRF 자세히 보기
-show external-l3 eigrp tenant vrf node ~~ 외부 L3 EIGRP 테넌트 VRF 노드 보기
-show external-l3 eigrp tenant vrf node detail ~~ 외부 L3 EIGRP 테넌트 VRF 노드 자세히 보기
-show external-l3 epg detail ~~ 외부 L3 EPG 자세히 보기
-show external-l3 epg name ~~ 외부 L3 EPG 이름 보기
-show external-l3 epg name detail ~~ 외부 L3 EPG 이름 자세히 보기
-show external-l3 epg tenant ~~ 외부 L3 EPG 테넌트 보기
-show external-l3 epg tenant detail ~~ 외부 L3 EPG 테넌트 자세히 보기
-show external-l3 epg tenant vrf ~~ 외부 L3 EPG 테넌트 VRF 보기
-show external-l3 epg tenant vrf detail ~~ 외부 L3 EPG 테넌트 VRF 자세히 보기
-show external-l3 interfaces detail ~~ 외부 L3 포트 자세히 보기
-show external-l3 interfaces node ~~ 외부 L3 포트 노드 보기
-show external-l3 interfaces node detail ~~ 외부 L3 포트 노드 자세히 보기
-show external-l3 interfaces tenant ~~ 외부 L3 포트 테넌트 보기
-show external-l3 interfaces tenant detail ~~ 외부 L3 포트 테넌트 자세히 보기
-show external-l3 interfaces tenant vrf ~~ 외부 L3 포트 테넌트 VRF 보기
-show external-l3 interfaces tenant vrf detail ~~ 외부 L3 포트 테넌트 VRF 자세히 보기
-show external-l3 interfaces tenant vrf node ~~ 외부 L3 포트 테넌트 VRF 노드 보기
-show external-l3 interfaces tenant vrf node detail ~~ 외부 L3 포트 테넌트 VRF 노드 자세히 보기
-show external-l3 ospf detail ~~ 외부 L3 OSPF 자세히 보기
-show external-l3 ospf node ~~ 외부 L3 OSPF 노드 보기
-show external-l3 ospf node detail ~~ 외부 L3 OSPF 노드 자세히 보기
-show external-l3 ospf tenant ~~ 외부 L3 OSPF 테넌트 보기
-show external-l3 ospf tenant detail ~~ 외부 L3 OSPF 테넌트 자세히 보기
-show external-l3 ospf tenant vrf ~~ 외부 L3 OSPF 테넌트 VRF 보기
-show external-l3 ospf tenant vrf detail ~~ 외부 L3 OSPF 테넌트 VRF 자세히 보기
-show external-l3 ospf tenant vrf node ~~ 외부 L3 OSPF 테넌트 VRF 노드 보기
-show external-l3 ospf tenant vrf node detail ~~ 외부 L3 OSPF 테넌트 VRF 노드 자세히 보기
-show external-l3 route-map detail ~~ 외부 L3 라우트 맵 자세히 보기
-show external-l3 route-map name ~~ 외부 L3 라우트 맵 이름 보기
-show external-l3 route-map name detail ~~ 외부 L3 라우트 맵 이름 자세히 보기
-show external-l3 route-map tenant ~~ 외부 L3 라우트 맵 테넌트 보기
-show external-l3 route-map tenant detail ~~ 외부 L3 라우트 맵 테넌트 자세히 보기
-show external-l3 route-map tenant vrf ~~ 외부 L3 라우트 맵 테넌트 VRF 보기
-show external-l3 route-map tenant vrf detail ~~ 외부 L3 라우트 맵 테넌트 VRF 자세히 보기
-show external-l3 route-map tenant vrf node ~~ 외부 L3 라우트 맵 테넌트 VRF 노드 보기
-show external-l3 route-map tenant vrf node detail ~~ 외부 L3 라우트 맵 테넌트 VRF 노드 자세히 보기
-show external-l3 scale detail ~~ 외부 L3 규모 자세히 보기
-show external-l3 scale node ~~ 외부 L3 규모 노드 보기
-show external-l3 scale node detail ~~ 외부 L3 규모 노드 자세히 보기
-show external-l3 scale tenant ~~ 외부 L3 규모 테넌트 보기
-show external-l3 scale tenant detail ~~ 외부 L3 규모 테넌트 자세히 보기
-show external-l3 scale tenant vrf ~~ 외부 L3 규모 테넌트 VRF 보기
-show external-l3 scale tenant vrf detail ~~ 외부 L3 규모 테넌트 VRF 자세히 보기
-show external-l3 scale tenant vrf node ~~ 외부 L3 규모 테넌트 VRF 노드 보기
-show external-l3 scale tenant vrf node detail ~~ 외부 L3 규모 테넌트 VRF 노드 자세히 보기
-show external-l3 static-route detail ~~ 외부 L3 고정 경로 자세히 보기
-show external-l3 static-route node ~~ 외부 L3 고정 경로 노드 보기
-show external-l3 static-route node detail ~~ 외부 L3 고정 경로 노드 자세히 보기
-show external-l3 static-route tenant ~~ 외부 L3 고정 경로 테넌트 보기
-show external-l3 static-route tenant detail ~~ 외부 L3 고정 경로 테넌트 자세히 보기
-show external-l3 static-route tenant vrf ~~ 외부 L3 고정 경로 테넌트 VRF 보기
-show external-l3 static-route tenant vrf detail ~~ 외부 L3 고정 경로 테넌트 VRF 자세히 보기
-show external-l3 static-route tenant vrf node ~~ 외부 L3 고정 경로 테넌트 VRF 노드 보기
-show external-l3 static-route tenant vrf node detail ~~ 외부 L3 고정 경로 테넌트 VRF 노드 자세히 보기
-show fabric-recovery checker ~~ 패브릭 복구 검사 보기
-show fabric-recovery status ~~ 패브릭 복구 상태 보기
-show faults spine ~~ 스파인 장애 보기
+show dwdm interface ~~ DWDM 인터페이스 보기
+show endpoints leaf interface port-channel ~~ 엔드포인트 leaf 인터페이스 port-channel 보기
+show esg detail ~~ esg 자세히 보기
+show events controller detail ~~ 컨트롤러 상세 이벤트 보기
+show events leaf fex ~~ leaf FEX 이벤트 보기
+show events leaf fex module ~~ leaf FEX 모듈 이벤트 보기
+show events leaf interface ethernet ~~ leaf 인터페이스 ethernet 이벤트 보기
+show events leaf interface fc ~~ leaf 인터페이스 FC 이벤트 보기
+show events leaf interface fcportchannel ~~ leaf 인터페이스 fcportchannel 이벤트 보기
+show events leaf interface l3instance ~~ leaf 인터페이스 l3instance 이벤트 보기
+show events leaf interface mgmt ~~ leaf 인터페이스 MGMT 이벤트 보기
+show events leaf interface portchannel ~~ leaf 인터페이스 portchannel 이벤트 보기
+show events leaf interface tunnel ~~ leaf 인터페이스 터널 이벤트 보기
+show events leaf interface vethernet ~~ leaf 인터페이스 vethernet 이벤트 보기
+show events leaf inventory chassis ~~ leaf 부품 목록 섀시 이벤트 보기
+show events leaf inventory fans ~~ leaf 부품 목록 fans 이벤트 보기
+show events leaf inventory module ~~ leaf 부품 목록 모듈 이벤트 보기
+show events leaf inventory module fabricport ~~ leaf 부품 목록 모듈 fabricport 이벤트 보기
+show events leaf inventory module leafport ~~ leaf 부품 목록 모듈 leafport 이벤트 보기
+show events leaf inventory powersupply ~~ leaf 부품 목록 powersupply 이벤트 보기
+show events leaf inventory supervisor ~~ leaf 부품 목록 슈퍼바이저 이벤트 보기
+show events leaf protocol ~~ leaf 프로토콜 이벤트 보기
+show events leaf vpc ~~ leaf vPC 이벤트 보기
+show events leaf vrf ~~ leaf VRF 이벤트 보기
+show events spine ~~ spine 이벤트 보기
+show events spine interface ethernet ~~ spine 인터페이스 ethernet 이벤트 보기
+show events spine interface l3instance ~~ spine 인터페이스 l3instance 이벤트 보기
+show events spine interface mgmt ~~ spine 인터페이스 MGMT 이벤트 보기
+show events spine interface tunnel ~~ spine 인터페이스 터널 이벤트 보기
+show events spine inventory chassis ~~ spine 부품 목록 섀시 이벤트 보기
+show events spine inventory fabric ~~ spine 부품 목록 패브릭 이벤트 보기
+show events spine inventory fans ~~ spine 부품 목록 fans 이벤트 보기
+show events spine inventory module ~~ spine 부품 목록 모듈 이벤트 보기
+show events spine inventory module fabricport ~~ spine 부품 목록 모듈 fabricport 이벤트 보기
+show events spine inventory powersupply ~~ spine 부품 목록 powersupply 이벤트 보기
+show events spine inventory supervisor ~~ spine 부품 목록 슈퍼바이저 이벤트 보기
+show events spine inventory system ~~ spine 부품 목록 시스템 이벤트 보기
+show events spine protocol ~~ spine 프로토콜 이벤트 보기
+show events spine vrf ~~ spine VRF 이벤트 보기
+show events tenant application ~~ tenant 애플리케이션 이벤트 보기
+show events tenant application epg ~~ tenant 애플리케이션 EPG 이벤트 보기
+show events tenant application esg ~~ tenant 애플리케이션 esg 이벤트 보기
+show events tenant bridge-domain ~~ tenant bridge-domain 이벤트 보기
+show events tenant bridge-domain detail ~~ tenant bridge-domain 상세 이벤트 보기
+show events tenant bridge-domain first-hop-security binding-table ~~ tenant bridge-domain first-hop-security 바인딩 테이블 이벤트 보기
+show events tenant dnsservergroup ~~ tenant dnsservergroup 이벤트 보기
+show events tenant dnsservergroup server ~~ tenant dnsservergroup 서버 이벤트 보기
+show events tenant dnsservergroup server domain ~~ tenant dnsservergroup 서버 도메인 이벤트 보기
+show events tenant interface bridge-domain ~~ tenant 인터페이스 bridge-domain 이벤트 보기
+show events tenant interface bridge-domain detail ~~ tenant 인터페이스 bridge-domain 상세 이벤트 보기
+show events tenant multicast-route-maps ~~ tenant multicast-route-maps 이벤트 보기
+show events tenant vrf ~~ tenant VRF 이벤트 보기
+show events tenant vrf acllog l2 ~~ tenant VRF acllog L2 이벤트 보기
+show events tenant vrf detail ~~ tenant VRF 상세 이벤트 보기
+show events tenant vrf external-l3 bgp ~~ tenant VRF external-l3 BGP 이벤트 보기
+show events tenant vrf external-l3 bgp node ~~ tenant VRF external-l3 BGP 노드 이벤트 보기
+show events tenant vrf external-l3 eigrp ~~ tenant VRF external-l3 EIGRP 이벤트 보기
+show events tenant vrf external-l3 eigrp detail ~~ tenant VRF external-l3 EIGRP 상세 이벤트 보기
+show events tenant vrf external-l3 epg ~~ tenant VRF external-l3 EPG 이벤트 보기
+show events tenant vrf external-l3 epg detail ~~ tenant VRF external-l3 EPG 상세 이벤트 보기
+show events tenant vrf external-l3 interfaces ~~ tenant VRF external-l3 인터페이스 이벤트 보기
+show events tenant vrf external-l3 interfaces detail ~~ tenant VRF external-l3 인터페이스 상세 이벤트 보기
+show events tenant vrf external-l3 ospf ~~ tenant VRF external-l3 OSPF 이벤트 보기
+show events tenant vrf external-l3 ospf detail ~~ tenant VRF external-l3 OSPF 상세 이벤트 보기
+show events tenant vrf external-l3 route-map ~~ tenant VRF external-l3 route-map 이벤트 보기
+show events tenant vrf external-l3 scale ~~ tenant VRF external-l3 규모 이벤트 보기
+show events tenant vrf external-l3 scale detail ~~ tenant VRF external-l3 규모 상세 이벤트 보기
+show events tenant vrf external-l3 static-route ~~ tenant VRF external-l3 static-route 이벤트 보기
+show events tenant vrf external-l3 static-route detail ~~ tenant VRF external-l3 static-route 상세 이벤트 보기
+show events tenant vrf external-l3 static-route node ~~ tenant VRF external-l3 static-route 노드 이벤트 보기
+show events tenant vrf external-l3 static-route node detail ~~ tenant VRF external-l3 static-route 노드 상세 이벤트 보기
+show events tenant vrf ipv6multicast ~~ tenant VRF ipv6multicast 이벤트 보기
+show events tenant vrf multicast ~~ tenant VRF 멀티캐스트 이벤트 보기
+show external-l2 epg name ~~ external-l2 EPG 이름 보기
+show external-l2 epg tenant ~~ external-l2 EPG tenant 보기
+show external-l3 bgp tenant ~~ external-l3 BGP tenant 보기
+show external-l3 bgp tenant vrf ~~ external-l3 BGP tenant VRF 보기
+show external-l3 bgp tenant vrf node ~~ external-l3 BGP tenant VRF 노드 보기
+show external-l3 eigrp ~~ external-l3 EIGRP 보기
+show external-l3 eigrp detail ~~ external-l3 EIGRP 자세히 보기
+show external-l3 eigrp node ~~ external-l3 EIGRP 노드 보기
+show external-l3 eigrp node detail ~~ external-l3 EIGRP 노드 자세히 보기
+show external-l3 eigrp tenant ~~ external-l3 EIGRP tenant 보기
+show external-l3 eigrp tenant detail ~~ external-l3 EIGRP tenant 자세히 보기
+show external-l3 eigrp tenant vrf ~~ external-l3 EIGRP tenant VRF 보기
+show external-l3 eigrp tenant vrf detail ~~ external-l3 EIGRP tenant VRF 자세히 보기
+show external-l3 eigrp tenant vrf node ~~ external-l3 EIGRP tenant VRF 노드 보기
+show external-l3 eigrp tenant vrf node detail ~~ external-l3 EIGRP tenant VRF 노드 자세히 보기
+show external-l3 epg detail ~~ external-l3 EPG 자세히 보기
+show external-l3 epg name ~~ external-l3 EPG 이름 보기
+show external-l3 epg name detail ~~ external-l3 EPG 이름 자세히 보기
+show external-l3 epg tenant ~~ external-l3 EPG tenant 보기
+show external-l3 epg tenant detail ~~ external-l3 EPG tenant 자세히 보기
+show external-l3 epg tenant vrf ~~ external-l3 EPG tenant VRF 보기
+show external-l3 epg tenant vrf detail ~~ external-l3 EPG tenant VRF 자세히 보기
+show external-l3 interfaces detail ~~ external-l3 인터페이스 자세히 보기
+show external-l3 interfaces node ~~ external-l3 인터페이스 노드 보기
+show external-l3 interfaces node detail ~~ external-l3 인터페이스 노드 자세히 보기
+show external-l3 interfaces tenant ~~ external-l3 인터페이스 tenant 보기
+show external-l3 interfaces tenant detail ~~ external-l3 인터페이스 tenant 자세히 보기
+show external-l3 interfaces tenant vrf ~~ external-l3 인터페이스 tenant VRF 보기
+show external-l3 interfaces tenant vrf detail ~~ external-l3 인터페이스 tenant VRF 자세히 보기
+show external-l3 interfaces tenant vrf node ~~ external-l3 인터페이스 tenant VRF 노드 보기
+show external-l3 interfaces tenant vrf node detail ~~ external-l3 인터페이스 tenant VRF 노드 자세히 보기
+show external-l3 ospf detail ~~ external-l3 OSPF 자세히 보기
+show external-l3 ospf node ~~ external-l3 OSPF 노드 보기
+show external-l3 ospf node detail ~~ external-l3 OSPF 노드 자세히 보기
+show external-l3 ospf tenant ~~ external-l3 OSPF tenant 보기
+show external-l3 ospf tenant detail ~~ external-l3 OSPF tenant 자세히 보기
+show external-l3 ospf tenant vrf ~~ external-l3 OSPF tenant VRF 보기
+show external-l3 ospf tenant vrf detail ~~ external-l3 OSPF tenant VRF 자세히 보기
+show external-l3 ospf tenant vrf node ~~ external-l3 OSPF tenant VRF 노드 보기
+show external-l3 ospf tenant vrf node detail ~~ external-l3 OSPF tenant VRF 노드 자세히 보기
+show external-l3 route-map detail ~~ external-l3 route-map 자세히 보기
+show external-l3 route-map name ~~ external-l3 route-map 이름 보기
+show external-l3 route-map name detail ~~ external-l3 route-map 이름 자세히 보기
+show external-l3 route-map tenant ~~ external-l3 route-map tenant 보기
+show external-l3 route-map tenant detail ~~ external-l3 route-map tenant 자세히 보기
+show external-l3 route-map tenant vrf ~~ external-l3 route-map tenant VRF 보기
+show external-l3 route-map tenant vrf detail ~~ external-l3 route-map tenant VRF 자세히 보기
+show external-l3 route-map tenant vrf node ~~ external-l3 route-map tenant VRF 노드 보기
+show external-l3 route-map tenant vrf node detail ~~ external-l3 route-map tenant VRF 노드 자세히 보기
+show external-l3 scale detail ~~ external-l3 규모 자세히 보기
+show external-l3 scale node ~~ external-l3 규모 노드 보기
+show external-l3 scale node detail ~~ external-l3 규모 노드 자세히 보기
+show external-l3 scale tenant ~~ external-l3 규모 tenant 보기
+show external-l3 scale tenant detail ~~ external-l3 규모 tenant 자세히 보기
+show external-l3 scale tenant vrf ~~ external-l3 규모 tenant VRF 보기
+show external-l3 scale tenant vrf detail ~~ external-l3 규모 tenant VRF 자세히 보기
+show external-l3 scale tenant vrf node ~~ external-l3 규모 tenant VRF 노드 보기
+show external-l3 scale tenant vrf node detail ~~ external-l3 규모 tenant VRF 노드 자세히 보기
+show external-l3 static-route detail ~~ external-l3 static-route 자세히 보기
+show external-l3 static-route node ~~ external-l3 static-route 노드 보기
+show external-l3 static-route node detail ~~ external-l3 static-route 노드 자세히 보기
+show external-l3 static-route tenant ~~ external-l3 static-route tenant 보기
+show external-l3 static-route tenant detail ~~ external-l3 static-route tenant 자세히 보기
+show external-l3 static-route tenant vrf ~~ external-l3 static-route tenant VRF 보기
+show external-l3 static-route tenant vrf detail ~~ external-l3 static-route tenant VRF 자세히 보기
+show external-l3 static-route tenant vrf node ~~ external-l3 static-route tenant VRF 노드 보기
+show external-l3 static-route tenant vrf node detail ~~ external-l3 static-route tenant VRF 노드 자세히 보기
+show fabric-recovery checker ~~ fabric-recovery checker 보기
+show fabric-recovery status ~~ fabric-recovery 상태 보기
+show faults spine ~~ spine 장애(fault) 보기
 show fips ~~ FIPS 보기
 show fips status ~~ FIPS 상태 보기
-show firmware repository detail ~~ 펌웨어 저장소 자세히 보기
-show firmware upgrade scheduler-status ~~ 펌웨어 업그레이드 스케줄러 상태 보기
-show firmware upgrade scheduler-status switch-group ~~ 펌웨어 업그레이드 스케줄러 상태 스위치 그룹 보기
-show firmware upgrade status controller-group detail ~~ 펌웨어 업그레이드 상태 컨트롤러 그룹 자세히 보기
+show firmware repository detail ~~ 펌웨어 repository 자세히 보기
+show firmware upgrade scheduler-status ~~ 펌웨어 업그레이드 scheduler 상태 보기
+show firmware upgrade scheduler-status switch-group ~~ 펌웨어 업그레이드 scheduler 상태 switch-group 보기
+show firmware upgrade status controller-group detail ~~ 펌웨어 업그레이드 상태 controller-group 자세히 보기
 show firmware upgrade status detail ~~ 펌웨어 업그레이드 상태 자세히 보기
-show firmware upgrade status standby-apic ~~ 펌웨어 업그레이드 상태 대기 APIC 보기
-show firmware upgrade status standby-apic detail ~~ 펌웨어 업그레이드 상태 대기 APIC 자세히 보기
-show firmware upgrade status switch-group detail ~~ 펌웨어 업그레이드 상태 스위치 그룹 자세히 보기
-show flow exporter ~~ 흐름 내보낼 곳 보기
-show flow exporter infra ~~ 흐름 내보낼 곳 인프라 보기
-show flow exporter tenant ~~ 흐름 내보낼 곳 테넌트 보기
-show flow monitor ~~ 흐름 감시 보기
-show flow monitor infra ~~ 흐름 감시 인프라 보기
-show flow monitor tenant ~~ 흐름 감시 테넌트 보기
-show flow node-policy ~~ 흐름 노드 정책 보기
-show flow node-policy detail ~~ 흐름 노드 정책 자세히 보기
-show flow record ~~ 흐름 레코드 보기
-show flow record infra ~~ 흐름 레코드 인프라 보기
-show flow record tenant ~~ 흐름 레코드 테넌트 보기
-show flow vm-exporter ~~ 흐름 VM 내보낼 곳 보기
-show health leaf fex ~~ 리프 FEX 건강 상태 보기
-show health leaf fex module ~~ 리프 FEX 모듈 건강 상태 보기
-show health leaf interface fc ~~ 리프 포트 FC 건강 상태 보기
-show health leaf interface fcportchannel ~~ 리프 포트 fcportchannel 건강 상태 보기
-show health leaf interface l3instance ~~ 리프 포트 l3instance 건강 상태 보기
-show health leaf interface mgmt ~~ 리프 포트 관리 건강 상태 보기
-show health leaf interface portchannel ~~ 리프 포트 portchannel 건강 상태 보기
-show health leaf interface tunnel ~~ 리프 포트 터널 건강 상태 보기
-show health leaf interface vethernet ~~ 리프 포트 vethernet 건강 상태 보기
-show health leaf inventory chassis ~~ 리프 부품 목록 섀시 건강 상태 보기
-show health leaf inventory fans ~~ 리프 부품 목록 팬 건강 상태 보기
-show health leaf inventory module ~~ 리프 부품 목록 모듈 건강 상태 보기
-show health leaf inventory module fabricport ~~ 리프 부품 목록 모듈 fabricport 건강 상태 보기
-show health leaf inventory module leafport ~~ 리프 부품 목록 모듈 leafport 건강 상태 보기
-show health leaf inventory powersupply ~~ 리프 부품 목록 전원 장치 건강 상태 보기
-show health leaf inventory supervisor ~~ 리프 부품 목록 수퍼바이저 건강 상태 보기
-show health leaf protocol ~~ 리프 프로토콜 건강 상태 보기
-show health leaf vpc ~~ 리프 VPC 건강 상태 보기
-show health leaf vrf ~~ 리프 VRF 건강 상태 보기
-show health spine ~~ 스파인 건강 상태 보기
-show health spine interface ethernet ~~ 스파인 포트 이더넷 건강 상태 보기
-show health spine interface l3instance ~~ 스파인 포트 l3instance 건강 상태 보기
-show health spine interface mgmt ~~ 스파인 포트 관리 건강 상태 보기
-show health spine interface tunnel ~~ 스파인 포트 터널 건강 상태 보기
-show health spine inventory chassis ~~ 스파인 부품 목록 섀시 건강 상태 보기
-show health spine inventory fabric ~~ 스파인 부품 목록 패브릭 건강 상태 보기
-show health spine inventory fans ~~ 스파인 부품 목록 팬 건강 상태 보기
-show health spine inventory module ~~ 스파인 부품 목록 모듈 건강 상태 보기
-show health spine inventory module fabricport ~~ 스파인 부품 목록 모듈 fabricport 건강 상태 보기
-show health spine inventory powersupply ~~ 스파인 부품 목록 전원 장치 건강 상태 보기
-show health spine inventory supervisor ~~ 스파인 부품 목록 수퍼바이저 건강 상태 보기
-show health spine inventory system ~~ 스파인 부품 목록 시스템 건강 상태 보기
-show health spine protocol ~~ 스파인 프로토콜 건강 상태 보기
-show health spine vrf ~~ 스파인 VRF 건강 상태 보기
-show health tenant application ~~ 테넌트 애플리케이션 건강 상태 보기
-show health tenant application epg ~~ 테넌트 애플리케이션 EPG 건강 상태 보기
-show health tenant application esg ~~ 테넌트 애플리케이션 ESG 건강 상태 보기
-show health tenant bridge-domain ~~ 테넌트 브리지 도메인 건강 상태 보기
-show health tenant bridge-domain detail ~~ 테넌트 브리지 도메인 자세히 건강 상태 보기
-show health tenant bridge-domain first-hop-security binding-table ~~ 테넌트 브리지 도메인 첫 홉 보안 바인딩 표 건강 상태 보기
-show health tenant bridge-domain first-hop-security statistics arp ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 ARP 건강 상태 보기
-show health tenant bridge-domain first-hop-security statistics dhcpv4 ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 DHCPv4 건강 상태 보기
-show health tenant bridge-domain first-hop-security statistics dhcpv6 ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 DHCPv6 건강 상태 보기
-show health tenant bridge-domain first-hop-security statistics neighbor-discovery ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 이웃 발견 건강 상태 보기
-show health tenant dnsservergroup ~~ 테넌트 dnsservergroup 건강 상태 보기
-show health tenant dnsservergroup server ~~ 테넌트 dnsservergroup 서버 건강 상태 보기
-show health tenant dnsservergroup server domain ~~ 테넌트 dnsservergroup 서버 도메인 건강 상태 보기
-show health tenant interface bridge-domain ~~ 테넌트 포트 브리지 도메인 건강 상태 보기
-show health tenant interface bridge-domain detail ~~ 테넌트 포트 브리지 도메인 자세히 건강 상태 보기
-show health tenant interface bridge-domain first-hop-security binding-table ~~ 테넌트 포트 브리지 도메인 첫 홉 보안 바인딩 표 건강 상태 보기
-show health tenant interface bridge-domain first-hop-security statistics arp ~~ 테넌트 포트 브리지 도메인 첫 홉 보안 통계 ARP 건강 상태 보기
-show health tenant interface bridge-domain first-hop-security statistics dhcpv4 ~~ 테넌트 포트 브리지 도메인 첫 홉 보안 통계 DHCPv4 건강 상태 보기
-show health tenant interface bridge-domain first-hop-security statistics dhcpv6 ~~ 테넌트 포트 브리지 도메인 첫 홉 보안 통계 DHCPv6 건강 상태 보기
-show health tenant multicast-route-maps ~~ 테넌트 멀티캐스트 경로 맵 건강 상태 보기
-show health tenant vrf ~~ 테넌트 VRF 건강 상태 보기
-show health tenant vrf acllog l2 ~~ 테넌트 VRF ACL 로그 L2 건강 상태 보기
-show health tenant vrf detail ~~ 테넌트 VRF 자세히 건강 상태 보기
-show health tenant vrf external-l3 bgp ~~ 테넌트 VRF 외부 L3 BGP 건강 상태 보기
-show health tenant vrf external-l3 bgp node ~~ 테넌트 VRF 외부 L3 BGP 노드 건강 상태 보기
-show health tenant vrf external-l3 eigrp ~~ 테넌트 VRF 외부 L3 EIGRP 건강 상태 보기
-show health tenant vrf external-l3 eigrp detail ~~ 테넌트 VRF 외부 L3 EIGRP 자세히 건강 상태 보기
-show health tenant vrf external-l3 epg ~~ 테넌트 VRF 외부 L3 EPG 건강 상태 보기
-show health tenant vrf external-l3 epg detail ~~ 테넌트 VRF 외부 L3 EPG 자세히 건강 상태 보기
-show health tenant vrf external-l3 interfaces ~~ 테넌트 VRF 외부 L3 포트 건강 상태 보기
-show health tenant vrf external-l3 interfaces detail ~~ 테넌트 VRF 외부 L3 포트 자세히 건강 상태 보기
-show health tenant vrf external-l3 ospf ~~ 테넌트 VRF 외부 L3 OSPF 건강 상태 보기
-show health tenant vrf external-l3 ospf detail ~~ 테넌트 VRF 외부 L3 OSPF 자세히 건강 상태 보기
-show health tenant vrf external-l3 scale ~~ 테넌트 VRF 외부 L3 규모 건강 상태 보기
-show health tenant vrf external-l3 scale detail ~~ 테넌트 VRF 외부 L3 규모 자세히 건강 상태 보기
-show health tenant vrf external-l3 static-route ~~ 테넌트 VRF 외부 L3 고정 경로 건강 상태 보기
-show health tenant vrf external-l3 static-route detail ~~ 테넌트 VRF 외부 L3 고정 경로 자세히 건강 상태 보기
-show health tenant vrf external-l3 static-route node ~~ 테넌트 VRF 외부 L3 고정 경로 노드 건강 상태 보기
-show health tenant vrf external-l3 static-route node detail ~~ 테넌트 VRF 외부 L3 고정 경로 노드 자세히 건강 상태 보기
-show health tenant vrf ipv6multicast ~~ 테넌트 VRF ipv6multicast 건강 상태 보기
-show health tenant vrf multicast ~~ 테넌트 VRF 멀티캐스트 건강 상태 보기
-show inband-mgmt controller ~~ 인밴드 관리 컨트롤러 보기
-show inband-mgmt switch ~~ 인밴드 관리 스위치 보기
-show interface bridge-domain detail ~~ 포트 브리지 도메인 자세히 보기
-show interface bridge-domain first-hop-security binding-table ~~ 포트 브리지 도메인 첫 홉 보안 바인딩 표 보기
-show interface bridge-domain first-hop-security statistics arp ~~ 포트 브리지 도메인 첫 홉 보안 통계 ARP 보기
-show interface bridge-domain first-hop-security statistics dhcpv4 ~~ 포트 브리지 도메인 첫 홉 보안 통계 DHCPv4 보기
-show interface bridge-domain first-hop-security statistics dhcpv6 ~~ 포트 브리지 도메인 첫 홉 보안 통계 DHCPv6 보기
-show interface bridge-domain first-hop-security statistics neighbor-discovery ~~ 포트 브리지 도메인 첫 홉 보안 통계 이웃 발견 보기
-show ipv6 interface bridge-domain ~~ IPv6 포트 브리지 도메인 보기
-show l4l7-package ~~ l4l7 패키지 보기
+show firmware upgrade status standby-apic ~~ 펌웨어 업그레이드 상태 standby-apic 보기
+show firmware upgrade status standby-apic detail ~~ 펌웨어 업그레이드 상태 standby-apic 자세히 보기
+show firmware upgrade status switch-group detail ~~ 펌웨어 업그레이드 상태 switch-group 자세히 보기
+show flow exporter ~~ flow exporter 보기
+show flow exporter infra ~~ flow exporter infra 보기
+show flow exporter tenant ~~ flow exporter tenant 보기
+show flow monitor ~~ flow monitor 보기
+show flow monitor infra ~~ flow monitor infra 보기
+show flow monitor tenant ~~ flow monitor tenant 보기
+show flow node-policy ~~ flow node-policy 보기
+show flow node-policy detail ~~ flow node-policy 자세히 보기
+show flow record ~~ flow 레코드 보기
+show flow record infra ~~ flow 레코드 infra 보기
+show flow record tenant ~~ flow 레코드 tenant 보기
+show flow vm-exporter ~~ flow vm-exporter 보기
+show health leaf fex ~~ leaf FEX 상태 점수(health) 보기
+show health leaf fex module ~~ leaf FEX 모듈 상태 점수(health) 보기
+show health leaf interface fc ~~ leaf 인터페이스 FC 상태 점수(health) 보기
+show health leaf interface fcportchannel ~~ leaf 인터페이스 fcportchannel 상태 점수(health) 보기
+show health leaf interface l3instance ~~ leaf 인터페이스 l3instance 상태 점수(health) 보기
+show health leaf interface mgmt ~~ leaf 인터페이스 MGMT 상태 점수(health) 보기
+show health leaf interface portchannel ~~ leaf 인터페이스 portchannel 상태 점수(health) 보기
+show health leaf interface tunnel ~~ leaf 인터페이스 터널 상태 점수(health) 보기
+show health leaf interface vethernet ~~ leaf 인터페이스 vethernet 상태 점수(health) 보기
+show health leaf inventory chassis ~~ leaf 부품 목록 섀시 상태 점수(health) 보기
+show health leaf inventory fans ~~ leaf 부품 목록 fans 상태 점수(health) 보기
+show health leaf inventory module ~~ leaf 부품 목록 모듈 상태 점수(health) 보기
+show health leaf inventory module fabricport ~~ leaf 부품 목록 모듈 fabricport 상태 점수(health) 보기
+show health leaf inventory module leafport ~~ leaf 부품 목록 모듈 leafport 상태 점수(health) 보기
+show health leaf inventory powersupply ~~ leaf 부품 목록 powersupply 상태 점수(health) 보기
+show health leaf inventory supervisor ~~ leaf 부품 목록 슈퍼바이저 상태 점수(health) 보기
+show health leaf protocol ~~ leaf 프로토콜 상태 점수(health) 보기
+show health leaf vpc ~~ leaf vPC 상태 점수(health) 보기
+show health leaf vrf ~~ leaf VRF 상태 점수(health) 보기
+show health spine ~~ spine 상태 점수(health) 보기
+show health spine interface ethernet ~~ spine 인터페이스 ethernet 상태 점수(health) 보기
+show health spine interface l3instance ~~ spine 인터페이스 l3instance 상태 점수(health) 보기
+show health spine interface mgmt ~~ spine 인터페이스 MGMT 상태 점수(health) 보기
+show health spine interface tunnel ~~ spine 인터페이스 터널 상태 점수(health) 보기
+show health spine inventory chassis ~~ spine 부품 목록 섀시 상태 점수(health) 보기
+show health spine inventory fabric ~~ spine 부품 목록 패브릭 상태 점수(health) 보기
+show health spine inventory fans ~~ spine 부품 목록 fans 상태 점수(health) 보기
+show health spine inventory module ~~ spine 부품 목록 모듈 상태 점수(health) 보기
+show health spine inventory module fabricport ~~ spine 부품 목록 모듈 fabricport 상태 점수(health) 보기
+show health spine inventory powersupply ~~ spine 부품 목록 powersupply 상태 점수(health) 보기
+show health spine inventory supervisor ~~ spine 부품 목록 슈퍼바이저 상태 점수(health) 보기
+show health spine inventory system ~~ spine 부품 목록 시스템 상태 점수(health) 보기
+show health spine protocol ~~ spine 프로토콜 상태 점수(health) 보기
+show health spine vrf ~~ spine VRF 상태 점수(health) 보기
+show health tenant application ~~ tenant 애플리케이션 상태 점수(health) 보기
+show health tenant application epg ~~ tenant 애플리케이션 EPG 상태 점수(health) 보기
+show health tenant application esg ~~ tenant 애플리케이션 esg 상태 점수(health) 보기
+show health tenant bridge-domain ~~ tenant bridge-domain 상태 점수(health) 보기
+show health tenant bridge-domain detail ~~ tenant bridge-domain 상세 상태 점수(health) 보기
+show health tenant bridge-domain first-hop-security binding-table ~~ tenant bridge-domain first-hop-security 바인딩 테이블 상태 점수(health) 보기
+show health tenant bridge-domain first-hop-security statistics arp ~~ tenant bridge-domain first-hop-security 통계 ARP 상태 점수(health) 보기
+show health tenant bridge-domain first-hop-security statistics dhcpv4 ~~ tenant bridge-domain first-hop-security 통계 DHCPv4 상태 점수(health) 보기
+show health tenant bridge-domain first-hop-security statistics dhcpv6 ~~ tenant bridge-domain first-hop-security 통계 DHCPv6 상태 점수(health) 보기
+show health tenant bridge-domain first-hop-security statistics neighbor-discovery ~~ tenant bridge-domain first-hop-security 통계 neighbor-discovery 상태 점수(health) 보기
+show health tenant dnsservergroup ~~ tenant dnsservergroup 상태 점수(health) 보기
+show health tenant dnsservergroup server ~~ tenant dnsservergroup 서버 상태 점수(health) 보기
+show health tenant dnsservergroup server domain ~~ tenant dnsservergroup 서버 도메인 상태 점수(health) 보기
+show health tenant interface bridge-domain ~~ tenant 인터페이스 bridge-domain 상태 점수(health) 보기
+show health tenant interface bridge-domain detail ~~ tenant 인터페이스 bridge-domain 상세 상태 점수(health) 보기
+show health tenant interface bridge-domain first-hop-security binding-table ~~ tenant 인터페이스 bridge-domain first-hop-security 바인딩 테이블 상태 점수(health) 보기
+show health tenant interface bridge-domain first-hop-security statistics arp ~~ tenant 인터페이스 bridge-domain first-hop-security 통계 ARP 상태 점수(health) 보기
+show health tenant interface bridge-domain first-hop-security statistics dhcpv4 ~~ tenant 인터페이스 bridge-domain first-hop-security 통계 DHCPv4 상태 점수(health) 보기
+show health tenant interface bridge-domain first-hop-security statistics dhcpv6 ~~ tenant 인터페이스 bridge-domain first-hop-security 통계 DHCPv6 상태 점수(health) 보기
+show health tenant multicast-route-maps ~~ tenant multicast-route-maps 상태 점수(health) 보기
+show health tenant vrf ~~ tenant VRF 상태 점수(health) 보기
+show health tenant vrf acllog l2 ~~ tenant VRF acllog L2 상태 점수(health) 보기
+show health tenant vrf detail ~~ tenant VRF 상세 상태 점수(health) 보기
+show health tenant vrf external-l3 bgp ~~ tenant VRF external-l3 BGP 상태 점수(health) 보기
+show health tenant vrf external-l3 bgp node ~~ tenant VRF external-l3 BGP 노드 상태 점수(health) 보기
+show health tenant vrf external-l3 eigrp ~~ tenant VRF external-l3 EIGRP 상태 점수(health) 보기
+show health tenant vrf external-l3 eigrp detail ~~ tenant VRF external-l3 EIGRP 상세 상태 점수(health) 보기
+show health tenant vrf external-l3 epg ~~ tenant VRF external-l3 EPG 상태 점수(health) 보기
+show health tenant vrf external-l3 epg detail ~~ tenant VRF external-l3 EPG 상세 상태 점수(health) 보기
+show health tenant vrf external-l3 interfaces ~~ tenant VRF external-l3 인터페이스 상태 점수(health) 보기
+show health tenant vrf external-l3 interfaces detail ~~ tenant VRF external-l3 인터페이스 상세 상태 점수(health) 보기
+show health tenant vrf external-l3 ospf ~~ tenant VRF external-l3 OSPF 상태 점수(health) 보기
+show health tenant vrf external-l3 ospf detail ~~ tenant VRF external-l3 OSPF 상세 상태 점수(health) 보기
+show health tenant vrf external-l3 scale ~~ tenant VRF external-l3 규모 상태 점수(health) 보기
+show health tenant vrf external-l3 scale detail ~~ tenant VRF external-l3 규모 상세 상태 점수(health) 보기
+show health tenant vrf external-l3 static-route ~~ tenant VRF external-l3 static-route 상태 점수(health) 보기
+show health tenant vrf external-l3 static-route detail ~~ tenant VRF external-l3 static-route 상세 상태 점수(health) 보기
+show health tenant vrf external-l3 static-route node ~~ tenant VRF external-l3 static-route 노드 상태 점수(health) 보기
+show health tenant vrf external-l3 static-route node detail ~~ tenant VRF external-l3 static-route 노드 상세 상태 점수(health) 보기
+show health tenant vrf ipv6multicast ~~ tenant VRF ipv6multicast 상태 점수(health) 보기
+show health tenant vrf multicast ~~ tenant VRF 멀티캐스트 상태 점수(health) 보기
+show inband-mgmt controller ~~ inband-mgmt 컨트롤러 보기
+show inband-mgmt switch ~~ inband-mgmt 스위치 보기
+show interface bridge-domain detail ~~ 인터페이스 bridge-domain 자세히 보기
+show interface bridge-domain first-hop-security binding-table ~~ 인터페이스 bridge-domain first-hop-security 바인딩 테이블 보기
+show interface bridge-domain first-hop-security statistics arp ~~ 인터페이스 bridge-domain first-hop-security 통계 ARP 보기
+show interface bridge-domain first-hop-security statistics dhcpv4 ~~ 인터페이스 bridge-domain first-hop-security 통계 DHCPv4 보기
+show interface bridge-domain first-hop-security statistics dhcpv6 ~~ 인터페이스 bridge-domain first-hop-security 통계 DHCPv6 보기
+show interface bridge-domain first-hop-security statistics neighbor-discovery ~~ 인터페이스 bridge-domain first-hop-security 통계 neighbor-discovery 보기
+show ipv6 interface bridge-domain ~~ IPv6 인터페이스 bridge-domain 보기
+show l4l7-package ~~ l4l7-package 보기
 show license all ~~ 라이선스 모두 보기
 show license catalog ~~ 라이선스 catalog 보기
 show license hostname ~~ 라이선스 호스트 이름 보기
 show license interval ~~ 라이선스 간격 보기
 show license summary ~~ 라이선스 요약 보기
-show license tech ~~ 라이선스 기술 지원 보기
-show license transport-mode ~~ 라이선스 전송 방식 보기
+show license tech ~~ 라이선스 tech 보기
+show license transport-mode ~~ 라이선스 transport 모드 보기
 show license udi ~~ 라이선스 UDI 보기
-show locator-led status leaf ~~ 로케이터 LED 상태 리프 보기
-show locator-led status spine ~~ 로케이터 LED 상태 스파인 보기
+show locator-led status leaf ~~ locator-led 상태 leaf 보기
+show locator-led status spine ~~ locator-led 상태 spine 보기
 show macsec policy ~~ MACsec 정책 보기
-show microsoft domain ~~ 마이크로소프트 도메인 보기
-show microsoft domain name ~~ 마이크로소프트 도메인 이름 보기
-show microsoft domain name hyperv ~~ 마이크로소프트 도메인 이름 hyperv 보기
-show microsoft domain name port-group ~~ 마이크로소프트 도메인 이름 포트 그룹 보기
-show microsoft domain name scvmm ~~ 마이크로소프트 도메인 이름 scvmm 보기
-show microsoft domain name vm ~~ 마이크로소프트 도메인 이름 VM 보기
-show microsoft domain name vm name ~~ 마이크로소프트 도메인 이름 VM 이름 보기
-show microsoft vm ~~ 마이크로소프트 VM 보기
-show monitor access filter-group ~~ 감시 접근 필터 그룹 보기
-show monitor fabric ~~ 감시 패브릭 보기
-show monitor fabric filter-group ~~ 감시 패브릭 필터 그룹 보기
-show monitor fabric session ~~ 감시 패브릭 세션 보기
-show monitor summary ~~ 감시 요약 보기
-show monitor virtual ~~ 감시 가상 보기
-show name-alias tenant ~~ 이름 별칭 테넌트 보기
-show name-alias tenant acl ~~ 이름 별칭 테넌트 ACL 보기
-show name-alias tenant application ~~ 이름 별칭 테넌트 애플리케이션 보기
-show name-alias tenant application epg ~~ 이름 별칭 테넌트 애플리케이션 EPG 보기
-show name-alias tenant bridge-domain ~~ 이름 별칭 테넌트 브리지 도메인 보기
-show name-alias tenant contract ~~ 이름 별칭 테넌트 계약 보기
-show name-alias tenant contract subject ~~ 이름 별칭 테넌트 계약 주체 보기
-show name-alias tenant l3out ~~ 이름 별칭 테넌트 l3out 보기
-show name-alias tenant vrf ~~ 이름 별칭 테넌트 VRF 보기
-show oob-mgmt controller ~~ OOB 관리 컨트롤러 보기
-show oob-mgmt switch ~~ OOB 관리 스위치 보기
-show pd-recovery status ~~ PD 복구 상태 보기
-show policy-map ~~ 정책 맵 보기
-show policy-map type data-plane ~~ 정책 맵 종류 데이터 영역 보기
-show policy-map type qos ~~ 정책 맵 종류 QOS 보기
-show port-channel leaf ~~ 포트 채널 리프 보기
-show port-channel map leaf ~~ 포트 채널 맵 리프 보기
-show pwd-rules ~~ 비밀번호 규칙 보기
-show redhat domain ~~ RedHat 도메인 보기
-show redhat domain name ~~ RedHat 도메인 이름 보기
-show redhat domain name epg ~~ RedHat 도메인 이름 EPG 보기
-show redhat domain name rhev ~~ RedHat 도메인 이름 RHEV 보기
-show resource conflict encap-vlan epg ~~ 자원 충돌 캡슐화 VLAN EPG 보기
-show resource conflict encap-vlan epg node ~~ 자원 충돌 캡슐화 VLAN EPG 노드 보기
+show microsoft domain ~~ microsoft 도메인 보기
+show microsoft domain name ~~ microsoft 도메인 이름 보기
+show microsoft domain name hyperv ~~ microsoft 도메인 이름 hyperv 보기
+show microsoft domain name port-group ~~ microsoft 도메인 이름 port-group 보기
+show microsoft domain name scvmm ~~ microsoft 도메인 이름 scvmm 보기
+show microsoft domain name vm ~~ microsoft 도메인 이름 VM 보기
+show microsoft domain name vm name ~~ microsoft 도메인 이름 VM 이름 보기
+show microsoft vm ~~ microsoft VM 보기
+show monitor access filter-group ~~ monitor access filter-group 보기
+show monitor fabric ~~ monitor 패브릭 보기
+show monitor fabric filter-group ~~ monitor 패브릭 filter-group 보기
+show monitor fabric session ~~ monitor 패브릭 세션 보기
+show monitor summary ~~ monitor 요약 보기
+show monitor virtual ~~ monitor 가상 보기
+show name-alias tenant ~~ name-alias tenant 보기
+show name-alias tenant acl ~~ name-alias tenant ACL 보기
+show name-alias tenant application ~~ name-alias tenant 애플리케이션 보기
+show name-alias tenant application epg ~~ name-alias tenant 애플리케이션 EPG 보기
+show name-alias tenant bridge-domain ~~ name-alias tenant bridge-domain 보기
+show name-alias tenant contract ~~ name-alias tenant contract 보기
+show name-alias tenant contract subject ~~ name-alias tenant contract subject 보기
+show name-alias tenant l3out ~~ name-alias tenant l3out 보기
+show name-alias tenant vrf ~~ name-alias tenant VRF 보기
+show oob-mgmt controller ~~ oob-mgmt 컨트롤러 보기
+show oob-mgmt switch ~~ oob-mgmt 스위치 보기
+show pd-recovery status ~~ pd-recovery 상태 보기
+show policy-map ~~ policy-map 보기
+show policy-map type data-plane ~~ policy-map 종류 data-plane 보기
+show policy-map type qos ~~ policy-map 종류 QoS 보기
+show port-channel leaf ~~ port-channel leaf 보기
+show port-channel map leaf ~~ port-channel map leaf 보기
+show pwd-rules ~~ pwd-rules 보기
+show redhat domain ~~ redhat 도메인 보기
+show redhat domain name ~~ redhat 도메인 이름 보기
+show redhat domain name epg ~~ redhat 도메인 이름 EPG 보기
+show redhat domain name rhev ~~ redhat 도메인 이름 rhev 보기
+show resource conflict encap-vlan epg ~~ 자원 충돌 encap-vlan EPG 보기
+show resource conflict encap-vlan epg node ~~ 자원 충돌 encap-vlan EPG 노드 보기
 show rsa-server ~~ RSA 서버 보기
 show sessions controller detail ~~ 세션 컨트롤러 자세히 보기
-show sessions leaf ~~ 세션 리프 보기
-show sessions spine ~~ 세션 스파인 보기
+show sessions leaf ~~ 세션 leaf 보기
+show sessions spine ~~ 세션 spine 보기
 show snmp clientgroups ~~ SNMP clientgroups 보기
-show snmp community ~~ SNMP 커뮤니티 보기
+show snmp community ~~ SNMP community 보기
 show snmp engineid ~~ SNMP engineid 보기
 show snmp users ~~ SNMP 사용자 보기
-show stats granularity communication controller ~~ 단위 통신 컨트롤러 통계 보기
-show stats granularity leaf fex ~~ 단위 리프 FEX 통계 보기
-show stats granularity leaf fex module ~~ 단위 리프 FEX 모듈 통계 보기
-show stats granularity leaf interface fc ~~ 단위 리프 포트 FC 통계 보기
-show stats granularity leaf interface fcportchannel ~~ 단위 리프 포트 fcportchannel 통계 보기
-show stats granularity leaf interface mgmt ~~ 단위 리프 포트 관리 통계 보기
-show stats granularity leaf interface portchannel ~~ 단위 리프 포트 portchannel 통계 보기
-show stats granularity leaf interface vethernet ~~ 단위 리프 포트 vethernet 통계 보기
-show stats granularity leaf inventory chassis ~~ 단위 리프 부품 목록 섀시 통계 보기
-show stats granularity leaf inventory fans ~~ 단위 리프 부품 목록 팬 통계 보기
-show stats granularity leaf inventory powersupply ~~ 단위 리프 부품 목록 전원 장치 통계 보기
-show stats granularity leaf inventory supervisor ~~ 단위 리프 부품 목록 수퍼바이저 통계 보기
-show stats granularity spine ~~ 단위 스파인 통계 보기
-show stats granularity spine interface ethernet ~~ 단위 스파인 포트 이더넷 통계 보기
-show stats granularity spine interface mgmt ~~ 단위 스파인 포트 관리 통계 보기
-show stats granularity spine inventory chassis ~~ 단위 스파인 부품 목록 섀시 통계 보기
-show stats granularity spine inventory fabric ~~ 단위 스파인 부품 목록 패브릭 통계 보기
-show stats granularity spine inventory fans ~~ 단위 스파인 부품 목록 팬 통계 보기
-show stats granularity spine inventory module ~~ 단위 스파인 부품 목록 모듈 통계 보기
-show stats granularity spine inventory powersupply ~~ 단위 스파인 부품 목록 전원 장치 통계 보기
-show stats granularity spine inventory supervisor ~~ 단위 스파인 부품 목록 수퍼바이저 통계 보기
-show stats granularity spine inventory system ~~ 단위 스파인 부품 목록 시스템 통계 보기
-show stats granularity tenant application esg ~~ 단위 테넌트 애플리케이션 ESG 통계 보기
-show stats granularity tenant dnsservergroup ~~ 단위 테넌트 dnsservergroup 통계 보기
-show stats granularity tenant dnsservergroup server ~~ 단위 테넌트 dnsservergroup 서버 통계 보기
-show stats granularity tenant dnsservergroup server domain ~~ 단위 테넌트 dnsservergroup 서버 도메인 통계 보기
-show stats granularity tenant dot1q-tunnel ~~ 단위 테넌트 802.1Q 터널 통계 보기
-show stats granularity tenant multicast-route-maps ~~ 단위 테넌트 멀티캐스트 경로 맵 통계 보기
-show stats granularity tenant vrf ~~ 단위 테넌트 VRF 통계 보기
-show stats granularity tenant vrf acllog l2 ~~ 단위 테넌트 VRF ACL 로그 L2 통계 보기
-show stats granularity tenant vrf acllog l3 ~~ 단위 테넌트 VRF ACL 로그 L3 통계 보기
-show stats granularity tenant vrf detail ~~ 단위 테넌트 VRF 자세히 통계 보기
-show stats granularity tenant vrf external-l3 bgp ~~ 단위 테넌트 VRF 외부 L3 BGP 통계 보기
-show stats granularity tenant vrf external-l3 bgp node ~~ 단위 테넌트 VRF 외부 L3 BGP 노드 통계 보기
-show stats granularity tenant vrf external-l3 eigrp ~~ 단위 테넌트 VRF 외부 L3 EIGRP 통계 보기
-show stats granularity tenant vrf external-l3 eigrp detail ~~ 단위 테넌트 VRF 외부 L3 EIGRP 자세히 통계 보기
-show stats granularity tenant vrf external-l3 epg ~~ 단위 테넌트 VRF 외부 L3 EPG 통계 보기
-show stats granularity tenant vrf external-l3 epg detail ~~ 단위 테넌트 VRF 외부 L3 EPG 자세히 통계 보기
-show stats granularity tenant vrf external-l3 interfaces ~~ 단위 테넌트 VRF 외부 L3 포트 통계 보기
-show stats granularity tenant vrf external-l3 interfaces detail ~~ 단위 테넌트 VRF 외부 L3 포트 자세히 통계 보기
-show stats granularity tenant vrf external-l3 ospf ~~ 단위 테넌트 VRF 외부 L3 OSPF 통계 보기
-show stats granularity tenant vrf external-l3 ospf detail ~~ 단위 테넌트 VRF 외부 L3 OSPF 자세히 통계 보기
-show stats granularity tenant vrf external-l3 scale ~~ 단위 테넌트 VRF 외부 L3 규모 통계 보기
-show stats granularity tenant vrf external-l3 scale detail ~~ 단위 테넌트 VRF 외부 L3 규모 자세히 통계 보기
-show stats granularity tenant vrf external-l3 static-route ~~ 단위 테넌트 VRF 외부 L3 고정 경로 통계 보기
-show stats granularity tenant vrf external-l3 static-route detail ~~ 단위 테넌트 VRF 외부 L3 고정 경로 자세히 통계 보기
-show stats granularity tenant vrf external-l3 static-route node ~~ 단위 테넌트 VRF 외부 L3 고정 경로 노드 통계 보기
-show stats granularity tenant vrf external-l3 static-route node detail ~~ 단위 테넌트 VRF 외부 L3 고정 경로 노드 자세히 통계 보기
-show stats granularity tenant vrf ipv6multicast ~~ 단위 테넌트 VRF ipv6multicast 통계 보기
-show stats granularity tenant vrf multicast ~~ 단위 테넌트 VRF 멀티캐스트 통계 보기
+show stats granularity communication controller ~~ granularity 통신 컨트롤러 통계 보기
+show stats granularity leaf fex ~~ granularity leaf FEX 통계 보기
+show stats granularity leaf fex module ~~ granularity leaf FEX 모듈 통계 보기
+show stats granularity leaf interface fc ~~ granularity leaf 인터페이스 FC 통계 보기
+show stats granularity leaf interface fcportchannel ~~ granularity leaf 인터페이스 fcportchannel 통계 보기
+show stats granularity leaf interface mgmt ~~ granularity leaf 인터페이스 MGMT 통계 보기
+show stats granularity leaf interface portchannel ~~ granularity leaf 인터페이스 portchannel 통계 보기
+show stats granularity leaf interface vethernet ~~ granularity leaf 인터페이스 vethernet 통계 보기
+show stats granularity leaf inventory chassis ~~ granularity leaf 부품 목록 섀시 통계 보기
+show stats granularity leaf inventory fans ~~ granularity leaf 부품 목록 fans 통계 보기
+show stats granularity leaf inventory powersupply ~~ granularity leaf 부품 목록 powersupply 통계 보기
+show stats granularity leaf inventory supervisor ~~ granularity leaf 부품 목록 슈퍼바이저 통계 보기
+show stats granularity spine ~~ granularity spine 통계 보기
+show stats granularity spine interface ethernet ~~ granularity spine 인터페이스 ethernet 통계 보기
+show stats granularity spine interface mgmt ~~ granularity spine 인터페이스 MGMT 통계 보기
+show stats granularity spine inventory chassis ~~ granularity spine 부품 목록 섀시 통계 보기
+show stats granularity spine inventory fabric ~~ granularity spine 부품 목록 패브릭 통계 보기
+show stats granularity spine inventory fans ~~ granularity spine 부품 목록 fans 통계 보기
+show stats granularity spine inventory module ~~ granularity spine 부품 목록 모듈 통계 보기
+show stats granularity spine inventory powersupply ~~ granularity spine 부품 목록 powersupply 통계 보기
+show stats granularity spine inventory supervisor ~~ granularity spine 부품 목록 슈퍼바이저 통계 보기
+show stats granularity spine inventory system ~~ granularity spine 부품 목록 시스템 통계 보기
+show stats granularity tenant application esg ~~ granularity tenant 애플리케이션 esg 통계 보기
+show stats granularity tenant dnsservergroup ~~ granularity tenant dnsservergroup 통계 보기
+show stats granularity tenant dnsservergroup server ~~ granularity tenant dnsservergroup 서버 통계 보기
+show stats granularity tenant dnsservergroup server domain ~~ granularity tenant dnsservergroup 서버 도메인 통계 보기
+show stats granularity tenant dot1q-tunnel ~~ granularity tenant 802.1Q 터널 통계 보기
+show stats granularity tenant multicast-route-maps ~~ granularity tenant multicast-route-maps 통계 보기
+show stats granularity tenant vrf ~~ granularity tenant VRF 통계 보기
+show stats granularity tenant vrf acllog l2 ~~ granularity tenant VRF acllog L2 통계 보기
+show stats granularity tenant vrf acllog l3 ~~ granularity tenant VRF acllog L3 통계 보기
+show stats granularity tenant vrf detail ~~ granularity tenant VRF 상세 통계 보기
+show stats granularity tenant vrf external-l3 bgp ~~ granularity tenant VRF external-l3 BGP 통계 보기
+show stats granularity tenant vrf external-l3 bgp node ~~ granularity tenant VRF external-l3 BGP 노드 통계 보기
+show stats granularity tenant vrf external-l3 eigrp ~~ granularity tenant VRF external-l3 EIGRP 통계 보기
+show stats granularity tenant vrf external-l3 eigrp detail ~~ granularity tenant VRF external-l3 EIGRP 상세 통계 보기
+show stats granularity tenant vrf external-l3 epg ~~ granularity tenant VRF external-l3 EPG 통계 보기
+show stats granularity tenant vrf external-l3 epg detail ~~ granularity tenant VRF external-l3 EPG 상세 통계 보기
+show stats granularity tenant vrf external-l3 interfaces ~~ granularity tenant VRF external-l3 인터페이스 통계 보기
+show stats granularity tenant vrf external-l3 interfaces detail ~~ granularity tenant VRF external-l3 인터페이스 상세 통계 보기
+show stats granularity tenant vrf external-l3 ospf ~~ granularity tenant VRF external-l3 OSPF 통계 보기
+show stats granularity tenant vrf external-l3 ospf detail ~~ granularity tenant VRF external-l3 OSPF 상세 통계 보기
+show stats granularity tenant vrf external-l3 scale ~~ granularity tenant VRF external-l3 규모 통계 보기
+show stats granularity tenant vrf external-l3 scale detail ~~ granularity tenant VRF external-l3 규모 상세 통계 보기
+show stats granularity tenant vrf external-l3 static-route ~~ granularity tenant VRF external-l3 static-route 통계 보기
+show stats granularity tenant vrf external-l3 static-route detail ~~ granularity tenant VRF external-l3 static-route 상세 통계 보기
+show stats granularity tenant vrf external-l3 static-route node ~~ granularity tenant VRF external-l3 static-route 노드 통계 보기
+show stats granularity tenant vrf external-l3 static-route node detail ~~ granularity tenant VRF external-l3 static-route 노드 상세 통계 보기
+show stats granularity tenant vrf ipv6multicast ~~ granularity tenant VRF ipv6multicast 통계 보기
+show stats granularity tenant vrf multicast ~~ granularity tenant VRF 멀티캐스트 통계 보기
 show switch detail ~~ 스위치 자세히 보기
-show techsupport controllers ~~ 기술 지원 컨트롤러 보기
-show techsupport host ~~ 기술 지원 호스트 보기
-show techsupport switch ~~ 기술 지원 스위치 보기
-show tenant access-list ~~ 테넌트 ACL 보기
-show tenant application endpoints ~~ 테넌트 애플리케이션 단말 보기
-show tenant application endpoints leaf interface ethernet ~~ 테넌트 애플리케이션 단말 리프 포트 이더넷 보기
-show tenant application endpoints leaf interface port-channel ~~ 테넌트 애플리케이션 단말 리프 포트 포트 채널 보기
-show tenant application endpoints vpc ~~ 테넌트 애플리케이션 단말 VPC 보기
-show tenant application epg detail ~~ 테넌트 애플리케이션 EPG 자세히 보기
-show tenant application epg endpoints ~~ 테넌트 애플리케이션 EPG 단말 보기
-show tenant application epg endpoints leaf interface ethernet ~~ 테넌트 애플리케이션 EPG 단말 리프 포트 이더넷 보기
-show tenant application epg endpoints leaf interface port-channel ~~ 테넌트 애플리케이션 EPG 단말 리프 포트 포트 채널 보기
-show tenant application epg endpoints vpc ~~ 테넌트 애플리케이션 EPG 단말 VPC 보기
-show tenant application esg ~~ 테넌트 애플리케이션 ESG 보기
-show tenant application esg detail ~~ 테넌트 애플리케이션 ESG 자세히 보기
-show tenant application esg endpoints ~~ 테넌트 애플리케이션 ESG 단말 보기
-show tenant bridge-domain ~~ 테넌트 브리지 도메인 보기
-show tenant bridge-domain detail ~~ 테넌트 브리지 도메인 자세히 보기
-show tenant bridge-domain first-hop-security binding-table ~~ 테넌트 브리지 도메인 첫 홉 보안 바인딩 표 보기
-show tenant bridge-domain first-hop-security statistics arp ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 ARP 보기
-show tenant bridge-domain first-hop-security statistics dhcpv4 ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 DHCPv4 보기
-show tenant bridge-domain first-hop-security statistics dhcpv6 ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 DHCPv6 보기
-show tenant bridge-domain first-hop-security statistics neighbor-discovery ~~ 테넌트 브리지 도메인 첫 홉 보안 통계 이웃 발견 보기
-show tenant contract-type ~~ 테넌트 계약 종류 보기
-show tenant contract ~~ 테넌트 계약 보기
-show tenant dnsservergroup ~~ 테넌트 dnsservergroup 보기
-show tenant dnsservergroup server ~~ 테넌트 dnsservergroup 서버 보기
-show tenant dnsservergroup server domain ~~ 테넌트 dnsservergroup 서버 도메인 보기
-show tenant dot1q-tunnel ~~ 테넌트 802.1Q 터널 보기
-show tenant endpoints ~~ 테넌트 단말 보기
-show tenant endpoints leaf interface ethernet ~~ 테넌트 단말 리프 포트 이더넷 보기
-show tenant endpoints leaf interface port-channel ~~ 테넌트 단말 리프 포트 포트 채널 보기
-show tenant endpoints vpc ~~ 테넌트 단말 VPC 보기
-show tenant epg detail ~~ 테넌트 EPG 자세히 보기
-show tenant esg ~~ 테넌트 ESG 보기
-show tenant esg detail ~~ 테넌트 ESG 자세히 보기
-show tenant external-l2 epg ~~ 테넌트 외부 L2 EPG 보기
-show tenant interface bridge-domain ~~ 테넌트 포트 브리지 도메인 보기
-show tenant interface bridge-domain detail ~~ 테넌트 포트 브리지 도메인 자세히 보기
-show tenant interface bridge-domain first-hop-security binding-table ~~ 테넌트 포트 브리지 도메인 첫 홉 보안 바인딩 표 보기
-show tenant interface bridge-domain first-hop-security statistics arp ~~ 테넌트 포트 브리지 도메인 첫 홉 보안 통계 ARP 보기
-show tenant interface bridge-domain first-hop-security statistics dhcpv4 ~~ 테넌트 포트 브리지 도메인 첫 홉 보안 통계 DHCPv4 보기
-show tenant interface bridge-domain first-hop-security statistics dhcpv6 ~~ 테넌트 포트 브리지 도메인 첫 홉 보안 통계 DHCPv6 보기
-show tenant interface bridge-domain first-hop-security statistics neighbor-discovery ~~ 테넌트 포트 브리지 도메인 첫 홉 보안 통계 이웃 발견 보기
-show tenant ip interface bridge-domain ~~ 테넌트 IP 포트 브리지 도메인 보기
-show tenant ipv6 interface bridge-domain ~~ 테넌트 IPv6 포트 브리지 도메인 보기
-show tenant multicast-route-maps ~~ 테넌트 멀티캐스트 경로 맵 보기
-show tenant policy-map ~~ 테넌트 정책 맵 보기
-show tenant policy-map type data-plane ~~ 테넌트 정책 맵 종류 데이터 영역 보기
-show tenant policy-map type qos ~~ 테넌트 정책 맵 종류 QOS 보기
-show tenant vrf acllog l2 ~~ 테넌트 VRF ACL 로그 L2 보기
-show tenant vrf acllog l3 ~~ 테넌트 VRF ACL 로그 L3 보기
-show tenant vrf detail ~~ 테넌트 VRF 자세히 보기
-show tenant vrf external-l3 bgp ~~ 테넌트 VRF 외부 L3 BGP 보기
-show tenant vrf external-l3 bgp node ~~ 테넌트 VRF 외부 L3 BGP 노드 보기
-show tenant vrf external-l3 eigrp ~~ 테넌트 VRF 외부 L3 EIGRP 보기
-show tenant vrf external-l3 eigrp detail ~~ 테넌트 VRF 외부 L3 EIGRP 자세히 보기
-show tenant vrf external-l3 epg ~~ 테넌트 VRF 외부 L3 EPG 보기
-show tenant vrf external-l3 epg detail ~~ 테넌트 VRF 외부 L3 EPG 자세히 보기
-show tenant vrf external-l3 interfaces ~~ 테넌트 VRF 외부 L3 포트 보기
-show tenant vrf external-l3 interfaces detail ~~ 테넌트 VRF 외부 L3 포트 자세히 보기
-show tenant vrf external-l3 ospf ~~ 테넌트 VRF 외부 L3 OSPF 보기
-show tenant vrf external-l3 ospf detail ~~ 테넌트 VRF 외부 L3 OSPF 자세히 보기
-show tenant vrf external-l3 route-map ~~ 테넌트 VRF 외부 L3 라우트 맵 보기
-show tenant vrf external-l3 route-map detail ~~ 테넌트 VRF 외부 L3 라우트 맵 자세히 보기
-show tenant vrf external-l3 scale ~~ 테넌트 VRF 외부 L3 규모 보기
-show tenant vrf external-l3 scale detail ~~ 테넌트 VRF 외부 L3 규모 자세히 보기
-show tenant vrf external-l3 static-route ~~ 테넌트 VRF 외부 L3 고정 경로 보기
-show tenant vrf external-l3 static-route detail ~~ 테넌트 VRF 외부 L3 고정 경로 자세히 보기
-show tenant vrf external-l3 static-route node ~~ 테넌트 VRF 외부 L3 고정 경로 노드 보기
-show tenant vrf external-l3 static-route node detail ~~ 테넌트 VRF 외부 L3 고정 경로 노드 자세히 보기
-show tenant vrf ipv6multicast ~~ 테넌트 VRF ipv6multicast 보기
-show tenant vrf multicast ~~ 테넌트 VRF 멀티캐스트 보기
-show track-ipsla ~~ 추적 ipsla 보기
-show track-objects ~~ 추적 객체 보기
-show troubleshoot session ~~ 문제 찾기 세션 보기
-show troubleshoot session atomiccounter ~~ 문제 찾기 세션 atomiccounter 보기
-show troubleshoot session audit ~~ 문제 찾기 세션 감사 기록 보기
-show troubleshoot session contracts ~~ 문제 찾기 세션 계약 보기
-show troubleshoot session deployments ~~ 문제 찾기 세션 deployments 보기
-show troubleshoot session events ~~ 문제 찾기 세션 이벤트 보기
-show troubleshoot session faults ~~ 문제 찾기 세션 장애 보기
-show troubleshoot session latency ~~ 문제 찾기 세션 지연 보기
-show troubleshoot session monitor ~~ 문제 찾기 세션 감시 보기
-show troubleshoot session reports ~~ 문제 찾기 세션 보고 보기
-show troubleshoot session statistics ~~ 문제 찾기 세션 통계 보기
-show troubleshoot session topology ~~ 문제 찾기 세션 토폴로지 보기
-show troubleshoot session traceroute ~~ 문제 찾기 세션 경로 추적 보기
-show troubleshoot sessions ~~ 문제 찾기 세션 보기
-show upgrade-timeline controller ~~ 업그레이드 시간표 컨트롤러 보기
-show upgrade-timeline summary ~~ 업그레이드 시간표 요약 보기
-show upgrade-timeline switch ~~ 업그레이드 시간표 스위치 보기
+show techsupport controllers ~~ techsupport 컨트롤러 보기
+show techsupport host ~~ techsupport 호스트 보기
+show techsupport switch ~~ techsupport 스위치 보기
+show tenant access-list ~~ tenant access-list 보기
+show tenant application endpoints ~~ tenant 애플리케이션 엔드포인트 보기
+show tenant application endpoints leaf interface ethernet ~~ tenant 애플리케이션 엔드포인트 leaf 인터페이스 ethernet 보기
+show tenant application endpoints leaf interface port-channel ~~ tenant 애플리케이션 엔드포인트 leaf 인터페이스 port-channel 보기
+show tenant application endpoints vpc ~~ tenant 애플리케이션 엔드포인트 vPC 보기
+show tenant application epg detail ~~ tenant 애플리케이션 EPG 자세히 보기
+show tenant application epg endpoints ~~ tenant 애플리케이션 EPG 엔드포인트 보기
+show tenant application epg endpoints leaf interface ethernet ~~ tenant 애플리케이션 EPG 엔드포인트 leaf 인터페이스 ethernet 보기
+show tenant application epg endpoints leaf interface port-channel ~~ tenant 애플리케이션 EPG 엔드포인트 leaf 인터페이스 port-channel 보기
+show tenant application epg endpoints vpc ~~ tenant 애플리케이션 EPG 엔드포인트 vPC 보기
+show tenant application esg ~~ tenant 애플리케이션 esg 보기
+show tenant application esg detail ~~ tenant 애플리케이션 esg 자세히 보기
+show tenant application esg endpoints ~~ tenant 애플리케이션 esg 엔드포인트 보기
+show tenant bridge-domain ~~ tenant bridge-domain 보기
+show tenant bridge-domain detail ~~ tenant bridge-domain 자세히 보기
+show tenant bridge-domain first-hop-security binding-table ~~ tenant bridge-domain first-hop-security 바인딩 테이블 보기
+show tenant bridge-domain first-hop-security statistics arp ~~ tenant bridge-domain first-hop-security 통계 ARP 보기
+show tenant bridge-domain first-hop-security statistics dhcpv4 ~~ tenant bridge-domain first-hop-security 통계 DHCPv4 보기
+show tenant bridge-domain first-hop-security statistics dhcpv6 ~~ tenant bridge-domain first-hop-security 통계 DHCPv6 보기
+show tenant bridge-domain first-hop-security statistics neighbor-discovery ~~ tenant bridge-domain first-hop-security 통계 neighbor-discovery 보기
+show tenant contract-type ~~ tenant contract 종류 보기
+show tenant contract ~~ tenant contract 보기
+show tenant dnsservergroup ~~ tenant dnsservergroup 보기
+show tenant dnsservergroup server ~~ tenant dnsservergroup 서버 보기
+show tenant dnsservergroup server domain ~~ tenant dnsservergroup 서버 도메인 보기
+show tenant dot1q-tunnel ~~ tenant 802.1Q 터널 보기
+show tenant endpoints ~~ tenant 엔드포인트 보기
+show tenant endpoints leaf interface ethernet ~~ tenant 엔드포인트 leaf 인터페이스 ethernet 보기
+show tenant endpoints leaf interface port-channel ~~ tenant 엔드포인트 leaf 인터페이스 port-channel 보기
+show tenant endpoints vpc ~~ tenant 엔드포인트 vPC 보기
+show tenant epg detail ~~ tenant EPG 자세히 보기
+show tenant esg ~~ tenant esg 보기
+show tenant esg detail ~~ tenant esg 자세히 보기
+show tenant external-l2 epg ~~ tenant external-l2 EPG 보기
+show tenant interface bridge-domain ~~ tenant 인터페이스 bridge-domain 보기
+show tenant interface bridge-domain detail ~~ tenant 인터페이스 bridge-domain 자세히 보기
+show tenant interface bridge-domain first-hop-security binding-table ~~ tenant 인터페이스 bridge-domain first-hop-security 바인딩 테이블 보기
+show tenant interface bridge-domain first-hop-security statistics arp ~~ tenant 인터페이스 bridge-domain first-hop-security 통계 ARP 보기
+show tenant interface bridge-domain first-hop-security statistics dhcpv4 ~~ tenant 인터페이스 bridge-domain first-hop-security 통계 DHCPv4 보기
+show tenant interface bridge-domain first-hop-security statistics dhcpv6 ~~ tenant 인터페이스 bridge-domain first-hop-security 통계 DHCPv6 보기
+show tenant interface bridge-domain first-hop-security statistics neighbor-discovery ~~ tenant 인터페이스 bridge-domain first-hop-security 통계 neighbor-discovery 보기
+show tenant ip interface bridge-domain ~~ tenant IP 인터페이스 bridge-domain 보기
+show tenant ipv6 interface bridge-domain ~~ tenant IPv6 인터페이스 bridge-domain 보기
+show tenant multicast-route-maps ~~ tenant multicast-route-maps 보기
+show tenant policy-map ~~ tenant policy-map 보기
+show tenant policy-map type data-plane ~~ tenant policy-map 종류 data-plane 보기
+show tenant policy-map type qos ~~ tenant policy-map 종류 QoS 보기
+show tenant vrf acllog l2 ~~ tenant VRF acllog L2 보기
+show tenant vrf acllog l3 ~~ tenant VRF acllog L3 보기
+show tenant vrf detail ~~ tenant VRF 자세히 보기
+show tenant vrf external-l3 bgp ~~ tenant VRF external-l3 BGP 보기
+show tenant vrf external-l3 bgp node ~~ tenant VRF external-l3 BGP 노드 보기
+show tenant vrf external-l3 eigrp ~~ tenant VRF external-l3 EIGRP 보기
+show tenant vrf external-l3 eigrp detail ~~ tenant VRF external-l3 EIGRP 자세히 보기
+show tenant vrf external-l3 epg ~~ tenant VRF external-l3 EPG 보기
+show tenant vrf external-l3 epg detail ~~ tenant VRF external-l3 EPG 자세히 보기
+show tenant vrf external-l3 interfaces ~~ tenant VRF external-l3 인터페이스 보기
+show tenant vrf external-l3 interfaces detail ~~ tenant VRF external-l3 인터페이스 자세히 보기
+show tenant vrf external-l3 ospf ~~ tenant VRF external-l3 OSPF 보기
+show tenant vrf external-l3 ospf detail ~~ tenant VRF external-l3 OSPF 자세히 보기
+show tenant vrf external-l3 route-map ~~ tenant VRF external-l3 route-map 보기
+show tenant vrf external-l3 route-map detail ~~ tenant VRF external-l3 route-map 자세히 보기
+show tenant vrf external-l3 scale ~~ tenant VRF external-l3 규모 보기
+show tenant vrf external-l3 scale detail ~~ tenant VRF external-l3 규모 자세히 보기
+show tenant vrf external-l3 static-route ~~ tenant VRF external-l3 static-route 보기
+show tenant vrf external-l3 static-route detail ~~ tenant VRF external-l3 static-route 자세히 보기
+show tenant vrf external-l3 static-route node ~~ tenant VRF external-l3 static-route 노드 보기
+show tenant vrf external-l3 static-route node detail ~~ tenant VRF external-l3 static-route 노드 자세히 보기
+show tenant vrf ipv6multicast ~~ tenant VRF ipv6multicast 보기
+show tenant vrf multicast ~~ tenant VRF 멀티캐스트 보기
+show track-ipsla ~~ track-ipsla 보기
+show track-objects ~~ track-objects 보기
+show troubleshoot session ~~ troubleshoot 세션 보기
+show troubleshoot session atomiccounter ~~ troubleshoot 세션 atomiccounter 보기
+show troubleshoot session audit ~~ troubleshoot 세션 감사 보기
+show troubleshoot session contracts ~~ troubleshoot 세션 contracts 보기
+show troubleshoot session deployments ~~ troubleshoot 세션 deployments 보기
+show troubleshoot session events ~~ troubleshoot 세션 이벤트 보기
+show troubleshoot session faults ~~ troubleshoot 세션 장애 보기
+show troubleshoot session latency ~~ troubleshoot 세션 지연 보기
+show troubleshoot session monitor ~~ troubleshoot 세션 monitor 보기
+show troubleshoot session reports ~~ troubleshoot 세션 report 보기
+show troubleshoot session statistics ~~ troubleshoot 세션 통계 보기
+show troubleshoot session topology ~~ troubleshoot 세션 topology 보기
+show troubleshoot session traceroute ~~ troubleshoot 세션 traceroute 보기
+show troubleshoot sessions ~~ troubleshoot 세션 보기
+show upgrade-timeline controller ~~ upgrade-timeline 컨트롤러 보기
+show upgrade-timeline summary ~~ upgrade-timeline 요약 보기
+show upgrade-timeline switch ~~ upgrade-timeline 스위치 보기
 show upgradeissues controller ~~ upgradeissues 컨트롤러 보기
-show username ~~ 사용자 보기
-show username detail ~~ 사용자 자세히 보기
+show username ~~ 사용자 이름 보기
+show username detail ~~ 사용자 이름 자세히 보기
 show versions ~~ versions 보기
-show vlan-domain ~~ VLAN 도메인 보기
+show vlan-domain ~~ vlan-domain 보기
 show vmware domain name epg ~~ VMware 도메인 이름 EPG 보기
-show vmware domain name esx ~~ VMware 도메인 이름 ESX 보기
-show vmware domain name port-group ~~ VMware 도메인 이름 포트 그룹 보기
-show vmware domain name trunk-portgroup ~~ VMware 도메인 이름 트렁크 portgroup 보기
-show vmware domain name vcenter ~~ VMware 도메인 이름 vCenter 보기
+show vmware domain name esx ~~ VMware 도메인 이름 esx 보기
+show vmware domain name port-group ~~ VMware 도메인 이름 port-group 보기
+show vmware domain name trunk-portgroup ~~ VMware 도메인 이름 trunk-portgroup 보기
+show vmware domain name vcenter ~~ VMware 도메인 이름 vcenter 보기
 show vmware domain name vm ~~ VMware 도메인 이름 VM 보기
 show vmware domain name vm name ~~ VMware 도메인 이름 VM 이름 보기
 show vmware vm ~~ VMware VM 보기
-show vpc map leaf ~~ VPC 맵 리프 보기
+show vpc map leaf ~~ vPC map leaf 보기
 show vrf detail ~~ VRF 자세히 보기
-show vsan-domain ~~ VSAN 도메인 보기
-sr-upgrade ~~ SR 업그레이드 확인
-sr-version ~~ SR 버전 정하기
-switch-group ~~ 스위치 그룹 만들기
-switch ~~ 스위치 만들기
-syslog ~~ SYSLOG 설정
-terminal ~~ 터미널 켜기
-time ~~ 시간 켜기
-trigger fabric-discovery ~~ 시작 조건 패브릭 발견 설정
-trigger id-import ~~ 시작 조건 ID 가져오기 옮기기
-trigger reconcile ~~ 시작 조건 reconcile 설정
-trigger shutdown ~~ 시작 조건 내리기
-trigger snapshot download ~~ 시작 조건 스냅샷 내려받기 설정
-trigger snapshot import ~~ 시작 조건 스냅샷 가져오기 설정
-trigger snapshot upload ~~ 시작 조건 스냅샷 올리기 설정
-trigger tacoutput ~~ 시작 조건 tacoutput 설정
-trigger techsupport all ~~ 시작 조건 기술 지원 모두 설정
-trigger techsupport controllers include-upgrade-logs application ~~ 시작 조건 기술 지원 컨트롤러 포함 업그레이드 로그 애플리케이션 설정
-trigger techsupport host ~~ 시작 조건 기술 지원 호스트 설정
-trigger techsupport local ~~ 시작 조건 기술 지원 로컬 설정
-trigger troubleshoot report ~~ 시작 조건 문제 찾기 보고 설정
-try ~~ TRY 보기
-usage ~~ 사용량 보기
-where detail ~~ 위치 자세히 보기
+show vsan-domain ~~ vsan-domain 보기
+sr-upgrade :: Unity Connection 새 버전 확인
+sr-version :: 업그레이드할 SR 버전 지정
+switch-group :: 스위치 펌웨어 업그레이드 정책 만들기
+switch :: 스위치 그룹에 스위치 넣기
+syslog :: syslog 정책 설정 모드로 들어가기
+terminal :: 명령 출력을 한 화면씩 끊어 보기 켜고 끄기
+time :: 컨트롤러 그룹 업그레이드 시작
+trigger fabric-discovery :: 패브릭 장비 찾기 시작
+trigger id-import :: 파일에서 ID와 설정 가져오기
+trigger reconcile :: 가져온 정책을 스위치와 맞추기
+trigger shutdown :: 컨트롤러 끄기
+trigger snapshot download :: 스냅샷 내려받기 시작
+trigger snapshot import :: 스냅샷 가져오기 시작
+trigger snapshot upload :: 스냅샷 올리기 시작
+trigger tacoutput :: 골라 낸 MO를 모으는 스크립트 실행
+trigger techsupport all :: 컨트롤러와 스위치 전체의 techsupport 만들기
+trigger techsupport controllers include-upgrade-logs application :: 컨트롤러 앱의 techsupport 만들기
+trigger techsupport host :: 이 호스트의 techsupport 만들기
+trigger techsupport local :: 로컬 장비의 techsupport 만들기
+trigger troubleshoot report :: troubleshoot 세션의 보고서 만들기
+try :: 배포하면 바뀔 내용 미리 보기
+usage :: 배포 사용량 보기
+where detail :: 상세 모드 정보 보기

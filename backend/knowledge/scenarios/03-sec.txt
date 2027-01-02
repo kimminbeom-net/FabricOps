@@ -282,7 +282,7 @@ ip route 10.1.200.0 255.255.255.0 10.1.0.254
 * 인증서 만료 60일 전 알림, 동시 접속 수 감시, OTP 를 의무로 둡니다.
 & 사용자 이름, 시각, 멈춘 %, 오류 글, 집 인터넷 종류
 
-= s-fwha | 방화벽 이중화 이상 | 방화벽 이중화 안됨, ha 안됨, ha 동기화 안됨, failover 안됨, 페일오버 안됨, ha out of sync, 방화벽 둘 다 active, split brain, 스플릿 브레인, ha 끊김 | fwha
+= s-fwha | 방화벽 이중화 이상 | 방화벽 이중화 안됨, ha 안됨, ha 동기화 안됨, failover 안됨, 페일오버 안됨, ha out of sync, 방화벽 둘 다 active, split brain, 스플릿 브레인, ha 끊김, failover 둘 다 active, asa failover active active, 방화벽 이중화 둘 다 액티브 | fwha
 . 둘 다 Active 면 바로 한쪽의 서비스 선을 빼세요. 같은 IP, 같은 MAC 이 둘이라 전체가 끊깁니다.
 # 1. 상태
 $ fortios get system ha status

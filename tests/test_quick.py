@@ -237,5 +237,15 @@ check("좁히던 중에 출력을 붙여 넣으면 읽어 주고 이어서 물�
 check("인사나 '뭐 할 수 있어' 에는 할 수 있는 일", all((Q.answer(x) or {}).get("kind") == "help" for x in ("안녕하세요", "너 뭐 할 수 있어?", "고마워", "도움말")) and all((Q.answer(x) or {}).get("kind") != "help" for x in ("OSPF 뭐 할 때 써", "안녕 bgp가 뭐야")))
 r = Q.answer("스패닝트리", "net|1||")
 check("좁히던 중에 다른 주제를 말하면 놓아줌", r is None, r)
+print("-- 값 채우기, 고르기, 계산, 추천")
+import recipes as RC  # noqa: E402
+
+for q, want in (("bgp as 65010 이웃 198.51.100.9 as 64500 설정", ("65010", "198.51.100.9", "64500")), ("eigrp 200 으로 172.16.0.0/16 광고", ("autonomous-system 200", "172.16.0.0 0.0.255.255")), ("ntp 서버 10.9.9.9 로 설정", ("10.9.9.9",))):
+    r = RC.valued(q)
+    check(f"말한 값을 설정에 넣음: {q}", r and all(w in r["md"] for w in want), (r or {}).get("md", "")[:400])
+for q, want in (("172.16.0.0/16 에 /24 몇 개 나와", "**256개**"), ("/22 안에 /27 몇개", "**32개**"), ("싱글모드 10km 커넥터 2개 손실 몇 dB", "6.5 dB"), ("200명 사무실 ip 대역 어떻게 나눠", "10.10.0.0/")):
+    r = CA.answer(q)
+    check(f"계산: {q}", r and want in r["md"], (r or {}).get("md", "")[:300])
+check("읽는 글이 길어도 느려지지 않음", (lambda t: (R.looks("가" * 8000), R.looks("1a" * 4000), time.time() - t)[2])(time.time()) < 1.5)
 print("실패", fails)
 sys.exit(1 if fails else 0)

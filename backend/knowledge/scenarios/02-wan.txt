@@ -348,7 +348,7 @@ execute router clear bgp ip 198.51.100.1
 * 이웃 상태와 받은 경로 수를 감시합니다. 상대 담당자 연락처와 회선 번호를 이웃 설명(description)에 적어 둡니다.
 & 이웃 상세(마지막 끊긴 이유), 로그, ping 과 179 결과, 상대 AS 와 IP
 
-= s-bgppath | BGP 경로가 없거나 원하지 않는 회선으로 감 | bgp 경로 안보임, bgp 경로 안 받아, bgp 광고 안됨, bgp 트래픽 다른 회선, bgp 엉뚱한 회선, 들어오는 트래픽 회선 바꾸기, bgp 경로 이상, prefix 안 받아 | bgppath, bgp, routefilter
+= s-bgppath | BGP 경로가 없거나 원하지 않는 회선으로 감 | bgp 경로 안보임, bgp 경로 안 받아, bgp 광고 안됨, bgp 트래픽 다른 회선, bgp 엉뚱한 회선, 들어오는 트래픽 회선 바꾸기, bgp 경로 이상, prefix 안 받아, bgp 경로 라우팅 테이블에 없음, bgp 경로 라우팅 표에 안 올라감, bgp 받은 경로 안 쓰임 | bgppath, bgp, routefilter
 . 이웃은 정상인데 경로가 이상한 경우입니다. 내가 보냈는가, 상대가 받았는가, 왜 그 길을 골랐는가 순서로 봅니다.
 # 1. 보내고 받는 것
 $ iosxe show ip bgp neighbors 198.51.100.1 advertised-routes

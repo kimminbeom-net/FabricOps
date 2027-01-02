@@ -1,9 +1,10 @@
 """공식 명령 참고서의 명령 색인: 자주 쓰는 명령 사전(cmds.py)에 없는 드문 명령을 찾을 때만 봄
 
 knowledge/cmdindex/장비.txt 한 줄이 명령 하나.
-    @ 주소                    아래 명령이 적힌 공식 문서
-    {치는 곳} 명령 :: 설명     사람이 하나씩 적은 설명
-    {치는 곳} 명령 ~~ 풀이     명령 이름의 낱말을 우리말로 이은 것. 하는 일을 짐작하는 데만 씀
+    @ 주소                    아래 명령이 적힌 공식 문서. pyATS 는 Cisco가 공개한 장비 출력 해석 목록, YANG 은 Cisco가 공개한 설정 모델
+    명령 안의 <…>             사용자가 정하는 값이 들어가는 자리
+    {치는 곳} 명령 :: 설명     참고서를 읽고 적은 설명. 개념 이름과 약자는 영어 그대로 둠
+    {치는 곳} 명령 ~~ 설명     참고서에 설명 글이 없어 명령 이름만 보고 적은 것(대부분 show, clear, debug)
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ URL = {"iosxr": "https://www.cisco.com/c/en/us/support/routers/asr-9000-series-a
        "cucm": "https://www.cisco.com/c/en/us/support/unified-communications/unified-communications-manager-callmanager/products-maintenance-guides-list.html",
        "ftd": "https://www.cisco.com/c/en/us/td/docs/security/firepower/command_ref/b_Command_Reference_for_Firepower_Threat_Defense.html",
        "aci": "https://www.cisco.com/c/en/us/support/cloud-systems-management/application-policy-infrastructure-controller-apic/products-command-reference-list.html",
+       "ise": "https://www.cisco.com/c/en/us/support/security/identity-services-engine/products-command-reference-list.html",
        "ucs": "https://www.cisco.com/c/en/us/support/servers-unified-computing/ucs-manager/products-installation-and-configuration-guides-list.html"}
 LINE = re.compile(r"(?:\{([^{}]{1,60})\} )?(.{1,120}?) (::|~~) (.{1,160})$")
 WARN = re.compile(r"^(?:debug|erase|format|reload|delete|write erase)\b|\b(?:shutdown|zeroize|factory-reset|factory-default)$", re.I)
@@ -33,7 +35,7 @@ class Ent:
         self.os, self.cmd, self.mode, self.hand, self.url, self.key = o, cmd, mode, hand, url, ""
         self.warn = desc[0] == "!" or bool(WARN.search(cmd))
         self.desc = desc.lstrip("!")
-        self.w = tuple(cmd.lower().split())
+        self.w = tuple(w for w in cmd.lower().split() if w[0] != "<")
         self.a = self.b = None
 
 
@@ -83,6 +85,7 @@ def _eq(t: str, w: str) -> bool:
 
 
 _VAL = re.compile(r"\d|^<|[:/]|^[A-Z][A-Z0-9_\-]+$")
+_NAMED = {"vrf", "instance", "context", "name", "policy-map", "class-map", "profile", "location"}      # 바로 뒤에 사용자가 지은 이름이 오는 낱말
 
 
 def exact(T: list[str], os_: list[str]) -> list[Ent]:
@@ -99,7 +102,7 @@ def exact(T: list[str], os_: list[str]) -> list[Ent]:
             for k in range(1, len(T)):
                 if j < len(e.w) and _eq(T[k].lower(), e.w[j]):
                     j += 1
-                elif not _VAL.search(T[k]):
+                elif not _VAL.search(T[k]) and T[k - 1].lower() not in _NAMED and not (T[k].lower() in ("active", "standby") and T[k - 1].lower() == "switch"):
                     break
             else:
                 if j == len(e.w):
@@ -141,7 +144,7 @@ def line(e: Ent) -> str:
 
 
 def ref(e: Ent) -> dict:
-    return {"t": "Cisco 공식 명령 참고서", "u": e.url} if e.url else {}
+    return {"t": "Cisco pyATS 명령 목록" if "genieparser" in e.url else "Cisco 설정 모델(YANG)" if "YangModels" in e.url else "Cisco 공식 명령 참고서", "u": e.url} if e.url else {}
 
 
 def place(e: Ent) -> str:
@@ -150,7 +153,7 @@ def place(e: Ent) -> str:
     return {"": "관리자 모드(# 화면)", "c": "설정 모드", "if": "포트 설정 자리"}.get(e.mode, f"`{e.mode}` 자리")
 
 
-NOTE = "명령 이름의 낱말을 우리말로 이은 풀이라 말이 어색할 수 있습니다. 치기 전에 옵션과 정확한 뜻을 `?` 나 아래 공식 문서로 확인하세요."
+NOTE = "참고서에 이름만 있어 이름을 보고 적은 설명이 섞여 있습니다. 옵션은 `?` 나 아래 공식 문서에서 확인하세요."
 
 
 def stats() -> dict:

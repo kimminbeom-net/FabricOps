@@ -41,7 +41,7 @@ vlan-id * :: 그 VLAN 번호 {1} :: VLAN 번호
 no local-site :: 지점(FlexConnect)으로 정함
 flex-profile * :: 지점 묶음 {1:을} 씀 :: 지점 묶음
 no central switching :: 사용자 통신을 본사로 보내지 않고 지점에서 바로 내보냄
-no central dhcp :: IP 도 지점에서 받음
+no central dhcp :: IP도 지점에서 받음
 chassis redundancy ha-interface * local-ip * * remote-ip * :: {1} 포트로 예비 컨트롤러({4})와 짝을 이룸 :: 이중화 선
 chassis * priority * :: 컨트롤러 {1} 의 우선순위 {2}. 큰 쪽이 일함 :: 이중화 우선순위
 aaa-override :: 인증 서버가 준 VLAN 을 따르게 함 :: 서버 VLAN 따르기
@@ -71,8 +71,8 @@ ssid-profile * :: 무선 이름 묶음 {1:을} 씀 :: 무선 이름 묶음
 aaa-profile * :: 로그인 묶음 {1:을} 씀 :: 로그인 묶음
 vlan * :: 사용자를 VLAN {1} 에 넣음 :: VLAN
 forward-mode bridge :: 지점에서 바로 내보냄(본사를 거치지 않음) :: 내보내는 방식
-whitelist-db cpsec add mac-address * ap-group * ap-name * :: MAC {1} 인 AP 를 {3} 이라는 이름으로 묶음 {2} 에 등록
-whitelist-db cpsec del mac-address * :: MAC {1} 인 AP 를 등록에서 뺌
+whitelist-db cpsec add mac-address * ap-group * ap-name * :: MAC {1} 인 AP를 {3} 이라는 이름으로 묶음 {2} 에 등록
+whitelist-db cpsec del mac-address * :: MAC {1} 인 AP를 등록에서 뺌
 rf dot11a-radio-profile * :: 5GHz 전파 설정 {1} :: 5GHz 설정
 rf dot11g-radio-profile * :: 2.4GHz 전파 설정 {1} :: 2.4GHz 설정
 dot11a-radio-profile * :: 5GHz 설정 {1:을} 씀 :: 5GHz 설정
@@ -91,10 +91,10 @@ config wlan security wpa akm 802.1x disable * :: 무선 {1}번의 회사 계정 
 config wlan security wpa akm 802.1x enable * :: 무선 {1}번을 회사 계정으로 로그인하게 함
 config wlan security wpa akm psk enable * :: 무선 {1}번을 공용 비밀번호로 로그인하게 함
 config wlan security wpa akm psk set-key ascii * * :: 무선 {2}번의 비밀번호
-config wlan security wpa wpa2 ciphers aes enable * :: 무선 {1}번을 AES 로 암호화
+config wlan security wpa wpa2 ciphers aes enable * :: 무선 {1}번을 AES로 암호화
 config wlan radius_server auth add * * :: 무선 {1}번의 로그인을 인증 서버 {2}번에 물음
 config wlan radius_server acct add * * :: 무선 {1}번의 접속 기록을 서버 {2}번에 보냄
-config wlan aaa-override enable * :: 무선 {1}번은 서버가 준 VLAN 을 따름
+config wlan aaa-override enable * :: 무선 {1}번은 서버가 준 VLAN을 따름
 config country * :: 나라 {1}. 쓸 수 있는 채널과 출력이 정해짐
 config ap reset * :: AP {1:을} 재부팅
 config interface address redundancy-management * peer-redundancy-management * :: 이중화에 쓸 주소. 나 {1}, 상대 {2}
@@ -200,12 +200,12 @@ run ** :: 실행: {1}
 esxcli network vswitch standard add -v * :: 가상 스위치 {1:을} 만듦
 esxcli network vswitch standard uplink add -u * -v * :: 가상 스위치 {2} 에 물리 랜카드 {1:을} 붙임
 esxcli network vswitch standard portgroup add -p * -v * :: 가상 스위치 {2} 에 포트 그룹 {1:을} 만듦
-esxcli network vswitch standard portgroup set -p * --vlan-id * :: 포트 그룹 {1} 의 VLAN 을 {2:로}
+esxcli network vswitch standard portgroup set -p * --vlan-id * :: 포트 그룹 {1} 의 VLAN을 {2:로}
 esxcli network vswitch standard portgroup remove -p * -v * :: 포트 그룹 {1:을} 지움
-esxcli network vswitch standard set -v * -m * :: 가상 스위치 {1} 의 MTU 를 {2:로}
+esxcli network vswitch standard set -v * -m * :: 가상 스위치 {1} 의 MTU를 {2:로}
 esxcli network vswitch standard policy failover set -v * -a * -l * :: 가상 스위치 {1:이} 랜카드 {2:을} 함께 쓰게 함. 나누는 방식 {3}
 esxcli network ip interface add -i * -p * :: 서버 자신이 쓸 포트 {1:을} 포트 그룹 {2} 에 만듦
-esxcli network ip interface ipv4 set -i * -t static -I * -N * :: {1} 의 IP 를 {2} (마스크 {3})로
+esxcli network ip interface ipv4 set -i * -t static -I * -N * :: {1} 의 IP를 {2} (마스크 {3})로
 esxcli ** :: 서버 설정: {1}
 
 % exos
@@ -219,17 +219,17 @@ configure vlan * add ports * untagged :: {2} 포트를 VLAN {1} 에 넣음(태�
 configure vlan * delete ports * :: {2} 포트를 VLAN {1} 에서 뺌
 configure vlan * ipaddress * :: VLAN {1} 의 IP {2}
 configure vlan * ipaddress * * :: VLAN {1} 의 IP {2}, 마스크 {3}
-unconfigure vlan * ipaddress :: VLAN {1} 의 IP 를 지움
+unconfigure vlan * ipaddress :: VLAN {1} 의 IP를 지움
 enable ipforwarding vlan * :: VLAN {1} 에서 대역 사이를 이어 주게 함
 enable ipforwarding :: 대역 사이를 이어 주게(라우팅) 함
-enable ssh2 :: SSH 를 켬
-disable ssh2 :: SSH 를 끔
-disable telnet :: 텔넷을 끔
+enable ssh2 :: SSH를 켬
+disable ssh2 :: SSH를 끔
+disable telnet :: Telnet을 끔
 unconfigure switch all :: 설정을 모두 지우고 처음 상태로. 재부팅됨
-enable sharing * grouping * algorithm address-based * lacp :: {2} 포트를 LACP 로 묶음. 대표 포트는 {1}, 나누는 기준 {3}
+enable sharing * grouping * algorithm address-based * lacp :: {2} 포트를 LACP로 묶음. 대표 포트는 {1}, 나누는 기준 {3}
 enable sharing ** :: 포트를 묶음: {1}
 disable sharing * :: 대표 포트 {1} 의 묶음을 풂
-configure stpd * mode * :: STP 묶음 {1} 의 방식을 {2:로}(dot1w 는 RSTP)
+configure stpd * mode * :: STP 묶음 {1} 의 방식을 {2:로}(dot1w는 RSTP)
 configure stpd * priority * :: STP 묶음 {1} 의 우선순위 {2}. 작을수록 루트
 configure stpd * add vlan * ports * * :: VLAN {2} 의 {3} 포트를 STP 묶음 {1} 에 넣음
 configure stpd * ports link-type edge * ** :: {2} 포트를 PC 포트로 봐서 바로 열음
@@ -241,7 +241,7 @@ configure mirroring add port * :: {1} 포트를 복사
 disable mirroring :: 미러링을 끔
 enable inline-power ports * :: {1} 포트로 전기를 보냄
 disable inline-power ports * :: {1} 포트의 전기를 끊음
-configure inline-power operator-limit * ports * :: {2} 포트에 최대 {1}mW 까지 보냄
+configure inline-power operator-limit * ports * :: {2} 포트에 최대 {1}mW까지 보냄
 enable stacking :: 스택을 켬
 disable stacking :: 스택을 끔
 configure stacking easy-setup :: 연결된 장비들의 번호와 설정을 저절로 맞춤
@@ -255,13 +255,13 @@ configure iproute add * * * :: {1} {2} 대역은 {3:로} 보냄
 configure iproute delete ** :: 경로를 지움: {1}
 configure ospf routerid * :: OSPF 고유 번호 {1}
 configure ospf add vlan * area * link-type point-to-point :: VLAN {1:을} 영역 {2} 에 넣고 1:1 링크로 봄
-configure ospf add vlan * area * passive :: VLAN {1:을} 영역 {2} 에 알리기만 하고 이웃은 맺지 않음
+configure ospf add vlan * area * passive :: VLAN {1:을} 영역 {2} 에 알리기만 하고 neighbor는 맺지 않음
 configure ospf add vlan * area * :: VLAN {1:을} 영역 {2} 에 넣음
-enable ospf :: OSPF 를 켬
-disable ospf :: OSPF 를 끔
+enable ospf :: OSPF를 켬
+disable ospf :: OSPF를 끔
 create vrrp vlan * vrid * :: VLAN {1} 에 VRRP 그룹 {2:을} 만듦
 configure vrrp vlan * vrid * priority * :: 우선순위 {3}. 큰 쪽이 일함
-configure vrrp vlan * vrid * add * :: 함께 쓸 가상 IP {3}. PC 의 게이트웨이
+configure vrrp vlan * vrid * add * :: 함께 쓸 가상 IP {3}. PC의 게이트웨이
 enable vrrp vlan * vrid * :: VRRP 그룹 {2:을} 켬
 delete vrrp vlan * vrid * :: VRRP 그룹 {2:을} 지움
 create account admin * ** :: 관리자 계정 {1:을} 만듦
@@ -271,8 +271,8 @@ delete account * :: 계정 {1:을} 지움
 configure account * password ** :: {1} 계정의 비밀번호를 바꿈
 configure account * password :: {1} 계정의 비밀번호를 바꿈
 configure snmp sysname * :: 장비 이름을 {1:로}
-configure timezone name * * ** :: 시간대를 {1}, UTC 에서 {2}분 앞으로
-configure timezone name * * :: 시간대를 {1}, UTC 에서 {2}분 앞으로
+configure timezone name * * ** :: 시간대를 {1}, UTC에서 {2}분 앞으로
+configure timezone name * * :: 시간대를 {1}, UTC에서 {2}분 앞으로
 configure ntp server add * vr * :: 시각을 {1} 서버에 맞춤
 configure ntp ** :: 시각 맞추기 설정: {1}
 enable ntp ** :: 시각 맞추기를 켬 {1}
@@ -317,14 +317,14 @@ create ** :: 새로 만듦: {1}
 /interface bridge port add ** :: 포트를 브리지에 넣음: {1}
 /interface bridge port set ** :: 브리지 포트의 값을 바꿈: {1}
 /interface bridge vlan add bridge=* tagged=* untagged=* vlan-ids=* :: VLAN {4}: {2:은} 태그를 붙이고 {3:은} 떼서 보냄
-/interface bridge vlan add ** :: 어느 포트에 어느 VLAN 을 보낼지 적음: {1}
+/interface bridge vlan add ** :: 어느 포트에 어느 VLAN을 보낼지 적음: {1}
 /interface bridge set * vlan-filtering=yes :: 브리지 {1} 에서 VLAN 나누기를 켬. 접속이 끊길 수 있으니 맨 마지막에 침
-/routing ospf instance add ** :: OSPF 를 켬: {1}
-/routing ospf area add ** :: OSPF 영역을 만듦: {1}
+/routing ospf instance add ** :: OSPF를 켬: {1}
+/routing ospf area add ** :: OSPF area를 만듦: {1}
 /routing ospf interface-template add ** :: 어느 포트를 어느 영역에 넣을지 정함: {1}
-/routing ospf interface-template remove ** :: OSPF 에서 포트를 뺌: {1}
-/routing bgp connection add ** :: BGP 이웃을 만듦: {1}
-/routing bgp connection disable ** :: BGP 이웃을 끔: {1}
+/routing ospf interface-template remove ** :: OSPF에서 포트를 뺌: {1}
+/routing bgp connection add ** :: BGP neighbor를 만듦: {1}
+/routing bgp connection disable ** :: BGP neighbor를 끔: {1}
 /ip firewall address-list add list=* address=* :: 주소 목록 {1} 에 {2:을} 넣음
 /routing table add name=* fib :: 라우팅 표 {1:을} 하나 더 만듦
 /ip firewall mangle add ** action=mark-routing ** :: 맞는 통신에 표시를 해 다른 라우팅 표로 보냄: {1}
@@ -332,9 +332,9 @@ create ** :: 새로 만듦: {1}
 /ip firewall mangle remove ** :: 표시 규칙을 지움: {1}
 /ip pool add name=* ranges=* :: 나눠 줄 주소 묶음 {1}: {2}
 /ip dhcp-server add ** :: DHCP 서버를 만듦: {1}
-/ip dhcp-server network add ** :: PC 에 알려 줄 게이트웨이와 DNS: {1}
+/ip dhcp-server network add ** :: PC에 알려 줄 게이트웨이와 DNS: {1}
 /ip dhcp-server disable ** :: DHCP 서버를 끔: {1}
-/ip dhcp-server lease add ** :: 이 MAC 에 늘 같은 IP 를 줌: {1}
+/ip dhcp-server lease add ** :: 이 MAC에 늘 같은 IP를 줌: {1}
 /ip dhcp-server lease remove ** :: 고정 할당을 지움: {1}
 /system backup save ** :: 설정을 파일로 저장: {1}
 /system backup load ** :: 저장한 설정으로 되돌림. 재부팅됨: {1}
@@ -368,12 +368,12 @@ net start * :: {1} 서비스를 시작
 net stop * :: {1} 서비스를 멈춤
 sc config * start= auto :: {1} 서비스를 부팅할 때 저절로 켜지게 함
 Install-WindowsFeature * ** :: 서버에 {1} 기능을 설치
-Add-DhcpServerv4Reservation ** :: 이 MAC 에 늘 같은 IP 를 줌: {1}
+Add-DhcpServerv4Reservation ** :: 이 MAC에 늘 같은 IP를 줌: {1}
 Remove-DhcpServerv4Reservation ** :: 고정 할당을 지움: {1}
-Add-DhcpServerInDC ** :: AD 에 이 DHCP 서버를 승인. 안 하면 주소를 나눠 주지 않음
+Add-DhcpServerInDC ** :: AD에 이 DHCP 서버를 승인. 안 하면 주소를 나눠 주지 않음
 Add-DhcpServerv4Scope ** :: 나눠 줄 주소 범위를 만듦: {1}
 Remove-DhcpServerv4Scope ** :: 주소 범위를 지움: {1}
-Set-DhcpServerv4OptionValue ** :: PC 에 함께 알려 줄 값(게이트웨이, DNS 등): {1}
+Set-DhcpServerv4OptionValue ** :: PC에 함께 알려 줄 값(게이트웨이, DNS 등): {1}
 New-NetFirewallRule ** :: 윈도우 방화벽에 규칙을 더함: {1}
 Remove-NetFirewallRule ** :: 윈도우 방화벽 규칙을 지움: {1}
 route -p add * mask * * :: {1} (마스크 {2}) 대역은 {3:로} 보냄. -p 라 재부팅해도 남음
@@ -386,24 +386,24 @@ pktmon filter add ** :: 담을 패킷을 고름: {1}
 pktmon filter remove :: 고른 조건을 지움
 pktmon start ** :: 패킷 담기를 시작
 pktmon stop :: 패킷 담기를 멈춤
-pktmon etl2pcap * :: 담은 파일을 Wireshark 에서 열 수 있게 바꿈
+pktmon etl2pcap * :: 담은 파일을 Wireshark에서 열 수 있게 바꿈
 schtasks /create /tn * ** :: 예약 작업 {1:을} 만듦: {2}
 schtasks /delete /tn * ** :: 예약 작업 {1:을} 지움
 Add-VpnConnection ** :: VPN 접속을 만듦: {1}
-Add-VpnConnectionRoute ** :: 이 대역만 VPN 으로 보냄: {1}
+Add-VpnConnectionRoute ** :: 이 대역만 VPN으로 보냄: {1}
 rasdial * :: VPN {1} 에 접속
 rasdial * /disconnect :: VPN {1:을} 끊음
 Add-DnsServerPrimaryZone ** :: 도메인(영역)을 만듦: {1}
-Add-DnsServerResourceRecordA ** :: 이름과 IP 를 짝지어 등록: {1}
+Add-DnsServerResourceRecordA ** :: 이름과 IP를 짝지어 등록: {1}
 Add-DnsServerForwarder ** :: 모르는 이름은 이 서버에 물음: {1}
 Remove-DnsServerResourceRecord ** :: 등록한 이름을 지움: {1}
-New-NetIPAddress ** :: 랜카드에 IP 를 넣음: {1}
-Remove-NetIPAddress ** :: 랜카드에서 IP 를 지움: {1}
+New-NetIPAddress ** :: 랜카드에 IP를 넣음: {1}
+Remove-NetIPAddress ** :: 랜카드에서 IP를 지움: {1}
 
 % checkpoint
 set interface * ipv4-address * mask-length * :: {1} 포트에 IP {2}/{3:을} 넣음 :: 포트 IP
 set interface * state on :: {1} 포트를 켬 :: 포트
-delete interface * ipv4-address :: {1} 포트의 IP 를 지움
+delete interface * ipv4-address :: {1} 포트의 IP를 지움
 set static-route default nexthop gateway address * on :: 모르는 곳은 모두 {1:로} 보냄 :: 기본 경로
 set static-route * nexthop gateway address * on :: {1} 대역은 {2:로} 보냄 :: 정적 경로
 save config :: 지금 설정을 저장
@@ -418,7 +418,7 @@ mgmt_cli add service-tcp name * port * ** :: TCP {2}번 서비스 {1:을} 만듦
 mgmt_cli add access-rule ** :: 방화벽 규칙을 더함: {1}
 mgmt_cli delete ** :: 지움: {1}
 mgmt_cli set network name * nat-settings.auto-rule true ** :: {1} 이 나갈 때 방화벽의 공인 IP 뒤에 숨게(Hide NAT) 함
-mgmt_cli set network name * nat-settings.auto-rule false ** :: {1} 의 NAT 를 끔
+mgmt_cli set network name * nat-settings.auto-rule false ** :: {1} 의 NAT를 끔
 mgmt_cli ** :: 관리 서버 명령: {1}
 cphaconf ** :: 이중화 설정: {1}
 clusterXL_admin up :: 이 장비를 다시 이중화에 넣음

@@ -11,16 +11,16 @@ interface Vlan20
  ip access-group VLAN20-IN in
  end
 write memory
-? show ip access-lists VLAN20-IN :: 줄마다 matches 가 늘어나는지
+? show ip access-lists VLAN20-IN :: 줄마다 matches가 늘어나는지
 ? show ip interface vlan 20 | include access list :: Inbound access list is VLAN20-IN
 ~ interface Vlan20
 ~  no ip access-group VLAN20-IN in
 ~  exit
 ~ no ip access-list extended VLAN20-IN
 * 위에서부터 보다가 처음 맞은 줄로 끝납니다. 맨 끝에는 보이지 않는 '모두 거부'가 있습니다.
-* 0.0.0.255 는 서브넷 마스크가 아니라 뒤집은 값(와일드카드)입니다.
-* 중간에 넣기: ip access-list extended VLAN20-IN 에서 25 permit ... 처럼 번호를 적습니다. 번호 다시 매기기: ip access-list resequence VLAN20-IN 10 10
-* 원격에서 작업하면 먼저 reload in 10 을 걸어 두고, 잘 되면 reload cancel 을 치세요.
+* 0.0.0.255는 서브넷 마스크가 아니라 뒤집은 값(와일드카드)입니다.
+* 중간에 넣기: ip access-list extended VLAN20-IN에서 25 permit ... 처럼 번호를 적습니다. 번호 다시 매기기: ip access-list resequence VLAN20-IN 10 10
+* 원격에서 작업하면 먼저 reload in 10을 걸어 두고, 잘 되면 reload cancel을 치세요.
 @ nxos
 configure terminal
 ip access-list VLAN20-IN
@@ -33,7 +33,7 @@ interface Vlan20
   ip access-group VLAN20-IN in
 end
 copy running-config startup-config
-? show ip access-lists VLAN20-IN :: 줄마다 match 수(statistics per-entry 가 있어야 나옴)
+? show ip access-lists VLAN20-IN :: 줄마다 match 수(statistics per-entry가 있어야 나옴)
 ~ interface Vlan20
 ~   no ip access-group VLAN20-IN in
 @ iosxr
@@ -79,7 +79,7 @@ ip access-list VLAN20-IN
 interface Vlan20
    ip access-group VLAN20-IN in
 end
-? show ip access-lists VLAN20-IN :: 맞은 수(counters per-entry 를 넣으면 나옴)
+? show ip access-lists VLAN20-IN :: 맞은 수(counters per-entry를 넣으면 나옴)
 ~ interface Vlan20
 ~    no ip access-group VLAN20-IN in
 @ aoscx
@@ -120,8 +120,8 @@ save
 ? display acl 3020 :: 내용
 ? display traffic-filter applied-record :: 걸린 곳
 ~ undo traffic-filter vlan 20 inbound acl 3020
-* 번호 2000~2999 는 출발지만, 3000~3999 는 목적지와 포트까지 봅니다.
-* traffic-filter 는 모델에 따라 맞은 수를 따로 켜야 보입니다(traffic-statistic).
+* 번호 2000~2999는 출발지만, 3000~3999는 목적지와 포트까지 봅니다.
+* traffic-filter는 모델에 따라 맞은 수를 따로 켜야 보입니다(traffic-statistic).
 @ h3c
 system-view
 acl advanced 3020
@@ -136,7 +136,7 @@ save
 ? display packet-filter statistics interface Vlan-interface20 inbound :: 맞은 수
 ~ interface Vlan-interface20
 ~  undo packet-filter 3020 inbound
-* H3C 의 packet-filter 는 맞는 줄이 없으면 처음 값이 허용입니다. 시스코와 반대입니다.
+* H3C의 packet-filter는 맞는 줄이 없으면 처음 값이 허용입니다. 시스코와 반대입니다.
 @ asa
 configure terminal
 object-group network WEB-SRV
@@ -146,10 +146,10 @@ access-list OUTSIDE-IN extended deny ip any any log
 access-group OUTSIDE-IN in interface outside
 end
 write memory
-? show access-list OUTSIDE-IN :: hitcnt 가 늘어나는지
+? show access-list OUTSIDE-IN :: hitcnt가 늘어나는지
 ? packet-tracer input outside tcp 8.8.8.8 50000 203.0.113.10 443 :: 마지막 줄 Action: allow
 ~ no access-group OUTSIDE-IN in interface outside
-* ASA 의 ACL 은 서브넷 마스크를 쓰고, 서버 주소는 NAT 뒤의 진짜(사설) 주소로 적습니다.
+* ASA의 ACL은 서브넷 마스크를 쓰고, 서버 주소는 NAT 뒤의 진짜(사설) 주소로 적습니다.
 
 = vtyacl | 관리 접속 제한 | vty acl, 접속 제한, access-class, 관리 접속 제한, 관리자 ip 제한, 텔넷 차단, ssh 접속 제한, 관리자만 접속 | 정해진 관리 PC 에서만 장비에 접속되게 함 | ssh | s-noaccess
 @ iosxe
@@ -167,7 +167,7 @@ write memory
 ? show ip access-lists MGMT-ONLY :: matches
 ~ line vty 0 15
 ~  no access-class MGMT-ONLY in vrf-also
-* 지금 접속한 PC 가 목록에 있는지 먼저 보고, 창을 하나 더 열어 새로 접속되는지 확인한 뒤 저장하세요.
+* 지금 접속한 PC가 목록에 있는지 먼저 보고, 창을 하나 더 열어 새로 접속되는지 확인한 뒤 저장하세요.
 @ nxos
 configure terminal
 ip access-list MGMT-ONLY
@@ -249,13 +249,13 @@ config system interface
         set allowaccess ping
     next
 end
-? show system admin admin :: trusthost 가 보임
+? show system admin admin :: trusthost가 보임
 ~ config system admin
 ~     edit "admin"
 ~         unset trusthost1
 ~     next
 ~ end
-* 모든 관리자에게 trusthost 를 넣어야 바깥에서 로그인 창이 안 보입니다. 하나라도 비어 있으면 그대로 보입니다.
+* 모든 관리자에게 trusthost를 넣어야 바깥에서 로그인 창이 안 보입니다. 하나라도 비어 있으면 그대로 보입니다.
 @ panos
 configure
 set deviceconfig system permitted-ip 10.1.99.0/24
@@ -293,7 +293,7 @@ commit
 ? show mgmt-plane :: 허용된 곳
 ~ no control-plane
 ~ commit
-* commit confirmed 300 을 먼저 하면 5분 안에 확인하지 않았을 때 되돌아옵니다.
+* commit confirmed 300을 먼저 하면 5분 안에 확인하지 않았을 때 되돌아옵니다.
 @ h3c
 system-view
 acl basic 2000
@@ -342,8 +342,8 @@ write memory
 ? show ssh :: 지금 접속한 사람
 ~ line vty 0 15
 ~  transport input none
-* hostname 과 도메인 이름이 있어야 키가 만들어집니다.
-* 옛 PC 프로그램에서 no matching key exchange 가 나오면 장비 쪽 ip ssh server algorithm 을 보거나 프로그램을 올리세요.
+* hostname과 도메인 이름이 있어야 키가 만들어집니다.
+* 옛 PC 프로그램에서 no matching key exchange가 나오면 장비 쪽 ip ssh server algorithm을 보거나 프로그램을 올리세요.
 @ nxos
 configure terminal
 feature ssh
@@ -353,7 +353,7 @@ no feature telnet
 end
 ? show ssh server :: ssh version 2 is enabled
 ~ no feature ssh
-* 키를 새로 만들려면 feature ssh 를 잠깐 꺼야 합니다. 콘솔에서 하세요.
+* 키를 새로 만들려면 feature ssh를 잠깐 꺼야 합니다. 콘솔에서 하세요.
 @ iosxr
 crypto key generate rsa
 configure
@@ -487,10 +487,10 @@ line vty 0 15
  login local
  end
 write memory
-? show running-config | include ^username|^enable :: secret 9 로 저장됨
+? show running-config | include ^username|^enable :: secret 9로 저장됨
 ? show users :: 지금 접속한 사람
 ~ no username viewer
-* password 대신 secret 을 쓰세요. password(type 7)는 바로 풀립니다.
+* password 대신 secret을 쓰세요. password(type 7)는 바로 풀립니다.
 * 바꾼 뒤에는 창을 닫지 말고 새 창으로 로그인되는지 먼저 확인하세요.
 @ nxos
 configure terminal
@@ -593,7 +593,7 @@ commit
 ? show running-config username :: 계정과 그룹
 ~ no username viewer
 ~ commit
-* 권한은 그룹으로 나눕니다. root-lr 은 모두, operator 는 보기 위주입니다.
+* 권한은 그룹으로 나눕니다. root-lr은 모두, operator는 보기 위주입니다.
 @ h3c
 system-view
 local-user netadmin class manage
@@ -648,9 +648,9 @@ write memory
 ? show tacacs :: 서버와 성공, 실패 횟수
 ~ no aaa authentication login default group TAC-GRP local
 ~ no aaa new-model
-* 맨 끝의 local 을 빼면 서버가 죽었을 때 아무도 못 들어갑니다.
+* 맨 끝의 local을 빼면 서버가 죽었을 때 아무도 못 들어갑니다.
 * 서버 쪽에 이 장비의 IP(source-interface)와 같은 키를 등록해야 합니다.
-* 작업 전에 reload in 15 를 걸어 두면 잘못돼도 되돌아옵니다.
+* 작업 전에 reload in 15를 걸어 두면 잘못돼도 되돌아옵니다.
 @ nxos
 configure terminal
 feature tacacs+
@@ -666,7 +666,7 @@ end
 ? test aaa group TAC-GRP 사용자 비밀번호 :: user has been authenticated
 ? show tacacs-server statistics 10.1.100.20 :: 성공과 실패
 ~ no aaa authentication login default group TAC-GRP local
-* 관리 포트로 나가면 use-vrf management 가 꼭 필요합니다.
+* 관리 포트로 나가면 use-vrf management가 꼭 필요합니다.
 @ iosxr
 configure
 tacacs-server host 10.1.100.20 port 49
@@ -692,7 +692,7 @@ commit
 ? show log messages | match tac :: 실패 기록
 ~ set system authentication-order password
 ~ commit
-* user remote 는 서버에만 있는 계정이 쓸 권한 틀입니다. 없으면 로그인이 거부됩니다.
+* user remote는 서버에만 있는 계정이 쓸 권한 틀입니다. 없으면 로그인이 거부됩니다.
 @ eos
 configure
 tacacs-server host 10.1.100.20 vrf MGMT key <비밀번호>
@@ -810,7 +810,7 @@ line vty 0 63
  quit
 ? display hwtacacs scheme TAC :: State: Active
 ~ undo hwtacacs scheme TAC
-* 끝의 local 이 있어야 서버가 죽었을 때 장비 계정으로 들어갈 수 있습니다.
+* 끝의 local이 있어야 서버가 죽었을 때 장비 계정으로 들어갈 수 있습니다.
 @ panos
 configure
 set shared server-profile tacplus TAC server T1 address 10.1.100.21 port 49 secret <비밀번호>
@@ -843,7 +843,7 @@ aaa server radius dynamic-author
 ? show aaa servers :: 서버 상태 UP, 요청과 거부 수
 ~ no aaa group server radius RAD-GRP
 ~ no radius server ISE1
-* dynamic-author 는 서버가 접속을 바꾸거나 끊게 하는 CoA 입니다.
+* dynamic-author는 서버가 접속을 바꾸거나 끊게 하는 CoA 입니다.
 @ nxos
 configure terminal
 radius-server host 10.1.100.20 key <비밀번호> authentication accounting
@@ -986,12 +986,12 @@ interface range GigabitEthernet1/0/1 - 24
  spanning-tree portfast
  end
 write memory
-? show authentication sessions :: Status Auth, Method 가 dot1x 나 mab
-? show authentication sessions interface gi1/0/1 details :: 사용자, 받은 VLAN 과 dACL
+? show authentication sessions :: Status Auth, Method가 dot1x 나 mab
+? show authentication sessions interface gi1/0/1 details :: 사용자, 받은 VLAN과 dACL
 ~ interface range GigabitEthernet1/0/1 - 24
 ~  no authentication port-control auto
-* authentication open 은 '일단 통하게 두고 기록만' 하는 시험 단계입니다. 결과를 보고 난 뒤 빼세요.
-* 전화기와 PC 를 함께 쓰면 host-mode multi-domain, 그 뒤에 여러 대면 multi-auth 입니다.
+* authentication open은 '일단 통하게 두고 기록만' 하는 시험 단계입니다. 결과를 보고 난 뒤 빼세요.
+* 전화기와 PC를 함께 쓰면 host-mode multi-domain, 그 뒤에 여러 대면 multi-auth 입니다.
 @ junos
 configure
 set protocols dot1x authenticator authentication-profile-name RAD-PRO
@@ -1000,7 +1000,7 @@ set protocols dot1x authenticator interface ge-0/0/1.0 mac-radius
 set protocols dot1x authenticator interface ge-0/0/1.0 server-fail vlan-name SALES
 set protocols dot1x authenticator interface ge-0/0/1.0 reauthentication 3600
 commit
-? show dot1x interface ge-0/0/1.0 detail :: Authenticated 와 방법
+? show dot1x interface ge-0/0/1.0 detail :: Authenticated와 방법
 ~ delete protocols dot1x authenticator interface ge-0/0/1.0
 ~ commit
 @ eos
@@ -1081,7 +1081,7 @@ interface GigabitEthernet0/0/1
 ! PC 쪽 유선 802.1X 켜기(관리자 권한)
 sc config dot3svc start= auto
 net start dot3svc
-? netsh lan show interfaces :: State 와 인증 결과
+? netsh lan show interfaces :: State와 인증 결과
 ~ net stop dot3svc
 * 랜카드 속성 → 인증 탭에서 'IEEE 802.1X 인증 사용'과 EAP 종류를 고릅니다. 여러 대면 그룹 정책으로 배포하세요.
 @ h3c
@@ -1144,7 +1144,7 @@ write memory
 ~ interface range GigabitEthernet1/0/1 - 24
 ~  no switchport port-security
 * violation: shutdown(처음 값, 포트를 닫음), restrict(막고 기록), protect(막기만)
-* PC 를 바꾼 뒤 안 되면 clear port-security sticky interface gi1/0/1
+* PC를 바꾼 뒤 안 되면 clear port-security sticky interface gi1/0/1
 @ nxos
 configure terminal
 feature port-security
@@ -1214,7 +1214,7 @@ interface GigabitEthernet1/0/1
  quit
 port-security enable
 port-security timer disableport 300
-? display port-security interface GigabitEthernet1/0/1 :: 배운 MAC 과 막은 방식
+? display port-security interface GigabitEthernet1/0/1 :: 배운 MAC과 막은 방식
 ~ interface GigabitEthernet1/0/1
 ~  undo port-security port-mode
 
@@ -1238,12 +1238,12 @@ interface range GigabitEthernet1/0/1 - 24
  end
 write memory
 ? show ip dhcp snooping binding :: 단말의 IP, MAC, 포트
-? show ip dhcp snooping :: 켜진 VLAN 과 trust 포트
-? show ip arp inspection statistics :: Dropped 가 정상 단말에서 늘지 않는지
+? show ip dhcp snooping :: 켜진 VLAN과 trust 포트
+? show ip arp inspection statistics :: Dropped가 정상 단말에서 늘지 않는지
 ~ no ip arp inspection vlan 10,20
 ~ no ip dhcp snooping
-* 위로 가는 포트에 trust 를 빼먹고 켜면 모든 단말이 IP 를 못 받습니다. trust 부터 넣으세요.
-* 고정 IP 단말은 목록에 없어 DAI 가 막습니다. ip source binding 이나 arp access-list 로 따로 등록하세요.
+* 위로 가는 포트에 trust를 빼먹고 켜면 모든 단말이 IP를 못 받습니다. trust부터 넣으세요.
+* 고정 IP 단말은 목록에 없어 DAI가 막습니다. ip source binding이나 arp access-list로 따로 등록하세요.
 @ nxos
 configure terminal
 feature dhcp
@@ -1268,7 +1268,7 @@ commit
 ? show dhcp-security binding :: 목록
 ~ delete vlans SALES forwarding-options dhcp-security
 ~ commit
-* 트렁크 포트는 처음부터 믿는 포트입니다. 액세스 포트는 안 믿습니다.
+* trunk 포트는 처음부터 믿는 포트입니다. access 포트는 안 믿습니다.
 @ eos
 configure
 ip dhcp snooping
@@ -1399,11 +1399,11 @@ commit
 ? show access-security router-advertisement-guard statistics :: 버린 수
 ~ delete forwarding-options access-security router-advertisement-guard
 ~ commit
-* ELS 방식의 EX 기준입니다. 라우터로 가는 포트만 trusted 로 둡니다.
+* ELS 방식의 EX 기준입니다. 라우터로 가는 포트만 trusted로 둡니다.
 = copp | 장비 CPU 보호(CoPP) | copp, 콥, control plane policing, cpu 보호, 컨트롤 플레인 보호, control-plane | 장비 CPU 로 오는 패킷 양을 제한해 공격이나 루프에도 장비가 살아 있게 함 | | s-cpu
 @ iosxe
 configure terminal
-! 라우터(ISR, ASR). Catalyst 9000 은 system-cpp-policy 가 처음부터 있음
+! 라우터(ISR, ASR). Catalyst 9000은 system-cpp-policy가 처음부터 있음
 ip access-list extended COPP-SSH
  permit tcp 10.1.99.0 0.0.0.255 any eq 22
 ip access-list extended COPP-ICMP
@@ -1425,8 +1425,8 @@ control-plane
 ? show policy-map control-plane :: 등급별 양과 버린 수
 ~ control-plane
 ~  no service-policy input COPP
-* 처음에는 drop 대신 transmit 로 두고 며칠 본 뒤 줄이세요. 라우팅 패킷을 버리면 이웃이 끊깁니다.
-* Catalyst 9000: show platform hardware fed switch active qos queue stats internal cpu policer 로 봅니다.
+* 처음에는 drop 대신 transmit로 두고 며칠 본 뒤 줄이세요. 라우팅 패킷을 버리면 neighbor가 끊깁니다.
+* Catalyst 9000: show platform hardware fed switch active qos queue stats internal cpu policer로 봅니다.
 @ nxos
 configure terminal
 copp profile strict
@@ -1434,7 +1434,7 @@ end
 ? show copp status :: 지금 쓰는 프로파일
 ? show policy-map interface control-plane | include dropped|class-map :: 등급별 버린 양
 ~ copp profile moderate
-* 값을 바꾸려면 copp copy profile strict prefix CUSTOM 으로 복사해서 고칩니다.
+* 값을 바꾸려면 copp copy profile strict prefix CUSTOM으로 복사해서 고칩니다.
 @ junos
 configure
 set firewall policer PING-1M if-exceeding bandwidth-limit 1m burst-size-limit 15k
@@ -1499,7 +1499,7 @@ interface TenGigabitEthernet1/1/1
 ~  no mka pre-shared-key key-chain MKA-KEY
 ~  no macsec network-link
 * 키의 길이와 번호, 암호 방식이 양쪽 같아야 합니다. 한쪽만 켜면 바로 끊깁니다.
-* 32바이트쯤 커지므로 MTU 를 봅니다.
+* 32바이트쯤 커지므로 MTU를 봅니다.
 @ nxos
 configure terminal
 feature macsec
@@ -1568,8 +1568,8 @@ write memory
 ? show login :: 접속 막기 상태
 ? show control-plane host open-ports :: 열린 포트
 ~ no login block-for
-* 웹 화면(9800 무선 컨트롤러 등)을 쓰는 장비면 ip http secure-server 는 남기고 ACL 로 막으세요.
-* no vstack 은 Smart Install(4786 포트)을 끄는 것입니다. 없는 모델이면 명령이 거부되는데 괜찮습니다.
+* 웹 화면(9800 무선 컨트롤러 등)을 쓰는 장비면 ip http secure-server는 남기고 ACL로 막으세요.
+* no vstack은 Smart Install(4786 포트)을 끄는 것입니다. 없는 모델이면 명령이 거부되는데 괜찮습니다.
 @ nxos
 configure terminal
 no feature telnet
@@ -1639,7 +1639,7 @@ password complexity
 aaa authentication limit-login-attempts 5 lockout-time 900
 logging 10.1.100.9
 end
-? show https-server :: default 가 꺼짐
+? show https-server :: default가 꺼짐
 ? show aaa authentication :: 로그인 제한
 ~ no aaa authentication limit-login-attempts
 @ fortios
@@ -1667,11 +1667,11 @@ config system interface
     next
 end
 ? get system global | grep admin :: 바꾼 값
-? show system interface wan1 | grep allowaccess :: ssh, https 가 없음
+? show system interface wan1 | grep allowaccess :: ssh, https가 없음
 ~ config system password-policy
 ~     set status disable
 ~ end
-* wan1 의 관리 접속을 끄기 전에 안쪽이나 콘솔로 들어가지는지 확인하세요. trusthost 는 관리자 모두에게 넣어야 효과가 있습니다.
+* wan1의 관리 접속을 끄기 전에 안쪽이나 콘솔로 들어가지는지 확인하세요. trusthost는 관리자 모두에게 넣어야 효과가 있습니다.
 @ panos
 configure
 set deviceconfig setting management idle-timeout 10
@@ -1681,7 +1681,7 @@ set deviceconfig system permitted-ip 10.1.99.0/24
 set deviceconfig system service disable-telnet yes
 set deviceconfig system service disable-http yes
 commit
-? show system services :: SSH, HTTPS 만
+? show system services :: SSH, HTTPS만
 ~ delete deviceconfig system permitted-ip 10.1.99.0/24
 ~ commit
 @ asa
@@ -1700,4 +1700,4 @@ logging host inside 10.1.100.9
 end
 ? show running-config ssh :: 허용한 대역
 ~ service password-recovery
-* no service password-recovery 를 넣으면 비밀번호를 잊었을 때 설정을 살릴 수 없습니다. 꼭 필요할 때만 넣으세요.
+* no service password-recovery를 넣으면 비밀번호를 잊었을 때 설정을 살릴 수 없습니다. 꼭 필요할 때만 넣으세요.

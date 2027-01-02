@@ -14,7 +14,7 @@ show logging -r :: 로그를 최근 것부터 @sys.log
 show logging -a :: 재부팅 전 로그까지
 show flash :: 저장된 OS @os.show
 copy tftp flash 10.10.30.20 WC_16.swi secondary :: 새 OS 받기 @file.get
-boot system flash secondary :: !두 번째 OS 로 재부팅 @os.install
+boot system flash secondary :: !두 번째 OS로 재부팅 @os.install
 reload :: !재부팅 @sys.reload
 reload after 10 :: !10분 뒤 재부팅 @sys.reloadin
 no reload :: 예약 취소 @sys.reloadcancel
@@ -47,10 +47,10 @@ show vlans ports 10 detail :: 포트에 걸린 VLAN @if.switchport
 {c} vlan 20 :: VLAN 만들기 @vlan.create
 {vlan} name "USERS" :: 이름 @vlan.name
 {c} no vlan 20 :: !VLAN 지우기 @vlan.delete
-{vlan} untagged 1-24 :: PC 포트 넣기(태그 없이). Cisco 의 액세스 포트 @vlan.access
-{vlan} tagged 47-48 :: 업링크 넣기(태그 붙여). Cisco 의 트렁크 @trunk.add
+{vlan} untagged 1-24 :: PC 포트 넣기(태그 없이). Cisco의 access 포트 @vlan.access
+{vlan} tagged 47-48 :: 업링크 넣기(태그 붙여). Cisco의 trunk @trunk.add
 {vlan} no tagged 47 :: !업링크에서 VLAN 빼기 @trunk.del
-{vlan} voice :: 전화기 VLAN 으로 @vlan.voice
+{vlan} voice :: 전화기 VLAN으로 @vlan.voice
 {vlan} ip address 10.10.20.1/24 :: VLAN 게이트웨이 IP @svi.create
 {vlan} ip helper-address 10.10.30.5 :: DHCP 요청 넘기기 @dhcp.relay
 show mac-address :: MAC 표 @mac.show
@@ -63,13 +63,13 @@ show lldp info remote-device 47 :: 옆 장비 상세 @lldp.detail
 show cdp neighbors :: 옆 Cisco 장비 @nei.show
 show spanning-tree :: STP 상태 @stp.show
 {c} spanning-tree :: STP 켜기. 기본은 꺼져 있음 @stp.mode
-{c} spanning-tree priority 1 :: !우선순위. 1 은 4096 을 뜻함 @stp.prio
+{c} spanning-tree priority 1 :: !우선순위. 1은 4096을 뜻함 @stp.prio
 {c} spanning-tree 1-24 admin-edge-port :: PC 포트를 바로 열기 @stp.edge
 {c} spanning-tree 1-24 bpdu-protection :: 스위치가 꽂히면 끄기 @stp.bpdug
 {c} spanning-tree 47 root-guard :: 루트를 뺏지 못하게 @stp.rootg
 {c} loop-protect 1-24 :: 루프 감지 켜기
 show loop-protect :: 루프로 꺼진 포트
-{c} trunk 47-48 trk1 lacp :: 포트 묶기. 여기서 trunk 는 이더채널을 뜻함 @lag.join
+{c} trunk 47-48 trk1 lacp :: 포트 묶기. 여기서 trunk는 EtherChannel을 뜻함 @lag.join
 {c} no trunk 47-48 :: !묶음 풀기 @lag.leave
 show trunks :: 묶음 상태 @lag.show
 show lacp :: LACP 상태 @lag.nei
@@ -78,22 +78,22 @@ show stacking :: 스택 상태(2930M, 3810) @stack.show
 show vsf :: 스택 상태(2930F, 5400R)
 # l3 | 라우팅과 관리 | 경로 정적 ospf vrrp 계정 ssh ntp snmp acl 802.1x
 {c} ip routing :: 라우팅 켜기 @route.enable
-{c} ip default-gateway 10.10.99.1 :: L2 로 쓸 때 관리용 게이트웨이 @mgmt.gw
+{c} ip default-gateway 10.10.99.1 :: L2로 쓸 때 관리용 게이트웨이 @mgmt.gw
 show ip route :: 라우팅 표 @route.show
 {c} ip route 0.0.0.0 0.0.0.0 203.0.113.1 :: 기본 경로 @route.default
-show ip ospf neighbor :: OSPF 이웃 @ospf.nei
+show ip ospf neighbor :: OSPF neighbor @ospf.nei
 show vrrp :: VRRP 상태 @fhrp.show
-show ip :: VLAN 별 IP @if.ipbrief
+show ip :: VLAN별 IP @if.ipbrief
 {c} password manager user-name admin :: 관리자 비밀번호 @user.add
 {c} crypto key generate ssh rsa bits 2048 :: SSH 열쇠 @ssh.key
 {c} ip ssh :: SSH 켜기 @ssh.enable
-{c} no telnet-server :: !텔넷 끄기 @ssh.only
+{c} no telnet-server :: !Telnet 끄기 @ssh.only
 {c} ip authorized-managers 10.10.99.0 255.255.255.0 access manager :: !관리 접속을 허용할 곳 @mgmt.acl
 {c} timesync sntp :: 시각 맞추는 방식
 {c} sntp server priority 1 10.10.30.5 :: 시각 서버 @ntp.set
 {c} logging 10.10.30.20 :: 로그 서버 @log.host
 {c} snmp-server community <문자열> operator restricted :: SNMP 읽기 전용 @snmp.v2
-{c} snmp-server host 10.10.30.25 community <문자열> :: 트랩 보낼 곳 @snmp.trap
+{c} snmp-server host 10.10.30.25 community <문자열> :: trap 보낼 곳 @snmp.trap
 {c} radius-server host 10.10.30.41 key <공유 키> :: RADIUS 서버
 {c} aaa port-access authenticator 1-24 :: !포트에 802.1X 켜기
 {c} aaa port-access authenticator active :: 802.1X 시작
@@ -101,7 +101,7 @@ show ip :: VLAN 별 IP @if.ipbrief
 show port-access clients :: 인증한 단말 @dot1x.show
 {c} dhcp-snooping :: DHCP Snooping 켜기
 {c} dhcp-snooping trust 47-48 :: 믿는 포트 @snoop.trust
-{c} dhcp-snooping vlan 20 :: VLAN 에 적용 @snoop.vlan
+{c} dhcp-snooping vlan 20 :: VLAN에 적용 @snoop.vlan
 show dhcp-snooping binding :: 표 보기 @snoop.bind
 {c} mirror-port 48 :: 미러링 보낼 포트(옛 방식) @span.dst
 {c} interface 10 monitor :: 이 포트를 복사(옛 방식) @span.src

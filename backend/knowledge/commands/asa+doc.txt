@@ -7,7 +7,7 @@ show asp table classify domain permit :: 칩(빠른 처리)에 들어간 규칙
 more system:running-config :: 비밀번호까지 그대로 보기. 남에게 줄 때 조심
 {c} key config-key password-encryption :: 설정 파일의 비밀번호를 강하게 암호화할 열쇠 정하기
 {c} password encryption aes :: 위 열쇠로 비밀번호 암호화
-connect asa :: 섀시(FXOS) 화면에서 ASA 로 들어가기
+connect asa :: 섀시(FXOS) 화면에서 ASA로 들어가기
 {c} no netmod 2 disable :: 꺼 둔 2번 포트 모듈 켜기
 {c} breakout 2 1 :: 2번 모듈 1번 포트를 작은 포트 네 개로 나누기
 # license | 스마트 라이선스 | smart license 라이선스 등록 토큰 call-home 예약 reservation security-plus context
@@ -16,7 +16,7 @@ connect asa :: 섀시(FXOS) 화면에서 ASA 로 들어가기
 {smlic} feature strong-encryption :: 강한 암호 쓰기. 3DES, AES
 {smlic} feature context 50 :: 가상 방화벽 50개
 {smlic} feature security-plus :: 이중화 같은 추가 기능(작은 모델)
-{smlic} throughput level 2G :: 가상 ASA 의 속도 등급
+{smlic} throughput level 2G :: 가상 ASA의 속도 등급
 license smart register idtoken <토큰> :: 시스코 계정에 등록
 license smart renew auth :: 허가를 지금 다시 받기
 show license summary :: 등록과 기능 상태 한눈에
@@ -32,7 +32,7 @@ show mode :: 한 대로 쓰는지 여러 대로 나눴는지
 {ctx} config-url disk0:/ctx1.cfg :: 설정을 저장할 파일
 {ctx} member GOLD :: 자원 등급 붙이기
 {c} class GOLD :: 자원 등급 만들기
-{rcls} limit-resource conns 10% :: 연결 수의 10% 까지
+{rcls} limit-resource conns 10% :: 연결 수의 10%까지
 {rcls} limit-resource vpn other 50 :: 지점 VPN 50개까지
 changeto context CTX1 :: 그 가상 방화벽으로 들어가기
 changeto system :: 전체 관리 화면으로
@@ -40,13 +40,13 @@ show context :: 목록과 상태
 show resource usage summary :: 자원을 쓴 양
 {c} mac-address auto :: 나눠 쓰는 포트마다 다른 MAC 쓰기
 # intf | 인터페이스 | -
-{if} ip address dhcp setroute :: 통신사에서 IP 와 기본 경로 받기
-{if} ip address 10.1.1.1 255.255.255.0 standby 10.1.1.2 :: 내 IP 와 예비 장비 IP
-{if} mac-address 000c.f142.4cde standby 000c.f142.4cdf :: 포트 MAC 을 정하기
+{if} ip address dhcp setroute :: 통신사에서 IP와 기본 경로 받기
+{if} ip address 10.1.1.1 255.255.255.0 standby 10.1.1.2 :: 내 IP와 예비 장비 IP
+{if} mac-address 000c.f142.4cde standby 000c.f142.4cdf :: 포트 MAC을 정하기
 {if} management-only :: 관리 통신만 받는 포트
 {c} interface bvi 2 :: 여러 포트를 한 대역으로 묶을 때의 대표 포트
 {if} bridge-group 2 :: 그 묶음에 포트 넣기
-{if} switchport access vlan 100 :: 1010 의 스위치 포트에 VLAN
+{if} switchport access vlan 100 :: 1010의 스위치 포트에 VLAN
 {if} switchport protected :: 이 포트끼리는 통신 못 하게
 {if} policy-route route-map PBR :: 이 포트로 들어온 통신에 정책 경로
 {if} zone-member OUTSIDE-ZONE :: 포트 여러 개를 한 구역으로. 회선 두 개를 함께 쓸 때
@@ -68,7 +68,7 @@ show resource usage summary :: 자원을 쓴 양
 show object-group id SERVERS :: 묶음 내용
 {c} dns domain-lookup inside :: 이 포트로 DNS 물어보기. 도메인 객체에 필요
 {c} dns server-group DefaultDNS :: DNS 서버 정하는 곳
-# acl | ACL 과 정책 | -
+# acl | ACL과 정책 | -
 {c} access-list OUT-IN line 1 extended permit tcp any host 10.1.1.5 eq https :: 맨 윗줄에 끼워 넣기
 {c} access-list OUT-IN extended permit tcp any object WEB01 eq https log :: 허용하고 기록도
 {c} access-group GLOBAL global :: 모든 포트에 한꺼번에 걸기
@@ -76,7 +76,7 @@ show object-group id SERVERS :: 묶음 내용
 {c} time-range WORK :: 시간대 만들기
 # mpf | 검사 정책(MPF) | class-map policy-map service-policy inspect 애플리케이션 검사 연결 제한 mpf embryonic
 {c} class-map CM-SRV :: 통신 고르기
-{cmap} match access-list SRV-ACL :: ACL 로 고르기
+{cmap} match access-list SRV-ACL :: ACL로 고르기
 {cmap} match port tcp eq 8443 :: 포트로 고르기
 {cmap} match default-inspection-traffic :: 잘 알려진 포트 모두
 {c} policy-map global_policy :: 처음부터 있는 전체 정책
@@ -87,14 +87,14 @@ show object-group id SERVERS :: 묶음 내용
 {pclass} inspect icmp :: ping 답을 저절로 통과
 {pclass} set connection conn-max 1000 embryonic-conn-max 200 :: 연결 수와 덜 맺힌 연결 수 제한
 {pclass} set connection timeout idle 2:00:00 :: 이 통신만 오래 기억. DB 연결이 끊길 때
-{pclass} set connection advanced-options tcp-state-bypass :: 오가는 길이 다른 통신을 봐주기. 꼭 필요한 것만
-{pclass} police output 10000000 :: 10Mbps 로 제한
+{pclass} set connection advanced-options tcp-state-bypass :: 오가는 경로가 다른 통신을 봐주기. 꼭 필요한 것만
+{pclass} police output 10000000 :: 10Mbps로 제한
 {c} service-policy PM-INSIDE interface inside :: 포트에 정책 걸기
 show service-policy inspect dns :: 검사한 수와 버린 수
 {c} regex BADSITE example\.com :: 글자 모양 만들기
-# umb | Umbrella 와 DNS 검사 | umbrella 엄브렐라 dns 보안 asa umbrella token
+# umb | Umbrella와 DNS 검사 | umbrella 엄브렐라 dns 보안 asa umbrella token
 {c} umbrella-global :: Umbrella 연결 설정
-{umb} token <등록 토큰> :: Umbrella 에서 받은 값
+{umb} token <등록 토큰> :: Umbrella에서 받은 값
 # route | 라우팅 | -
 {c} route-map PBR permit 10 :: 정책 경로 규칙
 {rmap} match ip address PBR-ACL :: 이 통신이면
@@ -103,15 +103,15 @@ show service-policy inspect dns :: 검사한 수와 버린 수
 {c} router isis :: IS-IS 설정으로
 {c} router bgp 65001 :: BGP 설정으로
 {bgp} address-family ipv4 unicast :: IPv4 설정으로
-{af} neighbor 10.86.118.12 remote-as 65002 :: 이웃 정하기
+{af} neighbor 10.86.118.12 remote-as 65002 :: neighbor 정하기
 {ospf} area 17 range 10.1.0.0 255.255.0.0 :: 영역 경계에서 묶어 알리기
 {ospf} summary-address 10.1.0.0 255.255.0.0 :: 바깥 경로를 묶어 알리기
-{ospf} passive-interface inside :: 이 포트로 이웃을 맺지 않기
-{if} ospf authentication message-digest :: OSPF 인증을 MD5 로
+{ospf} passive-interface inside :: 이 포트로 neighbor를 맺지 않기
+{if} ospf authentication message-digest :: OSPF 인증을 MD5로
 {if} ospf message-digest-key 1 md5 <비밀번호> :: 인증 키
 {if} ospf cost 20 :: 이 포트의 비용
 {c} bfd-template single-hop BFD1 :: BFD 값 묶음
-show bfd neighbors :: BFD 이웃
+show bfd neighbors :: BFD neighbor
 {c} zone OUTSIDE-ZONE :: 회선 여러 개를 함께 쓸 구역 만들기
 # failover | 이중화(Failover) | -
 {c} failover link STATE GigabitEthernet0/3 :: 세션을 나르는 포트
@@ -152,26 +152,26 @@ capture CCL type lacp interface GigabitEthernet0/0 :: 클러스터 링크의 LAC
 {c} crypto ikev2 enable outside :: 바깥 포트에서 IKEv2 받기
 {c} crypto ipsec ikev2 ipsec-proposal PROP1 :: 2단계 암호 묶음
 {ipsprop} protocol esp encryption aes-gcm-256 :: 암호
-{ipsprop} protocol esp integrity null :: GCM 이면 무결성은 따로 안 함
+{ipsprop} protocol esp integrity null :: GCM이면 무결성은 따로 안 함
 {c} crypto map OUTMAP 10 match address VPN-ACL :: 암호화할 통신
 {c} crypto map OUTMAP 10 set peer 203.0.113.2 :: 상대
 {c} crypto map OUTMAP 10 set ikev2 ipsec-proposal PROP1 :: 2단계 암호 붙이기
 {c} crypto map OUTMAP 10 set pfs group20 :: 2단계 키도 새로
 {c} crypto map OUTMAP interface outside :: 바깥 포트에 걸기
-{c} crypto map OUTMAP 65535 ipsec-isakmp dynamic DYNMAP :: IP 가 바뀌는 상대를 맨 뒤에서 받기
-{c} crypto dynamic-map DYNMAP 1 set ikev2 ipsec-proposal PROP1 :: IP 가 바뀌는 상대용 값
-{c} tunnel-group 203.0.113.2 type ipsec-l2l :: 상대를 지점 VPN 으로
+{c} crypto map OUTMAP 65535 ipsec-isakmp dynamic DYNMAP :: IP가 바뀌는 상대를 맨 뒤에서 받기
+{c} crypto dynamic-map DYNMAP 1 set ikev2 ipsec-proposal PROP1 :: IP가 바뀌는 상대용 값
+{c} tunnel-group 203.0.113.2 type ipsec-l2l :: 상대를 지점 VPN으로
 {c} tunnel-group 203.0.113.2 ipsec-attributes :: 상대의 비밀번호 설정으로
 {tgi} ikev2 remote-authentication pre-shared-key <비밀번호> :: 상대가 쓸 비밀번호
 {tgi} ikev2 local-authentication pre-shared-key <비밀번호> :: 내가 쓸 비밀번호
-{c} interface Tunnel1 :: 경로 방식 VPN 의 가상 포트
+{c} interface Tunnel1 :: 경로 방식 VPN의 가상 포트
 {if} tunnel protection ipsec profile IPSEC1 :: 그 포트를 암호화
 show vpn-sessiondb detail l2l :: 지점 VPN 자세히. 주고받은 바이트 확인
 # gpol | 그룹 정책(group-policy) | 그룹 정책 접속 규칙 group-policy 스플릿 터널 세션 시간 idle timeout dns 동시 접속 vpn-filter
 {c} group-policy STAFF internal :: 접속 규칙 묶음 만들기
 {c} group-policy STAFF attributes :: 그 묶음 고치기
 {gpol} vpn-tunnel-protocol ssl-client ikev2 :: 쓸 수 있는 방식
-{gpol} split-tunnel-policy tunnelspecified :: 정한 대역만 VPN 으로
+{gpol} split-tunnel-policy tunnelspecified :: 정한 대역만 VPN으로
 {gpol} split-tunnel-network-list value SPLIT :: 그 대역 목록
 {gpol} dns-server value 10.1.1.53 :: 접속자가 쓸 DNS
 {gpol} vpn-idle-timeout 30 :: 30분 쉬면 끊기
@@ -193,20 +193,20 @@ show vpn-sessiondb detail l2l :: 지점 VPN 자세히. 주고받은 바이트 �
 {tgg} default-group-policy STAFF :: 처음에 먹일 규칙
 {c} tunnel-group STAFF webvpn-attributes :: 접속 화면 설정으로
 {tgw} group-alias 직원 enable :: 고르는 화면에 보일 이름
-{tgw} authentication saml :: 회사 SSO 로 로그인
+{tgw} authentication saml :: 회사 SSO로 로그인
 {tgw} saml identity-provider https://idp.example.com/id :: SSO 서버
 {c} vpn load-balancing :: 여러 대가 접속을 나눠 받는 설정
 vpn-sessiondb logoff name hong :: !이 사람의 접속 끊기
 show vpn-sessiondb summary :: 지금과 최대 접속 수
 # aaa | 로그인 인증(AAA) | aaa-server radius tacacs ldap 관리자 로그인 ise 연동 ldap-attribute-map
 {c} aaa-server ISE protocol radius :: 인증 서버 묶음
-{aaag} dynamic-authorization :: ISE 가 접속 권한을 바꿀 수 있게(CoA)
+{aaag} dynamic-authorization :: ISE가 접속 권한을 바꿀 수 있게(CoA)
 {aaag} interim-accounting-update periodic 1 :: 1시간마다 기록 보내기
 {aaag} max-failed-attempts 2 :: 2번 답이 없으면 다음 서버로
 {aaag} reactivation-mode depletion deadtime 10 :: 모두 죽으면 10분 뒤 다시 시도
 {c} aaa-server ISE (inside) host 10.1.1.3 :: 서버 주소
 {aaah} key <비밀 키> :: 공유 비밀번호
-{aaah} ldap-base-dn DC=corp,DC=local :: AD 에서 찾을 곳
+{aaah} ldap-base-dn DC=corp,DC=local :: AD에서 찾을 곳
 {aaah} ldap-scope subtree :: 그 아래 모두 찾기
 {aaah} ldap-login-dn svc-asa@corp.local :: 조회에 쓸 계정
 {aaah} ldap-attribute-map MAP1 :: AD 그룹을 접속 규칙으로 바꾸는 표

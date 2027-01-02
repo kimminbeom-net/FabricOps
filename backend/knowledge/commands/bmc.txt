@@ -3,7 +3,7 @@
 ipmitool -I lanplus -H 10.10.99.61 -U admin chassis status :: 원격으로 전원 상태. 비밀번호는 물어봄
 ipmitool chassis power status :: 전원 상태
 ipmitool chassis power on :: 켜기 @srv.on
-ipmitool chassis power soft :: !OS 를 정상 종료 @srv.shutdown
+ipmitool chassis power soft :: !OS를 정상 종료 @srv.shutdown
 ipmitool chassis power off :: !바로 끄기 @srv.off
 ipmitool chassis power cycle :: !껐다 켜기 @srv.reset
 ipmitool chassis bootdev pxe :: 다음에 네트워크로 부팅
@@ -17,7 +17,7 @@ ipmitool lan set 1 ipaddr 10.10.99.61 :: !BMC IP 바꾸기 @mgmt.ip
 ipmitool user list 1 :: 계정
 ipmitool user set password 2 :: 비밀번호 바꾸기 @user.passwd
 ipmitool sol activate :: 콘솔 화면 연결. ~. 으로 나옴 @srv.console
-ipmitool mc reset cold :: BMC 만 다시 시작. 서버는 그대로
+ipmitool mc reset cold :: BMC만 다시 시작. 서버는 그대로
 # idrac | Dell iDRAC(racadm) | 델 서버 racadm 설정 로그 펌웨어
 racadm getsysinfo :: 모델, 서비스 태그, IP, 전원 @sys.inv
 racadm getsvctag :: 서비스 태그
@@ -27,7 +27,7 @@ racadm lclog view :: 수명 주기 로그
 racadm serveraction powerup :: 켜기 @srv.on
 racadm serveraction graceshutdown :: !OS 정상 종료 @srv.shutdown
 racadm serveraction powercycle :: !서버를 껐다 켜기 @srv.reset
-racadm racreset :: iDRAC 만 다시 시작. 서버는 그대로
+racadm racreset :: iDRAC만 다시 시작. 서버는 그대로
 racadm racresetcfg :: !iDRAC 설정 초기화
 racadm set iDRAC.IPv4.Address 10.10.99.61 :: !iDRAC IP 바꾸기 @mgmt.ip
 racadm get iDRAC.IPv4 :: iDRAC 네트워크 설정 @mgmt.show
@@ -46,7 +46,7 @@ power reset :: !강제 재시작(iLO SSH) @srv.reset
 vsp :: 가상 직렬 콘솔. Esc ( 로 나옴(iLO SSH) @srv.console
 show /system1 number :: 일련번호(iLO SSH) @sys.inv
 show /map1/enetport1/lanendpt1/ipendpt1 :: iLO IP(iLO SSH) @mgmt.show
-reset /map1 :: iLO 만 다시 시작(iLO SSH). 서버는 그대로
+reset /map1 :: iLO만 다시 시작(iLO SSH). 서버는 그대로
 uid on :: 앞면 파란 불 켜기(iLO SSH) @hw.beacon
 hponcfg -r :: OS 안에서 iLO 처음으로
 ssacli ctrl all show config :: RAID 카드와 디스크 상태(OS 안에서)

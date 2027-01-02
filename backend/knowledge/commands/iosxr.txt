@@ -24,7 +24,7 @@ show running-config | include bgp :: 글자가 든 줄만 @filter.inc
 # sys | 장비 정보와 상태 | 버전 시리얼 카드 cpu 메모리 온도
 show version :: 버전과 켜진 시간 @sys.version
 show inventory :: 부품과 일련번호 @sys.inv
-show platform :: 카드별 상태. IOS XR RUN 이 정상
+show platform :: 카드별 상태. IOS XR RUN이 정상
 admin show platform :: 관리 영역에서 본 카드 상태
 show redundancy summary :: RSP 이중화 상태 @ha.show
 show processes cpu :: CPU 사용률 @sys.cpu
@@ -40,7 +40,7 @@ show logging :: 로그 @sys.log
 show logging | include LINK :: 링크 로그만 @log.filter
 show tech-support :: 기술 지원 자료 @sys.tech
 {c} hostname PE1 :: 장비 이름 @sys.hostname
-show hw-module fpd :: 카드 펌웨어 버전. NEED UPGD 면 올려야 함
+show hw-module fpd :: 카드 펌웨어 버전. NEED UPGD면 올려야 함
 show context :: 프로세스가 죽은 기록 @sys.core
 # intf | 인터페이스 | 포트 상태 설정 ip mtu 광모듈 번들 서브인터페이스
 show interfaces brief :: 포트 한 줄씩 @if.brief
@@ -59,8 +59,8 @@ show ipv4 interface TenGigE0/0/0/1 :: L3 정보와 걸린 ACL
 {if} load-interval 30 :: 트래픽 평균을 30초 기준으로
 {c} interface TenGigE0/0/0/1.100 :: 서브 인터페이스 만들기
 {if} encapsulation dot1q 100 :: 서브 인터페이스의 VLAN @if.dot1q
-{c} interface TenGigE0/0/0/1.200 l2transport :: L2 로 넘기는 서브 인터페이스
-{if} bundle id 10 mode active :: LACP 로 묶기 @lag.join
+{c} interface TenGigE0/0/0/1.200 l2transport :: L2로 넘기는 서브 인터페이스
+{if} bundle id 10 mode active :: LACP로 묶기 @lag.join
 {c} interface Bundle-Ether10 :: 묶음 설정으로 @lag.enter
 show bundle Bundle-Ether 10 :: 묶음 상태와 멤버 @lag.show
 show lacp Bundle-Ether 10 :: LACP 상대 @lag.nei
@@ -71,68 +71,68 @@ show arp :: ARP 표 @arp.show
 show route :: 라우팅 표 @route.show
 show route 10.20.0.10 :: IP 하나의 경로 @route.find
 show route summary :: 경로 수 @route.sum
-show route vrf CUST-A :: VRF 의 경로 @vrf.route
-show cef 10.20.0.0/16 detail :: 하드웨어 경로와 라벨 @route.fib
+show route vrf CUST-A :: VRF의 경로 @vrf.route
+show cef 10.20.0.0/16 detail :: 하드웨어 경로와 label @route.fib
 {c} router static address-family ipv4 unicast 0.0.0.0/0 203.0.113.1 :: 기본 경로 @route.default
 {c} router static address-family ipv4 unicast 10.20.0.0/16 10.1.1.2 :: 정적 경로 @route.static
-{c} route-policy PASS :: 경로 정책(RPL) 만들기. end-policy 로 끝냄
+{c} route-policy PASS :: 경로 정책(RPL) 만들기. end-policy로 끝냄
 {rpl} pass :: 모두 통과
 {rpl} set local-preference 200 :: 우선값 바꾸기
 {rpl} if destination in NET10 then pass else drop endif :: 목록에 든 대역만 통과
-{c} prefix-set NET10 :: 대역 목록 만들기. end-set 으로 끝냄
+{c} prefix-set NET10 :: 대역 목록 만들기. end-set으로 끝냄
 show rpl route-policy PASS :: 정책 내용
 {c} vrf CUST-A :: VRF 만들기 @vrf.create
-{if} vrf CUST-A :: !인터페이스를 VRF 에 넣기. IP 를 먼저 지워야 적용됨 @vrf.if
+{if} vrf CUST-A :: !인터페이스를 VRF에 넣기. IP를 먼저 지워야 적용됨 @vrf.if
 # ospf | OSPF, IS-IS | 이웃 영역 비용
-show ospf neighbor :: OSPF 이웃 @ospf.nei
+show ospf neighbor :: OSPF neighbor @ospf.nei
 show ospf interface brief :: OSPF 포트와 비용 @ospf.if
 show ospf database :: LSA 목록 @ospf.db
-show route ospf :: OSPF 로 배운 경로 @ospf.route
+show route ospf :: OSPF로 배운 경로 @ospf.route
 {c} router ospf 1 :: OSPF 켜기 @ospf.enable
 {ospf} router-id 10.255.0.1 :: 라우터 ID @ospf.rid
 {ospf} area 0 interface TenGigE0/0/0/1 :: 영역 안에 인터페이스 넣기. network 문은 없음 @ospf.network
 {ospf} auto-cost reference-bandwidth 100000 :: 비용 기준 @ospf.refbw
 {ospfif} network point-to-point :: 1:1 링크로 @ospf.p2p
 {ospfif} cost 10 :: 비용 @ospf.cost
-{ospfif} passive enable :: 이웃 맺지 않기 @ospf.passive
+{ospfif} passive enable :: neighbor 맺지 않기 @ospf.passive
 clear ospf process :: !OSPF 다시 시작 @ospf.reset
-show isis neighbors :: IS-IS 이웃 @isis.nei
-show isis adjacency detail :: 이웃 상세
+show isis neighbors :: IS-IS neighbor @isis.nei
+show isis adjacency detail :: neighbor 상세
 {c} router isis CORE :: IS-IS 켜기
 {isis} net 49.0001.0102.5500.0001.00 :: 장비 주소
 # bgp | BGP | 이웃 정책 vpnv4 광고 rpl
-show bgp summary :: BGP 이웃 @bgp.sum
+show bgp summary :: BGP neighbor @bgp.sum
 show bgp ipv4 unicast 10.20.0.0/16 :: 대역의 경로와 고른 이유 @bgp.path
-show bgp neighbors 203.0.113.1 :: 이웃 상세 @bgp.nei
+show bgp neighbors 203.0.113.1 :: neighbor 상세 @bgp.nei
 show bgp neighbor 203.0.113.1 advertised-routes :: 알린 경로 @bgp.adv
 show bgp neighbor 203.0.113.1 routes :: 받은 경로 @bgp.recv
-show bgp vpnv4 unicast summary :: VPNv4 이웃
-show bgp l2vpn evpn summary :: EVPN 이웃 @evpn.sum
+show bgp vpnv4 unicast summary :: VPNv4 neighbor
+show bgp l2vpn evpn summary :: EVPN neighbor @evpn.sum
 {c} router bgp 65010 :: BGP 켜기 @bgp.enable
 {bgp} bgp router-id 10.255.0.1 :: 라우터 ID
-{bgp} address-family ipv4 unicast :: 전체 주소 체계 켜기. 먼저 있어야 이웃에서도 쓸 수 있음
-{bgp} neighbor 203.0.113.1 remote-as 64500 :: 이웃 등록 @bgp.addnei
+{bgp} address-family ipv4 unicast :: 전체 주소 체계 켜기. 먼저 있어야 neighbor에서도 쓸 수 있음
+{bgp} neighbor 203.0.113.1 remote-as 64500 :: neighbor 등록 @bgp.addnei
 {nei} update-source Loopback0 :: Loopback 주소로 @bgp.src
-{nei} address-family ipv4 unicast :: 이웃에서 IPv4 켜기
-{neiaf} route-policy PASS in :: 받는 정책. eBGP 는 정책이 없으면 경로를 하나도 안 받음 @bgp.policy
+{nei} address-family ipv4 unicast :: neighbor에서 IPv4 켜기
+{neiaf} route-policy PASS in :: 받는 정책. eBGP는 정책이 없으면 경로를 하나도 안 받음 @bgp.policy
 {neiaf} route-policy PASS out :: 보내는 정책. 없으면 아무것도 안 알림
-{neiaf} next-hop-self :: 다음 홉을 나로 @bgp.nhs
+{neiaf} next-hop-self :: next-hop을 나로 @bgp.nhs
 {af} network 10.10.0.0/16 :: 우리 대역 알리기 @bgp.network
 clear bgp ipv4 unicast 203.0.113.1 soft :: 끊지 않고 정책 다시 적용 @bgp.soft
-clear bgp ipv4 unicast 203.0.113.1 :: !이웃을 끊었다 다시 @bgp.reset
+clear bgp ipv4 unicast 203.0.113.1 :: !neighbor를 끊었다 다시 @bgp.reset
 # mpls | MPLS, L2VPN, SR | 라벨 ldp vpn segment routing xconnect bridge-domain
-show mpls ldp neighbor :: LDP 이웃 @mpls.ldp
-show mpls ldp interface :: LDP 가 켜진 포트
-show mpls forwarding :: 라벨 표 @mpls.fwd
-show mpls label table detail :: 라벨을 쓰는 곳
+show mpls ldp neighbor :: LDP neighbor @mpls.ldp
+show mpls ldp interface :: LDP가 켜진 포트
+show mpls forwarding :: label 표 @mpls.fwd
+show mpls label table detail :: label을 쓰는 곳
 show segment-routing traffic-eng policy :: SR-TE 정책 상태
 {c} mpls ldp interface TenGigE0/0/0/1 :: LDP 켜기
 show l2vpn xconnect :: 1:1 L2 연결 상태
 show l2vpn bridge-domain :: 여러 곳을 잇는 L2 상태
-show l2vpn forwarding bridge-domain mac-address location 0/0/CPU0 :: L2VPN 이 배운 MAC
+show l2vpn forwarding bridge-domain mac-address location 0/0/CPU0 :: L2VPN이 배운 MAC
 show evpn evi :: EVPN 인스턴스
 show evpn ethernet-segment :: 이중 연결(ESI) 상태
-ping mpls ipv4 10.255.0.2/32 :: 라벨 경로 시험
+ping mpls ipv4 10.255.0.2/32 :: label 경로 시험
 # mgmt | 계정, SSH, 로그, SNMP | 사용자 비밀번호 ntp tacacs syslog
 {c} username admin group root-lr secret <비밀번호> :: 관리자 계정 @user.add
 {c} ssh server v2 :: SSH 켜기 @ssh.enable
@@ -142,7 +142,7 @@ show ssh :: SSH 접속 @ssh.show
 show ntp associations :: 시각 서버 상태 @ntp.peer
 show ntp status :: 시각이 맞는지 @ntp.show
 {c} logging 10.10.30.20 vrf default severity info :: 로그 서버 @log.host
-{c} snmp-server host 10.10.30.25 traps version 2c <문자열> :: 트랩 보낼 곳 @snmp.trap
+{c} snmp-server host 10.10.30.25 traps version 2c <문자열> :: trap 보낼 곳 @snmp.trap
 {c} tacacs-server host 10.10.30.40 port 49 key <공유 키> :: TACACS+ 서버
 {c} control-plane management-plane inband interface all allow SSH :: !관리 접속을 받을 곳 정하기 @mgmt.acl
 {c} ipv4 access-list USER-IN :: ACL 만들기 @acl.create
@@ -160,7 +160,7 @@ install commit :: 켠 패키지를 확정
 install remove inactive all :: 쓰지 않는 패키지 지우기 @os.clean
 reload location all :: !전체 재부팅 @sys.reload
 reload location 0/0/CPU0 :: !카드 하나만 재부팅
-redundancy switchover :: !예비 RSP 로 넘기기 @ha.switch
+redundancy switchover :: !예비 RSP로 넘기기 @ha.switch
 process restart bgp :: !프로세스만 다시 시작
 undebug all :: 디버그 모두 끄기 @dbg.off
 monitor interface :: 포트별 트래픽 실시간 @if.rate

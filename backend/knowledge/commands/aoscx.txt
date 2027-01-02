@@ -13,7 +13,7 @@ checkpoint auto 5 :: 5분 안에 확정하지 않으면 되돌리기 @cfg.confir
 checkpoint auto confirm :: 확정하기
 show version :: 버전 @sys.version
 show system :: 모델, 일련번호, CPU, 메모리, 켜진 시간 @sys.inv
-show system resource-utilization :: 프로세스별 CPU 와 메모리 @sys.cpu
+show system resource-utilization :: 프로세스별 CPU와 메모리 @sys.cpu
 show environment temperature :: 온도 @sys.env
 show environment power-supply :: 전원
 show environment fan :: 팬
@@ -44,7 +44,7 @@ show interface error-statistics :: 포트별 오류 @if.err
 show interface 1/1/10 transceiver detail :: 광 신호 세기 @if.optic
 show interface transceiver :: 꽂힌 광모듈
 show interface utilization :: 포트별 사용률 @if.rate
-show ip interface brief :: IP 가 있는 인터페이스 @if.ipbrief
+show ip interface brief :: IP가 있는 인터페이스 @if.ipbrief
 clear interface 1/1/10 statistics :: 카운터 지우기 @if.clear
 {c} interface 1/1/10 :: 포트 설정으로 @if.enter
 {c} interface 1/1/1-1/1/24 :: 여러 포트 한꺼번에
@@ -60,7 +60,7 @@ clear interface 1/1/10 statistics :: 카운터 지우기 @if.clear
 show power-over-ethernet brief :: PoE 전력 @poe.show
 {if} no power-over-ethernet :: !PoE 끄기 @poe.off
 {if} power-over-ethernet :: PoE 켜기 @poe.on
-diag cable-diagnostic 1/1/10 :: !구리선 검사. diagnostics 를 먼저 치고, 검사 동안 끊김 @if.tdr
+diag cable-diagnostic 1/1/10 :: !구리선 검사. diagnostics를 먼저 치고, 검사 동안 끊김 @if.tdr
 show interface 1/1/10 qos :: 포트의 QoS
 show interface 1/1/10 queues :: 대기열별 양과 드롭 @qos.drop
 show interface physical :: 속도, 협상, 케이블 종류
@@ -71,19 +71,19 @@ show interface dom detail :: 모든 광모듈의 신호 세기
 {if} power-over-ethernet priority critical :: 전력이 모자랄 때 먼저 지키기
 show power-over-ethernet 1/1/10 :: 포트 하나의 PoE 상세
 {c} interface loopback 0 :: Loopback 만들기 @if.loop
-# l2 | VLAN, 트렁크, MAC, STP | vlan 액세스 트렁크 태그 네이티브 mac 루프
+# l2 | VLAN, trunk, MAC, STP | vlan 액세스 트렁크 태그 네이티브 mac 루프
 show vlan :: VLAN 목록 @vlan.list
 show vlan 20 :: VLAN 하나의 포트
 show vlan port 1/1/10 :: 포트에 걸린 VLAN @if.switchport
 {c} vlan 20 :: VLAN 만들기 @vlan.create
 {vlan} name USERS :: 이름 @vlan.name
 {c} no vlan 20 :: !VLAN 지우기 @vlan.delete
-{if} vlan access 20 :: 액세스 포트로 VLAN 에 넣기 @vlan.access
+{if} vlan access 20 :: access 포트로 VLAN에 넣기 @vlan.access
 {if} vlan trunk native 1 :: 네이티브 VLAN @trunk.native
 {if} vlan trunk allowed 20,30 :: 허용 VLAN 더하기. 있던 목록에 더해짐 @trunk.add
 {if} no vlan trunk allowed 30 :: !허용 VLAN 빼기 @trunk.del
 {if} vlan trunk allowed all :: 모든 VLAN 허용
-show interface trunk :: 트렁크 포트 @trunk.show
+show interface trunk :: trunk 포트 @trunk.show
 show mac-address-table :: MAC 표 @mac.show
 show mac-address-table address 00:1a:2b:3c:4d:5e :: MAC 하나 찾기 @mac.find
 show mac-address-table port 1/1/10 :: 포트에 붙은 MAC @mac.port
@@ -95,7 +95,7 @@ show lldp neighbor-info 1/1/47 :: 옆 장비 상세 @lldp.detail
 show spanning-tree :: STP 상태 @stp.show
 show spanning-tree detail :: 토폴로지 변경 시각까지 @stp.tcn
 {c} spanning-tree :: STP 켜기 @stp.mode
-{c} spanning-tree priority 1 :: !우선순위. 1 은 4096 을 뜻함 @stp.prio
+{c} spanning-tree priority 1 :: !우선순위. 1은 4096을 뜻함 @stp.prio
 {if} spanning-tree port-type admin-edge :: PC 포트를 바로 열기 @stp.edge
 {if} spanning-tree bpdu-guard :: 스위치가 꽂히면 끄기 @stp.bpdug
 {if} spanning-tree root-guard :: 루트를 뺏지 못하게 @stp.rootg
@@ -103,9 +103,9 @@ show spanning-tree detail :: 토폴로지 변경 시각까지 @stp.tcn
 show loop-protect :: 루프로 꺼진 포트
 {if} rate-limit broadcast 1000 kbps :: 방송 제한 @storm.set
 show mac-address-table vlan 20 :: VLAN 하나의 MAC
-{c} spanning-tree mode rpvst :: VLAN 마다 STP 를 돌리는 방식으로(Cisco 와 맞출 때)
-{c} spanning-tree vlan 20 :: rpvst 에서 VLAN 에 STP 켜기
-{vlan} voice :: 전화기 VLAN 으로 @vlan.voice
+{c} spanning-tree mode rpvst :: VLAN마다 STP를 돌리는 방식으로(Cisco와 맞출 때)
+{c} spanning-tree vlan 20 :: rpvst에서 VLAN에 STP 켜기
+{vlan} voice :: 전화기 VLAN으로 @vlan.voice
 {vlan} description 3F 사용자 :: VLAN 설명
 {if} loop-protect action tx-disable :: 루프를 알면 포트 끄기
 show cdp neighbor-info :: 옆 Cisco 장비 @nei.show
@@ -117,7 +117,7 @@ show lacp interfaces :: LACP 상태 @lag.nei
 {if} lag 10 :: 포트를 묶음에 넣기 @lag.join
 {if} no lag 10 :: !묶음에서 빼기 @lag.leave
 {c} interface lag 10 multi-chassis :: VSX 두 대에 걸친 묶음 만들기 @vpc.member
-show vsx status :: VSX 전체 상태. In-Sync 가 정상 @vpc.show
+show vsx status :: VSX 전체 상태. In-Sync가 정상 @vpc.show
 show vsx brief :: VSX 요약과 역할 @vpc.role
 show vsx status keepalive :: 상대 확인 신호 @vpc.keep
 show vsx config-consistency :: 두 대의 설정이 다른 곳 @vpc.consist
@@ -135,7 +135,7 @@ show vsf link :: 스택 링크 상태 @stack.port
 {c} vsf renumber-to 2 :: !내 멤버 번호 바꾸기. 재부팅됨
 vsf switchover :: !예비로 넘기기 @ha.switch
 {po} lacp rate fast :: 1초마다 확인
-{po} vsx-sync vlans :: 이 묶음의 VLAN 을 상대와 자동으로 맞추기
+{po} vsx-sync vlans :: 이 묶음의 VLAN을 상대와 자동으로 맞추기
 show vsx mac-address-table :: 두 대의 MAC 표
 show vsx config-consistency lacp :: 묶음 설정이 다른 곳
 {vsx} vsx-sync vlans stp-global aaa :: 상대와 자동으로 맞출 설정
@@ -155,33 +155,33 @@ show ip route 10.20.0.10 :: IP 하나의 경로 @route.find
 show active-gateway :: Active Gateway 상태 @fhrp.show
 show vrrp brief :: VRRP 상태
 {c} vrf CCTV :: VRF 만들기 @vrf.create
-{if} vrf attach CCTV :: !인터페이스를 VRF 에 넣기 @vrf.if
+{if} vrf attach CCTV :: !인터페이스를 VRF에 넣기 @vrf.if
 show vrf :: VRF 목록 @vrf.show
-show ip route vrf CCTV :: VRF 의 경로 @vrf.route
-show ip ospf neighbors :: OSPF 이웃 @ospf.nei
+show ip route vrf CCTV :: VRF의 경로 @vrf.route
+show ip ospf neighbors :: OSPF neighbor @ospf.nei
 show ip ospf interface brief :: OSPF 포트 @ospf.if
 {c} router ospf 1 :: OSPF 켜기 @ospf.enable
 {ospf} router-id 10.255.0.1 :: 라우터 ID @ospf.rid
 {ospf} area 0.0.0.0 :: 영역 만들기. 먼저 있어야 함
 {if} ip ospf 1 area 0.0.0.0 :: 인터페이스에서 켜기 @ospf.network
 {if} ip ospf network point-to-point :: 1:1 링크로 @ospf.p2p
-show bgp ipv4 unicast summary :: BGP 이웃 @bgp.sum
+show bgp ipv4 unicast summary :: BGP neighbor @bgp.sum
 show bgp ipv4 unicast 10.20.0.0/16 :: 대역의 경로 @bgp.path
-show bgp ipv4 unicast neighbors 203.0.113.1 :: 이웃 상세 @bgp.nei
+show bgp ipv4 unicast neighbors 203.0.113.1 :: neighbor 상세 @bgp.nei
 {c} router bgp 65010 :: BGP 켜기 @bgp.enable
-{bgp} neighbor 203.0.113.1 remote-as 64500 :: 이웃 등록 @bgp.addnei
-{af} neighbor 203.0.113.1 activate :: 이웃 켜기(address-family 안). 빠뜨리기 쉬움
+{bgp} neighbor 203.0.113.1 remote-as 64500 :: neighbor 등록 @bgp.addnei
+{af} neighbor 203.0.113.1 activate :: neighbor 켜기(address-family 안). 빠뜨리기 쉬움
 clear bgp 203.0.113.1 soft :: 끊지 않고 다시 적용 @bgp.soft
-show evpn mac-ip :: EVPN 이 아는 MAC @evpn.mac
+show evpn mac-ip :: EVPN이 아는 MAC @evpn.mac
 show interface vxlan vteps :: 상대 VTEP @vxlan.peer
 show ip route summary :: 경로 수 @route.sum
 show ip ospf :: OSPF 라우터 ID, 영역 @ospf.proc
 show ip ospf lsdb :: LSA 목록 @ospf.db
 {if} ip ospf cost 10 :: 비용 @ospf.cost
-{if} ip ospf passive :: 이웃 맺지 않기 @ospf.passive
+{if} ip ospf passive :: neighbor 맺지 않기 @ospf.passive
 {ospf} default-information originate :: 기본 경로 알리기 @ospf.default
 {if} vrrp 20 address-family ipv4 :: VRRP 설정으로
-show bgp l2vpn evpn summary :: EVPN 이웃 @evpn.sum
+show bgp l2vpn evpn summary :: EVPN neighbor @evpn.sum
 show evpn evi summary :: EVPN VNI 상태 @vxlan.vni
 {c} interface vxlan 1 :: VXLAN 인터페이스
 {if} source ip 10.255.0.11 :: VTEP 주소(interface vxlan 안)
@@ -200,14 +200,14 @@ show ntp status :: 시각 상태 @ntp.show
 {c} clock timezone asia/seoul :: 시간대 @clock.tz
 {c} logging 10.10.30.20 severity info :: 로그 서버 @log.host
 {c} snmp-server community <문자열> :: SNMP v2c @snmp.v2
-{c} snmp-server host 10.10.30.25 trap version v2c :: 트랩 보낼 곳 @snmp.trap
+{c} snmp-server host 10.10.30.25 trap version v2c :: trap 보낼 곳 @snmp.trap
 {c} access-list ip USER-IN :: ACL 만들기 @acl.create
 {acl} 10 permit tcp 10.10.20.0/24 10.10.30.10 eq 443 :: 허용 @acl.permit
 {acl} 20 deny any any any count :: 막고 세기 @acl.deny
 {if} apply access-list ip USER-IN in :: !포트에 걸기 @acl.apply
 show access-list hitcounts ip USER-IN :: 맞은 횟수 @acl.show
 {c} dhcpv4-snooping :: DHCP Snooping 켜기
-{vlan} dhcpv4-snooping :: 이 VLAN 에 적용 @snoop.vlan
+{vlan} dhcpv4-snooping :: 이 VLAN에 적용 @snoop.vlan
 {if} dhcpv4-snooping trust :: 믿는 포트 @snoop.trust
 show dhcpv4-snooping binding :: 표 보기 @snoop.bind
 {c} radius-server host 10.10.30.41 key plaintext <공유 키> :: RADIUS 서버
@@ -233,7 +233,7 @@ boot system secondary :: !두 번째 영역으로 재부팅 @os.install
 boot system :: !재부팅 @sys.reload
 erase all zeroize :: !모두 지우고 공장 초기화 @sys.factory
 {c} no user olduser :: !계정 지우기 @user.del
-{c} ssh server allow-list :: SSH 를 허용할 곳
+{c} ssh server allow-list :: SSH를 허용할 곳
 {c} tacacs-server host 10.10.30.40 key plaintext <공유 키> :: TACACS+ 서버
 {c} aaa authentication login ssh group tacacs local :: SSH 로그인을 서버로
 {c} snmpv3 user mon auth sha auth-pass plaintext <인증 비밀번호> priv aes priv-pass plaintext <암호화 비밀번호> :: SNMPv3 계정 @snmp.v3

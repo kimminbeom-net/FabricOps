@@ -24,17 +24,17 @@ esxcli network nic up -n vmnic1 :: 업링크 켜기 @if.noshut
 esxcli network firewall ruleset list :: 방화벽 규칙 @acl.show
 esxcli network firewall ruleset set -r sshClient -e true :: 규칙 켜기 @acl.permit
 esxcli network vm list :: 가상 머신별 연결된 포트 그룹
-esxcli network diag ping -I vmk1 -H 10.10.40.10 :: vmk 를 정해 핑
+esxcli network diag ping -I vmk1 -H 10.10.40.10 :: vmk를 정해 핑
 vmkping -I vmk1 -d -s 8972 10.10.40.10 :: 점보 프레임이 끝까지 가는지 @net.pingmtu
 vmkping -I vmk0 10.10.99.1 :: 관리 포트로 핑 @net.ping
 nc -z 10.10.99.60 902 :: 포트가 열렸는지 @net.port
-vim-cmd hostsvc/net/query_networkhint --pnic-name=vmnic0 :: CDP, LLDP 로 붙은 스위치와 포트 @lldp.show
+vim-cmd hostsvc/net/query_networkhint --pnic-name=vmnic0 :: CDP, LLDP로 붙은 스위치와 포트 @lldp.show
 pktcap-uw --uplink vmnic0 -o /tmp/cap.pcap :: 물리 포트에서 캡처 @cap.start
 pktcap-uw --switchport 67108870 -o /tmp/cap.pcap :: 가상 머신 포트에서 캡처
 tcpdump-uw -i vmk0 host 10.10.99.60 :: 관리 포트 패킷 보기
 net-stats -l :: 가상 포트 번호 찾기
-esxcli network ip interface tag get -i vmk1 :: vmk 의 쓰임(vMotion, 관리)
-esxcli network ip interface tag add -i vmk1 -t VMotion :: vmk 를 vMotion 용으로
+esxcli network ip interface tag get -i vmk1 :: vmk의 쓰임(vMotion, 관리)
+esxcli network ip interface tag add -i vmk1 -t VMotion :: vmk를 vMotion용으로
 esxcli network vswitch standard policy failover get -v vSwitch0 :: 랜카드 묶는 방식
 esxcli network port stats get -p 67108870 :: 가상 포트 드롭 수
 esxcli network nic set -n vmnic0 -S 10000 -D full :: !속도 고정 @if.speed
@@ -47,10 +47,10 @@ openssl s_client -connect 10.10.99.60:443 :: 인증서 확인
 # storage | 스토리지 | 데이터스토어 디스크 경로 다중 경로 lun 재검색 nfs iscsi
 esxcli storage filesystem list :: 데이터스토어와 용량 @file.free
 esxcli storage core device list :: 디스크(LUN) 목록
-esxcli storage core path list :: 디스크로 가는 길
+esxcli storage core path list :: 디스크로 가는 경로
 esxcli storage nmp device list :: 디스크별 경로 정책
 esxcli storage core adapter list :: HBA 목록
-esxcli storage san fc list :: FC HBA 의 WWN 과 상태
+esxcli storage san fc list :: FC HBA의 WWN과 상태
 esxcli storage core adapter rescan --all :: 새 디스크 다시 찾기
 esxcli storage nfs list :: NFS 데이터스토어
 esxcli storage nfs add -H 10.10.40.10 -s /vol/ds1 -v NFS-DS1 :: NFS 붙이기
@@ -71,13 +71,13 @@ esxcli nvme device list :: NVMe 디스크
 vmkfstools -i a.vmdk b.vmdk -d thin :: 가상 디스크 복사
 vmkfstools -K a.vmdk :: 빈 곳 되돌려 받기
 voma -m vmfs -f check -d /vmfs/devices/disks/naa.6000:1 :: 데이터스토어 검사
-esxcli vsan network list :: vSAN 이 쓰는 vmk
+esxcli vsan network list :: vSAN이 쓰는 vmk
 esxcli vsan storage list :: vSAN 디스크
 # vm | 가상 머신 | vm 목록 켜기 끄기 강제 종료 스냅숏 등록
 vim-cmd vmsvc/getallvms :: 가상 머신 목록과 번호 @vm.list
 vim-cmd vmsvc/power.getstate 12 :: 켜짐 여부
 vim-cmd vmsvc/power.on 12 :: 켜기 @vm.on
-vim-cmd vmsvc/power.shutdown 12 :: !OS 를 정상 종료(VMware Tools 필요) @vm.shutdown
+vim-cmd vmsvc/power.shutdown 12 :: !OS를 정상 종료(VMware Tools 필요) @vm.shutdown
 vim-cmd vmsvc/power.off 12 :: !전원 바로 끄기 @vm.off
 esxcli vm process list :: 켜진 가상 머신과 World ID
 esxcli vm process kill -t soft -w 123456 :: !멈춘 가상 머신 끝내기. soft, hard, force 순서로
@@ -85,7 +85,7 @@ vim-cmd vmsvc/snapshot.get 12 :: 스냅숏 목록
 vim-cmd vmsvc/snapshot.create 12 before :: 스냅숏 만들기 @vm.snap
 vim-cmd vmsvc/snapshot.removeall 12 :: !스냅숏 모두 합치기. 오래 걸릴 수 있음
 vim-cmd solo/registervm /vmfs/volumes/DS1/SRV/SRV.vmx :: 가상 머신 등록
-vim-cmd vmsvc/get.guest 12 :: 게스트 IP 와 OS
+vim-cmd vmsvc/get.guest 12 :: 게스트 IP와 OS
 vim-cmd vmsvc/power.reset 12 :: !강제 재시작
 vim-cmd vmsvc/get.summary 12 :: 가상 머신 요약
 vim-cmd vmsvc/device.getdevices 12 :: 가상 머신 장치와 랜카드
@@ -98,7 +98,7 @@ vmware -vl :: 버전 한 줄
 esxcli hardware platform get :: 모델과 일련번호 @sys.inv
 esxcli hardware cpu global get :: CPU
 esxcli hardware memory get :: 메모리 @sys.mem
-esxtop :: CPU, 메모리, 네트워크 실시간. n 은 네트워크, d 는 디스크 @sys.cpu
+esxtop :: CPU, 메모리, 네트워크 실시간. n은 네트워크, d는 디스크 @sys.cpu
 esxcli hardware ipmi sdr list :: 온도, 팬, 전원 @sys.env
 esxcli hardware ipmi sel list :: 하드웨어 이벤트 기록 @log.hw
 esxcli system maintenanceMode set -e true :: !유지 보수 모드. 가상 머신을 먼저 옮길 것 @sys.maint
@@ -119,7 +119,7 @@ tail -f /var/log/vobd.log :: 링크, 디스크 이벤트
 vm-support :: 기술 지원 자료 @sys.tech
 /etc/init.d/hostd restart :: 관리 서비스 다시 시작. 가상 머신은 그대로 @svc.restart
 /etc/init.d/vpxa restart :: vCenter 연결 서비스 다시 시작
-services.sh restart :: !관리 서비스 모두 다시 시작. LACP 를 쓰면 주의
+services.sh restart :: !관리 서비스 모두 다시 시작. LACP를 쓰면 주의
 vim-cmd hostsvc/firmware/sync_config :: 바꾼 설정을 디스크에 저장 @sys.save
 vim-cmd hostsvc/firmware/backup_config :: 설정 백업 파일 만들기 @sys.backup
 vim-cmd hostsvc/enable_ssh :: SSH 켤 수 있게 하기 @ssh.enable

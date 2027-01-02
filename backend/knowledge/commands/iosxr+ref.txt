@@ -62,14 +62,14 @@ show controllers optics 0/0/0/1 :: 광모듈 종류와 광량
 show controllers TenGigE0/0/0/1 all :: 포트 하드웨어 정보 모두
 show controllers TenGigE0/0/0/1 bert :: 비트 오류 시험 결과
 show controllers npu resources all location 0/0/CPU0 :: NPU 자원 쓰임(NCS 5500)
-show controllers npu stats traps-all instance all location 0/0/CPU0 :: CPU 로 올라간 패킷 이유(NCS 5500)
+show controllers npu stats traps-all instance all location 0/0/CPU0 :: CPU로 올라간 패킷 이유(NCS 5500)
 show controllers np counters all location 0/0/CPU0 :: 네트워크 프로세서 카운터(ASR 9000)
 show controllers np ports all location 0/0/CPU0 :: 포트가 붙은 네트워크 프로세서(ASR 9000)
 show controllers fabric fia drops ingress location 0/0/CPU0 :: 패브릭에서 버린 패킷(ASR 9000)
 show pfm location all :: 하드웨어 장애 경보
 # intf2 | 인터페이스와 번들 | 번들 lacp 최소 링크 수 mc-lag 서브 인터페이스 vlan 태그 플랩 루프백 미러링 mtu bvi
 {c} interface BVI100 :: 브리지 도메인의 L3 포트 만들기
-{c} interface Loopback0 :: 루프백 만들기
+{c} interface Loopback0 :: loopback 만들기
 {c} interface MgmtEth0/RP0/CPU0/0 :: 관리 포트
 {c} interface tunnel-ip1 :: GRE 터널 만들기
 {c} interface Null0 :: 버리는 포트 자리로
@@ -80,14 +80,14 @@ show pfm location all :: 하드웨어 장애 경보
 {if} bundle wait-while 100 :: 링크를 넣기 전에 기다리는 시간(ms)
 {if} bundle load-balancing hash dst-ip :: 번들 안에서 나누는 기준
 {if} bundle port-priority 100 :: 번들에서 먼저 쓸 링크
-{if} lacp period short :: LACP 를 1초마다 주고받기
+{if} lacp period short :: LACP를 1초마다 주고받기
 {if} lacp mode active :: 번들 전체의 LACP 방식
 {if} lacp system mac 0200.0000.0001 :: 두 장비가 같은 LACP 상대처럼 보이게
 {c} lacp system priority 100 :: LACP 시스템 우선순위
 {if} carrier-delay up 1000 down 0 :: 링크가 오르내릴 때 기다리는 시간(ms)
 {if} dampening :: 자주 끊기는 포트 누르기
 {if} bandwidth 1000000 :: 라우팅이 보는 대역폭(kbps)
-{if} ipv4 unnumbered Loopback0 :: 루프백 IP 빌려 쓰기
+{if} ipv4 unnumbered Loopback0 :: loopback IP 빌려 쓰기
 {if} ipv4 mtu 1500 :: IPv4 MTU
 {if} ipv6 address 2001:db8::1/64 :: IPv6 주소
 {if} ipv6 enable :: IPv6 켜기(링크 로컬만)
@@ -100,7 +100,7 @@ show pfm location all :: 하드웨어 장애 경보
 {if} negotiation auto :: 자동 협상
 {if} speed 1000 :: 속도 고정
 {if} duplex full :: 전이중 고정
-{if} loopback internal :: !안쪽 루프백. 회선 시험할 때. 통신이 끊김
+{if} loopback internal :: !안쪽 loopback. 회선 시험할 때. 통신이 끊김
 {if} monitor-session SPAN1 ethernet :: 이 포트를 미러링
 {c} monitor-session SPAN1 ethernet :: 미러링 세션 만들기
 {if} encapsulation dot1q 100 second-dot1q 200 :: QinQ 서브 인터페이스
@@ -109,7 +109,7 @@ show pfm location all :: 하드웨어 장애 경보
 {if} encapsulation dot1ad 100 dot1q 200 :: 바깥 태그가 802.1ad
 {if} rewrite ingress tag pop 1 symmetric :: 들어올 때 태그 하나 떼고 나갈 때 다시 붙이기
 {if} rewrite ingress tag translate 1-to-1 dot1q 300 symmetric :: 태그 번호 바꾸기
-{if} l2transport :: 포트를 L2 로
+{if} l2transport :: 포트를 L2로
 {if} ethernet udld :: 단방향 링크 잡기
 {if} lldp :: 포트의 LLDP 설정 자리로
 {if} tunnel source Loopback0 :: 터널 시작
@@ -117,8 +117,8 @@ show pfm location all :: 하드웨어 장애 경보
 {if} tunnel mode gre ipv4 :: 터널 종류
 {c} lldp :: LLDP 켜기
 {c} cdp :: CDP 켜기
-show cdp neighbors detail :: CDP 이웃
-show lldp neighbors detail :: LLDP 이웃 자세히
+show cdp neighbors detail :: CDP neighbor
+show lldp neighbors detail :: LLDP neighbor 자세히
 show interfaces Bundle-Ether10 :: 번들 속도와 오류
 show interfaces TenGigE0/0/0/1 accounting :: 프로토콜마다 패킷 수
 show interfaces summary :: 포트 수와 올라온 수
@@ -135,9 +135,9 @@ show im database interface TenGigE0/0/0/1 :: 포트 상태를 프로토콜마다
 show monitor-session status :: 미러링 상태
 show monitor-session counters :: 미러링한 패킷 수
 show ipv6 interface brief :: IPv6 주소
-show ipv6 neighbors :: IPv6 이웃
+show ipv6 neighbors :: IPv6 neighbor
 show ipv4 traffic :: IPv4 통계
-show arp vrf CUST-A :: VRF 의 ARP
+show arp vrf CUST-A :: VRF의 ARP
 show arp traffic :: ARP 통계
 clear arp-cache TenGigE0/0/0/1 location 0/0/CPU0 :: ARP 지우기
 clear interface TenGigE0/0/0/1 :: !포트 다시 시작
@@ -145,8 +145,8 @@ clear lacp counters :: LACP 카운터 지우기
 # route2 | 정적 경로, VRF, CEF, RPL | 정적 경로 bfd track 태그 재분배 rd rt vrf 경로 샘 cef 부하 분산 route-policy 만들기
 {xsta} 10.20.0.0/16 10.1.1.2 200 :: 예비 정적 경로(거리 200)
 {xsta} 10.20.0.0/16 10.1.1.2 tag 100 :: 태그 붙인 정적 경로
-{xsta} 10.20.0.0/16 10.1.1.2 bfd fast-detect minimum-interval 300 multiplier 3 :: BFD 로 살아 있을 때만 쓰는 경로
-{xsta} 10.20.0.0/16 10.1.1.2 track TRK1 :: track 이 살아 있을 때만 쓰는 경로
+{xsta} 10.20.0.0/16 10.1.1.2 bfd fast-detect minimum-interval 300 multiplier 3 :: BFD로 살아 있을 때만 쓰는 경로
+{xsta} 10.20.0.0/16 10.1.1.2 track TRK1 :: track이 살아 있을 때만 쓰는 경로
 {xsta} 10.99.0.0/16 Null0 :: 그 대역 버리기
 {c} router static vrf CUST-A address-family ipv4 unicast 0.0.0.0/0 10.1.1.2 :: VRF 안의 기본 경로
 {c} track TRK1 :: 감시 규칙 만들기
@@ -155,16 +155,16 @@ clear lacp counters :: LACP 카운터 지우기
 {xtrk} type rtr 1 reachability :: IP SLA 결과를 보기
 {xtrk} delay up 10 :: 올라온 뒤 기다리는 시간
 show track :: 감시 규칙 상태
-{vrf} address-family ipv4 unicast :: VRF 의 IPv4 자리로
+{vrf} address-family ipv4 unicast :: VRF의 IPv4 자리로
 {vrf} rd 65010:100 :: VRF 구분 번호
 {xvaf} import route-target 65010:100 :: 받을 RT
 {xvaf} export route-target 65010:100 :: 붙여 보낼 RT
 {xvaf} import route-policy IMP :: 받을 경로 고르기
 {xvaf} export route-policy EXP :: 보낼 경로 고르기
-{xvaf} import from default-vrf route-policy LEAK :: 전체 표의 경로를 VRF 로
+{xvaf} import from default-vrf route-policy LEAK :: 전체 표의 경로를 VRF로
 {xvaf} export to default-vrf route-policy LEAK :: VRF 경로를 전체 표로
 {xvaf} maximum prefix 10000 80 :: VRF 경로 수 한도
-{vrf} mode big :: 경로가 많은 VRF 로
+{vrf} mode big :: 경로가 많은 VRF로
 show vrf all :: VRF, RD, RT, 포트
 show vrf CUST-A detail :: VRF 자세히
 show route 10.20.0.10 detail :: 이 주소의 경로 자세히
@@ -175,29 +175,29 @@ show route bgp :: BGP 경로
 show route isis :: IS-IS 경로
 show route backup :: 예비 경로
 show route best-local 10.20.0.10 :: 이 목적지로 갈 때 쓸 내 주소
-show route next-hop 10.1.1.2 :: 그 다음 홉을 쓰는 경로
+show route next-hop 10.1.1.2 :: 그 next-hop을 쓰는 경로
 show route ipv6 unicast :: IPv6 경로
 show route vrf CUST-A ipv4 unicast summary :: VRF 경로 수
-show route resolving-next-hop 10.255.0.2 :: 다음 홉이 풀리는 경로
+show route resolving-next-hop 10.255.0.2 :: next-hop이 풀리는 경로
 show static topology :: 정적 경로가 들어간 상태
 show rib tables :: 라우팅 표 목록과 경로 수
-show rib protocols :: RIB 에 경로를 넣는 프로토콜
-show rib clients :: RIB 를 쓰는 프로세스
+show rib protocols :: RIB에 경로를 넣는 프로토콜
+show rib clients :: RIB를 쓰는 프로세스
 clear route ipv4 unicast 10.20.0.0/16 :: 경로 다시 계산
 show cef summary :: CEF 요약
-show cef drops :: CEF 가 버린 이유
-show cef unresolved :: 다음 홉이 안 풀린 경로
-show cef recursive-nexthop :: 거쳐 푸는 다음 홉
+show cef drops :: CEF가 버린 이유
+show cef unresolved :: next-hop이 안 풀린 경로
+show cef recursive-nexthop :: 거쳐 푸는 next-hop
 show cef ipv4 exact-route 10.1.1.10 10.20.0.10 :: 이 흐름이 나갈 포트
-show cef vrf CUST-A 10.50.0.0/16 :: VRF 의 CEF
+show cef vrf CUST-A 10.50.0.0/16 :: VRF의 CEF
 show cef 10.20.0.0/16 hardware egress location 0/0/CPU0 :: 하드웨어에 들어간 모습
 show cef ipv6 :: IPv6 CEF
-show cef adjacency :: 이웃 정보
+show cef adjacency :: neighbor 정보
 {c} cef load-balancing algorithm adjust 3 :: 한쪽으로 쏠릴 때 계산 방식 바꾸기
 show bgp policy route-policy PASS :: 이 정책을 걸면 남을 경로
 show rpl :: 정책 모두
 show rpl prefix-set NET10 :: 대역 묶음 내용
-show rpl community-set COM1 :: 커뮤니티 묶음 내용
+show rpl community-set COM1 :: community 묶음 내용
 show rpl as-path-set AS1 :: AS 경로 묶음 내용
 show rpl route-policy PASS attachpoints :: 정책이 걸린 곳
 show rpl route-policy PASS references :: 정책이 부르는 것과 불리는 곳
@@ -205,9 +205,9 @@ show rpl unused route-policy :: 아무 데도 안 쓰는 정책
 show rpl inactive route-policy :: 걸리지 않은 정책
 show rpl active route-policy :: 걸려 있는 정책
 {c} as-path-set AS1 :: AS 경로 묶음 만들기
-{c} community-set COM1 :: 커뮤니티 묶음 만들기
+{c} community-set COM1 :: community 묶음 만들기
 {c} extcommunity-set rt RT1 :: RT 묶음 만들기
-{c} large-community-set LC1 :: 큰 커뮤니티 묶음 만들기
+{c} large-community-set LC1 :: 큰 community 묶음 만들기
 {c} rd-set RD1 :: RD 묶음 만들기
 {c} tag-set TAG1 :: 태그 묶음 만들기
 {c} policy-global :: 정책에서 쓸 값 모음
@@ -221,16 +221,16 @@ edit prefix-set NET10 :: 편집기로 대역 묶음 고치기
 {rpl} set metric-type type-1 :: OSPF 바깥 경로 종류
 {rpl} set tag 100 :: 태그 붙이기
 {rpl} set origin igp :: origin 바꾸기
-{rpl} set next-hop 10.1.1.2 :: 다음 홉 바꾸기
-{rpl} set community COM1 additive :: 커뮤니티 더하기
+{rpl} set next-hop 10.1.1.2 :: next-hop 바꾸기
+{rpl} set community COM1 additive :: community 더하기
 {rpl} set extcommunity rt RT1 additive :: RT 더하기
-{rpl} delete community all :: 커뮤니티 모두 떼기
-{rpl} prepend as-path 65010 3 :: 내 AS 를 세 번 더 붙이기
+{rpl} delete community all :: community 모두 떼기
+{rpl} prepend as-path 65010 3 :: 내 AS를 세 번 더 붙이기
 {rpl} if as-path in AS1 then drop endif :: 그 AS 경로면 버리기
-{rpl} if as-path originates-from '65001' then pass endif :: 그 AS 가 처음 낸 것만
-{rpl} if as-path passes-through '65001' then drop endif :: 그 AS 를 거친 것 버리기
-{rpl} if community matches-any COM1 then pass endif :: 커뮤니티가 맞으면 허용
-{rpl} if med eq 100 then pass endif :: MED 로 고르기
+{rpl} if as-path originates-from '65001' then pass endif :: 그 AS가 처음 낸 것만
+{rpl} if as-path passes-through '65001' then drop endif :: 그 AS를 거친 것 버리기
+{rpl} if community matches-any COM1 then pass endif :: community가 맞으면 허용
+{rpl} if med eq 100 then pass endif :: MED로 고르기
 {rpl} if tag is 100 then pass endif :: 태그로 고르기
 {rpl} if validation-state is invalid then drop endif :: RPKI 결과가 틀리면 버리기
 {rpl} suppress-route :: 요약에 든 경로를 알리지 않기
@@ -241,12 +241,12 @@ edit prefix-set NET10 :: 편집기로 대역 묶음 고치기
 {ospf} redistribute bgp 65010 route-policy B2O :: BGP 경로 골라 넣기
 {ospf} redistribute connected :: 바로 붙은 대역 넣기
 {ospf} summary-prefix 10.20.0.0/16 :: 넣은 경로 묶어서 알리기
-{ospf} log adjacency changes detail :: 이웃이 바뀌면 로그
+{ospf} log adjacency changes detail :: neighbor가 바뀌면 로그
 {ospf} max-metric router-lsa on-startup 300 :: 부팅하고 5분은 거쳐 가지 않게
 {ospf} max-metric router-lsa include-stub :: !작업 전에 통신을 옆 장비로 돌리기
-{ospf} nsf cisco :: RP 가 넘어가도 계속 전달
+{ospf} nsf cisco :: RP가 넘어가도 계속 전달
 {ospf} nsf ietf :: 표준 방식 graceful restart
-{ospf} nsr :: 이웃이 모르게 RP 넘기기
+{ospf} nsr :: neighbor가 모르게 RP 넘기기
 {ospf} timers throttle spf 50 200 5000 :: SPF 다시 계산하는 간격(ms)
 {ospf} timers throttle lsa all 50 200 5000 :: LSA 만드는 간격(ms)
 {ospf} maximum paths 16 :: 같은 값 경로 수
@@ -256,37 +256,37 @@ edit prefix-set NET10 :: 편집기로 대역 묶음 고치기
 {ospf} message-digest-key 1 md5 <비밀번호> :: MD5 키
 {ospf} bfd fast-detect :: BFD 켜기
 {ospf} bfd minimum-interval 300 :: BFD 간격(ms)
-{ospf} mtu-ignore :: MTU 가 달라도 이웃 맺기
-{ospf} passive enable :: 모든 포트를 passive 로
+{ospf} mtu-ignore :: MTU가 달라도 neighbor 맺기
+{ospf} passive enable :: 모든 포트를 passive로
 {ospf} prefix-suppression :: 사이 링크 대역을 알리지 않기
-{ospf} mpls ldp sync :: LDP 가 올라온 뒤에 경로 쓰기
+{ospf} mpls ldp sync :: LDP가 올라온 뒤에 경로 쓰기
 {ospf} mpls ldp auto-config :: OSPF 포트에 LDP 자동으로 켜기
-{ospf} mpls traffic-eng router-id Loopback0 :: TE 에서 쓸 내 주소
+{ospf} mpls traffic-eng router-id Loopback0 :: TE에서 쓸 내 주소
 {ospf} segment-routing mpls :: 세그먼트 라우팅 켜기
-{ospf} vrf CUST-A :: VRF 의 OSPF 자리로
-{area} stub no-summary :: 완전 stub 영역
-{area} nssa default-information-originate :: NSSA 에 기본 경로 알리기
+{ospf} vrf CUST-A :: VRF의 OSPF 자리로
+{area} stub no-summary :: 완전 stub area
+{area} nssa default-information-originate :: NSSA에 기본 경로 알리기
 {area} range 10.20.0.0/16 :: 영역 경계에서 묶기
-{area} default-cost 10 :: stub 에 알리는 기본 경로 비용
+{area} default-cost 10 :: stub에 알리는 기본 경로 비용
 {area} virtual-link 10.255.0.2 :: 가상 링크
 {area} route-policy AREA-OUT out :: 다른 영역으로 나가는 경로 고르기
 {area} mpls traffic-eng :: 영역에 TE 켜기
 {ospfif} hello-interval 5 :: hello 간격
 {ospfif} dead-interval 20 :: 죽었다고 보는 시간
-{ospfif} priority 0 :: DR 이 되지 않게
+{ospfif} priority 0 :: DR이 되지 않게
 {ospfif} network broadcast :: 포트 방식
 {ospfif} authentication message-digest keychain OSPF-KEY :: 키 묶음으로 인증
 {ospfif} fast-reroute per-prefix :: 장애 때 바로 쓸 예비 경로 계산
 {ospfif} fast-reroute per-prefix ti-lfa enable :: TI-LFA 예비 경로
-{ospfif} prefix-sid index 1 :: 루프백에 SID 붙이기
+{ospfif} prefix-sid index 1 :: loopback에 SID 붙이기
 {ospfif} retransmit-interval 5 :: LSA 다시 보내는 간격
 show ospf :: OSPF 요약
-show ospf neighbor detail :: 이웃 자세히
+show ospf neighbor detail :: neighbor 자세히
 show ospf interface TenGigE0/0/0/1 :: 포트의 OSPF 값
 show ospf database router :: 라우터 LSA
 show ospf database external :: 바깥 경로 LSA
 show ospf database self-originate :: 내가 만든 LSA
-show ospf routes :: OSPF 가 계산한 경로
+show ospf routes :: OSPF가 계산한 경로
 show ospf border-routers :: ABR, ASBR
 show ospf summary-prefix :: 묶은 경로
 show ospf virtual-links :: 가상 링크
@@ -295,98 +295,98 @@ show ospf retransmission-list :: 다시 보내는 LSA
 show ospf request-list :: 달라고 한 LSA
 show ospf statistics spf :: SPF 계산 통계
 show ospf mpls traffic-eng link :: TE 링크 정보
-clear ospf statistics neighbor 10.255.0.2 :: 이웃 통계 지우기
+clear ospf statistics neighbor 10.255.0.2 :: neighbor 통계 지우기
 clear ospf routes :: OSPF 경로 다시 계산
 {c} router ospfv3 1 :: OSPFv3 켜기
-show ospfv3 neighbor :: OSPFv3 이웃
+show ospfv3 neighbor :: OSPFv3 neighbor
 show ospfv3 interface brief :: OSPFv3 포트
 show ospfv3 database :: OSPFv3 LSA
 show ospfv3 routes :: OSPFv3 경로
 # isis2 | IS-IS 더 보기 | isis 레벨 메트릭 wide 인증 오버로드 비트 요약 재분배 ti-lfa l2 l1 새기 bfd lsp
-{isis} is-type level-2-only :: 레벨 2 만
+{isis} is-type level-2-only :: 레벨 2만
 {isis} set-overload-bit on-startup 300 :: 부팅하고 5분은 거쳐 가지 않게
 {isis} set-overload-bit :: !거쳐 가는 통신을 옆으로 돌리기
-{isis} log adjacency changes :: 이웃이 바뀌면 로그
+{isis} log adjacency changes :: neighbor가 바뀌면 로그
 {isis} lsp-password keychain ISIS-KEY :: LSP 인증
 {isis} lsp-gen-interval maximum-wait 5000 initial-wait 50 secondary-wait 200 :: LSP 만드는 간격
 {isis} lsp-refresh-interval 65000 :: LSP 새로 보내는 간격
-{isis} max-lsp-lifetime 65535 :: LSP 가 사는 시간
+{isis} max-lsp-lifetime 65535 :: LSP가 사는 시간
 {isis} lsp-mtu 1400 :: LSP 크기
 {isis} nsf ietf :: 표준 방식 graceful restart
-{isis} nsr :: 이웃이 모르게 RP 넘기기
-{isis} distribute link-state :: 링크 상태를 BGP-LS 로 넘기기
+{isis} nsr :: neighbor가 모르게 RP 넘기기
+{isis} distribute link-state :: 링크 상태를 BGP-LS로 넘기기
 {isis} address-family ipv4 unicast :: IPv4 자리로
 {isis} address-family ipv6 unicast :: IPv6 자리로
 {isis} interface TenGigE0/0/0/1 :: 포트 자리로
-{xisaf} metric-style wide :: 큰 메트릭 쓰기. TE, SR 에 필요
-{xisaf} metric 10 :: 모든 포트의 기본 메트릭
+{xisaf} metric-style wide :: 큰 metric 쓰기. TE, SR에 필요
+{xisaf} metric 10 :: 모든 포트의 기본 metric
 {xisaf} default-information originate :: 기본 경로 알리기
 {xisaf} redistribute static level-2 :: 정적 경로 넣기
 {xisaf} summary-prefix 10.20.0.0/16 level 2 :: 묶어서 알리기
-{xisaf} propagate level 2 into level 1 route-policy L2L1 :: 레벨 2 경로를 레벨 1 로
+{xisaf} propagate level 2 into level 1 route-policy L2L1 :: 레벨 2 경로를 레벨 1로
 {xisaf} attached-bit receive ignore :: 레벨 1 기본 경로를 만들지 않기
 {xisaf} maximum-paths 16 :: 같은 값 경로 수
 {xisaf} spf-interval maximum-wait 5000 initial-wait 50 secondary-wait 200 :: SPF 계산 간격
-{xisaf} single-topology :: IPv4 와 IPv6 을 한 토폴로지로
-{xisaf} advertise passive-only :: 루프백 같은 passive 대역만 알리기
+{xisaf} single-topology :: IPv4와 IPv6을 한 토폴로지로
+{xisaf} advertise passive-only :: loopback 같은 passive 대역만 알리기
 {xisaf} microloop avoidance segment-routing :: 경로가 바뀔 때 잠깐 도는 것 막기
 {xisaf} mpls traffic-eng level-2-only :: TE 켜기
-{xisaf} mpls traffic-eng router-id Loopback0 :: TE 에서 쓸 내 주소
+{xisaf} mpls traffic-eng router-id Loopback0 :: TE에서 쓸 내 주소
 {xisaf} mpls ldp auto-config :: 포트에 LDP 자동으로 켜기
 {xisaf} segment-routing mpls :: 세그먼트 라우팅 켜기
 {xisif} point-to-point :: DIS 없이 점대점으로
-{xisif} circuit-type level-2-only :: 이 포트는 레벨 2 만
-{xisif} passive :: 대역만 알리고 이웃은 안 맺기
+{xisif} circuit-type level-2-only :: 이 포트는 레벨 2만
+{xisif} passive :: 대역만 알리고 neighbor는 안 맺기
 {xisif} hello-interval 3 :: hello 간격
 {xisif} hello-multiplier 3 :: 몇 번 놓치면 죽었다고 볼지
 {xisif} hello-password keychain ISIS-KEY :: hello 인증
-{xisif} hello-padding disable :: hello 를 MTU 만큼 채우지 않기
+{xisif} hello-padding disable :: hello를 MTU만큼 채우지 않기
 {xisif} csnp-interval 10 :: CSNP 간격
 {xisif} bfd fast-detect ipv4 :: BFD 켜기
 {xisif} bfd minimum-interval 300 :: BFD 간격(ms)
 {xisif} address-family ipv4 unicast :: 포트의 IPv4 자리로
-{xisia} metric 100 level 2 :: 포트 메트릭
-{xisia} mpls ldp sync :: LDP 가 올라온 뒤에 경로 쓰기
+{xisia} metric 100 level 2 :: 포트 metric
+{xisia} mpls ldp sync :: LDP가 올라온 뒤에 경로 쓰기
 {xisia} fast-reroute per-prefix :: 예비 경로 계산
 {xisia} fast-reroute per-prefix ti-lfa :: TI-LFA 예비 경로
-{xisia} prefix-sid index 1 :: 루프백에 SID 붙이기
+{xisia} prefix-sid index 1 :: loopback에 SID 붙이기
 show isis :: IS-IS 요약
 show isis interface TenGigE0/0/0/1 :: 포트의 IS-IS 값
 show isis database detail :: LSP 내용
-show isis database verbose :: LSP 를 모두 풀어 보기
-show isis topology :: 라우터마다 거리와 다음 홉
-show isis route :: IS-IS 가 계산한 경로
-show isis spf-log :: SPF 를 다시 계산한 이유
-show isis lsp-log :: LSP 가 바뀐 기록
-show isis adjacency-log :: 이웃이 바뀐 기록
+show isis database verbose :: LSP를 모두 풀어 보기
+show isis topology :: 라우터마다 거리와 next-hop
+show isis route :: IS-IS가 계산한 경로
+show isis spf-log :: SPF를 다시 계산한 이유
+show isis lsp-log :: LSP가 바뀐 기록
+show isis adjacency-log :: neighbor가 바뀐 기록
 show isis fast-reroute summary :: 예비 경로가 있는 비율
-show isis hostname :: 시스템 ID 와 이름 짝
+show isis hostname :: 시스템 ID와 이름 짝
 show isis statistics :: IS-IS 패킷 통계
-show isis segment-routing label table :: SID 와 레이블 짝
-show isis mpls traffic-eng adjacency-log :: TE 이웃이 바뀐 기록
+show isis segment-routing label table :: SID와 label 짝
+show isis mpls traffic-eng adjacency-log :: TE neighbor가 바뀐 기록
 clear isis process :: !IS-IS 다시 시작
 clear isis route :: IS-IS 경로 지우고 다시
 # bgp2 | BGP 더 보기 | bgp 이웃 그룹 비밀번호 반사기 커뮤니티 경로 수 한도 경로 비교 유지보수 rpki 경로 요약 vpnv4 pic add-path flowspec
-{bgp} neighbor-group IBGP :: 이웃 묶음 만들기
+{bgp} neighbor-group IBGP :: neighbor 묶음 만들기
 {bgp} session-group SG1 :: 세션 설정 묶음
 {bgp} af-group AFG1 address-family ipv4 unicast :: 주소 체계 설정 묶음
-{bgp} bgp bestpath med missing-as-worst :: MED 가 없으면 가장 나쁜 값으로
-{bgp} bgp bestpath med always :: AS 가 달라도 MED 비교
+{bgp} bgp bestpath med missing-as-worst :: MED가 없으면 가장 나쁜 값으로
+{bgp} bgp bestpath med always :: AS가 달라도 MED 비교
 {bgp} bgp bestpath as-path multipath-relax :: AS 경로가 달라도 길이가 같으면 같이 쓰기
-{bgp} bgp bestpath compare-routerid :: eBGP 도 라우터 ID 로 고르기
+{bgp} bgp bestpath compare-routerid :: eBGP도 라우터 ID로 고르기
 {bgp} bgp bestpath origin-as use validity :: RPKI 결과를 경로 고를 때 쓰기
-{bgp} bgp cluster-id 10.255.0.1 :: 반사기 묶음 번호
-{bgp} bgp confederation identifier 65000 :: 연합 AS 번호
+{bgp} bgp cluster-id 10.255.0.1 :: route reflector 묶음 번호
+{bgp} bgp confederation identifier 65000 :: confederation AS 번호
 {bgp} bgp default local-preference 200 :: 기본 로컬 선호도
 {bgp} bgp graceful-restart :: graceful restart 켜기
-{bgp} bgp log neighbor changes detail :: 이웃이 바뀌면 자세히 로그
-{bgp} bgp redistribute-internal :: iBGP 경로도 IGP 로 넘기기
+{bgp} bgp log neighbor changes detail :: neighbor가 바뀌면 자세히 로그
+{bgp} bgp redistribute-internal :: iBGP 경로도 IGP로 넘기기
 {bgp} bgp unsafe-ebgp-policy :: !정책 없이 eBGP 경로 주고받기. 시험용
-{bgp} nsr :: 이웃이 모르게 RP 넘기기
-{bgp} timers bgp 10 30 :: keepalive 와 hold 시간
+{bgp} nsr :: neighbor가 모르게 RP 넘기기
+{bgp} timers bgp 10 30 :: keepalive와 hold 시간
 {bgp} rpki server 10.1.1.20 :: RPKI 서버 자리로
 {bgp} bfd minimum-interval 300 :: BFD 간격(ms)
-{bgp} vrf CUST-A :: VRF 의 BGP 자리로
+{bgp} vrf CUST-A :: VRF의 BGP 자리로
 {bgp} bmp server 1 :: BMP 수집 서버 자리로
 {xrpki} transport tcp port 3323 :: RPKI 서버 포트
 {xrpki} refresh-time 600 :: RPKI 정보 다시 받는 시간
@@ -402,178 +402,178 @@ clear isis route :: IS-IS 경로 지우고 다시
 {af} bgp dampening :: 자주 바뀌는 경로 누르기
 {af} bgp origin-as validation enable :: RPKI 확인 켜기
 {af} bgp attribute-download :: BGP 속성을 라우팅 표에도 넣기
-{af} allocate-label all :: 경로에 레이블 붙이기(BGP-LU)
-{af} nexthop trigger-delay critical 0 :: 다음 홉이 사라지면 바로 다시 계산
-{af} nexthop route-policy NH :: 다음 홉을 풀 때 쓸 경로 고르기
+{af} allocate-label all :: 경로에 label 붙이기(BGP-LU)
+{af} nexthop trigger-delay critical 0 :: next-hop이 사라지면 바로 다시 계산
+{af} nexthop route-policy NH :: next-hop을 풀 때 쓸 경로 고르기
 {af} distance bgp 20 200 200 :: BGP 경로의 거리
-{af} retain route-target all :: 내 VRF 가 없어도 VPN 경로 간직. 반사기와 옵션 B
-{af} vrf all label mode per-vrf :: VRF 마다 레이블 하나
-{af} label mode per-vrf :: VRF 마다 레이블 하나
+{af} retain route-target all :: 내 VRF가 없어도 VPN 경로 간직. route reflector와 옵션 B
+{af} vrf all label mode per-vrf :: VRF마다 label 하나
+{af} label mode per-vrf :: VRF마다 label 하나
 {af} network 10.20.0.0/16 route-policy ORG :: 정책을 걸어 알리기
 {xbvrf} rd auto :: RD 자동으로
-{xbvrf} address-family ipv4 unicast :: VRF 의 IPv4 자리로
-{nei} use neighbor-group IBGP :: 이웃 묶음 쓰기
+{xbvrf} address-family ipv4 unicast :: VRF의 IPv4 자리로
+{nei} use neighbor-group IBGP :: neighbor 묶음 쓰기
 {nei} use session-group SG1 :: 세션 묶음 쓰기
-{nei} password encrypted <암호문> :: BGP 이웃 비밀번호(MD5)
+{nei} password encrypted <암호문> :: BGP neighbor 비밀번호(MD5)
 {nei} keychain BGP-KEY :: 키 묶음으로 인증
 {nei} description ISP-A :: 설명
-{nei} shutdown :: !이웃 내리기
+{nei} shutdown :: !neighbor 내리기
 {nei} graceful-maintenance activate :: !작업 전에 통신을 옆으로 돌리기
 {nei} ebgp-multihop 2 :: 바로 붙지 않은 eBGP
-{nei} ttl-security :: TTL 255 만 받기
-{nei} local-as 65020 no-prepend replace-as :: 상대에게 다른 AS 로 보이기
-{nei} timers 10 30 :: 이 이웃의 시간
+{nei} ttl-security :: TTL 255만 받기
+{nei} local-as 65020 no-prepend replace-as :: 상대에게 다른 AS로 보이기
+{nei} timers 10 30 :: 이 neighbor의 시간
 {nei} bfd fast-detect :: BFD 켜기
 {nei} session-open-mode passive-only :: 상대가 걸어올 때만 맺기
 {nei} dmz-link-bandwidth :: 회선 속도대로 나누기
-{nei} ignore-connected-check :: 루프백으로 맺는 eBGP 확인 건너뛰기
+{nei} ignore-connected-check :: loopback으로 맺는 eBGP 확인 건너뛰기
 {nei} receive-buffer-size 131072 :: 받는 버퍼
-{nei} capability suppress 4-byte-as :: 4바이트 AS 를 모르는 상대
-{neiaf} route-reflector-client :: 상대를 반사기 손님으로
+{nei} capability suppress 4-byte-as :: 4바이트 AS를 모르는 상대
+{neiaf} route-reflector-client :: 상대를 route reflector client으로
 {neiaf} soft-reconfiguration inbound always :: 받은 경로를 그대로 간직
-{neiaf} maximum-prefix 1000 80 :: !받을 경로 수 한도. 넘으면 이웃이 끊김
+{neiaf} maximum-prefix 1000 80 :: !받을 경로 수 한도. 넘으면 neighbor가 끊김
 {neiaf} maximum-prefix 1000 80 warning-only :: 넘어도 경고만
 {neiaf} default-originate :: 기본 경로 주기
 {neiaf} remove-private-AS :: 사설 AS 떼고 보내기
-{neiaf} allowas-in 1 :: 내 AS 가 든 경로도 받기
-{neiaf} as-override :: 상대 AS 를 내 AS 로 바꿔 보내기
+{neiaf} allowas-in 1 :: 내 AS가 든 경로도 받기
+{neiaf} as-override :: 상대 AS를 내 AS로 바꿔 보내기
 {neiaf} site-of-origin 65010:1 :: 같은 곳으로 되돌아가지 않게
-{neiaf} send-community-ebgp :: eBGP 에 커뮤니티 보내기. 기본은 안 보냄
-{neiaf} send-extended-community-ebgp :: eBGP 에 확장 커뮤니티 보내기
-{neiaf} next-hop-unchanged :: 다음 홉 그대로 보내기
-{neiaf} weight 200 :: 이 이웃 경로의 weight
+{neiaf} send-community-ebgp :: eBGP에 community 보내기. 기본은 안 보냄
+{neiaf} send-extended-community-ebgp :: eBGP에 확장 community 보내기
+{neiaf} next-hop-unchanged :: next-hop 그대로 보내기
+{neiaf} weight 200 :: 이 neighbor 경로의 weight
 {neiaf} advertisement-interval 5 :: 경로를 모아 보내는 간격
 {neiaf} orf route-policy ORF1 :: 받을 대역을 상대에게 미리 알리기
-{neiaf} multipath :: 이 이웃도 같이 쓰기
+{neiaf} multipath :: 이 neighbor도 같이 쓰기
 {neiaf} use af-group AFG1 :: 주소 체계 묶음 쓰기
 {neiaf} long-lived-graceful-restart capable :: 오래 버티는 graceful restart
 {neiaf} optimal-route-reflection GRP1 :: 손님 자리에서 가까운 경로 고르기
 show bgp :: BGP 경로 모두
-show bgp ipv4 unicast summary :: IPv4 이웃 요약
+show bgp ipv4 unicast summary :: IPv4 neighbor 요약
 show bgp 10.20.0.0/16 detail :: 그 경로의 모든 속성
 show bgp 10.20.0.0/16 bestpath-compare :: 왜 그 경로가 뽑혔는지
-show bgp neighbors 203.0.113.1 configuration :: 이웃에 실제로 걸린 설정
+show bgp neighbors 203.0.113.1 configuration :: neighbor에 실제로 걸린 설정
 show bgp neighbors 203.0.113.1 received routes :: 정책 걸기 전에 받은 경로
 show bgp neighbors 203.0.113.1 dampened-routes :: 눌린 경로
 show bgp neighbor-group IBGP configuration :: 묶음에 든 설정
 show bgp advertised summary :: 내보낸 경로 요약
-show bgp advertised neighbor 203.0.113.1 :: 그 이웃에 보낸 경로
+show bgp advertised neighbor 203.0.113.1 :: 그 neighbor에 보낸 경로
 show bgp route-policy PASS :: 정책에 걸리는 경로
 show bgp regexp _65001_ :: AS 경로로 찾기
-show bgp community 65010:100 :: 커뮤니티로 찾기
-show bgp large-community 65010:1:1 :: 큰 커뮤니티로 찾기
+show bgp community 65010:100 :: community로 찾기
+show bgp large-community 65010:1:1 :: 큰 community로 찾기
 show bgp cidr-only :: 클래스에 안 맞는 대역
-show bgp inconsistent-as :: 여러 AS 가 낸 대역
+show bgp inconsistent-as :: 여러 AS가 낸 대역
 show bgp dampened-paths :: 눌린 경로
 show bgp flap-statistics :: 자주 바뀐 경로
-show bgp labels :: BGP 레이블
-show bgp nexthops :: 다음 홉과 거리
+show bgp labels :: BGP label
+show bgp nexthops :: next-hop과 거리
 show bgp paths :: AS 경로 목록
 show bgp process detail :: BGP 프로세스와 시각
-show bgp process performance-statistics :: BGP 가 경로를 다 받은 시각
-show bgp scale :: 이웃과 경로 수
-show bgp sessions :: 이웃 모두(VRF 까지)
-show bgp update-group :: 같은 것을 보내는 이웃 묶음
+show bgp process performance-statistics :: BGP가 경로를 다 받은 시각
+show bgp scale :: neighbor와 경로 수
+show bgp sessions :: neighbor 모두(VRF까지)
+show bgp update-group :: 같은 것을 보내는 neighbor 묶음
 show bgp update out :: 내보내는 상태
 show bgp convergence :: 경로 계산이 끝났는지
-show bgp nsr :: 이웃이 모르게 넘기기 준비됐는지
-show bgp vrf CUST-A summary :: VRF 의 이웃
-show bgp vrf all ipv4 unicast summary :: 모든 VRF 의 이웃
+show bgp nsr :: neighbor가 모르게 넘기기 준비됐는지
+show bgp vrf CUST-A summary :: VRF의 neighbor
+show bgp vrf all ipv4 unicast summary :: 모든 VRF의 neighbor
 show bgp vpnv4 unicast vrf CUST-A 10.50.0.0/16 :: VPN 경로 하나
-show bgp vpnv4 unicast rd 65010:100 :: RD 로 VPN 경로 보기
-show bgp vpnv6 unicast summary :: VPNv6 이웃
-show bgp ipv6 unicast summary :: IPv6 이웃
-show bgp l2vpn evpn route-type mac-advertisement :: EVPN 의 MAC 경로
-show bgp l2vpn evpn rd 10.255.0.1:100 :: RD 로 EVPN 경로 보기
+show bgp vpnv4 unicast rd 65010:100 :: RD로 VPN 경로 보기
+show bgp vpnv6 unicast summary :: VPNv6 neighbor
+show bgp ipv6 unicast summary :: IPv6 neighbor
+show bgp l2vpn evpn route-type mac-advertisement :: EVPN의 MAC 경로
+show bgp l2vpn evpn rd 10.255.0.1:100 :: RD로 EVPN 경로 보기
 show bgp link-state link-state :: BGP-LS 정보
 show bgp rpki server summary :: RPKI 서버 연결
-show bgp rpki table :: RPKI 로 받은 대역
+show bgp rpki table :: RPKI로 받은 대역
 show bgp origin-as validity invalid :: RPKI 결과가 틀린 경로
 show bgp ipv4 flowspec :: flowspec 경로
 show bgp bmp summary :: BMP 서버 연결
 clear bgp 203.0.113.1 soft in :: 받은 경로만 다시
 clear bgp ipv4 unicast 203.0.113.1 soft out :: 보낸 경로만 다시
-clear bgp ipv4 unicast 203.0.113.1 graceful :: 이웃을 부드럽게 다시
-clear bgp ipv4 unicast * :: !모든 이웃 끊고 다시
-clear bgp ipv4 unicast as 65001 :: !그 AS 의 이웃 끊고 다시
+clear bgp ipv4 unicast 203.0.113.1 graceful :: neighbor를 부드럽게 다시
+clear bgp ipv4 unicast * :: !모든 neighbor 끊고 다시
+clear bgp ipv4 unicast as 65001 :: !그 AS의 neighbor 끊고 다시
 clear bgp dampening :: 눌린 경로 풀기
-clear bgp vrf CUST-A * :: !VRF 의 이웃 끊고 다시
-clear bgp external :: !eBGP 이웃 모두 다시
-clear bgp nexthop registration 10.255.0.2 :: 다음 홉 다시 등록
+clear bgp vrf CUST-A * :: !VRF의 neighbor 끊고 다시
+clear bgp external :: !eBGP neighbor 모두 다시
+clear bgp nexthop registration 10.255.0.2 :: next-hop 다시 등록
 # ldp | MPLS, LDP | ldp 이웃 세션 보호 explicit null 레이블 필터 igp sync 암호 mpls 핑 추적
 {c} mpls ldp :: LDP 자리로
 {xldp} router-id 10.255.0.1 :: LDP 라우터 ID
 {xldp} interface TenGigE0/0/0/1 :: 포트에 LDP 켜기
-{xldp} nsr :: 이웃이 모르게 RP 넘기기
+{xldp} nsr :: neighbor가 모르게 RP 넘기기
 {xldp} graceful-restart :: graceful restart 켜기
 {xldp} session protection :: 링크가 끊겨도 세션 지키기
 {xldp} session holdtime 180 :: 세션 유지 시간
-{xldp} igp sync delay on-session-up 5 :: LDP 가 올라온 뒤 기다리는 시간
-{xldp} neighbor 10.255.0.2 password encrypted <암호문> :: LDP 이웃 비밀번호
-{xldp} neighbor password encrypted <암호문> :: 모든 LDP 이웃에 같은 비밀번호
-{xldp} log neighbor :: 이웃이 바뀌면 로그
+{xldp} igp sync delay on-session-up 5 :: LDP가 올라온 뒤 기다리는 시간
+{xldp} neighbor 10.255.0.2 password encrypted <암호문> :: LDP neighbor 비밀번호
+{xldp} neighbor password encrypted <암호문> :: 모든 LDP neighbor에 같은 비밀번호
+{xldp} log neighbor :: neighbor가 바뀌면 로그
 {xldp} log session-protection :: 세션 보호 로그
 {xldp} discovery hello holdtime 15 :: hello 유지 시간
-{xldp} discovery targeted-hello holdtime 90 :: 떨어진 이웃의 hello 유지 시간
+{xldp} discovery targeted-hello holdtime 90 :: 떨어진 neighbor의 hello 유지 시간
 {xldp} address-family ipv4 :: IPv4 자리로
-{xldaf} label local allocate for host-routes :: 호스트 경로에만 레이블
-{xldaf} label local allocate for LDP-ACL :: ACL 에 든 대역에만 레이블
-{xldaf} label local advertise explicit-null :: 마지막 홉까지 레이블 붙여 오게
-{xldaf} label remote accept from 10.255.0.2:0 for LDP-ACL :: 받을 레이블 고르기
-{xldaf} neighbor 10.255.0.2 targeted :: 떨어진 이웃 맺기
+{xldaf} label local allocate for host-routes :: 호스트 경로에만 label
+{xldaf} label local allocate for LDP-ACL :: ACL에 든 대역에만 label
+{xldaf} label local advertise explicit-null :: 마지막 홉까지 label 붙여 오게
+{xldaf} label remote accept from 10.255.0.2:0 for LDP-ACL :: 받을 label 고르기
+{xldaf} neighbor 10.255.0.2 targeted :: 떨어진 neighbor 맺기
 {xldaf} discovery transport-address 10.255.0.1 :: 세션에 쓸 내 주소
-{c} mpls label range 16000 1048575 :: !레이블 범위 바꾸기
+{c} mpls label range 16000 1048575 :: !label 범위 바꾸기
 {c} mpls ip-ttl-propagate disable :: 바깥에서 MPLS 안쪽이 안 보이게
 {c} mpls oam :: MPLS 핑과 추적에 답하기
-show mpls interfaces :: MPLS 가 켜진 포트
-show mpls ldp neighbor 10.255.0.2 detail :: LDP 이웃 자세히
-show mpls ldp neighbor brief :: LDP 이웃 한눈에
-show mpls ldp discovery :: hello 를 주고받는 상대
-show mpls ldp bindings 10.255.0.2/32 :: 그 대역의 레이블
-show mpls ldp forwarding :: LDP 가 만든 전달표
-show mpls ldp igp sync :: LDP 와 IGP 가 맞는지
+show mpls interfaces :: MPLS가 켜진 포트
+show mpls ldp neighbor 10.255.0.2 detail :: LDP neighbor 자세히
+show mpls ldp neighbor brief :: LDP neighbor 한눈에
+show mpls ldp discovery :: hello를 주고받는 상대
+show mpls ldp bindings 10.255.0.2/32 :: 그 대역의 label
+show mpls ldp forwarding :: LDP가 만든 전달표
+show mpls ldp igp sync :: LDP와 IGP가 맞는지
 show mpls ldp parameters :: LDP 설정값
 show mpls ldp summary :: LDP 요약
 show mpls ldp graceful-restart :: graceful restart 상태
 show mpls ldp statistics msg-counters :: LDP 메시지 수
-show mpls forwarding prefix 10.255.0.2/32 detail :: 그 대역의 전달 레이블
-show mpls forwarding labels 24001 :: 그 레이블이 가는 곳
-show mpls forwarding summary :: 레이블 수
+show mpls forwarding prefix 10.255.0.2/32 detail :: 그 대역의 전달 label
+show mpls forwarding labels 24001 :: 그 label이 가는 곳
+show mpls forwarding summary :: label 수
 show mpls forwarding exact-route label 24001 ipv4 10.1.1.10 10.20.0.10 :: 이 흐름이 나갈 포트
 show mpls forwarding tunnels :: 터널로 나가는 전달표
-show mpls label range :: 레이블 범위
-show mpls lsd applications :: 레이블을 쓰는 프로그램
-clear mpls ldp neighbor 10.255.0.2 :: !LDP 이웃 끊고 다시
-traceroute mpls ipv4 10.255.0.2/32 :: MPLS 길 따라가기
-traceroute mpls multipath ipv4 10.255.0.2/32 :: 나뉘는 길 모두 찾기
+show mpls label range :: label 범위
+show mpls lsd applications :: label을 쓰는 프로그램
+clear mpls ldp neighbor 10.255.0.2 :: !LDP neighbor 끊고 다시
+traceroute mpls ipv4 10.255.0.2/32 :: MPLS 경로 따라가기
+traceroute mpls multipath ipv4 10.255.0.2/32 :: 나뉘는 경로 모두 찾기
 ping pseudowire 10.255.0.2 100 :: 가상 회선이 통하는지
 # te | MPLS TE, RSVP | te 터널 명시 경로 대역폭 fast reroute rsvp 백업 터널 affinity
 {c} mpls traffic-eng :: TE 자리로
 {xte} interface TenGigE0/0/0/1 :: 포트에 TE 켜기
-{xte} reoptimize 3600 :: 더 좋은 길을 찾는 간격(초)
+{xte} reoptimize 3600 :: 더 좋은 경로를 찾는 간격(초)
 {xte} affinity-map RED 0x1 :: 링크 색 이름
 {xte} auto-tunnel backup :: 백업 터널 자동으로
 {xte} soft-preemption :: 밀려날 때 통신이 끊기지 않게
-{xte} path-selection metric te :: TE 메트릭으로 길 고르기
+{xte} path-selection metric te :: TE metric으로 경로 고르기
 {c} interface tunnel-te1 :: TE 터널 만들기
-{xtun} ipv4 unnumbered Loopback0 :: 터널에 루프백 IP
+{xtun} ipv4 unnumbered Loopback0 :: 터널에 loopback IP
 {xtun} destination 10.255.0.2 :: 터널 끝
 {xtun} signalled-bandwidth 100000 :: 잡아 둘 대역폭(kbps)
 {xtun} signalled-name PE1-PE2 :: 터널 이름
-{xtun} path-option 10 explicit name PATH1 :: 정해 둔 길로
-{xtun} path-option 20 dynamic :: 알아서 고른 길로
-{xtun} autoroute announce :: IGP 가 이 터널을 쓰게
+{xtun} path-option 10 explicit name PATH1 :: 정해 둔 경로로
+{xtun} path-option 20 dynamic :: 알아서 고른 경로로
+{xtun} autoroute announce :: IGP가 이 터널을 쓰게
 {xtun} autoroute metric relative -1 :: 터널을 더 좋게 보이게
 {xtun} forwarding-adjacency :: 터널을 IGP 링크처럼 알리기
 {xtun} fast-reroute :: 장애 때 백업 터널로
 {xtun} priority 7 7 :: 터널 우선순위
 {xtun} affinity 0x1 mask 0x1 :: 지나갈 링크 색
-{xtun} record-route :: 지나간 길 기록
+{xtun} record-route :: 지나간 경로 기록
 {xtun} auto-bw :: 쓰는 만큼 대역폭 자동으로
-{xtun} path-protection :: 길을 미리 하나 더 만들기
+{xtun} path-protection :: 경로를 미리 하나 더 만들기
 {xtun} load-share 10 :: 터널끼리 나누는 비율
 {xtun} shutdown :: !터널 끄기
-{c} explicit-path name PATH1 :: 정해 둔 길 만들기
+{c} explicit-path name PATH1 :: 정해 둔 경로 만들기
 {c} rsvp interface TenGigE0/0/0/1 bandwidth 1000000 :: 포트에 RSVP 대역폭(kbps)
 {xrsv} bandwidth 1000000 :: RSVP 대역폭(kbps)
 {xrsv} signalling refresh interval 45 :: 새로 알리는 간격
@@ -584,47 +584,47 @@ show mpls traffic-eng tunnels backup :: 백업 터널
 show mpls traffic-eng topology :: TE 지도
 show mpls traffic-eng fast-reroute database :: 지키는 경로
 show mpls traffic-eng autoroute :: 터널로 나가는 대역
-show mpls traffic-eng forwarding :: 터널의 레이블
+show mpls traffic-eng forwarding :: 터널의 label
 show mpls traffic-eng link-management interfaces :: 포트의 TE 대역폭
 show mpls traffic-eng link-management advertisements :: 알리는 TE 정보
 show mpls traffic-eng link-management admission-control :: 대역폭을 잡은 터널
-show explicit-paths :: 정해 둔 길
+show explicit-paths :: 정해 둔 경로
 show rsvp interface :: RSVP 포트와 남은 대역폭
-show rsvp neighbor :: RSVP 이웃
+show rsvp neighbor :: RSVP neighbor
 show rsvp session :: RSVP 세션
 show rsvp reservation :: 잡은 대역폭
 show rsvp counters messages summary :: RSVP 메시지 수
-mpls traffic-eng reoptimize :: 터널 길 지금 다시 고르기
+mpls traffic-eng reoptimize :: 터널 경로 지금 다시 고르기
 ping mpls traffic-eng tunnel-te 1 :: TE 터널이 통하는지
-traceroute mpls traffic-eng tunnel-te 1 :: TE 터널 길 따라가기
+traceroute mpls traffic-eng tunnel-te 1 :: TE 터널 경로 따라가기
 # sr | 세그먼트 라우팅, SR-TE, SRv6 | srgb prefix sid sr 정책 색 flex-algo srv6 로케이터 pce ti-lfa
 {c} segment-routing :: 세그먼트 라우팅 자리로
 {c} segment-routing global-block 16000 23999 :: !SRGB 범위. 모든 장비가 같아야 편함
 {c} segment-routing local-block 15000 15999 :: SRLB 범위
 {xsr} traffic-eng :: SR-TE 자리로
 {xsr} srv6 :: SRv6 자리로
-{xsr} mapping-server :: SR 을 모르는 장비를 대신 알리는 자리로
+{xsr} mapping-server :: SR을 모르는 장비를 대신 알리는 자리로
 {xsrte} segment-list name SL1 index 10 mpls label 16002 :: 거쳐 갈 SID 목록
 {xsrte} policy POL1 :: SR 정책 만들기
 {xsrte} on-demand color 100 dynamic metric type te :: 색이 붙은 경로가 오면 정책 자동으로
 {xsrte} affinity-map name RED bit-position 1 :: 링크 색 이름
-{xsrte} pcc pce address ipv4 10.1.1.30 :: 길을 계산해 줄 PCE
-{xsrte} pcc report-all :: 내 정책을 PCE 에 모두 알리기
+{xsrte} pcc pce address ipv4 10.1.1.30 :: 경로를 계산해 줄 PCE
+{xsrte} pcc report-all :: 내 정책을 PCE에 모두 알리기
 {xsrp} color 100 end-point ipv4 10.255.0.2 :: 정책의 색과 끝점
 {xsrp} binding-sid mpls 15100 :: 정책을 부르는 SID
-{xsrp} candidate-paths preference 100 explicit segment-list SL1 :: 정해 둔 길 쓰기
-{xsrp} candidate-paths preference 50 dynamic metric type igp :: 계산한 길 쓰기
+{xsrp} candidate-paths preference 100 explicit segment-list SL1 :: 정해 둔 경로 쓰기
+{xsrp} candidate-paths preference 50 dynamic metric type igp :: 계산한 경로 쓰기
 {xsrp} autoroute include all :: IGP 경로를 정책으로 보내기
-{xsrp} path-protection :: 예비 길 미리 준비
+{xsrp} path-protection :: 예비 경로 미리 준비
 {xsrp} shutdown :: !정책 끄기
 {xsrv6} locators locator MAIN prefix 2001:db8:1::/48 :: SRv6 로케이터 만들기
-{xsrv6} encapsulation source-address 2001:db8::1 :: SRv6 로 감쌀 때 쓸 내 주소
-{isis} flex-algo 128 metric-type delay :: 지연으로 길을 고르는 알고리즘
-{isis} segment-routing global-block 16000 23999 :: !이 IS-IS 의 SRGB
+{xsrv6} encapsulation source-address 2001:db8::1 :: SRv6로 감쌀 때 쓸 내 주소
+{isis} flex-algo 128 metric-type delay :: 지연으로 경로를 고르는 알고리즘
+{isis} segment-routing global-block 16000 23999 :: !이 IS-IS의 SRGB
 show isis segment-routing prefix-sid-map active-policy :: 매핑 서버가 준 SID
 show isis flex-algo 128 :: flex-algo 상태
-show mpls label table :: 레이블을 누가 쓰는지
-show segment-routing local-block inconsistencies :: SRLB 가 어긋난 곳
+show mpls label table :: label을 누가 쓰는지
+show segment-routing local-block inconsistencies :: SRLB가 어긋난 곳
 show segment-routing mapping-server prefix-sid-map ipv4 :: 매핑 서버 표
 show segment-routing traffic-eng policy color 100 :: 그 색의 정책
 show segment-routing traffic-eng policy detail :: 정책이 안 올라오는 이유까지
@@ -633,12 +633,12 @@ show segment-routing traffic-eng pcc ipv4 peer :: PCE 연결
 show segment-routing traffic-eng ipv4 topology :: SR-TE 지도
 show segment-routing srv6 locator :: SRv6 로케이터
 show segment-routing srv6 sid :: SRv6 SID
-show segment-routing srv6 manager :: SRv6 가 되는 장비인지
-show pce ipv4 peer :: PCE 에 붙은 장비
-show pce lsp :: PCE 가 아는 길
+show segment-routing srv6 manager :: SRv6가 되는 장비인지
+show pce ipv4 peer :: PCE에 붙은 장비
+show pce lsp :: PCE가 아는 경로
 show performance-measurement interfaces :: 링크 지연을 잰 값
-ping sr-mpls 10.255.0.2/32 :: SR 길로 핑
-traceroute sr-mpls 10.255.0.2/32 :: SR 길 따라가기
+ping sr-mpls 10.255.0.2/32 :: SR 경로로 핑
+traceroute sr-mpls 10.255.0.2/32 :: SR 경로 따라가기
 # l2 | L2VPN, VPLS, EVPN, VXLAN | 가상 회선 브리지 도메인 pw mac 한도 스톰 루프 evpn 멀티호밍 esi vpls 백업
 {c} l2vpn :: L2VPN 자리로
 {xl2} xconnect group XG1 p2p P2P1 :: 점대점 연결 만들기
@@ -646,31 +646,31 @@ traceroute sr-mpls 10.255.0.2/32 :: SR 길 따라가기
 {xl2} pw-class PW1 encapsulation mpls control-word :: 가상 회선 공통 설정
 {xl2} pw-class PW1 encapsulation mpls transport-mode vlan :: 태그까지 실어 보내기
 {xl2} logging pseudowire :: 가상 회선이 바뀌면 로그
-{xl2} load-balancing flow src-dst-ip :: 나눌 때 IP 까지 보기
+{xl2} load-balancing flow src-dst-ip :: 나눌 때 IP까지 보기
 {xl2} router-id 10.255.0.1 :: L2VPN 라우터 ID
 {xxc} interface TenGigE0/0/0/1.200 :: 연결할 포트
 {xxc} neighbor ipv4 10.255.0.2 pw-id 200 :: 상대와 회선 번호
-{xxc} neighbor evpn evi 200 target 1 source 2 :: EVPN 으로 점대점 연결
+{xxc} neighbor evpn evi 200 target 1 source 2 :: EVPN으로 점대점 연결
 {xxc} interworking ipv4 :: 두 끝의 포트 종류가 다를 때
 {xbd} interface TenGigE0/0/0/1.100 :: 브리지 도메인에 포트 넣기
 {xbd} routed interface BVI100 :: 브리지 도메인에 L3 포트 붙이기
 {xbd} neighbor 10.255.0.2 pw-id 100 :: 가상 회선 붙이기
 {xbd} vfi VFI100 :: VPLS 만들기
-{xbd} evi 100 :: EVPN 에 넣기
-{xbd} member vni 10100 :: VXLAN 에 넣기
+{xbd} evi 100 :: EVPN에 넣기
+{xbd} member vni 10100 :: VXLAN에 넣기
 {xbd} mtu 9000 :: MTU. 두 끝이 같아야 함
 {xbd} mac limit maximum 4000 :: 배울 MAC 수 한도
 {xbd} mac limit action no-flood :: 한도를 넘으면
-{xbd} mac aging time 300 :: MAC 을 기억하는 시간
-{xbd} mac secure :: MAC 이 옮겨 다니지 못하게
+{xbd} mac aging time 300 :: MAC을 기억하는 시간
+{xbd} mac secure :: MAC이 옮겨 다니지 못하게
 {xbd} mac withdraw disable :: 끊겨도 MAC 지우라고 알리지 않기
 {xbd} flooding unknown-unicast disable :: 모르는 목적지 뿌리지 않기
 {xbd} igmp snooping profile SNOOP1 :: IGMP 스누핑 걸기
 {xbd} dhcp ipv4 snoop profile DSNOOP1 :: DHCP 스누핑 걸기
 {xbd} shutdown :: !브리지 도메인 끄기
-{xvfi} neighbor 10.255.0.3 pw-id 100 :: VPLS 상대
+{xvfi} neighbor 10.255.0.3 pw-id 100 :: VPLS peer
 {xvfi} vpn-id 100 :: VPLS 번호
-{xvfi} autodiscovery bgp :: 상대를 BGP 로 찾기
+{xvfi} autodiscovery bgp :: 상대를 BGP로 찾기
 {xbdif} split-horizon group :: 이 포트끼리는 통신하지 않게
 {xbdif} storm-control broadcast pps 1000 :: 브로드캐스트 한도
 {xbdif} storm-control unknown-unicast pps 1000 :: 모르는 목적지 한도
@@ -680,8 +680,8 @@ traceroute sr-mpls 10.255.0.2/32 :: SR 길 따라가기
 {xev} evi 100 :: EVI 만들기
 {xev} interface Bundle-Ether10 :: 멀티호밍할 포트 자리로
 {xev} timers recovery 30 :: 올라온 뒤 기다리는 시간
-{xev} source interface Loopback0 :: EVPN 에 쓸 내 주소
-{xevi} advertise-mac :: MAC 을 BGP 로 알리기
+{xev} source interface Loopback0 :: EVPN에 쓸 내 주소
+{xevi} advertise-mac :: MAC을 BGP로 알리기
 {xevi} bgp route-target import 65010:100 :: 받을 RT
 {xevi} bgp route-target export 65010:100 :: 붙여 보낼 RT
 {xevi} control-word-disable :: control word 끄기
@@ -698,19 +698,19 @@ show l2vpn bridge-domain bd-name BD100 detail :: 브리지 도메인 자세히
 show l2vpn bridge-domain summary :: 브리지 도메인 수
 show l2vpn forwarding summary location 0/0/CPU0 :: 카드의 L2 전달표 요약
 show l2vpn forwarding interface TenGigE0/0/0/1.100 detail location 0/0/CPU0 :: 포트의 L2 전달 상태
-show l2vpn mac-learning mac all location 0/0/CPU0 :: 배운 MAC 과 포트
+show l2vpn mac-learning mac all location 0/0/CPU0 :: 배운 MAC과 포트
 show l2vpn pw-class detail :: 가상 회선 공통 설정
-show l2vpn discovery bridge-domain :: BGP 로 찾은 VPLS 상대
+show l2vpn discovery bridge-domain :: BGP로 찾은 VPLS peer
 show l2vpn resource :: L2VPN 메모리 상태
 show l2vpn protection main-interface :: 포트의 루프 보호 상태
 show evpn summary :: EVPN 요약
-show evpn evi detail :: EVI 의 RT 와 RD
-show evpn evi mac :: EVPN 으로 배운 MAC
-show evpn evi vpn-id 100 mac :: 그 EVI 의 MAC
-show evpn evi inclusive-multicast :: BUM 을 보낼 상대
+show evpn evi detail :: EVI의 RT와 RD
+show evpn evi mac :: EVPN으로 배운 MAC
+show evpn evi vpn-id 100 mac :: 그 EVI의 MAC
+show evpn evi inclusive-multicast :: BUM을 보낼 상대
 show evpn evi ead :: 상대의 세그먼트 광고
 show evpn ethernet-segment interface Bundle-Ether10 detail :: 대표(DF)가 누구인지
-show evpn internal-label :: EVPN 내부 레이블
+show evpn internal-label :: EVPN 내부 label
 show nve peers :: VXLAN 상대
 show nve vni :: VNI 상태
 show ethernet ring g8032 status :: 링 보호 상태
@@ -718,13 +718,13 @@ clear l2vpn bridge-domain all :: !브리지 도메인 다시 시작
 clear l2vpn forwarding mac-address-table bridge-domain BG1:BD100 location 0/0/CPU0 :: 배운 MAC 지우기
 # qos | QoS | 대역폭 제한 폴리싱 쉐이핑 우선순위 큐 길이 표시 등급 버림 확인
 {c} class-map match-any VOICE :: 통신 고르는 묶음
-{cmap} match dscp ef :: DSCP 로 고르기
-{cmap} match precedence 5 :: precedence 로 고르기
-{cmap} match cos 5 :: CoS 로 고르기
-{cmap} match mpls experimental topmost 5 :: MPLS EXP 로 고르기
-{cmap} match access-group ipv4 USER-IN :: ACL 로 고르기
+{cmap} match dscp ef :: DSCP로 고르기
+{cmap} match precedence 5 :: precedence로 고르기
+{cmap} match cos 5 :: CoS로 고르기
+{cmap} match mpls experimental topmost 5 :: MPLS EXP로 고르기
+{cmap} match access-group ipv4 USER-IN :: ACL로 고르기
 {cmap} match qos-group 1 :: 안쪽 표시로 고르기
-{cmap} match vlan 100 :: VLAN 으로 고르기
+{cmap} match vlan 100 :: VLAN으로 고르기
 {cmap} match protocol tcp :: 프로토콜로 고르기
 {cmap} end-class-map :: 묶음 끝내기
 {c} policy-map WAN-OUT :: 처리 방법 묶음
@@ -740,7 +740,7 @@ clear l2vpn forwarding mac-address-table bridge-domain BG1:BD100 location 0/0/CP
 {xpc} bandwidth remaining ratio 20 :: 남는 대역폭 나누는 비율
 {xpc} queue-limit 50 ms :: 큐 길이
 {xpc} random-detect default :: 큐가 차기 전에 조금씩 버리기
-{xpc} random-detect dscp af11 30 ms 50 ms :: DSCP 마다 버리는 기준
+{xpc} random-detect dscp af11 30 ms 50 ms :: DSCP마다 버리는 기준
 {xpc} random-detect ecn :: 버리지 않고 혼잡 표시하기
 {xpc} set dscp af31 :: DSCP 바꾸기
 {xpc} set cos 3 :: CoS 바꾸기
@@ -764,10 +764,10 @@ clear qos counters interface TenGigE0/0/0/1 output :: QoS 카운터 지우기
 # mc | 멀티캐스트 | pim rp igmp 그룹 mvpn msdp 스누핑 경로 안 나올 때
 {c} multicast-routing :: 멀티캐스트 켜는 자리로
 {xmc} interface all enable :: 모든 포트에 켜기
-{xmc} mdt source Loopback0 :: mVPN 에 쓸 내 주소
+{xmc} mdt source Loopback0 :: mVPN에 쓸 내 주소
 {xmc} mdt default ipv4 232.1.1.1 :: mVPN 기본 터널
 {xmc} mdt data 232.1.2.0/24 :: mVPN 데이터 터널
-{xmc} static-rpf 10.20.0.0 16 TenGigE0/0/0/1 10.1.1.2 :: RPF 를 직접 정하기
+{xmc} static-rpf 10.20.0.0 16 TenGigE0/0/0/1 10.1.1.2 :: RPF를 직접 정하기
 {xmc} rate-per-route :: 경로마다 속도 재기
 {xmc} log-traps :: 멀티캐스트 로그
 {c} router pim :: PIM 자리로
@@ -776,14 +776,14 @@ clear qos counters interface TenGigE0/0/0/1 output :: QoS 카운터 지우기
 {xpim} interface TenGigE0/0/0/1 enable :: 포트에 PIM 켜기
 {xpim} bsr candidate-bsr 10.255.0.1 :: BSR 후보로
 {xpim} bsr candidate-rp 10.255.0.1 :: RP 후보로
-{xpim} auto-rp candidate-rp Loopback0 scope 16 :: Auto-RP 로 RP 후보 알리기
-{xpim} accept-register REG-ACL :: RP 가 받을 출발지 고르기
+{xpim} auto-rp candidate-rp Loopback0 scope 16 :: Auto-RP로 RP 후보 알리기
+{xpim} accept-register REG-ACL :: RP가 받을 출발지 고르기
 {xpim} dr-priority 100 :: DR 우선순위
 {xpim} hello-interval 30 :: PIM hello 간격
-{xpim} join-prune-interval 60 :: join 을 새로 보내는 간격
-{xpim} neighbor-filter PIM-NBR :: 이웃으로 받을 상대
-{xpim} log neighbor changes :: 이웃이 바뀌면 로그
-{xpim} spt-threshold infinity :: RP 를 거치는 길 계속 쓰기
+{xpim} join-prune-interval 60 :: join을 새로 보내는 간격
+{xpim} neighbor-filter PIM-NBR :: neighbor로 받을 상대
+{xpim} log neighbor changes :: neighbor가 바뀌면 로그
+{xpim} spt-threshold infinity :: RP를 거치는 경로 계속 쓰기
 {c} router igmp :: IGMP 자리로
 {xigmp} interface TenGigE0/0/0/1 version 3 :: IGMP 버전
 {xigmp} interface TenGigE0/0/0/1 join-group 239.1.1.1 :: 장비가 직접 그룹에 들어가기
@@ -791,8 +791,8 @@ clear qos counters interface TenGigE0/0/0/1 output :: QoS 카운터 지우기
 {xigmp} ssm map static 10.1.1.10 SSM-ACL :: 출발지를 모르는 단말에 짝지어 주기
 {xigmp} maximum groups 50000 :: 그룹 수 한도
 {c} router msdp :: MSDP 자리로
-{xmsdp} peer 10.255.0.11 :: MSDP 상대
-{xmsdp} originator-id Loopback0 :: SA 에 넣을 내 주소
+{xmsdp} peer 10.255.0.11 :: MSDP peer
+{xmsdp} originator-id Loopback0 :: SA에 넣을 내 주소
 {xmsdp} connect-source Loopback0 :: 세션에 쓸 내 주소
 {c} igmp snooping profile SNOOP1 :: IGMP 스누핑 묶음 만들기
 show mrib route :: 멀티캐스트 경로
@@ -801,13 +801,13 @@ show mrib route summary :: 경로 수
 show mfib route 239.1.1.1 :: 실제로 전달한 수와 속도
 show mfib route rate :: 그룹마다 속도
 show mfib counter :: 멀티캐스트 카운터
-show pim neighbor :: PIM 이웃
+show pim neighbor :: PIM neighbor
 show pim interface :: PIM 포트와 DR
-show pim topology :: PIM 이 만든 나무
+show pim topology :: PIM이 만든 나무
 show pim topology 239.1.1.1 :: 그룹 하나의 나무
-show pim rpf :: 출발지로 가는 길
+show pim rpf :: 출발지로 가는 경로
 show pim group-map :: 그룹마다 어느 RP 인지
-show pim bsr election :: BSR 이 누구인지
+show pim bsr election :: BSR이 누구인지
 show pim traffic :: PIM 패킷 통계
 show pim summary :: PIM 요약
 show igmp groups :: 가입한 그룹
@@ -817,10 +817,10 @@ show igmp traffic :: IGMP 통계
 show igmp snooping summary :: 스누핑 상태
 show igmp snooping group :: 스누핑으로 안 그룹
 show igmp snooping port :: 라우터 쪽 포트와 가입 포트
-show msdp peer :: MSDP 상대
+show msdp peer :: MSDP peer
 show msdp sa-cache :: 받은 출발지 정보
-show mvpn vrf CUST-A neighbor :: mVPN 상대
-mtrace 10.1.1.10 10.20.0.10 239.1.1.1 :: 멀티캐스트 길 거꾸로 따라가기
+show mvpn vrf CUST-A neighbor :: mVPN peer
+mtrace 10.1.1.10 10.20.0.10 239.1.1.1 :: 멀티캐스트 경로 거꾸로 따라가기
 clear igmp group 239.1.1.1 :: 가입 정보 지우기
 clear pim topology :: PIM 정보 다시 만들기
 # acl | ACL, 장비 보호, 관리 접속 | acl 적용 줄 번호 다시 카운터 cpu 보호 lpts mpp 관리 접속 제한
@@ -840,8 +840,8 @@ resequence access-list ipv4 USER-IN 10 10 :: 줄 번호 다시 매기기
 copy access-list ipv4 USER-IN USER-IN2 :: ACL 복사
 show access-lists ipv4 USER-IN :: ACL 줄과 걸린 수
 show access-lists ipv6 :: IPv6 ACL
-show access-lists ipv4 summary :: ACL 과 줄 수
-show access-lists ipv4 USER-IN usage pfilter location all :: ACL 이 걸린 포트
+show access-lists ipv4 summary :: ACL과 줄 수
+show access-lists ipv4 USER-IN usage pfilter location all :: ACL이 걸린 포트
 show access-lists interface TenGigE0/0/0/1 :: 포트에 걸린 ACL
 show object-group network ipv4 SRV :: 주소 묶음
 clear access-list ipv4 USER-IN hardware ingress location 0/0/CPU0 :: ACL 카운터 지우기
@@ -853,7 +853,7 @@ show lpts bindings brief :: 장비가 듣고 있는 포트
 show lpts flows brief :: 장비로 오는 흐름
 show lpts ifib all brief :: 장비가 받는 통신 표
 {c} control-plane management-plane out-of-band interface MgmtEth0/RP0/CPU0/0 allow SSH :: 관리 포트로만 SSH 받기
-{c} control-plane management-plane inband interface TenGigE0/0/0/1 allow SNMP peer address ipv4 10.10.30.0/24 :: 이 포트로는 정한 곳의 SNMP 만
+{c} control-plane management-plane inband interface TenGigE0/0/0/1 allow SNMP peer address ipv4 10.10.30.0/24 :: 이 포트로는 정한 곳의 SNMP만
 show mgmt-plane :: 관리 접속을 받는 포트
 show tcp brief :: 장비의 TCP 연결
 show tcp statistics summary :: TCP 통계
@@ -864,11 +864,11 @@ show udp brief :: 장비의 UDP 연결
 {c} usergroup NOC :: 사용자 묶음 만들기
 {c} taskgroup TG-NOC :: 할 수 있는 일 묶음 만들기
 {xaaa} taskgroup TG-NOC :: 사용자 묶음에 일 묶음 걸기
-{xaaa} task read bgp :: BGP 는 보기만
+{xaaa} task read bgp :: BGP는 보기만
 {xaaa} task write interface :: 포트는 바꾸기까지
 {xaaa} inherit taskgroup netadmin :: 다른 묶음 물려받기
 {c} aaa authentication login default group tacacs+ local :: 로그인은 TACACS+ 먼저
-{c} aaa authorization exec default group tacacs+ local :: 권한도 TACACS+ 로
+{c} aaa authorization exec default group tacacs+ local :: 권한도 TACACS+로
 {c} aaa authorization commands default group tacacs+ none :: 명령마다 허락 받기
 {c} aaa accounting commands default start-stop group tacacs+ :: 친 명령 남기기
 {c} aaa accounting exec default start-stop group tacacs+ :: 로그인 기록 남기기
@@ -877,10 +877,10 @@ show udp brief :: 장비의 UDP 연결
 {c} aaa group server radius RAD :: RADIUS 묶음
 {c} aaa password-policy PW1 :: 비밀번호 규칙 만들기
 {c} aaa default-taskgroup TG-NOC :: 기본 일 묶음
-{c} tacacs source-interface Loopback0 vrf default :: TACACS+ 로 나갈 내 주소
+{c} tacacs source-interface Loopback0 vrf default :: TACACS+로 나갈 내 주소
 {c} tacacs-server timeout 5 :: TACACS+ 기다리는 시간
 {c} radius-server host 10.10.30.40 auth-port 1812 acct-port 1813 key <공유 키> :: RADIUS 서버
-{c} radius source-interface Loopback0 :: RADIUS 로 나갈 내 주소
+{c} radius source-interface Loopback0 :: RADIUS로 나갈 내 주소
 {c} radius-server deadtime 5 :: 죽은 서버를 건너뛰는 시간(분)
 show user all :: 내 권한과 할 수 있는 일
 show user tasks :: 내가 할 수 있는 일
@@ -891,12 +891,12 @@ show aaa password-policy :: 비밀번호 규칙
 show tacacs :: TACACS+ 서버 상태
 show radius :: RADIUS 서버 상태
 show radius authentication :: RADIUS 인증 통계
-{c} ssh server vrf MGMT :: VRF 에서 SSH 받기
+{c} ssh server vrf MGMT :: VRF에서 SSH 받기
 {c} ssh server session-limit 10 :: SSH 동시 접속 수
 {c} ssh server rate-limit 60 :: 1분에 받을 SSH 접속 수
 {c} ssh timeout 60 :: 로그인 기다리는 시간
-{c} ssh server netconf vrf default :: NETCONF 를 SSH 로
-{c} ssh client source-interface Loopback0 :: SSH 로 나갈 내 주소
+{c} ssh server netconf vrf default :: NETCONF를 SSH로
+{c} ssh client source-interface Loopback0 :: SSH로 나갈 내 주소
 show ssh session details :: SSH 접속의 암호 방식
 show ssh history :: 지난 SSH 접속
 show ssh rekey :: SSH 키를 바꾼 기록
@@ -922,7 +922,7 @@ show key chain :: 키 묶음과 쓰는 키
 show macsec mka summary :: MACsec 세션 한눈에
 show macsec mka session :: MACsec 상대와 상태
 show macsec policy :: MACsec 정책
-show macsec secy stats interface TenGigE0/0/0/1 SC :: MACsec 로 오간 수
+show macsec secy stats interface TenGigE0/0/0/1 SC :: MACsec로 오간 수
 {c} banner login :: 로그인 전에 보일 글
 {c} line console exec-timeout 10 0 :: 콘솔을 가만히 두면 끊는 시간
 {c} line default exec-timeout 10 0 :: 원격 접속을 가만히 두면 끊는 시간
@@ -940,7 +940,7 @@ clear line vty 0 :: !그 접속 끊기
 {c} logging events link-status software-interfaces :: 번들과 서브 인터페이스도 로그
 {c} logging suppress duplicates :: 같은 로그 거듭 남기지 않기
 {c} logging hostnameprefix PE1 :: 로그 앞에 장비 이름
-{c} service timestamps log datetime msec localtime :: 로그에 시각을 ms 까지
+{c} service timestamps log datetime msec localtime :: 로그에 시각을 ms까지
 show logging last 100 :: 마지막 로그 100줄
 show logging start january 2 00:00:00 :: 그때부터의 로그
 show logging process bgp :: 그 프로세스의 로그
@@ -952,38 +952,38 @@ show alarms brief system history :: 지난 경보
 {c} clock timezone KST Asia/Seoul :: 시간대
 clock set 09:00:00 2 january 2027 :: 시각 맞추기
 {xntp} server 10.10.30.5 prefer :: 먼저 쓸 NTP 서버
-{xntp} source Loopback0 :: NTP 에 쓸 내 주소
+{xntp} source Loopback0 :: NTP에 쓸 내 주소
 {xntp} authenticate :: NTP 인증 켜기
 {xntp} authentication-key 1 md5 encrypted <암호문> :: NTP 키
 {xntp} trusted-key 1 :: 믿을 키
 {xntp} update-calendar :: 하드웨어 시계도 맞추기
 show ntp associations detail :: NTP 서버 자세히
 show calendar :: 하드웨어 시계
-{c} snmp-server community <문자열> RO SDROwner SNMP-ACL :: SNMP 커뮤니티와 허용할 곳
+{c} snmp-server community <문자열> RO SDROwner SNMP-ACL :: SNMP community와 허용할 곳
 {c} snmp-server group V3GRP v3 priv :: SNMPv3 묶음
 {c} snmp-server user snmp1 V3GRP v3 auth sha <비밀번호> priv aes 128 <비밀번호> :: SNMPv3 사용자
 {c} snmp-server view ALL iso included :: 볼 수 있는 범위
 {c} snmp-server location SEOUL :: 장비가 있는 곳
 {c} snmp-server contact NOC :: 담당자
 {c} snmp-server ifindex persist :: 재부팅해도 포트 번호 그대로
-{c} snmp-server traps bgp updown :: BGP 트랩
-{c} snmp-server traps snmp linkdown :: 링크 트랩
-{c} snmp-server trap-source Loopback0 :: 트랩을 보낼 내 주소
-{c} snmp-server vrf MGMT :: VRF 로 SNMP 보내기
+{c} snmp-server traps bgp updown :: BGP trap
+{c} snmp-server traps snmp linkdown :: 링크 trap
+{c} snmp-server trap-source Loopback0 :: trap을 보낼 내 주소
+{c} snmp-server vrf MGMT :: VRF로 SNMP 보내기
 show snmp :: SNMP 통계
-show snmp host :: 트랩을 보낼 곳
+show snmp host :: trap을 보낼 곳
 show snmp users :: SNMPv3 사용자
 show snmp group :: SNMP 묶음
 show snmp interface :: 포트의 ifIndex
 show snmp statistics slow oid :: 느린 OID
 {c} netconf-yang agent ssh :: NETCONF 켜기
 {c} grpc port 57400 :: gRPC 켜기
-{xgrpc} address-family dual :: gRPC 를 IPv4, IPv6 모두
-{xgrpc} vrf MGMT :: gRPC 를 받을 VRF
+{xgrpc} address-family dual :: gRPC를 IPv4, IPv6 모두
+{xgrpc} vrf MGMT :: gRPC를 받을 VRF
 {xgrpc} no-tls :: !암호화 없이 쓰기. 시험용
 {xgrpc} max-request-total 256 :: 요청 수 한도
 show grpc status :: gRPC 상태
-show netconf-yang clients :: NETCONF 로 붙은 곳
+show netconf-yang clients :: NETCONF로 붙은 곳
 show netconf-yang statistics :: NETCONF 통계
 {c} telemetry model-driven :: 텔레메트리 자리로
 {xtmd} destination-group COL1 address-family ipv4 10.10.30.60 port 57500 :: 받을 서버
@@ -1008,36 +1008,36 @@ show telemetry model-driven destination :: 받는 서버 연결
 {if} flow ipv4 monitor MON1 sampler SM1 ingress :: 포트에 NetFlow 걸기
 show flow monitor MON1 cache location 0/0/CPU0 :: 모은 흐름
 show flow exporter EXP1 location 0/0/CPU0 :: 보낸 수와 못 보낸 수
-show flow platform producer statistics location 0/0/CPU0 :: NetFlow 가 버린 수
+show flow platform producer statistics location 0/0/CPU0 :: NetFlow가 버린 수
 # ha | BFD, VRRP, HSRP, IP SLA | bfd 세션 번들 bfd 게이트웨이 이중화 우선순위 미리 잡기 측정
 {c} bfd :: BFD 자리로
-{xbfd} multipath include location 0/0/CPU0 :: 떨어진 상대와 BFD 를 맡을 카드
+{xbfd} multipath include location 0/0/CPU0 :: 떨어진 상대와 BFD를 맡을 카드
 {xbfd} echo disable :: BFD echo 끄기
 {xbfd} interface TenGigE0/0/0/1 echo disable :: 그 포트만 echo 끄기
 {xbfd} dampening initial-wait 2000 :: 자주 끊길 때 늦게 올리기
-{if} bfd address-family ipv4 destination 10.1.1.2 :: 번들 링크마다 BFD 상대
+{if} bfd address-family ipv4 destination 10.1.1.2 :: 번들 링크마다 BFD peer
 {if} bfd address-family ipv4 fast-detect :: 번들 링크마다 BFD 켜기
 {if} bfd address-family ipv4 minimum-interval 100 :: 번들 BFD 간격(ms)
 {if} bfd address-family ipv4 multiplier 3 :: 몇 번 놓치면 죽었다고 볼지
-{if} bfd mode ietf :: 번들 BFD 를 표준 방식으로
+{if} bfd mode ietf :: 번들 BFD를 표준 방식으로
 show bfd session :: BFD 세션
-show bfd session detail :: BFD 가 끊긴 이유까지
-show bfd all session :: IPv4, IPv6, 레이블 모두
+show bfd session detail :: BFD가 끊긴 이유까지
+show bfd all session :: IPv4, IPv6, label 모두
 show bfd summary :: BFD 세션 수와 한도
 show bfd counters packet private detail location 0/0/CPU0 :: BFD 패킷 수
-show bfd client :: BFD 를 쓰는 프로토콜
+show bfd client :: BFD를 쓰는 프로토콜
 {c} router vrrp :: VRRP 자리로
 {xvrrp} address 10.1.1.1 :: 가상 IP
 {xvrrp} priority 110 :: 우선순위
 {xvrrp} preempt delay 60 :: 돌아와서 다시 잡기 전에 기다리기
 {xvrrp} timer 1 :: 알리는 간격(초)
 {xvrrp} track interface TenGigE0/0/0/2 20 :: 그 포트가 죽으면 우선순위 낮추기
-{xvrrp} accept-mode disable :: 가상 IP 로 오는 접속 받지 않기
+{xvrrp} accept-mode disable :: 가상 IP로 오는 접속 받지 않기
 {c} router hsrp :: HSRP 자리로
 {xhsrp} address 10.1.1.1 :: 가상 IP
 {xhsrp} priority 110 :: 우선순위
 {xhsrp} preempt delay 60 :: 돌아와서 다시 잡기 전에 기다리기
-{xhsrp} timers 1 3 :: hello 와 hold
+{xhsrp} timers 1 3 :: hello와 hold
 {xhsrp} track TenGigE0/0/0/2 20 :: 그 포트가 죽으면 우선순위 낮추기
 {xhsrp} authentication <비밀번호> :: HSRP 비밀번호
 show vrrp brief :: VRRP 한눈에
@@ -1078,14 +1078,14 @@ show dhcp ipv4 proxy binding :: 프록시로 빌려준 주소
 show dhcp ipv4 snoop binding :: 스누핑으로 안 주소
 {c} domain name corp.local :: 장비의 도메인
 {c} domain name-server 10.1.1.53 :: 장비가 쓸 DNS
-{c} domain lookup disable :: 잘못 친 명령을 DNS 로 찾지 않게
+{c} domain lookup disable :: 잘못 친 명령을 DNS로 찾지 않게
 {c} domain ipv4 host SRV1 10.1.1.9 :: 이름을 직접 적기
 show hosts :: 이름과 주소 짝
-{c} tftp client source-interface Loopback0 :: TFTP 로 나갈 내 주소
-{c} ftp client source-interface Loopback0 :: FTP 로 나갈 내 주소
-{c} telnet vrf default ipv4 server max-servers 5 :: 텔넷 켜기. 되도록 SSH 를 쓸 것
-copy scp://admin@10.1.1.9/image.iso harddisk: :: SCP 로 파일 받기
-copy tftp://10.1.1.9/before.cfg harddisk: :: TFTP 로 파일 받기
+{c} tftp client source-interface Loopback0 :: TFTP로 나갈 내 주소
+{c} ftp client source-interface Loopback0 :: FTP로 나갈 내 주소
+{c} telnet vrf default ipv4 server max-servers 5 :: Telnet 켜기. 되도록 SSH를 쓸 것
+copy scp://admin@10.1.1.9/image.iso harddisk: :: SCP로 파일 받기
+copy tftp://10.1.1.9/before.cfg harddisk: :: TFTP로 파일 받기
 copy harddisk:/before.cfg tftp://10.1.1.9/ :: 파일 내보내기
 # ops2 | 업그레이드, 진단, 프로세스 | 이미지 업그레이드 smu 패키지 fpd 기술 지원 파일 프로세스 재시작 백업 자동 설정
 install add source tftp://10.1.1.9/ image.iso :: 서버에서 패키지(SMU) 올리기
@@ -1105,7 +1105,7 @@ admin show install active :: 관리 영역에서 쓰는 패키지
 show fpd package :: 이 버전이 요구하는 FPD
 upgrade hw-module location all fpd all :: !카드의 FPD 모두 올리기. 카드를 재시작해야 적용
 admin upgrade hw-module fpd all location all :: !관리 영역에서 FPD 올리기
-{c} fpd auto-upgrade enable :: 업그레이드할 때 FPD 도 자동으로
+{c} fpd auto-upgrade enable :: 업그레이드할 때 FPD도 자동으로
 process restart ospf :: !OSPF 프로세스 재시작
 process shutdown snmpd :: !프로세스 멈추기
 process start snmpd :: 프로세스 시작
@@ -1123,9 +1123,9 @@ show tech-support l2vpn :: L2VPN 기술 지원 파일
 show tech-support install :: 설치 기술 지원 파일
 show tech-support ethernet interfaces :: 포트 기술 지원 파일
 show packet-memory summary :: 패킷 메모리 쓰임
-show netio idb TenGigE0/0/0/1 :: 포트에서 CPU 로 간 패킷 처리
-show spp node-counters location 0/0/CPU0 :: CPU 로 온 패킷이 거친 단계
-show captured packets ingress interface TenGigE0/0/0/1 location 0/0/CPU0 :: CPU 로 온 패킷 내용
+show netio idb TenGigE0/0/0/1 :: 포트에서 CPU로 간 패킷 처리
+show spp node-counters location 0/0/CPU0 :: CPU로 온 패킷이 거친 단계
+show captured packets ingress interface TenGigE0/0/0/1 location 0/0/CPU0 :: CPU로 온 패킷 내용
 diagnostic start location 0/1/CPU0 test all :: !카드 진단 시작
 show diagnostic result location 0/1/CPU0 :: 카드 진단 결과
 ztp initiate :: 자동 설정(ZTP) 시작

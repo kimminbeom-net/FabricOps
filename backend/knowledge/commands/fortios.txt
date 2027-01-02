@@ -2,7 +2,7 @@
 # basic | 기본 조작과 상태 | 모드 설정 저장 버전 시리얼 cpu 메모리 성능 백업 업그레이드
 get system status :: 버전, 일련번호, 이중화 상태 @sys.version
 get system performance status :: CPU, 메모리, 세션 수, 켜진 시간 @sys.cpu
-diagnose sys top 2 20 :: 프로세스별 CPU 와 메모리. q 로 나옴
+diagnose sys top 2 20 :: 프로세스별 CPU와 메모리. q로 나옴
 diagnose hardware sysinfo memory :: 메모리 자세히 @sys.mem
 diagnose hardware sysinfo conserve :: 메모리 부족 보호 상태인지
 execute sensor list :: 온도, 팬, 전원 @sys.env
@@ -24,13 +24,13 @@ execute restore image tftp FGT.out 10.10.30.20 :: !업그레이드. 재부팅됨
 execute reboot :: !재부팅 @sys.reload
 execute shutdown :: !끄기 @sys.off
 execute factoryreset :: !공장 초기화 @sys.factory
-execute factoryreset2 :: !관리 IP 와 경로는 두고 초기화
+execute factoryreset2 :: !관리 IP와 경로는 두고 초기화
 execute time :: 시각 @sys.clock
 execute date :: 날짜
 diagnose debug crashlog read :: 죽은 프로세스 기록 @sys.core
 execute tac report :: 기술 지원 자료 @sys.tech
 get system admin list :: 접속한 관리자 @sys.users
-config system console :: 화면 설정으로. set output standard 로 끊지 않기 @term.len
+config system console :: 화면 설정으로. set output standard로 끊지 않기 @term.len
 diagnose autoupdate versions :: 백신, IPS 데이터 버전
 get system fortiguard-service status :: FortiGuard 상태 @lic.show
 execute update-now :: 보안 데이터 바로 받기
@@ -66,8 +66,8 @@ edit port1 :: 항목 고르기. 없으면 새로 만듦
 {fif} set alias "TO-CORE" :: 별명 @if.setdesc
 {fif} set status down :: !포트 끄기 @if.shut
 {fif} set status up :: 포트 켜기 @if.noshut
-{fif} set mtu-override enable :: MTU 를 바꿀 수 있게. 다음에 set mtu 9000 @if.mtu
-{fif} set vlanid 20 :: VLAN 인터페이스의 번호. set interface port1 도 필요 @if.dot1q
+{fif} set mtu-override enable :: MTU를 바꿀 수 있게. 다음에 set mtu 9000 @if.mtu
+{fif} set vlanid 20 :: VLAN 인터페이스의 번호. set interface port1도 필요 @if.dot1q
 diagnose netlink aggregate name LAG1 :: 묶음 상태와 LACP @lag.show
 get system arp :: ARP 표 @arp.show
 diagnose ip arp list :: ARP 자세히
@@ -75,19 +75,19 @@ execute clear system arp table :: ARP 지우기 @arp.clear
 get system dhcp server :: DHCP 서버 설정
 execute dhcp lease-list :: 나눠 준 IP @dhcp.bind
 diagnose lldprx neighbor summary :: 옆 장비 @lldp.show
-diagnose switch-controller switch-info mac-table :: 붙어 있는 FortiSwitch 의 MAC @mac.show
+diagnose switch-controller switch-info mac-table :: 붙어 있는 FortiSwitch의 MAC @mac.show
 execute switch-controller get-conn-status :: FortiSwitch 연결 상태
 get wireless-controller wtp-status :: FortiAP 상태 @ap.list
 diagnose sys link-monitor interface port1 :: 포트의 회선 감시
-{fif} set mode dhcp :: IP 를 DHCP 로 받기
+{fif} set mode dhcp :: IP를 DHCP로 받기
 {fif} set role wan :: 역할 정하기
-{fif} set secondary-IP enable :: IP 를 더 넣을 수 있게
+{fif} set secondary-IP enable :: IP를 더 넣을 수 있게
 {fif} set speed 1000full :: 속도 고정 @if.speed
-{fif} set dhcp-relay-ip 10.10.30.5 :: DHCP 요청 넘길 서버. dhcp-relay-service enable 도 필요 @dhcp.relay
-{fif} set type aggregate :: 묶음 인터페이스로. set member port3 port4 도 필요 @lag.join
+{fif} set dhcp-relay-ip 10.10.30.5 :: DHCP 요청 넘길 서버. dhcp-relay-service enable도 필요 @dhcp.relay
+{fif} set type aggregate :: 묶음 인터페이스로. set member port3 port4도 필요 @lag.join
 config system zone :: 인터페이스를 묶는 존 설정으로
 diagnose netlink brctl name host root.b :: 투명 모드의 MAC 표
-execute interface dhcpclient-renew port1 :: DHCP 로 다시 받기
+execute interface dhcpclient-renew port1 :: DHCP로 다시 받기
 get system interface transceiver :: 모든 광모듈
 diagnose switch-controller switch-info port-stats :: FortiSwitch 포트 통계
 execute switch-controller diagnose-connection S148F0000000001 :: FortiSwitch 연결 점검
@@ -108,14 +108,14 @@ config firewall policy :: 정책 추가하거나 고치러 들어가기 @acl.per
 {fpol} set service HTTPS :: 서비스
 {fpol} set schedule always :: 시간표
 {fpol} set logtraffic all :: 모든 통신 기록
-{fpol} set nat enable :: 나가는 인터페이스 IP 로 바꾸기 @nat.pat
-{fpol} set ippool enable :: 공인 IP 묶음으로 바꾸기. set poolname 도 필요
+{fpol} set nat enable :: 나가는 인터페이스 IP로 바꾸기 @nat.pat
+{fpol} set ippool enable :: 공인 IP 묶음으로 바꾸기. set poolname도 필요
 move 15 before 10 :: 정책 순서 바꾸기
 config firewall address :: 주소 이름 만들기 @fw.obj
-config firewall vip :: 공인 IP 를 안쪽 서버로 잇기 @nat.static
-{fvip} set extip 203.0.113.10 :: VIP 의 공인 IP
-{fvip} set mappedip 10.10.30.10 :: VIP 의 안쪽 서버 IP
-{fvip} set portforward enable :: VIP 를 포트 하나만 열게 @nat.port
+config firewall vip :: 공인 IP를 안쪽 서버로 잇기 @nat.static
+{fvip} set extip 203.0.113.10 :: VIP의 공인 IP
+{fvip} set mappedip 10.10.30.10 :: VIP의 안쪽 서버 IP
+{fvip} set portforward enable :: VIP를 포트 하나만 열게 @nat.port
 get firewall ippool list :: IP 풀 사용량
 diagnose firewall ippool-all stats :: IP 풀 통계 @nat.stat
 show firewall vip :: VIP 목록
@@ -146,13 +146,13 @@ diagnose sys session clear :: !조건에 맞는 세션 끊기. 조건이 없으�
 get system session list :: 세션을 한 줄씩 @fw.sess
 diagnose sys session stat :: 세션 수 @fw.sesscnt
 diagnose debug reset :: 디버그 설정 처음으로
-diagnose debug flow filter addr 10.10.20.15 :: 추적할 IP 로 좁히기
+diagnose debug flow filter addr 10.10.20.15 :: 추적할 IP로 좁히기
 diagnose debug flow show function-name enable :: 처리한 함수 이름까지 보기
 diagnose debug flow trace start 50 :: 패킷 50개가 어떻게 처리되고 왜 막혔는지 추적
 diagnose debug enable :: 추적 결과를 화면에 내보내기 시작
 diagnose debug disable :: 화면에 내보내기 멈춤 @dbg.off
-diagnose sniffer packet any 'host 10.10.20.15 and port 443' 4 0 l :: 패킷 캡처. 4 는 인터페이스 이름까지, l 은 시각 @cap.start
-diagnose sniffer packet port1 none 6 100 a :: 내용까지 100개. 변환하면 Wireshark 로 볼 수 있음
+diagnose sniffer packet any 'host 10.10.20.15 and port 443' 4 0 l :: 패킷 캡처. 4는 인터페이스 이름까지, l은 시각 @cap.start
+diagnose sniffer packet port1 none 6 100 a :: 내용까지 100개. 변환하면 Wireshark로 볼 수 있음
 diagnose test authserver radius SRV1 mschap2 user01 <비밀번호> :: RADIUS 인증 시험 @aaa.test
 diagnose test authserver ldap SRV1 user01 <비밀번호> :: LDAP 인증 시험
 diagnose firewall auth list :: 인증한 사용자
@@ -164,7 +164,7 @@ execute telnet 10.10.30.10 443 :: 포트가 열렸는지 @net.port
 execute ssh admin@10.10.99.12 :: 다른 장비로 SSH @ssh.to
 diagnose sys tcpsock :: 장비가 듣고 있는 포트 @net.listen
 diagnose user quarantine list :: 차단한 IP
-diagnose user quarantine add src4 198.51.100.9 3600 admin :: !IP 를 한 시간 차단 @fw.block
+diagnose user quarantine add src4 198.51.100.9 3600 admin :: !IP를 한 시간 차단 @fw.block
 diagnose sys session filter dport 443 :: 목적지 포트로 찾기
 diagnose sys session filter policy 10 :: 정책 번호로 찾기
 diagnose sys session filter dst 10.10.30.10 :: 목적지로 찾기
@@ -177,7 +177,7 @@ diagnose debug application dhcps -1 :: DHCP 서버 과정 보기
 diagnose debug info :: 켜져 있는 디버그 @dbg.show
 diagnose sys npu-session stat :: 하드웨어가 처리한 세션
 diagnose npu np6 session-stats :: 가속 칩 통계(모델에 따라 np6, np7)
-diagnose sniffer packet port1 'arp' 4 :: ARP 만 보기
+diagnose sniffer packet port1 'arp' 4 :: ARP만 보기
 diagnose ips anomaly list :: 이상 트래픽 감지 목록
 diagnose webfilter fortiguard cache dump :: 웹 분류 기억 내용
 # route | 라우팅과 SD-WAN | 경로 정적 ospf bgp sdwan 회선 상태 정책 라우팅
@@ -187,24 +187,24 @@ get router info routing-table database :: 쓰지 않는 경로까지
 get router info kernel :: 실제 전달에 쓰는 경로 @route.fib
 config router static :: 정적 경로 설정으로 @route.static
 {fst} set dst 10.20.0.0 255.255.0.0 :: 목적지. 기본 경로는 생략
-{fst} set gateway 203.0.113.1 :: 다음 홉
+{fst} set gateway 203.0.113.1 :: next-hop
 {fst} set distance 20 :: 우선순위. 예비 경로는 크게 @route.float
-get router info ospf neighbor :: OSPF 이웃 @ospf.nei
+get router info ospf neighbor :: OSPF neighbor @ospf.nei
 get router info ospf interface :: OSPF 포트 @ospf.if
-get router info bgp summary :: BGP 이웃 @bgp.sum
+get router info bgp summary :: BGP neighbor @bgp.sum
 get router info bgp network 10.20.0.0/16 :: 대역의 경로 @bgp.path
 get router info bgp neighbors 203.0.113.1 advertised-routes :: 알린 경로 @bgp.adv
 get router info bgp neighbors 203.0.113.1 routes :: 받은 경로 @bgp.recv
 execute router clear bgp ip 203.0.113.1 soft :: 끊지 않고 다시 적용 @bgp.soft
-execute router clear bgp ip 203.0.113.1 :: !이웃 다시 맺기 @bgp.reset
+execute router clear bgp ip 203.0.113.1 :: !neighbor 다시 맺기 @bgp.reset
 execute router clear ospf process :: !OSPF 다시 시작 @ospf.reset
 diagnose firewall proute list :: 정책 라우팅과 SD-WAN 규칙이 만든 경로 @pbr.show
 diagnose sys sdwan health-check status :: 회선별 손실, 지연, 지터. 옛 버전은 status 없이 @sla.show
 diagnose sys sdwan service :: SD-WAN 규칙이 고른 회선
-diagnose sys sdwan member :: SD-WAN 에 든 회선
+diagnose sys sdwan member :: SD-WAN에 든 회선
 diagnose sys link-monitor status :: 회선 감시 결과
 get router info routing-table static :: 정적 경로만 @route.showstatic
-get router info bgp neighbors 203.0.113.1 :: BGP 이웃 상세 @bgp.nei
+get router info bgp neighbors 203.0.113.1 :: BGP neighbor 상세 @bgp.nei
 get router info ospf database brief :: LSA 목록 @ospf.db
 get router info protocols :: 라우팅 프로토콜 요약
 get router info bfd neighbor :: BFD 상태 @bfd.show
@@ -226,7 +226,7 @@ diagnose vpn tunnel list :: 2단계와 암호화 수 @vpn.p2
 diagnose vpn tunnel up P2-NAME :: 터널 올리기
 diagnose vpn ike gateway clear name VPN1 :: !1단계 끊었다 다시 맺기 @vpn.reset
 diagnose vpn ike log filter rem-addr4 198.51.100.2 :: 디버그를 상대 하나로. 옛 버전은 log-filter dst-addr4
-diagnose debug application ike -1 :: 협상 과정 보기. debug enable 도 필요 @vpn.debug
+diagnose debug application ike -1 :: 협상 과정 보기. debug enable도 필요 @vpn.debug
 get vpn ssl monitor :: SSL VPN 사용자 @vpn.user
 execute vpn sslvpn del-tunnel 5 :: !사용자 접속 끊기 @vpn.kick
 show vpn ipsec phase1-interface :: 1단계 설정
@@ -250,7 +250,7 @@ execute ha synchronize start :: 설정 맞추기 시작
 execute ha manage 1 admin :: 상대 장비로 들어가기
 execute ha failover set 1 :: !상대에게 넘기기(시험용) @ha.switch
 execute ha failover unset 1 :: 넘긴 상태 풀기
-diagnose sys ha reset-uptime :: !켜진 시간을 0 으로 해서 넘기기
+diagnose sys ha reset-uptime :: !켜진 시간을 0으로 해서 넘기기
 config system ha :: 이중화 설정으로
 config vdom :: VDOM 고르는 메뉴로 @ctx.enter
 config global :: 전체 설정으로
@@ -261,9 +261,9 @@ diagnose sys ha dump-by group :: 이중화 그룹 정보
 execute ha disconnect <일련번호> port1 10.10.99.22 255.255.255.0 :: !클러스터에서 떼어 내기
 get system ha :: 이중화 설정값
 diagnose debug application hasync -1 :: 동기화 과정 보기
-execute enter VDOM1 :: VDOM 으로 들어가기
+execute enter VDOM1 :: VDOM으로 들어가기
 # log | 로그, NTP, SNMP, 관리 | 로그 보기 서버 관리자 계정 ntp snmp
-execute log filter category 0 :: 볼 로그 종류. 0 은 통신 기록
+execute log filter category 0 :: 볼 로그 종류. 0은 통신 기록
 execute log filter field srcip 10.10.20.15 :: 찾을 조건 @log.filter
 execute log display :: 조건에 맞는 로그 보기 @sys.log
 execute log delete-all :: !로그 모두 지우기 @log.clear

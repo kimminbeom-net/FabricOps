@@ -1,10 +1,10 @@
 % arubaos | HPE Aruba 무선 컨트롤러(ArubaOS 8) | arubaos, 아루바 무선 컨트롤러, 아루바 컨트롤러, aruba 무선, 아루바 무선, mobility conductor, mobility master, aruba 7000, aruba 7200, 아루바 와이파이
-# ap | AP 와 단말 | ap 목록 단말 신호 끊기 채널
-show ap database long :: AP 목록과 상태. Up 이 정상 @ap.list
+# ap | AP와 단말 | ap 목록 단말 신호 끊기 채널
+show ap database long :: AP 목록과 상태. Up이 정상 @ap.list
 show ap active :: 지금 신호를 내는 AP, 채널, 단말 수 @wl.rf
 show ap details ap-name AP-3F-01 :: AP 하나 상세 @ap.detail
-show ap debug system-status ap-name AP-3F-01 :: AP 가 재부팅하거나 끊긴 이유 @ap.join
-show ap lldp neighbors :: AP 가 꽂힌 스위치와 포트
+show ap debug system-status ap-name AP-3F-01 :: AP가 재부팅하거나 끊긴 이유 @ap.join
+show ap lldp neighbors :: AP가 꽂힌 스위치와 포트
 apboot ap-name AP-3F-01 :: !AP 재부팅 @ap.reboot
 show user-table :: 접속한 단말, IP, 역할 @wl.client
 show user mac 00:1a:2b:3c:4d:5e :: 단말 하나의 인증과 역할 @wl.detail
@@ -13,7 +13,7 @@ show ap debug client-table ap-name AP-3F-01 :: 단말별 신호와 속도
 show auth-tracebuf mac 00:1a:2b:3c:4d:5e :: 802.1X 인증 과정 기록 @wl.debug
 show ap client trail-info 00:1a:2b:3c:4d:5e :: 단말이 끊긴 이유와 옮겨 다닌 기록
 aaa user delete mac 00:1a:2b:3c:4d:5e :: !단말 끊기 @wl.kick
-show ap bss-table :: SSID 별 BSSID, 채널
+show ap bss-table :: SSID별 BSSID, 채널
 show ap arm history ap-name AP-3F-01 :: 채널이 바뀐 기록
 show ap monitor ap-list ap-name AP-3F-01 :: 주변 AP @wl.rogue
 # sys | 시스템과 설정 | 저장 이중화 역할 서버 버전 라이선스 구조
@@ -38,7 +38,7 @@ show log all 50 :: 마지막 로그 50줄 @sys.log
 show log security 50 :: 인증 로그 50줄
 show license :: 라이선스 @lic.show
 show interface brief :: 포트 상태 @if.brief
-show ip interface brief :: IP 가 있는 인터페이스 @if.ipbrief
+show ip interface brief :: IP가 있는 인터페이스 @if.ipbrief
 show vlan :: VLAN @vlan.list
 show image version :: 두 영역의 OS @os.show
 copy scp: 10.10.30.20 admin ArubaOS.bin system: partition 1 :: 새 OS 받기 @file.get

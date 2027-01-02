@@ -23,7 +23,7 @@ skip-page-display :: 화면을 끊지 않기 @term.len
 # net | 포트, VLAN, 라우팅 | 포트 상태 vlan 태그 언태그 듀얼모드 lag mac poe 경로
 show interfaces brief :: 포트 상태 @if.brief
 show interfaces ethernet 1/1/10 :: 포트 하나 @if.detail
-show optic 1/3/1 :: 광 신호 세기. optical-monitor 를 켜야 나옴 @if.optic
+show optic 1/3/1 :: 광 신호 세기. optical-monitor를 켜야 나옴 @if.optic
 {c} interface ethernet 1/1/10 :: 포트 설정으로 @if.enter
 {if} port-name 3F-desk :: 포트 이름 @if.setdesc
 {if} disable :: !끄기 @if.shut
@@ -34,14 +34,14 @@ show vlan :: VLAN 목록 @vlan.list
 {vlan} tagged ethernet 1/2/1 :: 업링크 넣기 @trunk.add
 {vlan} no tagged ethernet 1/2/1 :: !업링크에서 VLAN 빼기 @trunk.del
 {if} dual-mode 999 :: 태그 포트에서 태그 없는 통신의 VLAN(옛 버전) @trunk.native
-{vlan} router-interface ve 20 :: VLAN 에 게이트웨이 인터페이스 붙이기 @svi.create
+{vlan} router-interface ve 20 :: VLAN에 게이트웨이 인터페이스 붙이기 @svi.create
 {c} interface ve 20 :: 게이트웨이 IP 설정으로
 show mac-address :: MAC 표 @mac.show
 show mac-address 001a.2b3c.4d5e :: MAC 하나 찾기 @mac.find
 show arp :: ARP 표 @arp.show
 show lldp neighbors :: 옆 장비 @lldp.show
 show 802-1w :: RSTP 상태 @stp.show
-{vlan} spanning-tree 802-1w :: 이 VLAN 에 RSTP 켜기 @stp.mode
+{vlan} spanning-tree 802-1w :: 이 VLAN에 RSTP 켜기 @stp.mode
 {if} stp-bpdu-guard :: 스위치가 꽂히면 끄기 @stp.bpdug
 {c} lag UPLINK dynamic id 1 :: LACP 묶음 만들기 @lag.enter
 {lag} ports ethernet 1/2/1 to 1/2/2 :: 묶음에 포트 넣기 @lag.join
@@ -52,8 +52,8 @@ show inline power :: PoE 전력 @poe.show
 phy cable-diagnostics tdr 1/1/10 :: 구리선 검사. 버전에 따라 phy cable-diag tdr @if.tdr
 show ip route :: 라우팅 표 @route.show
 {c} ip route 0.0.0.0/0 10.10.99.1 :: 기본 경로 @route.default
-show ip ospf neighbor :: OSPF 이웃 @ospf.nei
-{c} crypto key generate rsa modulus 2048 :: SSH 열쇠. 만들면 SSH 가 켜짐 @ssh.key
+show ip ospf neighbor :: OSPF neighbor @ospf.nei
+{c} crypto key generate rsa modulus 2048 :: SSH 열쇠. 만들면 SSH가 켜짐 @ssh.key
 {c} username admin password <비밀번호> :: 관리자 계정 @user.add
 {c} mirror-port ethernet 1/1/48 :: 미러링 보낼 포트 @span.dst
 {if} monitor ethernet 1/1/48 both :: 이 포트를 복사 @span.src
