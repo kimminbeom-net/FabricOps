@@ -1,0 +1,24 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% ap5 | 시스코 Wi-Fi 5 AP(Aironet) | aironet, 에어로넷, wi-fi 5 ap, wifi5 ap, 1815, 1830, 1850, 2800, 3800, 2802, 3802, 1832, 1852, 1540, 1542, 1560, 1562, ap1815, ap2802, ap3802, air-ap | AP | 예전 세대 AP. 바꿀 때는 C9100, CW9160, CW9170 | Cisco Aironet 2800 Series Access Points Data Sheet | https://www.cisco.com/c/en/us/products/collateral/wireless/aironet-2800-series-access-points/datasheet-c78-736497.html | 2021년 12월 판
+@ 모델 | 5GHz 안테나 | 5GHz 속도(이론) | 유선 포트 | PoE | 어디에
+AIR-AP1815I | 2x2 | 867Mbps | 1G 1개 | PoE | 작은 사무실
+AIR-AP1815W | 2x2 | 867Mbps | 1G 1개 + LAN 1G 3개 | PoE | 벽 콘센트형
+AIR-AP1832I | 3x3(줄기 2) | 867Mbps | 1G 1개 | PoE | 작은 사무실
+AIR-AP1852I | 4x4(줄기 4) | 1.7Gbps | 1G 2개 | PoE+(PoE 면 줄기와 둘째 포트가 줄어듦) | 보통 사무실
+AIR-AP2802I | 4x4(줄기 3) | 2.6Gbps | 1G 2개 | PoE+ 나 UPOE | 사람이 많은 사무실
+AIR-AP3802I | 4x4(줄기 3) | 2.6Gbps | 5G 2개 | PoE+ 나 UPOE | 강당, 회의장
+AIR-AP1542I | 2x2 | 867Mbps | 1G 1개 | PoE 로 모두 됨 | 옥외(IP67)
+AIR-AP1562I | 3x3(줄기 3) | 1.3Gbps | 1G 1개 + SFP 1개 | PoE+ 나 UPOE | 옥외(IP67)
+AIR-AP1562E | 2x2 | 867Mbps | 1G 1개 + SFP 1개 | PoE+ 나 UPOE | 옥외, 바깥 안테나
+! 2802, 3802 는 두 라디오를 모두 5GHz 로 돌릴 수 있습니다.
+! 1562I 를 PoE+(802.3at)로 켜면 안테나가 3x3 에서 2x2 로 줄어듭니다.
+! 모델마다의 값은 그 제품의 데이터시트에서 옮겼습니다.
+
+% apout | 시스코 옥외, 경기장용 AP | cw9163e, 9163e, 9163, cw9179f, 9179f, 9179 | AP | 옥외와 경기장처럼 천장이 높은 곳 | Cisco Wireless 9179F Access Point Data Sheet | https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9100ax-access-points/wireless-9179f-access-point-ds.html | 2027년 1월에 확인
+@ 모델 | 세대 | 2.4GHz | 5GHz | 6GHz | 유선 포트 | PoE
+CW9163E | Wi-Fi 6E | 2x2 | 2x2 | 2x2 | 2.5G 1개 | PoE+ 25.5W
+CW9179F | Wi-Fi 7 | 4x4 | 4x4 둘 | 4x4 | 10G 2개 | UPOE 47W
+! 9179F 를 PoE+ 로 켜면 안테나가 2x2 로 줄고 포트가 2.5G 가 됩니다.
+! 9163E 를 PoE(802.3af)로 켜면 모두 1x1 입니다. 9163E 값은 그 제품의 데이터시트에서 옮겼습니다.

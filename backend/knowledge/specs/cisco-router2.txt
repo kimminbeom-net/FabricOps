@@ -1,0 +1,186 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% isr1000 | ISR 1000(C1100) | isr1000, isr 1000, c1100, 1100 series isr, isr 1100, c1111, c1121, c1161, c1131, c1101, c1109 | 라우터 | 작은 지점용 라우터. IOS-XE. 스위치 포트가 붙어 있음 | Cisco 1000 Series Integrated Services Routers Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/1000-series-integrated-services-routers-isr/datasheet-c78-739512.html | 2026년 10월 판
+= IPsec 터널(SVTI) | 100
+= SD-WAN 터널 | 200
+= NAT 세션 | 100,000
+= VRF | 1,000(C1161 은 4,000)
+= 동작 온도 | 0~40도
+@ 모델 | WAN | LAN | 무선 회선 | Wi-Fi | IPv4 전달(512바이트) | IPsec(512바이트) | SD-WAN IPsec(512바이트) | 메모리, 플래시 | IPv4 경로
+C1161-8P | 1G 2개 | 1G 8개 | - | - | 1.9Gbps | 700Mbps | 850Mbps | 4GB, 4GB(X 는 8GB, 8GB) | 800,000
+C1161X-8P | 1G 2개 | 1G 8개 | - | - | 1.9Gbps | 700Mbps | 850Mbps | 4GB, 4GB(X 는 8GB, 8GB) | 800,000
+C1161-8PLTEP | 1G 2개 | 1G 8개 | LTE, 5G 모듈 | - | 1.9Gbps | 700Mbps | 850Mbps | 4GB, 4GB(X 는 8GB, 8GB) | 800,000
+C1131-8PW | 1G 2개 | 1G 8개 | - | Wi-Fi 6 | 1.8Gbps | 600Mbps | 650Mbps | 4GB, 8GB(X 는 8GB, 16GB) | 280,000
+C1131X-8PW | 1G 2개 | 1G 8개 | - | Wi-Fi 6 | 1.8Gbps | 600Mbps | 650Mbps | 4GB, 8GB(X 는 8GB, 16GB) | 280,000
+C1131-8PLTEPW | 1G 2개 | 1G 8개 | LTE, 5G 모듈 | Wi-Fi 6 | 1.8Gbps | 600Mbps | 650Mbps | 4GB, 8GB(X 는 8GB, 16GB) | 280,000
+C1121-4P | 1G 2개 | 1G 4개 | - | - | 1.6Gbps | 500Mbps | 450Mbps | 4GB, 4GB | 280,000
+C1121-4PLTEP | 1G 2개 | 1G 4개 | LTE, 5G 모듈 | - | 1.6Gbps | 500Mbps | 450Mbps | 4GB, 4GB | 280,000
+C1121-8P | 1G 2개 | 1G 8개 | - | - | 1.6Gbps | 600Mbps | 700Mbps | 4GB, 4GB(X 는 8GB, 8GB) | 280,000
+C1121X-8P | 1G 2개 | 1G 8개 | - | - | 1.6Gbps | 600Mbps | 700Mbps | 4GB, 4GB(X 는 8GB, 8GB) | 280,000
+C1121-8PLTEP | 1G 2개 | 1G 8개 | LTE, 5G 모듈 | - | 1.6Gbps | 600Mbps | 700Mbps | 4GB, 4GB(X 는 8GB, 8GB) | 280,000
+C1121-8PLTEPW | 1G 2개 | 1G 8개 | LTE, 5G 모듈 | Wi-Fi 5 | 1.6Gbps | 600Mbps | 700Mbps | 4GB, 4GB(X 는 8GB, 8GB) | 280,000
+C1126-8PLTEP | 1G 1개 + DSL | 1G 8개 | LTE, 5G 모듈 | - | 1.6Gbps | 600Mbps | 700Mbps | 4GB, 4GB(X 는 8GB, 8GB) | 280,000
+C1127-8PLTEP | 1G 1개 + DSL | 1G 8개 | LTE, 5G 모듈 | - | 1.6Gbps | 600Mbps | 700Mbps | 4GB, 4GB(X 는 8GB, 8GB) | 280,000
+C1128-8PLTEP | 1G 1개 + DSL | 1G 8개 | LTE, 5G 모듈 | - | 1.6Gbps | 600Mbps | 700Mbps | 4GB, 4GB(X 는 8GB, 8GB) | 280,000
+C1111-4P | 1G 2개 | 1G 4개 | - | - | 1.6Gbps | 500Mbps | 450Mbps | 4GB | 280,000
+C1111-4PW | 1G 2개 | 1G 4개 | - | Wi-Fi 5 | 1.6Gbps | 500Mbps | 450Mbps | 4GB | 280,000
+C1111-8P | 1G 2개 | 1G 8개 | - | - | 1.8Gbps | 600Mbps | 650Mbps | 4GB(C1111X 는 8GB) | 280,000(C1111X 는 800,000)
+C1111X-8P | 1G 2개 | 1G 8개 | - | - | 1.8Gbps | 600Mbps | 650Mbps | 4GB(C1111X 는 8GB) | 280,000(C1111X 는 800,000)
+C1111-8PW | 1G 2개 | 1G 8개 | - | Wi-Fi 5 | 1.8Gbps | 600Mbps | 650Mbps | 4GB(C1111X 는 8GB) | 280,000(C1111X 는 800,000)
+C1111-8PLTEEA | 1G 2개 | 1G 8개 | LTE 내장 | - | 1.8Gbps | 600Mbps | 650Mbps | 4GB(C1111X 는 8GB) | 280,000(C1111X 는 800,000)
+C1111-8PLTELA | 1G 2개 | 1G 8개 | LTE 내장 | - | 1.8Gbps | 600Mbps | 650Mbps | 4GB(C1111X 는 8GB) | 280,000(C1111X 는 800,000)
+C1112-8P | 1G 1개 + DSL | 1G 8개 | - | - | 1.8Gbps | 600Mbps | 650Mbps | 4GB(C1111X 는 8GB) | 280,000(C1111X 는 800,000)
+C1113-8P | 1G 1개 + DSL | 1G 8개 | - | - | 1.8Gbps | 600Mbps | 650Mbps | 4GB(C1111X 는 8GB) | 280,000(C1111X 는 800,000)
+C1116-4P | 1G 1개 + DSL | 1G 4개 | - | - | 1.6Gbps | 500Mbps | 450Mbps | 4GB | 280,000
+C1117-4P | 1G 1개 + DSL | 1G 4개 | - | - | 1.6Gbps | 500Mbps | 450Mbps | 4GB | 280,000
+C1118-8P | 1G 1개 + DSL | 1G 8개 | - | - | 1.8Gbps | 600Mbps | 650Mbps | 4GB(C1111X 는 8GB) | 280,000(C1111X 는 800,000)
+C1101-4P | 1G 1개 | 1G 4개 | - | - | 1.6Gbps | 500Mbps | 450Mbps | ? | 280,000
+C1101-4PLTEP | 1G 1개 | 1G 4개 | LTE, 5G 모듈 | - | 1.6Gbps | 500Mbps | 450Mbps | ? | 280,000
+C1109-2PLTEGB | 1G 1개 | 1G 2개 | LTE 내장 | - | 1.3Gbps | 400Mbps | 200Mbps | ? | 280,000
+C1109-4PLTE2P | 1G 1개 | 1G 4개 | LTE, 5G 모듈 | - | 1.3Gbps | 400Mbps | 200Mbps | ? | 280,000
+! QoS, 앱 인식, NetFlow 를 모두 켜면 SD-WAN 속도가 C1161 350Mbps, 8포트 모델 250Mbps, 4포트 모델 200Mbps 정도로 떨어집니다.
+! PoE 는 선택입니다. 쓰려면 PoE 용 큰 전원 어댑터를 따로 주문합니다.
+
+% isr1100g | ISR1100-4G, 6G(SD-WAN) | isr1100, isr1100-4g, isr1100x, isr1100-6g | 라우터 | SD-WAN 전용으로 나온 작은 라우터(예전 vEdge 계열) | Cisco ISR1100 and ISR1100X Series Routers Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/1000-series-integrated-services-routers-isr/datasheet-c78-742893.html | 2024년 10월 판
+@ 모델 | 포트(WAN, LAN) | LAN | 무선 회선 | SD-WAN IPsec(1400바이트) | SD-WAN IPsec(섞인 크기) | SD-WAN 터널
+ISR1100-4G | 1G 4개 | 1G 4개 | - | 477Mbps | 411Mbps | 250
+ISR1100X-4G | 1G 4개 | 1G 4개 | - | 477Mbps | 411Mbps | 500
+ISR1100-6G | 1G 4개 + SFP 2개 | 1G 4개 | - | 1889Mbps | 972Mbps | 1,500
+ISR1100X-6G | 1G 4개 + SFP 2개 | 1G 4개 | - | 1889Mbps | 972Mbps | 3,000
+ISR1100-4GLTENA | 1G 4개 | 1G 4개 | LTE 내장 | 477Mbps | 411Mbps | 250
+ISR1100-4GLTEGB | 1G 4개 | 1G 4개 | LTE 내장 | 477Mbps | 411Mbps | 250
+! C1111 같은 ISR 1000(IOS-XE 라우터)과 이름이 비슷하지만 다른 장비입니다.
+
+% isr4000 | ISR 4000 | isr4000, isr 4000, isr4k, 4461, 4451, 4431, 4351, 4331, 4321, 4221, isr 4300, isr 4400, isr4300, isr4400 | 라우터 | 지점용 라우터. 음성과 여러 모듈을 꽂음. 다음 세대는 Catalyst 8200, 8300 | Cisco 4000 Family Integrated Services Router Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/4000-series-integrated-services-routers-isr/data_sheet-c78-732542.html | 2026년 12월 판
+@ 모델 | 기본 포트 | NIM 자리 | 두 칸 SM 자리 | 기본 속도 | Performance 라이선스 | Boost 라이선스(CEF 만) | 메모리(기본 / 최대) | 높이 | 보통 전력
+ISR4461 | 1G 4개 + 10G 2개 | 3 | 2 | 1.5Gbps | 3Gbps | 7Gbps 넘게 | 8GB / 32GB + 데이터 4GB | 3U | ?
+ISR4451-X | 1G 4개 | 3 | 1 | 1Gbps | 2Gbps | 4Gbps 넘게 | 4GB / 16GB + 데이터 2GB | 2U | 158W
+ISR4431 | 1G 4개 | 3 | 0 | 500Mbps | 1Gbps | 4Gbps 넘게 | 4GB / 16GB + 데이터 2GB | 1U | 65W
+ISR4351 | 1G 3개 | 3 | 1 | 200Mbps | 400Mbps | 2Gbps 넘게 | 4GB / 16GB | 2U | 48W
+ISR4331 | 1G 3개 | 2 | 0 | 100Mbps | 300Mbps | 2Gbps 넘게 | 4GB / 16GB | 1U | 42W
+ISR4321 | 1G 2개 | 2 | 0 | 50Mbps | 100Mbps | 1.5Gbps | 4GB / 8GB | 1U | 36W
+ISR4221 | 1G 2개 | 2 | 0 | 35Mbps | 75Mbps | 1.2Gbps | 4GB(4221X 는 8GB) | 1U | 24W
+! 속도가 라이선스로 막혀 있습니다. 느리면 show platform hardware throughput level 로 지금 단계를 먼저 봅니다.
+! 속도는 들어오고 나가는 것을 합친 값입니다.
+
+% asr1000 | ASR 1000 | asr1000, asr 1000, asr1k, asr1001, asr1002, 1001-x, 1002-x, 1001-hx, 1002-hx, asr1006, asr1009 | 라우터 | 본사와 통신사 끝단 라우터. IOS-XE. 다음 세대는 Catalyst 8500 | Cisco ASR 1000 Series Aggregation Services Routers Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/asr-1000-series-aggregation-services-routers/datasheet-c78-731632.html | 2026년 6월 판
+@ 모델 | 기본 포트 | 끼우는 카드 자리 | SIP / 라인카드 | 전달 대역폭(ESP) | 암호화(1400바이트) | 기본 메모리
+ASR1001-X | 1G 6개 + 10G 2개 | SPA 1 | 내장 | 2.5~20Gbps | 8Gbps | 8GB
+ASR1002-X | 1G 6개 | SPA 3 | 내장 | 5~36Gbps | 4Gbps | 4GB
+ASR1001-HX | 1G 8개 + 10G 4개(+ 1G/10G 4개) | - | 내장 | 60Gbps | 16Gbps | 8GB
+ASR1002-HX | 1G 8개 + 10G 8개 | EPA 1 | 내장 | 100Gbps | 25Gbps | 16GB
+ASR1004 | 없음 | SPA 8 | 2 | 10~40Gbps | ESP 에 따라 | RP1 4GB, RP2 8GB
+ASR1006 | 없음 | SPA 12 | 3 | 10~100Gbps | ESP 에 따라 | RP1 4GB, RP2 8GB
+ASR1006-X | 없음 | SPA 8, EPA 4 | 2 | 40~200Gbps | ESP 에 따라 | RP2, RP3 8GB
+ASR1009-X | 없음 | SPA 12, EPA 6 | 3 | 40~200Gbps | ESP 에 따라 | RP2, RP3 8GB
+ASR1013 | 없음 | SPA 24, EPA 12 | 6 | 40~200Gbps | ESP 에 따라 | RP2, RP3 8GB
+! ESP 가 속도를, RP 가 경로 수를 정합니다. 섀시형은 두 카드의 모델을 함께 봐야 합니다.
+! 1001-X, 1002-X 는 라이선스로 속도를 올립니다.
+
+% asr9000 | ASR 9000 | asr9000, asr 9000, asr9k, asr9006, asr9010, asr9904, asr9906, asr9910, asr9912, asr9922, asr9901, asr9902, asr9903, asr9001, 9001, 9901 | 라우터 | 통신사 코어와 끝단 라우터. IOS XR | Cisco ASR 9000 Series Aggregation Services Routers Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/asr-9000-series-aggregation-services-routers/data_sheet_c78-501767.html | 2023년 2월 판
+@ 모델 | 모양 | 라인카드 자리 | 제어 카드(RSP, RP) | 기본 포트 | 높이
+ASR-9006 | 섀시 | 4 | RSP 2장 | 라인카드에 따라 | 10U
+ASR-9010 | 섀시 | 8 | RSP 2장 | 라인카드에 따라 | 21U
+ASR-9904 | 섀시 | 2 | RSP 2장 | 라인카드에 따라 | 6U
+ASR-9906 | 섀시 | 4 | RSP 2장 + 패브릭 5장 | 라인카드에 따라 | 14U
+ASR-9910 | 섀시 | 8 | RSP 2장 + 패브릭 5장 | 라인카드에 따라 | 21U
+ASR-9912 | 섀시 | 10 | RP 2장 + 패브릭 7장 | 라인카드에 따라 | 30U
+ASR-9922 | 섀시 | 20 | RP 2장 + 패브릭 7장 | 라인카드에 따라 | 44U
+ASR-9001 | 고정 | MPA 2 | 내장 | 10G 4개 | 2U
+ASR-9901 | 고정 | - | 내장 | 1G 16개 + 10G 24개 + 100G 2개 | 2U
+ASR-9902 | 고정 | - | RP 2장 | 100G 8개 + 25G 16개 + 10G 24개 | 2U
+ASR-9903 | 고정 | 확장 카드 1 | RP 2장 | 100G 16개 + 10G 20개 | 3U
+! 전체 속도는 섀시가 아니라 라인카드와 패브릭 카드의 세대가 정합니다.
+! 9901 은 보통 850W, 최대 1100W, 9001 은 보통 425W, 최대 525W 를 먹습니다.
+
+% r8000 | Cisco 8000 라우터(고정형) | cisco 8000, 8200 router, 8201, 8202, 8212, 8223, 8711, 8712, cisco 8200 router, cisco 8700 | 라우터 | 통신사와 대형 데이터센터용 400G, 800G 라우터. IOS XR | Cisco 8200 Series Routers Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/8000-series-routers/8200-series-routers-ds.html | 2025년 10월 판
+@ 모델 | 속도 | 포트 | 높이 | 메모리
+8201-24H8FH | 5.6Tbps | 400G 8개 + 100G 24개 | 1U | 32GB
+8201-32FH | 12.8Tbps | 400G 32개 | 1U | 32GB
+8202-32FH-M | 12.8Tbps | 400G 32개(MACsec) | 2U | 64GB
+8212-48FH-M | 19.2Tbps | 800G 24개 또는 400G 48개(MACsec) | 2U | 64GB
+8223-64E-M | 51.2Tbps | 800G QSFP-DD 64개(MACsec) | 3U | 64GB
+8223-64EF-M | 51.2Tbps | 800G OSFP 64개(MACsec) | 3U | 64GB
+8711-32FH-M | 12.8Tbps | 800G 16개 + 400G 16개 | 1U | ?
+8711-48Z-M | 5.6Tbps | 400G 6개 + 200G 4개 + 50G 48개 | 1U | ?
+8711-28H8F-M | 6.0Tbps | 100G 28개 + 400G 8개 | 1U | ?
+8712-MOD-M | 6.4Tbps | 카드 4자리(자리마다 1.6Tbps) | 2U | ?
+! 이름이 비슷한 Catalyst 8200, 8300(지점용, IOS-XE)과 전혀 다른 장비입니다. -O 가 붙은 모델은 SONiC 용입니다.
+
+% r8800 | Cisco 8800(섀시) | cisco 8800, 8804, 8808, 8812, 8818 | 라우터 | 통신사 코어용 섀시. IOS XR | Cisco 8800 Series Modular Routers Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/8000-series-routers/8800-series-modular-routers-ds.html | 2026년 6월 판
+= 제어 카드(RP) | 2장
+= 패브릭 카드 | 8장
+@ 모델 | 라인카드 자리 | 최대 속도(400G 카드 / 800G 카드) | 보통 전력(400G 카드 / 800G 카드) | 전원 자리 | 높이
+8804 | 4 | 57.6Tbps / 115.2Tbps | 4.2kW / 7.6kW | 8 | 10U
+8808 | 8 | 115.2Tbps / 230.4Tbps | 9.3kW / 15kW | 12 | 16U
+8812 | 12 | 172.8Tbps / 345.6Tbps | 16.3kW / ? | 12 | 21U
+8818 | 18 | 259.2Tbps / 518.4Tbps | 22kW / 33.4kW | 24 | 33U
+
+% ncs5500 | NCS 5500, 5700(고정형) | ncs5500, ncs 5500, ncs5501, ncs5502, ncs55a1, ncs55a2, ncs57c3, ncs5700 | 라우터 | 통신사 집선과 데이터센터 연결용 라우터. IOS XR | Cisco Network Convergence System 5500 Series: Fixed Chassis Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/network-convergence-system-5500-series/datasheet-c78-737935.html | 2023년 3월 판
+@ 모델 | 속도 | 포트 | 경로(FIB) | 보통 / 최대 전력
+NCS-5501 | 800Gbps | 10G 48개 + 100G 6개 | 1,000,000 | 240W / 370W
+NCS-5501-SE | 800Gbps | 10G 40개 + 100G 4개 | 2,000,000 | 260W / 420W
+NCS-5502 | 4.8Tbps | 100G 48개 | 1,000,000 | 1450W / 2000W
+NCS-5502-SE | 4.8Tbps | 100G 48개 | 2,000,000 | 1850W / 2400W
+NCS-55A1-24H | 1.8Tbps | 100G 24개 | 2,000,000 | 600W / 800W
+NCS-55A1-36H-S | 3.6Tbps | 100G 36개(MACsec) | 1,000,000 | 1100W / 1450W
+NCS-55A1-36H-SE-S | 3.6Tbps | 100G 36개(MACsec) | 4,000,000 | 1300W / 1700W
+NCS-55A2-MOD-S | 900Gbps | 10G 24개 + 25G 16개 + 카드 2자리 | 1,000,000 | 270W / 370W
+NCS-55A2-MOD-SE-S | 900Gbps | 10G 24개 + 25G 16개 + 카드 2자리 | 4,000,000 | 320W / 440W
+NCS-57C3-MOD-S | 2.4Tbps | 25G 48개 + 100G 8개 + 카드 3자리 | 2,000,000 | 445W / 675W
+NCS-57C3-MOD-SE-S | 2.4Tbps | 25G 48개 + 100G 4개 + 카드 3자리 | 4,000,000 | 485W / 735W
+! -SE 가 붙은 모델이 경로를 더 많이 담습니다. 인터넷 전체 경로를 받으면 SE 를 봅니다.
+
+% sr8100 | 8100 Secure Router | 8100 secure router, c8100, c8130, c8131, c8140, c8151, c8161 | 라우터 | 가장 작은 지점용 새 라우터. ISR 1000 의 다음 | Cisco 8100 Series Secure Routers Data Sheet | https://www.cisco.com/site/us/en/products/collateral/networking/sdwan-routers/8000-secure-routers/8100-series-secure-routers-ds.html | 2027년 1월에 확인
+@ 모델 | WAN | LAN | 무선 회선 | IPv4 전달(512바이트) | IPsec(512바이트) | SD-WAN(512바이트) | 보통 전력
+C8130-G2 | 1G 2개 | 1G 2개 + 겸용 2개 | - | 1.9Gbps | 1.5Gbps | 900Mbps | 16W
+C8131-G2 | 1G 2개 | 1G 2개 + 겸용 2개 | - | 1.9Gbps | 1.5Gbps | 900Mbps | 16W
+C8140-G2 | 1G 2개 | 1G 6개 + 겸용 2개 | - | 1.9Gbps | 1.5Gbps | 900Mbps | 20W
+C8151-G2 | 1G 2개 | 1G 6개 + 겸용 2개 | LTE, 5G 모듈 | 5.6Gbps | 1.5Gbps | 900Mbps | 23W
+C8161-G2 | 1G 2개 | 1G 6개(PoE 80W) + 겸용 2개 | LTE, 5G 모듈 | 5.6Gbps | 1.5Gbps | 900Mbps | 25W
+! C8130, C8140 은 IOS-XE 26.2.1 부터 SD-WAN 으로 쓸 수 있습니다.
+! 겸용 포트는 WAN 이나 LAN 으로 골라 씁니다.
+
+% sr8200 | 8200 Secure Router | 8200 secure router, c8200-g2, c8235, c8231, c8225, c8221, c8211 | 라우터 | 작은 지점용 새 라우터. Catalyst 8200 의 다음 | Cisco 8200 Series Secure Routers Data Sheet | https://www.cisco.com/site/us/en/products/collateral/networking/sdwan-routers/8000-secure-routers/8200-series-secure-routers-ds.html | 2027년 1월에 확인
+= IPv4, IPv6 경로 | 1,500,000
+= ACL | 3,000(줄은 15,000)
+= IPsec 터널 | 26.2.1 부터 C8235, C8225 는 2,500, 나머지는 1,500. 그 앞 버전은 700
+@ 모델 | WAN | LAN | 메모리 | IPv4 전달(512바이트) | IPsec(512바이트) | SD-WAN(512바이트) | 위협 방어까지(EMIX) | 보통 전력
+C8235-E-G2 | 10G 2개 + 2.5G 2개, NIM 1자리 | - | 16GB | 19Gbps | 5Gbps | 4Gbps | 2.4Gbps | 34.2W
+C8231-E-G2 | 10G 2개 + 2.5G 2개, NIM 1자리 | - | 8GB | 19Gbps | 5Gbps | 4Gbps | 1Gbps | 34.2W
+C8235-G2 | 10G 2개 + 2.5G 2개 | 2.5G 4개 + 겸용 2개 | 16GB | 19Gbps | 5Gbps | 4Gbps | 2.4Gbps | 27.11W
+C8231-G2 | 10G 2개 + 2.5G 2개 | 1G 4개 + 겸용 2.5G 2개 | 8GB | 19Gbps | 5Gbps | 4Gbps | 1Gbps | 26.7W
+C8225-G2 | 10G 2개 + 1G 2개 | 1G 4개 + 겸용 2개 | 16GB | 19Gbps | 5Gbps | 4Gbps | 2.4Gbps | 21W
+C8221-G2 | 10G 2개 + 1G 2개 | 1G 4개 + 겸용 2개 | 8GB | 19Gbps | 5Gbps | 4Gbps | 1Gbps | 21W
+C8211-G2 | 1G 2개 | 1G 2개 + 겸용 2개 | 8GB | 5.6Gbps | 3Gbps | 2Gbps | 1Gbps | 15.4W
+! Catalyst 8200(C8200-1N-4T)과 이름이 비슷하지만 다른 세대입니다. 끝에 G2 가 붙습니다.
+
+% sr8300 | 8300 Secure Router | 8300 secure router, c8300-g2, c8375, c8355 | 라우터 | 큰 지점용 새 라우터. Catalyst 8300 의 다음 | Cisco 8300 Series Secure Routers Data Sheet | https://www.cisco.com/site/us/en/products/collateral/networking/sdwan-routers/8000-secure-routers/8300-series-secure-routers-ds.html | 2027년 1월에 확인
+= IPv4, IPv6 경로 | 2,000,000
+= NAT 세션 | 1,500,000
+= ACL, VRF | 4,000(줄은 20,000), 4,000
+= IPsec 터널 | 26.2.1 부터 4,000, 그 앞은 3,500
+= 높이 | 1U
+@ 모델 | 포트 | 확장 자리 | 메모리 | IPv4 전달(512바이트) | IPsec(512바이트) | SD-WAN(512바이트) | 위협 방어까지(EMIX) | 보통 전력
+C8375-E-G2 | 10G 2개 + 2.5G 4개 | NIM 1, SM 1, PIM 1 | 16GB(32GB까지) | 38Gbps | 20Gbps | 12Gbps | 7Gbps | 55W
+C8355-G2 | 10G 2개 + 5G 2개 + 겸용 4개 + LAN 10G 2개 | PIM 1 | 16GB | 38Gbps | 20Gbps | 8.7Gbps | 3.9Gbps | 45W
+
+% sr8400 | 8400 Secure Router | 8400 secure router, c8400, c8455, c8475 | 라우터 | 본사와 집선용 새 라우터 | Cisco 8400 Series Secure Routers Data Sheet | https://www.cisco.com/site/us/en/products/collateral/networking/sdwan-routers/8000-secure-routers/8400-series-secure-routers-ds.html | 2027년 1월에 확인
+= IPv4, IPv6 경로 | 5,800,000
+= IPsec 터널 | 26.2.1 부터 6,000, 그 앞은 3,500
+= 높이 | 1U
+@ 모델 | 포트 | 메모리 | IPv4 전달(512바이트) | IPsec(512바이트) | SD-WAN(512바이트)
+C8455-G2 | 25G 2개 + 10G 2개 + 1G 8개 | 32GB | 67Gbps | 31Gbps | 15.5Gbps
+C8475-G2 | 25G 4개 + 10G 8개 + 1G 8개 | 32GB(64GB까지) | 91Gbps | 45Gbps | 21.7Gbps
+
+% sr8500 | 8500 Secure Router | 8500 secure router, c8500-g2, c8550, c8570 | 라우터 | 데이터센터와 큰 본사용 새 라우터. Catalyst 8500, ASR 1000 의 다음 | Cisco 8500 Series Secure Routers Data Sheet | https://www.cisco.com/site/us/en/products/collateral/networking/sdwan-routers/8000-secure-routers/8500-series-secure-routers-ds.html | 2027년 1월에 확인
+= IPv4, IPv6 경로 | 8,000,000
+= NAT 세션 | 16,000,000
+= IPsec 터널 | 10,000
+= ACL, VRF | 4,000(줄은 380,000), 8,000
+= 메모리(기본 / 최대) | 32GB / 64GB
+= 높이 | 1U
+@ 모델 | 포트 | IPv4 전달(512바이트) | IPsec(512바이트) | SD-WAN(512바이트)
+C8550-G2 | 10G 12개 | 115Gbps | 48Gbps | 19Gbps
+C8570-G2 | 10G 12개 + 40G 2개 + 100G 2개(동시에 240G까지) | 190Gbps | 63Gbps | 21Gbps

@@ -1,0 +1,9 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% ucsb | UCS B 시리즈 블레이드 | ucs b, ucsb, b200, b200 m5, b200 m6, b480, b480 m5, ucs b200, ucs b480, ucsb-b200-m6, ucsb-b200-m5 | 서버 | UCS 5108 섀시에 꽂는 블레이드. 다음은 X 시리즈 | Cisco UCS B200 M6 Blade Server Data Sheet | https://www.cisco.com/c/en/us/products/collateral/servers-unified-computing/ucs-b-series-blade-servers/datasheet-c78-2368888.html | 2022년 12월 판
+@ 모델 | 폭 | CPU | 메모리 자리 | 디스크 | 랜 카드
+UCSB-B200-M5 | 반폭(섀시에 8대) | Xeon 1, 2세대 2개 | 24 | 2.5인치 2개 | VIC 1440, 1340
+UCSB-B200-M6 | 반폭(섀시에 8대) | Xeon 3세대 2개 | 32 | 7mm SSD 2개 또는 M.2 4개 | VIC 1440
+UCSB-B480-M5 | 전폭(섀시에 4대) | Xeon 1, 2세대 4개 | 48 | 2.5인치 4개 | VIC 1340
+! M5 값은 그 모델의 데이터시트에서 옮겼습니다.

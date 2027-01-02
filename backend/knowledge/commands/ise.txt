@@ -3,7 +3,7 @@
 show application status ise :: ISE 서비스 상태. Database, Application Server 가 running 이어야 함 @svc.status
 show version :: OS 와 ISE 버전, 패치 @sys.version
 show application version ise :: ISE 버전과 패치만
-application stop ise :: !ISE 서비스 멈추기 @svc.stop
+application stop ise :: !ISE 서비스 재시작 첫 단계(멈추기). 다음에 application start ise @svc.restart
 application start ise :: ISE 서비스 켜기. 10분쯤 걸릴 수 있음 @svc.start
 application reset-passwd ise admin :: 웹 관리자 비밀번호 다시 정하기 @user.passwd
 application configure ise :: 색인 다시 만들기 등 관리 메뉴
@@ -35,6 +35,6 @@ show repository REPO1 :: 백업 저장소의 파일
 {c} repository REPO1 :: 백업 저장소 만들기
 {repo} url sftp://10.10.30.20/ise :: 저장소 주소
 backup FULL repository REPO1 ise-config encryption-key plain <암호> :: 설정 백업 @sys.backup
-restore FULL.tar.gpg repository REPO1 encryption-key plain <암호> :: !백업으로 되돌리기. 서비스가 다시 켜짐 @sys.restore
+restore FULL.tar.gpg repository REPO1 encryption-key plain <암호> :: !백업으로 되돌리기. 끝나면 ISE 가 새로 뜸 @sys.restore
 patch install ise-patchbundle.tar.gz REPO1 :: !패치 설치. 서비스가 다시 켜짐 @os.install
 show backup history :: 백업 기록

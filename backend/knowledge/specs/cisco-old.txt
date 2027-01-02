@@ -1,0 +1,198 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% c2960l | Catalyst 2960-L | 2960l, c2960l, 2960-l, ws-c2960l | 스위치 | 작은 사무실용 L2 스위치. 대부분 팬이 없어 조용함. 다음은 Catalyst 1000, 9200L | Cisco Catalyst 2960-L Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-2960-l-series-switches/nb-06-cat2960-l-ser-data-sheet-cte-en.html | 2020년 8월 판
+= MAC 주소 | 16,000
+= IPv4 경로 | 직접 512, 간접 256
+= VLAN | 256
+= ACL | 384
+= 스택 | 안 됨
+@ 모델 | 포트 | 업링크 | PoE 전력 | 스위칭 용량 | 전달 대역폭 | 팬
+WS-C2960L-8TS-LL | 1G 8개 | 1G SFP 2개 | - | 20Gbps | 10Gbps | 없음
+WS-C2960L-8PS-LL | 1G 8개 | 1G SFP 2개 | 67W | 20Gbps | 10Gbps | 없음
+WS-C2960L-16TS-LL | 1G 16개 | 1G SFP 2개 | - | 36Gbps | 18Gbps | 없음
+WS-C2960L-16PS-LL | 1G 16개 | 1G SFP 2개 | 120W | 36Gbps | 18Gbps | 없음
+WS-C2960L-24TS-LL | 1G 24개 | 1G SFP 4개 | - | 56Gbps | 28Gbps | 없음
+WS-C2960L-24PS-LL | 1G 24개 | 1G SFP 4개 | 195W | 56Gbps | 28Gbps | 없음
+WS-C2960L-48TS-LL | 1G 48개 | 1G SFP 4개 | - | 104Gbps | 52Gbps | 없음
+WS-C2960L-48PS-LL | 1G 48개 | 1G SFP 4개 | 370W | 104Gbps | 52Gbps | 있음
+WS-C2960L-24TQ-LL | 1G 24개 | 10G SFP+ 4개 | - | 128Gbps | 64Gbps | 없음
+WS-C2960L-24PQ-LL | 1G 24개 | 10G SFP+ 4개 | 195W | 128Gbps | 64Gbps | 없음
+WS-C2960L-48TQ-LL | 1G 48개 | 10G SFP+ 4개 | - | 176Gbps | 88Gbps | 없음
+WS-C2960L-48PQ-LL | 1G 48개 | 10G SFP+ 4개 | 370W | 176Gbps | 88Gbps | 있음
+
+% c2960p | Catalyst 2960-Plus | 2960 plus, 2960-plus, c2960+, 2960+ | 스위치 | 100M 포트짜리 오래된 L2 스위치. 1G 로 바꿀 때가 됨 | Cisco Catalyst 2960-Plus Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-2960-plus-series-switches/data_sheet_c78-728003.html | 2014년 1월 판
+= 전달 대역폭 | 16Gbps
+= 메모리 / 저장소 | 128MB / 64MB
+@ 모델 | 포트 | 업링크 | PoE 전력 | 전달 속도 | 소프트웨어 | VLAN
+WS-C2960+48PST-L | 100M 48개 | 1G SFP 2개 + 1G 2개 | 370W | 13.1Mpps | LAN Base | 255
+WS-C2960+24PC-L | 100M 24개 | 1G 2개(광, 구리 겸용) | 370W | 6.5Mpps | LAN Base | 255
+WS-C2960+24LC-L | 100M 24개(PoE 는 8개) | 1G 2개(광, 구리 겸용) | 123W | 6.5Mpps | LAN Base | 255
+WS-C2960+48TC-L | 100M 48개 | 1G 2개(광, 구리 겸용) | - | 10.1Mpps | LAN Base | 255
+WS-C2960+24TC-L | 100M 24개 | 1G 2개(광, 구리 겸용) | - | 6.5Mpps | LAN Base | 255
+WS-C2960+48PST-S | 100M 48개 | 1G SFP 2개 + 1G 2개 | 370W | 13.1Mpps | LAN Lite | 64
+WS-C2960+24PC-S | 100M 24개 | 1G 2개(광, 구리 겸용) | 370W | 6.5Mpps | LAN Lite | 64
+WS-C2960+24LC-S | 100M 24개(PoE 는 8개) | 1G 2개(광, 구리 겸용) | 123W | 6.5Mpps | LAN Lite | 64
+WS-C2960+48TC-S | 100M 48개 | 1G 2개(광, 구리 겸용) | - | 10.1Mpps | LAN Lite | 64
+WS-C2960+24TC-S | 100M 24개 | 1G 2개(광, 구리 겸용) | - | 6.5Mpps | LAN Lite | 64
+
+% c3750x | Catalyst 3750-X | 3750x, 3750-x, c3750x, ws-c3750x | 스위치 | 예전 층 스위치. 9대까지 스택하고 전원도 나눠 씀. 다음은 3850, 지금은 9300 | Cisco Catalyst 3750-X and 3560-X Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-3560-x-series-switches/data_sheet_c78-584733.html | 2020년 2월 판
+= 스위칭 용량 | 160Gbps
+= MAC 주소 | 기본 틀 6,000 / VLAN 틀 12,000
+= IPv4 경로 | 기본 틀 8,000 / 라우팅 틀 11,000
+= VLAN | 1,005
+@ 모델 | 포트 | 기본 전원 | PoE 전력 | 전달 속도
+WS-C3750X-24T | 1G 24개 | 350W | - | 65.5Mpps
+WS-C3750X-48T | 1G 48개 | 350W | - | 101.2Mpps
+WS-C3750X-24P | 1G PoE+ 24개 | 715W | 435W | 65.5Mpps
+WS-C3750X-48P | 1G PoE+ 48개 | 715W | 435W | 101.2Mpps
+WS-C3750X-48PF | 1G PoE+ 48개 | 1100W | 800W | 101.2Mpps
+WS-C3750X-24U | 1G UPOE 24개 | 1100W | 800W | 65.5Mpps
+WS-C3750X-48U | 1G UPOE 48개 | 1100W | 800W | 101.2Mpps
+WS-C3750X-12S | 1G SFP 12개 | 350W | - | 35.7Mpps
+WS-C3750X-24S | 1G SFP 24개 | 350W | - | 65.5Mpps
+! 주문 번호 끝의 -L, -S, -E 는 소프트웨어(LAN Base, IP Base, IP Services)입니다.
+! 전달 속도는 10G 업링크 2개를 꽂고 잰 값입니다.
+
+% c3560x | Catalyst 3560-X | 3560x, 3560-x, c3560x, ws-c3560x | 스위치 | 예전 층 스위치. 3750-X 와 같지만 스택이 안 됨 | Cisco Catalyst 3750-X and 3560-X Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-3560-x-series-switches/data_sheet_c78-584733.html | 2020년 2월 판
+= 스위칭 용량 | 160Gbps
+= MAC 주소 | 기본 틀 6,000 / VLAN 틀 12,000
+= IPv4 경로 | 기본 틀 8,000 / 라우팅 틀 11,000
+= VLAN | 1,005
+@ 모델 | 포트 | 기본 전원 | PoE 전력 | 전달 속도
+WS-C3560X-24T | 1G 24개 | 350W | - | 65.5Mpps
+WS-C3560X-48T | 1G 48개 | 350W | - | 101.2Mpps
+WS-C3560X-24P | 1G PoE+ 24개 | 715W | 435W | 65.5Mpps
+WS-C3560X-48P | 1G PoE+ 48개 | 715W | 435W | 101.2Mpps
+WS-C3560X-48PF | 1G PoE+ 48개 | 1100W | 800W | 101.2Mpps
+WS-C3560X-24U | 1G UPOE 24개 | 1100W | 800W | 65.5Mpps
+WS-C3560X-48U | 1G UPOE 48개 | 1100W | 800W | 101.2Mpps
+! 주문 번호 끝의 -L, -S, -E 는 소프트웨어(LAN Base, IP Base, IP Services)입니다.
+
+% c4500x | Catalyst 4500-X | 4500x, 4500-x, c4500x, ws-c4500x | 스위치 | 예전 10G 집선 스위치. 두 대를 VSS 로 묶음. 다음은 Catalyst 9500 | Cisco Catalyst 4500-X Series Fixed 10 Gigabit Ethernet Aggregation Switch Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-4500-x-series-switches/data_sheet_c78-696791.html | 2019년 1월 판
+= 스위칭 용량 | 800Gbps, VSS 로 묶으면 1.6Tbps
+= 전달 속도 | IPv4 250Mpps / IPv6 125Mpps
+= MAC 주소 | 55,000
+= ARP | 47,000
+= VLAN | 4,094
+= ACL | 128,000(QoS 와 나눠 씀)
+= 패킷 버퍼 | 32MB
+= VRF | 64
+= 메모리 | 4GB
+= 이중화 | VSS 2대
+@ 모델 | 포트 | 확장 모듈 | IPv4 경로 | IPv6 경로
+WS-C4500X-32SFP+ | 10G SFP+ 32개 | 10G 8개 모듈(C4KX-NM-8SFP+) | 256,000 | 128,000
+WS-C4500X-16SFP+ | 10G SFP+ 16개 | 10G 8개 모듈(C4KX-NM-8SFP+) | 64,000 | 32,000
+! 이름에 F 가 들어간 것(WS-C4500X-F-…)은 바람 방향만 반대입니다.
+
+% c4500 | Catalyst 4500E 섀시 | 4500e, 4500-e, cat4500, catalyst 4500, 4503-e, 4506-e, 4507r, 4510r, 4503, 4506, 4507, 4510 | 스위치 | 예전 층과 집선용 섀시. 다음은 Catalyst 9400 | Cisco Catalyst 4500E Supervisor Engine 9-E Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-4500-series-switches/nb-09-cat-4500e-sup-engine-ds-cte-en.html | 2018년 4월 판
+@ 모델 | 수퍼바이저 자리 | 라인카드 자리 | 슬롯당 속도
+WS-C4503-E | 1 | 2 | 48Gbps
+WS-C4506-E | 1 | 5 | 48Gbps
+WS-C4507R+E | 2 | 5 | 48Gbps
+WS-C4510R+E | 2 | 8 | 48Gbps
+! + 가 없는 옛 섀시(4507R-E, 4510R-E)는 슬롯당 24Gbps 입니다.
+! 수퍼바이저에 따라 꽂을 수 있는 섀시가 다릅니다. Sup7L-E, 8L-E 는 4510R+E 에 쓰지 않습니다.
+
+% c4500sup | Catalyst 4500E 수퍼바이저 | 4500 sup, sup9-e, sup8-e, sup8l-e, sup7-e, sup7l-e, sup 7-e, sup 8-e, sup 9-e, ws-x45-sup | 스위치 | 4500E 섀시의 두뇌. 끝의 L 이 붙으면 작은 것 | Cisco Catalyst 4500E Supervisor Engine 8-E: Wired and Wireless Convergence Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-4500-series-switches/data_sheet_c78-728191.html | 2018년 4월 판
+= 슬롯당 속도 | 48Gbps
+= MAC 주소 | 55,000
+= ARP | 47,000
+= VLAN | 4,094
+@ 모델 | 스위칭 용량 | IPv4 전달 속도 | IPv4 경로 | IPv6 경로 | ACL, QoS | CPU | 메모리
+WS-X45-SUP9-E | 928Gbps | 250Mpps | 256,000 | 128,000 | 128,000 | 4코어 2.2GHz | 4GB
+WS-X45-SUP8-E | 928Gbps | 250Mpps | 256,000 | 128,000 | 128,000 | 4코어 2.0GHz | 4GB
+WS-X45-SUP8L-E | 560Gbps | 225Mpps | 64,000 | 32,000 | 64,000 | 4코어 1.8GHz | 4GB
+WS-X45-SUP7-E | 848Gbps | 250Mpps | 256,000 | 128,000 | 128,000 | 2코어 1.5GHz | 2GB(4GB 까지)
+WS-X45-SUP7L-E | 520Gbps | 225Mpps | 64,000 | 32,000 | 64,000 | 2코어 1.5GHz | 2GB
+! 근거 문서는 8-E 의 것이고, 나머지 값은 수퍼바이저마다의 데이터시트에서 옮겼습니다.
+
+% c4900 | Catalyst 4948, 4900M | 4948, 4900m, c4948, 4948-10ge, ws-c4948, ws-c4900m, catalyst 4900 | 스위치 | 예전 서버 랙 위 스위치. 지금은 Nexus 9300 이 그 자리 | Cisco Catalyst 4948 Switch Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-4900-series-switches/product_data_sheet0900aecd8017a72e.html | 2016년 1월 판
+@ 모델 | 1G 포트 | 10G 포트 | 스위칭 용량 | 전달 속도 | MAC 주소 | ACL, QoS | 공용 버퍼 | 높이
+WS-C4948 | 48개 + SFP 4개 | - | 96Gbps | 72Mpps | 32,000 | 32,000 | 16MB | 1U
+WS-C4948-10GE | 48개 | 2개(X2) | 136Gbps | 102Mpps | 55,000 | 32,000 | 16MB | 1U
+WS-C4900M | 최대 40개 | 최대 24개(기본 8개 X2) | 320Gbps | 250Mpps | 55,000 | 128,000 | ? | 2U
+! 4900M 의 공용 버퍼는 시스코 문서끼리 값이 다릅니다(16MB, 17.5MB).
+
+% c6500 | Catalyst 6500-E 섀시 | 6500, c6500, 6500-e, cat6500, 6503, 6504, 6506, 6509, 6513, 6503-e, 6504-e, 6506-e, 6509-e, 6513-e, ws-c6500, ws-c6509 | 스위치 | 예전 본사 코어. 다음은 6800, 지금은 Catalyst 9600 이나 9500 | Cisco Catalyst 6500-E Series Chassis Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-6500-series-switches/data_sheet_c78-708665.html | 2018년 2월 판
+= 섀시 속도 | 2Tbps(Sup2T), VSS 로 묶으면 4Tbps
+= 슬롯당 속도 | 80Gbps
+@ 모델 | 슬롯 | 높이 | 섀시 무게 | 가득 채운 무게
+WS-C6503-E | 3 | 4U | 33lb(15kg) | 85lb(39kg)
+WS-C6504-E | 4 | 5U | 40lb(18kg) | 97lb(44kg)
+WS-C6506-E | 6 | 11U | 50lb(23kg) | 159lb(72kg)
+WS-C6509-E | 9 | 14U | 60lb(27kg) | 190lb(86kg)
+WS-C6509-V-E | 9(세로) | 21U | 121lb(55kg) | 270lb(122kg)
+WS-C6513-E | 13 | 19U | 102lb(46kg) | 280lb(127kg)
+! 속도는 수퍼바이저(Sup32, Sup720, Sup2T)와 라인카드에 따라 크게 다릅니다. show module 로 먼저 봅니다.
+
+% c6800 | Catalyst 6800 | 6800, c6800, 6807-xl, 6807, c6807-xl, 6880-x, 6880, 6840-x, 6840, c6880-x | 스위치 | 6500 의 다음 세대 코어. 지금은 Catalyst 9600 이나 9500 | Cisco Catalyst 6840-X Series Fixed Backbone Switch Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-6840-x-switch/datasheet-c78-734470.html | 2027년 1월에 확인
+@ 모델 | 모양 | 포트 | 스위칭 용량 | IPv4 전달 속도 | IPv4 경로 | MAC 주소 | 높이
+C6807-XL | 섀시(수퍼바이저 2, 카드 5) | 카드에 따라 다름 | 11.4Tbps, 슬롯당 440Gbps | 수퍼바이저에 따라 다름 | 수퍼바이저에 따라 다름 | 수퍼바이저에 따라 다름 | 10U
+C6880-X | 고정 + 카드 4자리 | 10G 80개까지 | 2Tbps | 300Mpps | 2,048,000 | 128,000 | 5U
+C6880-X-LE | 고정 + 카드 4자리 | 10G 80개까지 | 2Tbps | 300Mpps | 256,000 | 128,000 | 5U
+C6816-X-LE | 고정 | 10G 16개 | 80Gbps | 60Mpps | 256,000 | 128,000 | 2U
+C6832-X-LE | 고정 | 10G 32개 | 160Gbps | 120Mpps | 256,000 | 128,000 | 2U
+C6824-X-LE-40G | 고정 | 10G 24개 + 40G 2개 | 160Gbps | 120Mpps | 256,000 | 128,000 | 2U
+C6840-X-LE-40G | 고정 | 10G 40개 + 40G 2개 | 240Gbps | 180Mpps | 256,000 | 128,000 | 2U
+! 근거 문서는 6840-X 의 것이고, 6807-XL 과 6880-X 값은 그 모델의 데이터시트에서 옮겼습니다.
+! 6840-X 의 용량은 한쪽 방향 값입니다(문서에 full duplex 로 적힘).
+
+% n9300old | Nexus 9300 첫 세대 | n9300 1세대, 9372, 9372px, 9372tx, 9396, 9396px, 9332pq, 93120tx, 93128tx, 9372px-e, 9372tx-e | 데이터센터 스위치 | 40G 업링크를 쓰던 첫 9300. 다음은 9300-EX, 지금은 FX3, GX2 | Cisco N9300 Platform Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-736967.html | 2026년 8월 판
+= 긴 경로(LPM) | 128,000
+= MAC 주소 | 96,000
+= 멀티캐스트 경로 | 32,000
+@ 모델 | 포트 | 업링크 | 보통 / 최대 전력 | 높이
+N9K-C9332PQ | 40G 32개 | - | 228W / 508W | 1U
+N9K-C9372PX | 1/10G SFP+ 48개 | 40G 6개 | 210W / 537W | 1U
+N9K-C9372PX-E | 1/10G SFP+ 48개 | 40G 6개 | 210W / 537W | 1U
+N9K-C9372TX | 1/10G 구리 48개 | 40G 6개 | 374.5W / 694W | 1U
+N9K-C9372TX-E | 1/10G 구리 48개 | 40G 6개 | 374.5W / 694W | 1U
+N9K-C93120TX | 1/10G 구리 96개 | 40G 6개 | 542W / 948W | 2U
+N9K-C9396PX | 1/10G SFP+ 48개 | 40G 12개까지(모듈) | 232W / 455W | 2U
+N9K-C9396TX | 1/10G 구리 48개 | 40G 12개까지(모듈) | 427W / 712W | 2U
+N9K-C93128TX | 1/10G 구리 96개 | 40G 8개까지(모듈) | 582W / 853W | 3U
+! 경로와 MAC 수는 문서의 최댓값입니다. 어떻게 나눠 쓰는지에 따라 줄어듭니다.
+
+% n5600 | Nexus 5600 | n5600, nexus 5600, n5k, nexus 5000, 5672up, 56128p, 5624q, 5648q, 5696q, n5k-c5672up | 데이터센터 스위치 | 예전 데이터센터 집선. FEX 와 FC 를 같이 쓰던 곳. 다음은 Nexus 9300 | Cisco Nexus 5600 Platform 10-Gbps Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-5000-series-switches/datasheet-c78-730760.html | 2020년 4월 판
+= MAC 과 ARP | 더해서 256,000
+= IPv4 호스트 경로 | 32,000
+= VLAN | 4,000
+= VRF | 4,000
+= 패킷 버퍼 | 10G 12개(40G 3개)마다 25MB
+@ 모델 | 포트 | 속도 | 전달 속도 | 높이
+N5K-C5672UP | 1/10G 48개(16개는 FC 겸용) + 40G 6개 | 1.44Tbps | 1071Mpps | 1U
+N5K-C5672UP-16G | 10G 48개(24개는 16G FC 겸용) + 40G 6개 | 1.44Tbps | 1071Mpps | 1U
+N5K-C56128P | 1/10G 48개 + 40G 4개 + 모듈 | 2.56Tbps | 1904Mpps | 2U
+N5K-C5624Q | 40G 24개까지(모듈 1) | 1.92Tbps | 1428Mpps | 1U
+N5K-C5648Q | 40G 48개까지(모듈 2) | 3.84Tbps | 2856Mpps | 2U
+N5K-C5696Q | 40G 96개까지(모듈 8) | 7.68Tbps | 5713Mpps | 4U
+! 5624Q, 5648Q, 5696Q 값은 40G 모델의 데이터시트에서 옮겼습니다.
+
+% n5500 | Nexus 5500 | n5500, nexus 5500, 5548, 5596, 5548up, 5596up, 5548p, 5596t, n5k-c5548up, n5k-c5596up | 데이터센터 스위치 | 예전 FEX 부모 스위치. L3 는 카드를 따로 꽂음 | Cisco Nexus 2000 and Nexus 5500 Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-5000-series-switches/data_sheet_c78-618603.html | 2016년 1월 판
+= MAC 주소 | 32,000
+= VLAN | 4,096
+= L3 속도 | 160Gbps, 240Mpps(L3 카드를 꽂았을 때)
+@ 모델 | 포트 | 확장 모듈 | L2 속도 | L2 전달 속도 | 높이
+N5K-C5548P | 1/10G 32개 | 1 | 960Gbps | 714Mpps | 1U
+N5K-C5548UP | 1/10G 32개(모두 8G FC 겸용) | 1 | 960Gbps | 714Mpps | 1U
+N5K-C5596UP | 1/10G 48개(모두 8G FC 겸용) | 3 | 1920Gbps | 1428Mpps | 2U
+N5K-C5596T | 10G 구리 32개 + SFP+ 16개(FC 겸용) | 3 | 1920Gbps | 1428Mpps | 2U
+
+% n6000 | Nexus 6000 | n6000, nexus 6000, 6001, 6004, nexus 6001, nexus 6004, 6004ef | 데이터센터 스위치 | 예전 40G 집선. 다음은 Nexus 9300 | Cisco Nexus 6004 Extensible Fixed Switch Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-6000-series-switches/datasheet-c78-732277.html | 2016년 5월 판
+@ 모델 | 포트 | 속도 | 표 크기 | 높이
+N6K-C6001P | 1/10G SFP+ 48개 + 40G 4개 | 1.28Tbps | MAC 과 ARP 를 더해 256,000 | 1U
+N6K-C6001T | 1/10G 구리 48개 + 40G 4개 | 1.28Tbps | MAC 과 ARP 를 더해 256,000 | 1U
+N6K-C6004EF | 40G 96개까지(모듈 8) | 7.68Tbps | MAC 256,000 | 4U
+! 6001 값은 6001 데이터시트에서 옮겼습니다.
+
+% ie4010 | IE 4010 | ie4010, ie-4010 | 산업용 스위치 | 랙에 넣는 옛 산업용 스위치. 바꿀 때는 IE9300 | Cisco Industrial Ethernet 4010 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/industrial-ethernet-4010-series-switches/datasheet-c78-737279.html | 2024년 10월 판
+= 업링크 | 1G SFP 4개
+= 스위칭 용량 | 56Gbps
+= 전달 속도 | 41.67Mpps
+= MAC 주소 | 16,000
+= VLAN | 1,000
+= IGMP 그룹 | 1,000
+@ 모델 | 포트
+IE-4010-16S12P | 1G 광 12개 + 1G PoE+ 12개
+IE-4010-4S24P | 1G PoE+ 24개

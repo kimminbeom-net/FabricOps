@@ -1,0 +1,252 @@
+%+ mds
+# alias | 디바이스 에일리어스 | device-alias 별칭 이름 pwwn 이름 붙이기
+{c} device-alias abort :: 고치던 별칭 버리기
+{c} device-alias mode enhanced :: !별칭을 이름 그대로 쓰는 방식. 모든 스위치가 같아야 함
+{c} device-alias distribute :: 별칭을 다른 스위치로 퍼뜨리기
+{c} device-alias confirm-commit enable :: 적용 전에 바뀌는 것을 한 번 보여 주기
+{c} device-alias import fcalias vsan 10 :: fcalias 를 별칭으로 가져오기
+show device-alias name HOST1 :: 별칭 하나의 WWN
+show device-alias pwwn 21:00:00:24:ff:aa:bb:cc :: WWN 으로 별칭 찾기
+show device-alias status :: 방식과 잠긴 사람. 적용이 안 될 때
+clear device-alias session :: 다른 사람이 걸어 둔 잠금 풀기
+# zone2 | 조닝 자세히 | 존 모드 스마트 존 기본 존 존셋 비교 이름 바꾸기
+{c} zone default-zone permit vsan 10 :: !존에 없는 장비끼리 통신 허용. 보통 deny
+{c} zone smart-zoning enable vsan 10 :: 서버와 스토리지를 구분해 쓸데없는 짝을 없앰
+{c} zone convert smart-zoning fcalias name FA1 vsan 10 :: 기존 존을 스마트 조닝 꼴로 바꾸기
+{c} zone rename OLDZONE NEWZONE vsan 10 :: 존 이름 바꾸기
+{c} zone clone ZONE1 ZONE2 vsan 10 :: 존 복사
+{c} zone confirm-commit enable vsan 10 :: 적용 전에 바뀌는 것을 보여 주기
+{c} zone merge-control restrict vsan 10 :: !두 패브릭의 존셋이 똑같아야만 합치기
+{c} zone gs read vsan 10 :: 서버 쪽 도구가 존을 못 바꾸게
+zone compact vsan 10 :: 지운 존의 번호 정리
+zoneset distribute vsan 10 :: 이 스위치의 모든 존을 다른 스위치로 퍼뜨리기
+zoneset import interface fc1/1 vsan 10 :: !옆 스위치의 존셋 가져오기. 합치기에 실패했을 때
+zoneset export vsan 10 :: !이 스위치의 존셋을 옆으로 밀어 넣기
+{c} zoneset overwrite-control vsan 10 :: 활성 존셋이 덮이기 전에 물어보기
+{c} zoneset clone ZS1 ZS2 vsan 10 :: 존셋 복사
+{c} fcalias name FA1 vsan 10 :: VSAN 안에서만 쓰는 별칭 만들기
+show zone analysis active vsan 10 :: 존 수와 크기가 한도에 얼마나 가까운지
+show zone statistics vsan 10 :: 조닝 통계
+show zone policy vsan 10 :: 기본 존 정책
+show zone ess vsan 10 :: 옆 스위치와 주고받은 조닝 능력
+show fcalias vsan 10 :: fcalias 목록
+clear zone lock vsan 10 :: 조닝 잠금 풀기
+{c} system default zone default-zone permit :: !새 VSAN 의 기본 존을 허용으로
+{c} system default zone distribute full :: 새 VSAN 은 모든 존셋을 퍼뜨리게
+{c} system default zone mode enhanced :: 새 VSAN 은 enhanced 조닝으로
+{c} system default zone smart-zone enable :: 새 VSAN 은 스마트 조닝으로
+# domain | 도메인 ID 와 패브릭 경로 | fcdomain 도메인 id 주 스위치 합치기 fspf fcid
+show fcdomain vsan 10 :: 이 스위치의 도메인 ID 와 주 스위치
+show fcdomain fcid persistent vsan 10 :: 고정된 FCID
+{c} fcdomain domain 10 static vsan 10 :: !도메인 ID 고정
+{c} fcdomain priority 2 vsan 10 :: 주 스위치가 될 우선순위. 작을수록 먼저
+{c} fcdomain restart vsan 10 :: 바꾼 도메인 설정 적용
+{c} fcdomain restart disruptive vsan 10 :: !그 VSAN 이 끊기면서 다시 시작
+{c} fcdomain allowed 1-20 vsan 10 :: 쓸 수 있는 도메인 ID 범위
+{c} fcdomain fcid persistent vsan 10 :: 재부팅해도 FCID 를 그대로
+{c} fcdomain fcid database :: FCID 를 손으로 고정하는 메뉴로
+{if} fcdomain rcf-reject vsan 10 :: 옆 스위치의 강제 재설정 요청 거절
+purge fcdomain fcid vsan 10 :: !안 쓰는 고정 FCID 지우기
+show fspf vsan 10 interface :: FSPF 이웃과 비용
+show fspf database vsan 10 :: 패브릭 지도
+{if} fspf cost 100 vsan 10 :: 그 ISL 의 비용
+{if} fspf hello-interval 20 vsan 10 :: FSPF 인사 간격
+{if} fspf passive vsan 10 :: 그 포트로 FSPF 안 하기
+clear fspf counters vsan 10 :: FSPF 통계 지우기
+show fcroute unicast vsan 10 :: FC 경로 표
+{c} in-order-guarantee vsan 10 :: 경로가 바뀌어도 순서를 지킴. 잠깐 멈출 수 있음
+show in-order-guarantee :: 순서 보장 설정
+{c} fcdroplatency network 2000 :: 패브릭에서 프레임을 버리기까지 기다리는 시간
+show topology isl :: ISL 로 이어진 스위치와 속도
+fcping fcid 0x010203 vsan 10 :: FC 핑
+fctrace fcid 0x010203 vsan 10 :: FC 로 가는 길
+pathtrace fcid 0x010203 vsan 10 detail :: 지나는 스위치와 포트를 상태와 함께
+# ns | 접속한 장비 | flogi fcns 이름 서버 fdmi rscn npiv npv fcs
+show flogi database details :: 로그인한 장비를 플래그까지
+show fcns database detail vsan 10 :: 이름 서버를 IP, 벤더까지
+show fcns statistics vsan 10 :: 이름 서버 통계
+show fdmi database detail vsan 10 :: HBA 모델, 드라이버 버전
+show fcs ie vsan 10 :: 패브릭의 스위치 목록
+show rscn statistics vsan 10 :: 상태 변화 알림 수
+{c} fcns reject-duplicate-pwwn vsan 10 :: 같은 WWN 이 또 붙으면 거절
+{c} fcns proxy-port 21:00:00:24:ff:aa:bb:cc vsan 10 :: 이름 서버 등록을 대신하게
+{c} rscn coalesce swrscn vsan 10 delay 500 :: 상태 변화 알림을 모아서 보내기
+{c} feature npiv :: NPIV 켜기. 가상 머신이나 NPV 스위치가 붙을 때
+{c} feature npv :: !NPV 모드로. 설정이 지워지고 재부팅됨
+show npv status :: NPV 포트 상태
+show npv flogi-table :: NPV 에 로그인한 서버
+show npv traffic-map :: 서버 포트와 위쪽 포트의 짝
+{c} npv traffic-map server-interface fc1/5 external-interface fc1/1 :: 서버 포트가 쓸 위쪽 포트 고정
+{c} npv auto-load-balance disruptive :: !위쪽 포트에 자동으로 나누기. 잠깐 끊김
+{if} switchport trunk-max-npiv-limit 512 :: 한 포트에 로그인할 수 있는 수
+{c} flex-attach virtual-pwwn auto interface fc1/5 :: 서버 카드를 바꿔도 WWN 이 그대로 보이게
+show flex-attach virtual-pwwn :: 가상 WWN 목록
+# port2 | FC 포트 설정 | 포트 모드 속도 트렁크 버퍼 크레딧 fec 포트 채널 비콘
+{if} switchport rate-mode dedicated :: 그 포트에 속도를 통째로 주기
+{if} switchport trunk mode on :: VSAN 여러 개를 나르는 트렁크로
+{if} switchport trunk allowed vsan 10 :: !트렁크에 허용할 VSAN. add 없이 쓰면 다 바뀜
+{if} switchport trunk allowed vsan add 20 :: 트렁크에 VSAN 더하기
+{if} switchport fcrxbbcredit 1000 :: 받는 버퍼 크레딧. 거리가 멀면 늘림
+{if} switchport fcrxbbcredit extended 4000 :: 크레딧을 더 많이. 확장 크레딧을 켠 뒤
+{c} fcrxbbcredit extended enable :: 확장 크레딧 켜기
+{if} switchport fec tts :: 오류 정정(FEC) 켜기
+{if} switchport description SRV01 :: 포트 설명
+{if} switchport beacon :: 포트 불을 깜빡여 찾기
+{if} switchport ignore bit-errors :: 비트 오류가 많아도 포트를 내리지 않기
+{if} switchport owner TEAM1 :: 포트 주인 적기
+{if} out-of-service force :: !포트를 쓰지 않음으로. 자원을 다른 포트에 줌
+{if} port-license acquire :: 포트 라이선스 얻기. 포트가 켜지지 않을 때
+{if} channel-group 1 force :: 포트 채널로 묶기. 켜기 전에 양쪽을 모두 넣을 것 @lag.join
+{if} channel mode active :: 포트 채널을 협상 방식으로. 양쪽이 같아야 함
+{c} interface port-channel 1 :: 포트 채널 설정으로
+{if} link-state-trap :: 포트가 오르내리면 트랩
+{c} system default switchport shutdown :: 새 포트를 처음에 꺼 두기
+{c} system default switchport trunk mode auto :: 새 포트의 기본 트렁크 방식
+show port-channel database :: 포트 채널 구성
+show port-channel compatibility-parameters :: 묶이려면 같아야 하는 항목
+show port-channel usage :: 쓴 포트 채널 번호
+show port-resources module 1 :: 카드의 버퍼와 대역폭 배분
+show interface fc1/1 counters detailed :: 포트 오류와 크레딧 부족 자세히
+show trunk protocol :: 트렁크 프로토콜 상태
+show wwn switch :: 스위치 WWN
+# slow | 느린 장비 찾기(혼잡) | 느림 혼잡 슬로우 드레인 크레딧 txwait slow drain port-monitor fpin
+show logging onboard txwait :: 크레딧이 없어 못 보낸 시간 기록
+show interface fc1/1 txwait-history :: 그 포트가 기다린 시간을 그래프로
+show process creditmon credit-loss-events :: 크레딧을 통째로 잃은 기록
+show process creditmon slowport-monitor-events :: 느린 포트 기록
+show tech-support slowdrain :: 느린 장비를 찾을 때 TAC 에 낼 정보
+{c} port-monitor name PM1 :: 포트 감시 정책 만들기
+{c} port-monitor activate PM1 :: 포트 감시 정책 켜기
+{c} port-monitor enable :: 포트 감시 켜기
+show port-monitor active :: 켜진 포트 감시 정책과 기준
+show port-monitor status :: 포트 감시 상태
+{c} system timeout congestion-drop 210 logical-type edge :: !막힌 프레임을 210ms 뒤에 버리기
+{c} system timeout no-credit-drop 100 logical-type edge :: !크레딧이 없으면 100ms 뒤에 버리기. 느린 서버가 남을 막지 않게
+{c} system timeout slowport-monitor 10 mode F :: 10ms 넘게 막힌 포트 기록
+{c} feature fpm :: 혼잡을 서버에 알리는 기능(FPIN, DIRL) 켜기
+show fpm fpin :: 혼잡 알림을 주고받은 장비
+show fpm ingress-rate-limit status :: 느린 장비의 속도를 늦춘 상태
+show analytics system-load :: SAN 분석 기능의 부하
+{if} analytics type fc-scsi :: 그 포트의 SCSI 를 분석
+{c} feature analytics :: SAN 분석 켜기. 라이선스 필요
+{c} analytics query "select all from fc-scsi.port" name Q1 type periodic interval 30 :: 분석 값 뽑기
+show analytics query name Q1 result :: 뽑은 분석 값
+# sec | SAN 보안 | 포트 보안 fabric-binding 스위치 인증 fcsp dpvm
+{c} feature port-security :: 포트 보안 켜기
+{c} port-security activate vsan 10 :: !포트 보안 적용. 등록 안 된 WWN 은 못 붙음
+{c} port-security auto-learn vsan 10 :: 지금 붙은 WWN 을 저절로 배우기
+{c} port-security database vsan 10 :: 허용할 WWN 을 손으로 적기
+{c} port-security commit vsan 10 :: 포트 보안 변경 적용
+show port-security database active vsan 10 :: 적용된 포트 보안
+show port-security violations :: 막힌 WWN
+{c} feature fabric-binding :: 패브릭에 들어올 스위치 제한 켜기
+{c} fabric-binding database vsan 10 :: 허용할 스위치 WWN 적기
+{c} fabric-binding activate vsan 10 :: !스위치 제한 적용
+show fabric-binding violations :: 막힌 스위치
+{c} feature fcsp :: 스위치끼리 인증(DH-CHAP) 켜기
+{c} fcsp dhchap password PASS1234 :: 이 스위치의 DH-CHAP 비밀번호
+{if} fcsp on :: !그 포트는 인증해야 붙음
+show fcsp interface fc1/1 :: 그 포트의 인증 상태
+{c} feature dpvm :: WWN 으로 VSAN 을 정하는 기능 켜기
+{c} dpvm database :: WWN 과 VSAN 을 짝짓는 메뉴로
+{c} dpvm activate :: !WWN 으로 VSAN 정하기 적용
+{c} dpvm commit :: 변경 적용
+show dpvm database active :: 적용된 WWN 과 VSAN
+{c} secure-erase module 1 create job 1 :: !디스크를 완전히 지우는 작업 만들기
+# ivr | VSAN 사이 통신(IVR)과 거리 연결(FCIP) | ivr 라우팅 fcip 터널 원격 dr 센터
+{c} feature ivr :: VSAN 사이 통신 켜기. 라이선스 필요
+{c} ivr nat :: 도메인 ID 가 겹쳐도 되게 주소 바꾸기
+{c} ivr distribute :: IVR 설정을 다른 스위치로 퍼뜨리기
+{c} ivr commit :: IVR 변경 적용
+{c} ivr vsan-topology auto :: VSAN 지도를 저절로 만들기
+{c} ivr zone name IZ1 :: VSAN 을 넘는 존 만들기
+{c} ivr zoneset name IZS1 :: IVR 존셋 만들기
+{c} ivr zoneset activate name IZS1 :: !IVR 존셋 적용
+show ivr vsan-topology :: IVR 의 VSAN 지도
+show ivr zoneset active :: 적용된 IVR 존셋
+show ivr fcdomain database :: IVR 이 쓰는 도메인 ID
+{c} feature fcip :: FCIP(IP 로 SAN 잇기) 켜기
+{c} fcip profile 1 :: FCIP 에 쓸 IP 와 TCP 설정 묶음
+{c} interface fcip 1 :: FCIP 터널 설정으로
+{if} use-profile 1 :: 터널이 쓸 묶음
+{if} peer-info ipaddr 10.2.2.2 :: 상대 IP
+{if} ip-compression auto :: 압축 켜기
+{if} write-accelerator :: 쓰기 가속. 양쪽 모두 켜야 함
+show fcip summary :: FCIP 터널 한눈에
+show fcip profile :: FCIP 묶음
+show interface fcip 1 :: 터널 상태와 TCP 재전송
+show ips stats tcp interface gigabitethernet 1/1 :: TCP 재전송과 창 크기
+# fcoe | 그 밖의 SAN 기능 | fcoe vfc iscsi ficon 분석
+{c} feature fcoe :: FCoE 켜기
+{c} interface vfc 1 :: FCoE 가상 포트 설정으로
+show interface vfc 1 :: FCoE 가상 포트 상태
+{c} feature iscsi :: iSCSI 켜기
+show iscsi session :: iSCSI 세션
+{c} feature ficon :: FICON(메인프레임) 켜기
+show ficon vsan 10 :: FICON 상태
+# sys2 | 시스템 관리 | 하드웨어 모듈 전환 계정 시간 로그 snmp 진단 업그레이드 기능
+show hardware :: 모델과 시리얼, 버전
+show inventory :: 부품과 시리얼
+show sprom backplane 1 :: 섀시에 적힌 정보
+show module uptime :: 카드가 켜진 시간
+show system uptime :: 켜진 시간
+show system reset-reason :: 재부팅된 이유
+show system health :: 자가 점검 결과
+show system redundancy status :: 수퍼바이저 이중화
+system switchover :: !스탠바이 수퍼바이저로 넘기기
+show hardware fabric-mode :: 패브릭 모듈의 세대 방식
+show install all impact system bootflash:SYS kickstart bootflash:KICK :: 업그레이드하면 끊기는지 미리 보기
+show install all status :: 업그레이드 진행
+show incompatibility system bootflash:SYS :: 그 버전으로 내리면 못 쓰는 설정
+install license bootflash:LIC1.lic :: 라이선스 넣기
+install module 1 epld bootflash:EPLD :: !카드의 펌웨어 올리기. 카드가 재부팅됨
+{c} poweroff module 2 :: !카드 전원 끄기
+{c} power redundancy-mode redundant :: 전원 하나가 죽어도 되게. 9700 은 고를 수 있는 값이 달라 ? 로 확인
+reload module 2 :: !카드 재부팅
+{c} switchname MDS01 :: 스위치 이름
+{c} feature scheduler :: 예약 작업 켜기
+show scheduler logfile :: 예약 작업 결과
+{c} logging server 10.1.1.50 6 :: 로그를 보낼 서버
+{c} logging level zone 6 :: 기능마다 로그 수준
+{c} logging timestamp milliseconds :: 로그 시각을 밀리초까지
+show accounting log :: 누가 무슨 명령을 쳤는지
+clear accounting log :: 명령 기록 지우기
+show processes cpu history :: CPU 그래프
+show processes log :: 죽은 프로세스
+show cores :: 코어 파일
+{c} snmp-server community READ1 ro :: SNMP 읽기 커뮤니티
+{c} snmp-server host 10.1.1.50 traps version 2c READ1 :: 트랩을 보낼 서버
+{c} snmp-server enable traps zone :: 조닝 트랩 켜기
+{c} snmp-server user snmp1 network-admin auth sha Auth1234 priv aes-128 Priv1234 :: SNMPv3 사용자
+{c} username oper1 password Pass1234 role network-operator :: 계정 만들기
+{c} role name ZONEADMIN :: 권한 묶음 만들기
+show role :: 권한 묶음
+show user-account :: 계정과 만료일
+{c} ssh key rsa 2048 force :: SSH 키 만들기. SSH 를 끈 뒤에
+{c} feature tacacs+ :: TACACS+ 켜기
+{c} tacacs-server host 10.1.1.5 key KEY1234 :: TACACS+ 서버
+{c} radius-server host 10.1.1.5 key KEY1234 :: RADIUS 서버
+{c} aaa authentication login default group TAC1 :: 로그인을 인증 서버로. local 이 뒤를 받침
+show tacacs-server :: TACACS+ 서버 설정
+{c} cfs distribute :: 설정 퍼뜨리기(CFS) 켜기
+show cfs application :: CFS 를 쓰는 기능
+show cfs lock :: 설정이 잠긴 기능과 사람
+show cfs merge status name device-alias :: 두 패브릭의 별칭이 합쳐졌는지
+{c} callhome :: 장애를 메일로 보내는 기능 메뉴로
+show callhome :: 장애 메일 설정
+{c} ntp server 10.1.1.5 :: NTP 서버
+show ntp peer-status :: NTP 상대
+{c} interface mgmt 0 :: 관리 포트 설정으로
+{c} ip default-gateway 10.1.1.1 :: 관리 기본 게이트웨이
+show diagnostic result module 1 :: 카드 진단 결과
+diagnostic start interface fc 1/1 test link-diag :: 광 구간 시험. 포트가 잠깐 내려감
+show diagnostic result interface fc 1/1 test link-diag :: 광 구간 시험 결과
+{c} fcanalyzer local interface mgmt :: 제어 프레임을 관리 포트로 보내 보기
+{c} span session 1 :: SPAN(포트 복사) 만들기
+show span session brief :: SPAN 세션
+{c} feature nxapi :: NX-API 켜기
+{c} feature telemetry :: 텔레메트리 켜기
+{c} event manager applet EEM1 :: 조건이 되면 저절로 할 일 만들기
+write erase :: !시작 설정 지우기
+locator-led chassis :: 섀시 불을 켜서 찾기
+show locator-led status :: 찾기용 불 상태

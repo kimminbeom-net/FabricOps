@@ -1,0 +1,14 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% ap6 | 시스코 Wi-Fi 6 AP(C9100) | wi-fi 6 ap, wifi6 ap, c9100, 9105, 9115, 9117, 9120, 9130, 9136, c9105ax, c9115ax, c9120ax, c9130ax, 와이파이6 ap, 카탈리스트 9100 | AP | 지금 현장에 가장 많은 세대. 9136 은 6GHz 도 됨 | Cisco Catalyst 9130AX Series Access Points Data Sheet | https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9100ax-access-points/nb-06-cat-9130-ser-ap-ds-cte-en.html | 2023년 11월 판
+= 동작 온도 | 0~50도(실내형)
+@ 모델 | 5GHz | 2.4GHz | 유선 포트 | PoE | 어울리는 곳
+C9105AXI | 2x2 | 2x2 | 1G 1개 | PoE 나 PoE+ | 작은 사무실
+C9105AXW | 2x2 | 2x2 | 2.5G 1개 + 1G LAN 3개 | PoE+ | 벽 콘센트형(호텔, 기숙사)
+C9115AXI | 4x4 | 4x4 | 2.5G 1개 | PoE+(PoE 면 줄기가 줄어듦) | 보통 사무실
+C9117AXI | 8x8 | 4x4 | 5G 1개 | PoE+, 모두 쓰려면 UPOE | 사람이 많은 곳
+C9120AXI | 4x4 | 4x4 | 2.5G 1개 | PoE+(PoE 면 줄기가 줄어듦) | 간섭이 많은 사무실
+C9130AXI | 8x8 하나 또는 4x4 둘 | 4x4 | 5G 1개 | PoE+ | 강당, 회의장
+C9136I | 8x8 하나 또는 4x4 둘 | 4x4 | 5G 2개 | UPOE(6GHz 까지 모두 쓸 때) | 6GHz 4x4 도 됨. 큰 회의장
+! 낡은 스위치의 802.3af(15.4W)로 켜면 안테나 줄기나 USB 가 꺼집니다. 스위치의 PoE 부터 확인합니다.

@@ -1,0 +1,142 @@
+%+ aci
+# cli | NX-OS 방식 CLI 쓰는 법 | nxos style cli 설정 모드 명령 찾기 bash 리프에 명령 보내기
+bash :: 리눅스 셸로. 나올 때는 exit
+configure terminal :: APIC 설정 모드로. NX-OS 처럼 설정함
+show running-config tenant TN1 :: 테넌트 하나의 설정
+show running-config leaf 101 :: 리프 하나의 설정
+fabric 101-104 show vlan extended :: 여러 리프에 같은 show 명령
+fabric 101 clear counters interface ethernet 1/10 :: 리프의 카운터 지우기
+show cli list :: 쓸 수 있는 명령 목록
+show cli manpage "show epg" :: 그 명령의 설명
+compatibility-check :: NX-OS 방식 CLI 와 화면 설정이 어긋난 곳
+where :: 지금 어느 설정 자리에 있는지
+# stat | 상태, 장애, 건강 점수 | 헬스 점수 장애 이벤트 감사 기록 세션 통계
+show controller detail :: APIC 마다 상태와 버전
+show faults quota :: 장애 수와 한도
+show faults tenant TN1 :: 테넌트 장애
+show faults leaf 101 :: 리프 장애
+show faults history leaf 101 :: 지난 장애
+show health :: 전체 건강 점수
+show health tenant TN1 :: 테넌트 건강 점수
+show health leaf 101 :: 리프 건강 점수
+show health leaf 101 interface ethernet 1/10 :: 포트 건강 점수
+show events leaf 101 :: 리프 이벤트
+show events tenant TN1 :: 테넌트 이벤트
+show events controller 1 :: APIC 이벤트
+show audits tenant TN1 :: 테넌트에서 바뀐 것
+show sessions controller 1 :: 로그인 기록
+show stats granularity 15min leaf 101 interface ethernet 1/10 :: 포트 통계를 15분 단위로
+show stats granularity 1h tenant TN1 application AP1 epg EPG1 :: EPG 통계를 1시간 단위로
+show discoveryissues :: 새 스위치가 안 올라올 때 이유 찾기
+show fabric-discovery-health :: 패브릭 발견이 정상인지
+show cores status :: 코어 파일을 모은 상태
+show techsupport all status :: 기술 지원 파일이 만들어지는 상태
+trigger techsupport controllers :: APIC 기술 지원 파일 만들기
+trigger techsupport switch 101 :: 스위치 기술 지원 파일 만들기
+clear techsupport switch 101 :: 만든 기술 지원 파일 지우기
+show troubleshoot eptracker epext :: 단말이 옮겨 다닌 기록 보기
+# ten2 | 테넌트, EPG, 단말 보기 | epg bd 계약 단말 위치 어디 붙었는지 외부 연결 l3out
+show tenant TN1 detail :: 테넌트 자세히
+show bridge-domain BD1 detail :: BD 가 걸린 VRF, 서브넷, 설정
+show interface bridge-domain :: BD 게이트웨이
+show ip interface bridge-domain :: BD 게이트웨이 IP
+show application :: 애플리케이션 프로필
+show epg EPG1 detail :: EPG 가 붙은 포트와 계약, 단말
+show esg :: 엔드포인트 보안 그룹
+show contract CT1 :: 계약 하나의 규칙
+show access-list :: 필터(허용할 포트)
+show endpoints ip 10.1.1.100 :: 그 IP 가 어디 붙었는지
+show endpoints mac 00:50:56:AA:BB:CC :: 그 MAC 이 어디 붙었는지
+show endpoints tenant TN1 :: 테넌트의 단말
+show endpoints leaf 101 interface ethernet 1/10 :: 그 포트에 붙은 단말
+show endpoints vpc context vpc 101 102 interface vpc VPC1 :: vPC 에 붙은 단말
+clear endpoints leaf 101 tenant TN1 vrf VRF1 :: !그 리프에서 배운 단말 지우기
+show external-l3 interfaces :: L3Out 포트와 IP
+show external-l3 bgp :: L3Out 의 BGP 설정
+show external-l3 ospf :: L3Out 의 OSPF 설정
+show external-l3 static-route :: L3Out 정적 경로
+show external-l3 epg :: 외부 EPG 와 대역
+show external-l3 route-map :: L3Out 에 쓰는 라우트 맵
+show external-l3 scale :: L3Out 수가 한도에 얼마나 가까운지
+show external-l2 epg :: L2 로 바깥과 이은 EPG
+show resource conflict encap-vlan :: 같은 VLAN 을 겹쳐 쓴 곳
+show acllog deny l3 flow tenant TN1 vrf VRF1 :: 계약에 막힌 통신(흐름)
+show acllog deny l3 pkt tenant TN1 vrf VRF1 :: 계약에 막힌 패킷
+show acllog permit l3 flow tenant TN1 vrf VRF1 :: 로그를 켠 계약으로 허용된 통신
+show l4l7-graph :: 서비스 그래프(방화벽, L4) 상태
+show l4l7-cluster :: 서비스 장비 상태
+# conf | NX-OS 방식으로 설정하기 | 테넌트 만들기 vrf bd 서브넷 epg 포트에 vlan 계약 만들기
+{c} tenant TN1 :: 테넌트를 만들거나 그 자리로
+{aten} vrf context VRF1 :: VRF 만들기
+{aten} bridge-domain BD1 :: 브리지 도메인 만들기
+{abd} vrf member VRF1 :: BD 를 VRF 에 넣기
+{abd} arp flooding :: ARP 를 BD 전체로 뿌리기
+{abd} l2-unknown-unicast flood :: 모르는 목적지를 뿌리기. 밖의 L2 스위치와 이을 때
+{abd} l2-unknown-unicast hardware-proxy :: 모르는 목적지를 스파인에 묻기
+{aten} interface bridge-domain BD1 :: BD 게이트웨이 자리로
+{abdif} ip address 10.1.1.1/24 scope public :: BD 게이트웨이 IP. public 이면 밖으로 광고
+{aten} application AP1 :: 애플리케이션 프로필 만들기
+{aapp} epg EPG1 :: EPG 만들기
+{aepg} bridge-domain member BD1 :: EPG 를 BD 에 넣기
+{aepg} contract provider CT1 :: 이 EPG 가 서비스를 줌
+{aepg} contract consumer CT1 :: 이 EPG 가 서비스를 씀
+{aten} access-list FLT1 :: 필터 만들기
+{aten} contract CT1 :: 계약 만들기
+{acon} subject SBJ1 :: 계약 과목 만들기
+{acon} scope vrf :: 계약이 통하는 범위
+{asubj} access-group FLT1 both :: 과목에 필터 걸기(양방향)
+{c} vlan-domain DOM1 :: VLAN 도메인 만들기
+{aleaf} interface ethernet 1/10 :: 리프 포트 자리로
+{aleaf} vrf context tenant TN1 vrf VRF1 :: 리프에서 그 VRF 설정 자리로
+{aleafif} vlan-domain member DOM1 :: 포트에 VLAN 도메인 걸기
+{aleafif} switchport trunk allowed vlan 10 tenant TN1 application AP1 epg EPG1 :: 포트에 VLAN 10 으로 EPG 붙이기
+{aleafif} switchport access vlan 10 tenant TN1 application AP1 epg EPG1 :: 태그 없이 EPG 붙이기
+{aleafif} shutdown :: !리프 포트 끄기
+{aleafif} no switchport :: 포트를 L3 로
+# oper | 운영: 백업, 펌웨어, 스위치 | 스냅샷 백업 되돌리기 펌웨어 업그레이드 상태 재부팅 초기화 관리 주소
+show snapshot files :: 저장된 스냅샷
+show snapshot jobs :: 스냅샷 작업 결과
+show snapshot active job :: 지금 도는 스냅샷
+{c} snapshot export JOB1 :: 스냅샷 내보내기 작업 만들기
+{c} snapshot rollback JOB1 :: !스냅샷으로 되돌리는 작업 만들기
+trigger snapshot export JOB1 :: 스냅샷 지금 뜨기
+trigger snapshot rollback JOB1 :: !스냅샷으로 되돌리기
+clear snapshot file FILE1 :: 스냅샷 지우기
+export-config EXP1 :: 설정 내보내기
+import-config IMP1 :: !설정 들여오기
+firmware repository add IMAGE1 :: 받은 이미지를 저장소에 넣기
+firmware repository delete IMAGE1 :: 저장소에서 지우기
+firmware upgrade controller-group :: !APIC 을 차례로 업그레이드
+firmware upgrade switch-group GRP1 :: !그 묶음의 스위치 업그레이드
+show firmware upgrade status switch-group GRP1 :: 스위치 묶음의 진행
+show firmware upgrade status controller-group :: APIC 업그레이드 진행
+show firmware compat matrix :: 버전끼리 맞는지
+reload switch 101 :: !스위치 재부팅
+reload controller 1 :: !APIC 재부팅
+eraseconfig setup :: !APIC 설정을 모두 지우고 처음 설정 화면으로
+show oob-mgmt :: 관리 IP(대역 밖)
+show inband-mgmt :: 관리 IP(대역 안)
+show ntpq :: 시각 맞추기 상태
+show clock :: 지금 시각
+show dns-address :: DNS 서버
+show port-channel map :: 포트 채널과 vPC 가 놓인 리프
+show locator-led status :: 찾기용 불 상태
+show macsec interface switch 101 :: MACsec 상태
+show running-config snmp-server :: SNMP 설정
+show snmp summary :: SNMP 정책 요약
+show snmp hosts :: 트랩을 보낼 곳
+show monitor access session :: 접속 포트 SPAN
+show monitor tenant TN1 session :: 테넌트 SPAN
+show callhome common :: 장애 메일 설정
+show aaa authentication :: 로그인 방식
+show aaa sessions :: 들어와 있는 사람
+show tacacs-server :: TACACS+ 서버
+show radius-server :: RADIUS 서버
+show ldap-server :: LDAP 서버
+show role :: 권한 묶음
+show license status :: 라이선스 등록 상태
+show license usage :: 쓰고 있는 라이선스
+show quota :: 만들 수 있는 객체 수 한도
+show vmware domain name VMM1 :: vCenter 연동 상태
+show communication https :: 웹 접속 설정
+reconcile-dhcp-pool 1 :: 패브릭 내부 DHCP 주소 정리

@@ -1,0 +1,29 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% mds9100 | MDS 9100, 9300(고정형) | mds 9100, mds 9300, mds9148, mds9132, mds9396, mds9124, 9148t, 9132t, 9396t, 9148v, 9124v, 9396v, 9148s, 9396s | SAN 스위치 | FC 스위치. 뒤 글자가 세대(S 16G, T 32G, V 64G) | Cisco MDS 9148V 64-Gbps 48-Port Fibre Channel Switch Data Sheet | https://www.cisco.com/c/en/us/products/collateral/storage-networking/mds-9100-series-multilayer-fabric-switches/mds-9148v-fibre-channel-switch-ds.html | 2026년 7월 판
+@ 모델 | 포트 | 포트 속도 | 전체 대역폭 | 버퍼 크레딧(기본 / 한 포트 최대) | 높이 | 보통 전력(광모듈 없이)
+MDS 9124V | 64G 24개 | 8, 16, 32, 64G | 1.5Tbps | 1000 / 16,000 | 1U | 94W
+MDS 9148V | 64G 48개 | 8, 16, 32, 64G | 3Tbps | 1000 / 16,000 | 1U | 174W
+MDS 9396V | 64G 96개 | 8, 16, 32, 64G | 6Tbps | 1000 / 16,000 | 2U | 420W
+MDS 9132T | 32G 32개 | 4, 8, 16, 32G | 1Tbps | 500 / 8,270 | 1U | 72W(16포트)
+MDS 9148T | 32G 48개 | 4, 8, 16, 32G | 1.5Tbps | 500 / 8,270 | 1U | 217W
+MDS 9396T | 32G 96개 | 4, 8, 16, 32G | 3Tbps | 500 / 8,270 | 2U | 246W
+MDS 9148S | 16G 48개 | 2, 4, 8, 16G | ? | 64 / 253 | 1U | ?
+MDS 9396S | 16G 96개 | 2, 4, 8, 10, 16G | ? | 500 / 4,095(라이선스) | 2U | ?
+! 포트는 라이선스로 나눠 엽니다. 산 대수보다 적게 켜질 수 있습니다.
+! 64G 모델은 4G 장비를 못 붙입니다. 낡은 서버 HBA 속도를 먼저 확인합니다.
+
+% mds9700 | MDS 9700 디렉터 | mds 9700, mds9700, 9706, 9710, 9718, mds9706, mds9710, mds9718 | SAN 스위치 | 큰 SAN 의 중심에 두는 섀시 | Cisco MDS 9706 Multilayer Director Data Sheet | https://www.cisco.com/c/en/us/products/collateral/storage-networking/mds-9706-multilayer-director/datasheet-c78-731478.html | 2026년 6월 판
+= 수퍼바이저 | 2장
+= 패브릭 모듈 | 6장까지
+@ 모델 | 카드 자리 | 최대 포트 | FC 대역폭 | 전원 자리 | 높이
+MDS 9706 | 4 | 192 | 12.3Tbps | 4 | 9U
+MDS 9710 | 8 | 384 | 24Tbps | 8 | 14U
+MDS 9718 | 16 | 768 | 48Tbps | 16 | 26U
+! 64G 카드는 패브릭 모듈의 세대와 장수가 맞아야 최고 속도가 납니다.
+
+% mds9200 | MDS 9200(FCIP 겸용) | mds 9200, mds9220i, mds9250i, 9220i, 9250i | SAN 스위치 | 멀리 떨어진 센터를 FCIP 로 이을 때 씀 | Cisco MDS 9220i Multiservice Fabric Switch Data Sheet | https://www.cisco.com/c/en/us/products/collateral/storage-networking/mds-9200-series-multiservice-switches/datasheet-c78-744805.html | 2023년 12월 판
+@ 모델 | FC 포트 | 이더넷 포트 | 포트 속도
+MDS 9220i | 32G 12개 | 10G 3개 + 25G 2개 + 40G 1개 | 4, 8, 16, 32G
+MDS 9250i | 16G 40개 | FCoE 10G 8개 + FCIP 10G 2개 | 2, 4, 8, 16G

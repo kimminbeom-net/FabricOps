@@ -1,0 +1,47 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% fi | UCS 패브릭 인터커넥트 | ucs fi, fabric interconnect, 6454, 64108, 6536, 6652, 6664, ucs 6400, ucs 6500, ucs 6600, fi-6454, fi-6536, 패브릭 인터커넥트 | 서버 | UCS 서버들의 입구가 되는 스위치. 두 대를 짝으로 씀 | Cisco UCS 6600 Series Fabric Interconnects Data Sheet | https://www.cisco.com/c/en/us/products/collateral/servers-unified-computing/ucs-6600-series-fabric-interconnect-ds.html | 2026년 10월 판
+@ 모델 | 포트 | FC 로 쓸 수 있는 포트 | 속도 | 높이
+UCS-FI-6454 | 25G 48개 + 100G 6개 | 16(1~16번) | 3.82Tbps | 1U
+UCS-FI-64108 | 25G 96개 + 100G 12개 | 16(1~16번) | 7.42Tbps | 2U
+UCS-FI-6536 | 100G 36개(25G 144개로 나눔) | 4(33~36번. 나누면 FC 16개) | 7.42Tbps | 1U
+UCS-FI-6652 | 50G 48개 + 400G 4개 | 16(17~32번) | 8.44Tbps | 1U
+UCS-FI-6664 | 100G 48개 + 50G 16개 | 16(25~40번) | 11.648Tbps | 2U
+! 6652, 6664 는 1G 를 못 붙입니다.
+
+% ucsx | UCS X 시리즈 노드 | ucs x, ucsx, x210c, x410c, x215c, x9508, ucs x-series | 서버 | X9508 섀시(7U, 노드 8자리)에 꽂는 서버 | Cisco UCS X210c M8 Compute Node Data Sheet | https://www.cisco.com/c/en/us/products/collateral/servers-unified-computing/ucs-x-series-modular-system/ucs-x210c-m8-compute-node-ds.html | 2026년 6월 판
+= 섀시 | UCSX-9508. 노드 8자리, 전원 6자리(2800W)
+= 디스크 | 앞쪽 2.5인치 6개, M8 은 E3.S 9개도 됨
+= 네트워크 카드 | VIC 15420 또는 15230
+@ 모델 | CPU | 메모리 자리 | 메모리 속도 | 최대 메모리
+UCSX-210C-M8 | Xeon 6 2개 | DDR5 32개 | 6400MT/s(MRDIMM 8000) | ?
+UCSX-410C-M8 | Xeon 6 4개 | DDR5 64개 | 6400MT/s | ?
+UCSX-215C-M8 | EPYC 4세대, 5세대 2개 | DDR5 24개 | 6000MT/s | 6TB
+UCSX-210C-M7 | Xeon 4세대, 5세대 2개 | DDR5 32개 | 5600MT/s | 8TB
+UCSX-410C-M7 | Xeon 4세대 4개 | DDR5 64개 | 4800MT/s | 16TB
+UCSX-210C-M6 | Xeon 3세대 2개 | DDR4 32개 | 3200MHz | ?
+
+% ucsc | UCS C 시리즈 랙 서버 | ucs c, ucsc, c220, c240, c225, c245, c220 m7, c240 m7, c220 m8, c240 m8, c220 m5, c240 m5, ucs c-series | 서버 | 이름의 2 는 CPU 자리, 20/40 은 1U/2U, M 뒤 숫자가 세대 | Cisco UCS C240 M8 Rack Server Data Sheet | https://www.cisco.com/c/en/us/products/collateral/servers-unified-computing/ucs-c-series-rack-servers/ucs-c240-m8-rack-server-ds.html | 2026년 6월 판
+@ 모델 | 높이 | CPU | 메모리 자리 | 메모리 속도 | PCIe | 디스크(2.5인치 기준)
+UCSC-C220-M8 | 1U | Xeon 6 2개 | DDR5 32개 | 6400MT/s | 5.0 3개 | 10개 또는 E3.S 16개
+UCSC-C240-M8 | 2U | Xeon 6 2개 | DDR5 32개 | 6400MT/s | 5.0 8개 | 28개 또는 E3.S 36개
+UCSC-C225-M8 | 1U | EPYC 4세대, 5세대 1개 | DDR5 12개 | 6000MT/s | 4.0 3개 또는 5.0 2개 | 10개
+UCSC-C245-M8 | 2U | EPYC 4세대, 5세대 2개 | DDR5 24개 | 6000MT/s | 4.0 8개 또는 5.0 4개 | 28개
+UCSC-C220-M7 | 1U | Xeon 4세대, 5세대 2개 | DDR5 32개 | 5600MT/s | 4.0 3개 또는 5.0 2개 | 10개
+UCSC-C240-M7 | 2U | Xeon 4세대, 5세대 2개 | DDR5 32개 | 5600MT/s | 4.0 8개 또는 5.0 4개 | 28개
+UCSC-C240-M6 | 2U | Xeon 3세대 2개 | DDR4 32개 | 3200MHz | 4.0 8개 | 28개
+UCSC-C220-M5 | 1U | Xeon 1세대, 2세대 2개 | DDR4 24개 | 2666MHz | 3.0 2개 | 10개
+UCSC-C240-M5 | 2U | Xeon 1세대, 2세대 2개 | DDR4 24개 | 2666MHz | 3.0 6개 | 26개
+! CPU 가 하나뿐이면 메모리와 PCIe 자리의 절반만 쓸 수 있습니다.
+
+% sns | ISE 서버(SNS 3700, 3800) | sns, sns-3700, sns-3800, sns3715, sns3755, sns3795, ise 서버, ise appliance, secure network server | 서버 | ISE 를 올려 파는 전용 서버 | Cisco Secure Network Server 3800 Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/identity-services-engine/secure-network-server-3800-series-ds.html | 2026년 4월 판
+= 네트워크 | 10G 구리 2개 + 10G SFP 4개
+@ 모델 | CPU | 메모리 | 동시 단말(PSN 만) | 동시 단말(여러 역할) | 전원
+SNS-3815 | 16코어 | 64GB | 50,000 | 25,000 | 1200W 1개나 2개
+SNS-3855 | 24코어 | 128GB | 100,000 | 50,000 | 1200W 2개
+SNS-3895 | 24코어 | 256GB | 100,000 | 50,000 | 1200W 2개
+SNS-3715 | 12코어 | 32GB | 50,000 | 25,000 | 1200W 1개나 2개
+SNS-3755 | 20코어 | 96GB | 100,000 | 50,000 | 1200W 2개
+SNS-3795 | 20코어 | 256GB | 100,000 | 50,000 | 1200W 2개
+! 단말 수는 기능을 많이 켤수록 줄어듭니다. 설계할 때는 ISE 성능 안내서를 함께 봅니다.

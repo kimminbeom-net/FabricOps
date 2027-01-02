@@ -1,0 +1,123 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% ncs5500m | NCS 5500 섀시 | ncs 5504, ncs 5508, ncs 5516, ncs5504, ncs5508, ncs5516, 5508, 5516, ncs-5508 | 라우터 | 통신사 코어용 섀시. IOS XR | Cisco Network Convergence System 5500 Series Modular Chassis | https://www.cisco.com/c/en/us/products/collateral/routers/network-convergence-system-5500-series/datasheet-c78-736270.html | 2023년 4월 판
+= 슬롯당 속도 | 첫 패브릭 카드 5.4Tbps(6장)
+= 패브릭 카드 | 6장
+= 제어 카드(RP) | 2장
+@ 모델 | 라인카드 자리 | 높이 | 섀시 무게 | 팬
+NCS-5504 | 4 | 31.1cm | 38.2kg | 3개
+NCS-5508 | 8 | 57.78cm | 68.2kg | 3개
+NCS-5516 | 16 | 93.41cm | 87.3kg | 3개
+
+% ncs5500lc | NCS 5500 라인카드 | nc55, nc55-36x100g, ncs 5500 라인카드, ncs5500 라인카드 | 라우터 | 5504, 5508, 5516 에 꽂는 카드. 끝의 SB, SE 는 경로가 많이 들어가는 것 | Cisco Network Convergence System 5500 Series Modular Chassis | https://www.cisco.com/c/en/us/products/collateral/routers/network-convergence-system-5500-series/datasheet-c78-736270.html | 2023년 4월 판
+@ 모델 | 포트 | 칩 | IPv4 경로 | IPv6 경로
+NC55-36X100G | 100G 36개 | 6 | 256,000 | 64,000
+NC55-24H12F-SB | 100G 24개 + 40G 12개 | 4 | 2,000,000 | 512,000
+NC55-24X100G-SB | 100G 24개 | 4 | 2,000,000 | 512,000
+NC55-18H18F-BA | 100G 18개 + 40G 18개 | 3 | 256,000 | 64,000
+NC55-36X100G-SB | 100G 36개 | 4 | 4,000,000 | 3,000,000
+NC55-6X2H-DWDM-BM | 200G 장거리(DWDM) 6개 | 2 | ? | ?
+NC55-MOD-A-BM | 10G 12개 + 40G 2개 + 모듈 2자리 | 1 | ? | ?
+NC55-32T16Q4H-A | 10G 32개 + 25G 16개 + 100G 4개 | 1 | 256,000 | 64,000
+! 36X100G, 24H12F-SB, 24X100G-SB, 18H18F-BA, 6X2H-DWDM 은 판매가 끝났다고 문서에 적혀 있습니다.
+
+% ncs540 | NCS 540 | ncs540, ncs 540, n540, n540x, ncs500, ncs 500 | 라우터 | 통신사 접속용 1U 라우터. 기지국과 작은 국사. IOS XR | Cisco Network Convergence System 540 Medium Density Routers Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/network-convergence-system-500-series-routers/datasheet-c78-740296.html | 2024년 2월 판
+@ 모델 | 포트 | 전달 속도 | 메모리 / 저장소
+N540-24Z8Q2C-SYS | 1/10G 24개 + 25G 8개 + 100G 2개 | 300Mpps | 32GB / 128GB
+N540-ACC-SYS | 1/10G 24개 + 25G 8개 + 100G 2개 | 300Mpps | 16GB / 128GB
+N540X-16Z4G8Q2C | 1/10G 16개 + 1G 구리 4개 + 25G 8개 + 100G 2개 | 300Mpps | 8GB / 32GB
+N540X-12Z16G-SYS | 1/10G 12개 + 1G 12개 + 1G 구리 4개 | 160Mpps | 8GB / 32GB
+N540-28Z4C-SYS | 1/10G 28개 + 100G 4개 | 300Mpps | 8GB / 32GB
+N540-12Z20G-SYS | 1/10G 12개 + 1G 20개 | 160Mpps | 8GB / 32GB
+N540X-16Z8Q2C-D | 1/10G 16개 + 25G 8개 + 100G 2개 | 300Mpps | ?
+N540-24Q8L2DD-SYS | 25G 24개 + 50G 8개 + 400G 2개 | 600Mpps | 16GB / 64GB
+N540-24Q2C2DD-SYS | 25G 24개 + 100G 2개 + 400G 2개 | 600Mpps | 16GB / 64GB
+N540X-6Z18G-SYS | 1/10G 6개 + 1G 18개 | 125Mpps | 8GB / 16GB
+N540X-8Z16G-SYS | 1/10G 8개 + 1G 16개 | 125Mpps | 8GB / 16GB
+N540X-4Z14G2Q | 25G 2개 + 1/10G 4개 + 1G 14개 | 125Mpps | 8GB / 16GB
+N540-6Z14S-SYS-D | 1/10G 6개 + 1G 14개 | 125Mpps | 8GB / 16GB
+N540-6Z18G-SYS | 1/10G 6개 + 1G 18개 | 125Mpps | 8GB / 16GB
+N540X-6Z6G-SYS | 1/10G 6개 + 1G 6개 | 125Mpps | 8GB / 16GB
+N540-8Z12G-SYS-D | 1/10G 8개 + 1G 12개 | 125Mpps | 8GB / 16GB
+! 이름 끝의 -A 는 교류, -D 는 직류 전원입니다.
+! 400G 모델과 작은 모델의 값은 각각 Large Density, Small Density 데이터시트에서 옮겼습니다.
+
+% ncs5000 | NCS 5000 | ncs5000, ncs 5000, ncs5001, ncs5002, ncs5011, ncs 5001, ncs 5002, ncs 5011 | 라우터 | ASR 9000 에 붙여 포트를 늘리거나 집선에 쓰던 라우터. IOS XR | Cisco NCS 5000 Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/network-convergence-system-5000-series/datasheet-c78-736153.html | 2017년 1월 판
+@ 모델 | 포트 | 속도 | 메모리 | 보통 / 최대 전력 | 높이
+NCS-5001 | 1/10G 40개 + 100G 4개 | 800Gbps | 16GB | 200W / 275W | 1U
+NCS-5002 | 1/10G 80개 + 100G 4개 | 1.2Tbps | 16GB | 300W / 500W | 2U
+NCS-5011 | 100G 32개 | 3.2Tbps | 16GB | 228W / 508W | 1U
+! 5011 값은 5011 데이터시트에서 옮겼습니다.
+
+% c8000v | Catalyst 8000V(가상 라우터) | c8000v, 8000v, catalyst 8000v, csr1000v, csr 1000v | 라우터 | VMware, KVM, AWS, Azure 에 올리는 IOS XE 라우터. CSR1000V 의 다음 | Cisco Catalyst 8000V Edge Software Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/catalyst-8000v-edge-software/datasheet-c78-744101.html | 2025년 8월 판
+= vCPU | 2, 4, 8, 16
+= 메모리 | 4, 8, 16GB(SD-WAN 은 8GB 부터)
+= 디스크 | 8, 16GB
+= 인터페이스 | KVM 26개까지, ESXi 8개까지
+= 버전 | IOS XE 17.4.1 부터
+@ 모델 | 일반 전달에 필요한 코어 | IPsec | SD-WAN | SD-WAN 과 차세대 방화벽
+C8000V-50M | 2 | 2 | 2 | 4
+C8000V-500M | 2 | 2 | 2 | 4
+C8000V-2G | 2 | 2 | 2 | 8
+C8000V-5G | 2 | 2 | 4 | 16
+C8000V-10G | 2 | 8 | 8 | -
+C8000V-20G | 2 | 16 | 16 | -
+C8000V-30G | 2 | 16 | 16 | -
+C8000V-40G | 2 | 16 | - | -
+! 표의 이름은 낼 속도입니다(C8000V-2G = 2Gbps). 실제 제품 번호가 아닙니다.
+! 서버 CPU 와 네트워크 카드(SR-IOV)에 따라 달라집니다.
+
+% ir1101 | Catalyst IR1101 | ir1101, ir-1101, ir1101-k9, ir1100 | 라우터 | 변전소, 자판기, 교통 신호 같은 현장용 소형 라우터. LTE, 5G 모듈 | Cisco Catalyst IR1101 Rugged Series Router Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/1101-industrial-integrated-services-router/datasheet-c78-741709.html | 2026년 10월 판
+@ 모델 | WAN | LAN | 무선 통신 | 전원 | 보통 / 최대 전력 | 보호 등급
+IR1101-K9 | 1G 1개(광, 구리 겸용) | 100M 4개 | LTE/5G 모듈, 2개까지(확장 모듈) | 직류 9.6~60V | 9.8W / 12W | IP30
+
+% ir1800 | Catalyst IR1800 | ir1800, ir1833, ir1835, ir-1800 | 라우터 | 버스, 구급차 같은 차량용 라우터. LTE, 5G 와 Wi-Fi 6 모듈 | Cisco Catalyst IR1800 Rugged Series Routers Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/catalyst-ir1800-rugged-series-routers/nb-06-cat-ir1800-rugged-ser-rout-ds-cte-en.html | 2026년 10월 판
+= WAN | 1G 1개(광, 구리 겸용) + LTE/5G 모듈 2자리
+= LAN | 1G 4개(PoE+)
+= Wi-Fi | Wi-Fi 6 모듈 1자리
+= 전원 | 직류 9~36V(시동 연동)
+= 보통 전력 | 22W, PoE 까지 쓰면 최대 71W
+= 보호 등급 | IP40, 덮개를 달면 IP54
+@ 모델 | 시리얼 | 디지털 입출력
+IR1833-K9 | RS-232 2개 | -
+IR1835-K9 | RS-232 1개 + RS-232/485 1개 | 4개
+
+% ir8140 | Catalyst IR8140 | ir8140, ir8100, ir8140h | 라우터 | 전봇대에 다는 옥외 라우터. 스마트 미터용 | Cisco Catalyst IR8100 Heavy Duty Series Router Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/catalyst-ir8100-heavy-duty-series-routers/nb-06-cat-ir8140-hd-ser-rout-ds-cte-en.html | 2026년 10월 판
+= WAN | 1G 구리 1개 + 1G SFP 1개
+= 모듈 자리 | 4개(무게 표 기준)
+= 보호 등급 | IP67
+= 전원 | 교류 100~240V 60W
+= 보통 / 최대 전력 | 18.2W / 27W
+@ 모델 | PoE
+IR8140H-K9 | -
+IR8140H-P-K9 | 15W
+
+% isr900 | ISR 900 | isr900, isr 900, c921, c931, c926, c927, c921-4p, c931-4p, 900 series | 라우터 | 작은 지점용 라우터. 800 의 다음 | Cisco 900 Series Integrated Services Routers Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/900-series-integrated-services-routers-isr/datasheet-c78-741615.html | 2020년 4월 판
+= LAN | 1G 4개
+@ 모델 | WAN | LTE
+C921-4P | 1G 2개 | -
+C931-4P | 1G 2개 | -
+C926-4P | 1G 1개 + VDSL/ADSL(Annex B/J) | -
+C927-4P | 1G 1개 + VDSL/ADSL(Annex A) | -
+C927-4PM | 1G 1개 + VDSL/ADSL(Annex M) | -
+C921-4PLTEAS | 1G 2개 | 있음(아시아)
+C921-4PLTEGB | 1G 2개 | 있음(유럽, 중동)
+C921-4PLTEAU | 1G 2개 | 있음(호주)
+! LTE 는 카테고리 4 로 이론값이 받기 150Mbps, 보내기 50Mbps 입니다.
+
+% isr800 | ISR 800 | isr800, isr 800, c881, 881, 886va, 887va, 888, 891f, 892fsp, 896va, 897va, 898ea, 891, 890 series, 880 series, c841m, 800m, 841m, c891f | 라우터 | 아주 작은 지점용 라우터. 다음은 ISR 900, ISR 1000 | Cisco 890 Series Integrated Services Routers Data Sheet | https://www.cisco.com/c/en/us/products/collateral/routers/800-series-routers/data_sheet_c78-519930.html | 2022년 11월 판
+@ 모델 | WAN | LAN | 권하는 인원
+C881 | 100M 1개 | 100M 4개 | 20명
+C886VA | VDSL/ADSL(ISDN) | 100M 4개 | 20명
+C887VA | VDSL/ADSL | 100M 4개 | 20명
+C888 | G.SHDSL | 100M 4개 | 20명
+C891F | 1G 1개(SFP 겸용) + 100M 1개 | 1G 8개 | 50명
+C892FSP | 1G 2개(하나는 SFP 겸용) | 1G 8개 | 50명
+C896VA | 1G 1개 + VDSL/ADSL(Annex B) | 1G 8개 | 50명
+C897VA | 1G 1개 + VDSL/ADSL(Annex A/M) | 1G 8개 | 50명
+C898EA | 1G 1개 + 광대역 구리(EFM) | 1G 8개 | 50명
+C891-24X | 1G 2개(SFP 겸용) | 1G 24개(8개는 PoE) | 50명
+C841M-4X | 1G 2개 + 모듈 2자리 | 1G 4개 | ?
+C841M-8X | 1G 2개 + 모듈 2자리 | 1G 8개 | ?
+! 880 과 800M 값은 그 제품의 데이터시트에서 옮겼습니다.

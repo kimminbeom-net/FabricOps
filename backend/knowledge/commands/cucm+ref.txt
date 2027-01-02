@@ -1,0 +1,256 @@
+%+ cucm
+# net | 네트워크 설정 | ip 주소 게이트웨이 dns 호스트 이름 도메인 mtu 클러스터 노드
+show network cluster :: 클러스터에 등록된 노드와 서로 인증됐는지
+show network route :: 경로 표
+show network status listen :: 듣고 있는 포트와 연결
+show network ipv6 settings :: IPv6 설정
+show network dhcp eth0 status :: DHCP 로 받은 상태
+show network failover :: 포트 이중화 상태
+show network ipprefs all :: 이 서버가 쓰는 포트 모두
+show network ntp option :: NTP 보안 설정
+show network name-service hosts cache-stats :: 이름 캐시가 얼마나 맞는지
+set network ip eth0 10.1.1.11 255.255.255.0 10.1.1.1 :: !IP 바꾸기. 재부팅되고 다른 노드에서도 주소를 고쳐야 함
+set network gateway 10.1.1.1 :: !기본 게이트웨이 바꾸기. 재부팅됨
+set network hostname :: !호스트 이름 바꾸기. 인증서가 다시 만들어지고 재부팅됨
+set network domain corp.local :: !도메인 이름. 인증서가 다시 만들어지고 재부팅됨
+set network dns primary 10.1.1.5 :: DNS 첫 번째 서버
+set network dns options timeout 5 :: DNS 기다리는 시간
+set network mtu 1400 :: !MTU 바꾸기
+set network nic eth0 auto en :: 속도를 자동으로 맞추기
+set network failover ena :: 두 포트를 이중화로 묶기
+set network status eth0 down :: !이더넷 끄기
+set network cluster publisher ip 10.1.1.10 :: 서브스크라이버에서 퍼블리셔 주소 고치기
+set network cluster publisher hostname CUCMPUB :: 서브스크라이버에서 퍼블리셔 이름 고치기
+set network cluster subscriber details cucm SUB1 10.1.1.12 corp.local :: 더할 노드를 미리 등록. 새 노드를 깔기 전에
+set network cluster subscriber dynamic-cluster-configuration 1 :: 1시간 동안 새 노드가 저절로 등록되게
+unset network cluster subscriber details :: 미리 등록한 노드 지우는 법 안내
+unset network cluster subscriber dynamic-cluster-configuration :: 저절로 등록 끄기
+unset network dns options :: DNS 옵션 지우기
+unset network domain :: !도메인 이름 지우기. 재부팅됨
+set network ipv6 service enable :: IPv6 켜기
+set network ipv6 static_address 2001:db8::11 64 :: IPv6 고정 주소
+set network ipv6 gateway 2001:db8::1 :: IPv6 게이트웨이
+set network pmtud state enable :: 경로 MTU 찾기 켜기
+delete dns 10.1.1.6 :: DNS 서버 지우기
+set smtp mail.corp.local :: 메일을 보낼 서버
+show smtp :: 메일 서버
+delete smtp :: 메일 서버 지우기
+set timezone Asia/Seoul :: 시간대. 바꾼 뒤 재시작해야 맞음
+show timezone config :: 지금 시간대
+show timezone list :: 고를 수 있는 시간대
+set date 18:30:00:01/05/27 :: !시계를 손으로. NTP 를 쓰면 못 바꿈
+show date :: 지금 시각
+utils ntp server list :: NTP 서버 목록
+utils ntp server add 10.1.1.5 :: NTP 서버 더하기(퍼블리셔에서만)
+utils ntp server delete :: NTP 서버 지우기
+utils ntp restart :: NTP 다시 시작
+utils ntp config :: NTP 설정 보기
+# cert | 인증서와 전화기 신뢰 목록 | 인증서 만료 다시 만들기 csr itl ctl 보안 tomcat callmanager
+show cert list trust :: 믿는 인증서 목록
+show cert own tomcat/tomcat.pem :: 그 인증서의 내용과 끝나는 날
+show cert trust tomcat-trust/CA1.pem :: 믿는 인증서의 내용
+show cert default-ca-list :: 처음부터 들어 있는 CA
+set cert regen tomcat :: !웹 인증서를 새로 만들기. 만든 뒤 톰캣을 재시작
+set cert regen ITLRecovery :: !ITL 복구 인증서 새로 만들기. 전화기가 믿는 기준이라 함부로 하지 않음
+set cert import trust tomcat-trust :: 믿는 CA 인증서 붙여 넣기
+set cert import own tomcat tomcat-trust/CA1.pem :: 서명받은 인증서 넣기
+set cert delete tomcat-trust OLD.pem :: !믿는 인증서 지우기
+set csr gen tomcat :: CSR 만들기
+show csr list own :: 만들어 둔 CSR
+show csr own tomcat/tomcat.csr :: CSR 내용. CA 에 낼 글
+set cert bulk sftp :: 클러스터끼리 인증서를 주고받을 SFTP 서버
+set cert bulk export all :: 모든 인증서 내보내기
+set cert bulk consolidate :: 여러 클러스터의 인증서를 하나로 모으기
+set cert bulk import all :: 모은 인증서 가져오기
+show ctl :: CTL(보안 모드의 신뢰 목록) 내용
+show itl :: ITL(전화기가 믿는 목록) 내용과 서명이 맞는지
+utils ctl update CTLFile :: CTL 파일 다시 만들기. 뒤에 서비스와 전화기 재시작
+utils ctl set-cluster mixed-mode :: !보안(mixed) 모드로. 전화기 재시작이 필요
+utils ctl set-cluster non-secure-mode :: !보안 모드 풀기
+utils ctl reset localkey :: CTL 을 다른 키로 다시 서명. 전화기가 CTL 을 못 믿을 때
+utils itl reset localkey :: ITL 을 복구 키로 다시 서명. 전화기가 설정을 안 받을 때
+utils capf cert import :: 전화기 인증서(LSC) 서명받은 것을 한꺼번에 넣기
+utils capf stale-lsc list :: 오래된 전화기 인증서 찾기
+# tls | 보안 설정 | tls 버전 암호 방식 fips ipsec 웹 보안 samltrace sso
+show tls min-version :: 허용하는 가장 낮은 TLS 버전
+set tls min-version 1.2 :: !TLS 1.2 부터 허용. 낡은 전화기와 연동 장비가 끊길 수 있고 재부팅됨
+show tls trace CallManager :: 그 서비스의 TLS 추적 상태
+set tlstrace enable CallManager :: 그 서비스의 TLS 추적 켜기
+set tlstrace disable CallManager :: TLS 추적 끄기
+show tlsresumptiontimeout :: TLS 세션을 다시 쓰는 시간
+set tlsresumptiontimeout 3600 :: TLS 세션을 다시 쓰는 시간(초)
+show web-security :: 웹 인증서에 들어가는 회사 정보
+set web-security IT CORP Seoul Seoul KR :: 웹 인증서에 들어갈 회사 정보. 인증서를 다시 만들어야 적용
+utils fips status :: FIPS 모드인지
+utils fips enable :: !FIPS 모드 켜기. 인증서가 다시 만들어지고 재부팅됨
+utils fips disable :: !FIPS 모드 끄기. 재부팅됨
+utils sso status :: 통합 로그인(SSO) 상태
+utils sso disable :: !통합 로그인 끄기. SSO 때문에 웹에 못 들어갈 때
+set samltrace level debug :: SSO 로그인 추적을 자세히
+show samltrace level :: SSO 추적 수준
+show ipsec status :: IPsec 정책이 살아 있는지
+show ipsec policy_group :: IPsec 정책 그룹
+set ipsec policy_group GRP1 :: IPsec 정책 그룹 켜기
+unset ipsec policy_group GRP1 :: IPsec 정책 그룹 끄기
+delete ipsec policy_group GRP1 :: !IPsec 정책 그룹 지우기
+show haproxy client-auth :: 웹 접속에 클라이언트 인증서를 요구하는지
+# acct | 계정과 비밀번호 | 관리자 비밀번호 잠금 만료 세션 로그인 실패
+show account :: CLI 관리자 계정
+set account name oper1 :: CLI 계정 만들기
+set account enable oper1 :: 안 써서 막힌 계정 풀기
+delete account oper1 :: !CLI 계정 지우기
+set password user admin :: 관리자 비밀번호 바꾸기
+set password user security :: !클러스터 보안 비밀번호 바꾸기. 모든 노드에서 같게 맞추고 재부팅해야 함
+set password complexity minimum-length 12 :: 비밀번호 최소 길이
+set password complexity character enable :: 글자 종류 규칙 켜기
+set password expiry maximum-age enable :: 비밀번호 만료 켜기
+set password history 10 :: 지난 비밀번호 몇 개를 다시 못 쓰게
+set password inactivity enable 30 :: 30일 안 쓴 계정 막기
+show password expiry maximum-age :: 만료 설정
+show password complexity length :: 최소 길이
+show accountlocking :: 로그인 실패 잠금 설정
+set accountlocking enable :: 로그인 실패 잠금 켜기
+set accountlocking count 5 :: 몇 번 틀리면 잠글지
+set accountlocking unlocktime 900 :: 잠금이 풀리는 시간(초)
+show logins successful 20 :: 로그인 성공 기록
+show logins unsuccessful 20 :: 로그인 실패 기록
+show session maxlimit :: 동시에 들어올 수 있는 SSH 수
+set session maxlimit 5 :: 동시에 들어올 수 있는 SSH 수 정하기
+set cli session timeout 30 :: CLI 를 안 쓰면 끊는 시간(분)
+set webapp session timeout 30 :: 웹 화면을 안 쓰면 끊는 시간(분). 톰캣을 재시작해야 적용
+show webapp session timeout :: 웹 화면이 끊기는 시간
+set cli pagination off :: 결과를 끊지 않고 한꺼번에
+show myself :: 지금 로그인한 계정
+set logging enable :: CLI 에서 한 일을 기록
+utils auditd status :: 감사 기록 서비스 상태
+utils auditd enable :: 감사 기록 켜기
+# log | 로그와 파일 | 로그 받기 보기 지우기 디스크 추적 트레이스 코어
+file get activelog cm/trace/ccm/sdl/* reltime hours 2 :: 최근 2시간의 통화 추적을 SFTP 로 보내기
+file view activelog syslog/messages :: 로그 내용 보기
+file tail activelog syslog/messages recent 50 :: 로그 끝부분을 이어서 보기
+file search activelog cm/trace/ccm/sdl "INVITE" :: 로그에서 낱말 찾기
+file dump activelog syslog/CiscoSyslog :: 로그를 한 쪽씩 보기
+file delete activelog cm/trace/ccm/sdl/*.gz noconfirm :: !통화 추적 파일 지우기. 디스크가 찼을 때
+file list install *.log :: 설치, 업그레이드 로그 목록
+file get install install_log* :: 설치, 업그레이드 로그를 SFTP 로 보내기
+file list tftp *.cnf.xml :: 전화기 설정 파일 목록
+file get tftp SEP001122334455.cnf.xml.sgn :: 전화기 설정 파일 받기
+file search tftp SEP001122334455.cnf.xml "processNodeName" :: 전화기 설정 파일 안에서 찾기
+file delete tftp OLD.sbn :: !TFTP 파일 지우기
+file build log cisco_tomcat :: 그 서비스의 로그를 한 묶음으로
+file check :: /usr 폴더가 바뀌었는지 확인
+show trace levels :: 추적 수준 이름
+show trace CallManager :: 그 서비스의 추적 설정
+set trace enable Detailed CallManager :: 추적 켜기
+set trace disable CallManager :: 추적 끄기
+utils core active analyze core.1234 :: 코어 파일에서 어디서 죽었는지 뽑기
+utils create report platform :: TAC 에 낼 서버 보고서 묶음
+utils create report database :: 데이터베이스 보고서 묶음
+utils diagnose module validate_network :: 네트워크와 DNS 만 시험
+utils diagnose fix :: 고칠 수 있는 것을 저절로 고치기
+utils network capture eth0 file CAP1 count 100000 size all :: 서버에서 패킷 잡기
+file get activelog platform/cli/CAP1.cap :: 잡은 패킷 파일 받기
+utils network host cucm.corp.local :: DNS 로 이름 풀어 보기
+utils network traceroute 10.1.1.1 :: 가는 길
+utils network arp list :: ARP 표
+utils network connectivity 10.1.1.12 8500 :: 다른 노드의 그 포트에 붙는지
+# db | 데이터베이스와 복제 | 복제 깨짐 db replication 2 setup state 조회 sql
+utils dbreplication status :: 복제 점검 시작. 결과는 파일로 남음
+utils dbreplication stop :: !복제 멈추기. 서브스크라이버에서 먼저, 퍼블리셔는 마지막
+utils dbreplication reset all :: !복제를 처음부터 다시. 퍼블리셔에서
+utils dbreplication repair all :: 어긋난 데이터를 퍼블리셔 기준으로 맞추기
+utils dbreplication repairtable device all :: 표 하나만 맞추기
+utils dbreplication quickaudit all :: 몇 개 표만 빨리 비교
+utils dbreplication forcedatasyncsub SUB1 :: !그 서브스크라이버의 데이터를 퍼블리셔 것으로 덮기
+utils dbreplication dropadmindb :: !복제 정보 지우기. 다른 방법이 안 될 때 TAC 과
+utils dbreplication rebuild all :: !복제를 통째로 다시 만들기
+utils dbreplication setrepltimeout 300 :: 복제를 기다리는 시간. 노드가 많거나 멀 때 늘림
+show tech repltimeout :: 복제를 기다리는 시간
+run sql select name,description from device where name like 'SEP%' :: 전화기 이름과 설명 뽑기
+run sql select dnorpattern,description from numplan where dnorpattern like '1%' :: 내선 번호 뽑기
+show tech database :: 데이터베이스 정보 모두
+show tech dbstateinfo :: 데이터베이스 상태
+show tech dbintegrity :: 데이터베이스가 깨졌는지
+show tech dbinuse :: 쓰고 있는 데이터베이스 이름
+show tech dbschema :: 표 구조를 파일로
+show tech table device :: 표 내용
+show tech systables :: 표 이름 모두
+show tech activesql :: 지금 도는 조회
+show tech dbhighcputasks :: CPU 를 많이 쓰는 데이터베이스 작업
+show tech sqlhistory :: 지난 조회
+show tech params all :: 서비스 파라미터 값
+show tech gateway :: 등록한 게이트웨이
+show tech routepatterns :: 라우트 패턴
+show tech routeplan :: 번호 계획 모두
+show tech notify :: 데이터가 바뀐 것을 알리는 기능의 상태
+# sys | 서버 상태와 서비스 | cpu 메모리 디스크 프로세스 온도 서비스 재시작 전화기 수 성능
+show hardware :: 모델, CPU, 메모리, 디스크
+show memory size :: 메모리 크기
+show environment fans :: 팬
+show environment power-supply :: 전원
+show environment temperatures :: 온도
+show diskusage common :: 로그 영역을 무엇이 차지하는지
+show process load :: CPU 부하. iowait 가 높으면 디스크 문제
+show process using-most cpu :: CPU 를 많이 쓰는 프로세스
+show process using-most memory :: 메모리를 많이 쓰는 프로세스
+show process list :: 프로세스 모두
+show open ports regexp 5060 :: 그 포트를 듣는 프로세스
+show open files all :: 열려 있는 파일
+show packages active :: 깔린 꾸러미와 COP 파일
+show registry cm dbl/sdi :: 내부 등록 값
+show perf query class "Cisco CallManager" :: 통화 수, 등록된 전화기 수 같은 성능 값
+show perf list classes :: 볼 수 있는 성능 묶음
+show perf list counters "Cisco CallManager" :: 그 묶음에서 볼 수 있는 값
+show perf query counter "Cisco CallManager" RegisteredHardwarePhones :: 등록된 전화기 수
+show risdb list :: 실시간 상태 표 이름
+show fileserver transferspeed :: 디스크 읽고 쓰는 속도
+show stats io :: 디스크 입출력
+show media streams :: 지금 도는 음성 흐름
+show dscp all :: 트래픽마다 붙이는 DSCP
+set dscp defaults :: DSCP 를 처음 값으로
+show tech system all :: 시스템 정보 모두
+show tech runtime all :: 지금 CPU, 메모리, 디스크
+show tech version :: 깔린 부품 버전
+show tech ccm_service :: 서비스 정보
+set sip-trunkbusyout enable :: !모든 SIP 트렁크를 바쁨으로 돌려 통화를 다른 노드로 보내기
+set sip-trunkbusyout disable :: SIP 트렁크를 다시 받게
+utils service auto-restart enable "Cisco CallManager" :: 죽으면 저절로 다시 켜기
+utils system upgrade initiate :: !업그레이드 시작
+utils system upgrade status :: 업그레이드 진행
+utils system upgrade cancel :: 업그레이드 취소
+utils system boot status :: 부팅 때 콘솔 상태
+utils disaster_recovery backup network UCMONLY NET1 :: 네트워크 저장소로 백업
+utils disaster_recovery show_backupfiles NET1 :: 저장소에 있는 백업 파일
+utils disaster_recovery history backup :: 지난 백업
+utils disaster_recovery schedule list :: 백업 예약
+utils iothrottle status :: 업그레이드 때 디스크 속도를 늦추는지
+utils iothrottle disable :: 디스크 속도 제한 끄기. 업그레이드가 너무 느릴 때
+utils vmtools refresh :: !VMware Tools 를 호스트에 맞추기. 재부팅됨
+utils import config :: 플로피 이미지로 네트워크 설정 바꾸기
+# lic | 라이선스 | 스마트 라이선스 등록 토큰 해제 사용량
+show license all :: 라이선스 상태와 사용량 모두
+show license status :: 등록과 인증 상태
+show license usage :: 쓰고 있는 라이선스
+show license summary :: 라이선스 요약
+license smart register idtoken TOKEN1 :: 토큰으로 등록
+license smart deregister :: !등록 풀기
+license smart renew auth :: 사용 인증 새로 받기
+license smart renew ID :: 등록 새로 하기
+license smart transport direct :: 시스코에 바로 붙기
+license smart transport proxy 10.1.1.8 8080 :: 프록시로 나가기
+license smart factory reset :: !라이선스 정보를 모두 지우기
+license smart reservation enable :: 인터넷이 없을 때 쓰는 예약 방식 켜기
+license smart reservation request :: 예약 코드 만들기
+license smart reservation return :: 예약한 것 돌려주기
+# cuc | Unity Connection(음성 사서함) | 보이스메일 사서함 unity connection cuc
+show cuc version :: Unity Connection 버전
+show cuc cluster status :: 두 서버 가운데 누가 주인지
+show cuc dbserver disk :: 데이터베이스 공간
+show cuc dbconsistency unitydirdb :: 데이터베이스가 깨졌는지
+show cuc sysinfo :: 시스템 요약
+utils cuc cluster makeprimary :: !이 서버를 주로 바꾸기
+utils cuc cluster activate :: 꺼 둔 서버를 클러스터에 다시 넣기
+utils cuc cluster deactivate :: !이 서버를 클러스터에서 빼기
+utils cuc cluster overwritedb :: !이 서버의 데이터를 상대 것으로 덮기
+utils cuc reset password admin1 :: 웹 관리자 비밀번호 다시 정하기
+run cuc dbquery unitydirdb select alias from vw_user :: 사용자 목록 뽑기

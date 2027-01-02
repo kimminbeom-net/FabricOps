@@ -1,0 +1,266 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% c1000 | Catalyst 1000 | c1000, catalyst 1000, 카탈리스트 1000 | 스위치 | 작은 사무실용 1G 스위치. L2 가 중심이고 경로는 정적 경로만 조금 | Cisco Catalyst 1000 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-1000-series-switches/nb-06-cat1k-ser-switch-ds-cte-en.html | 2023년 4월 판
+= 메모리, 플래시 | 512MB, 256MB
+= MAC 주소 | 16,000
+= IPv4 경로 | 직접 붙은 단말 542 + 배운 경로 256
+= VLAN | 동시에 256개, 번호 4094까지
+= ACL | 600(100M 모델은 384)
+= STP 인스턴스 | 64
+= SPAN 세션 | 4
+= 점보 프레임 | 10,240바이트
+= 동작 온도 | 영하 5~45도(1500m 까지)
+@ 모델 | 포트 | 업링크 | PoE 전력 | 스위칭 용량 | 전달 속도 | 전원
+C1000-8T-2G | 1G 8개 | 1G 2개 | - | 20Gbps | 14.88Mpps | 안
+C1000-8T-E-2G | 1G 8개 | 1G 2개 | - | 20Gbps | 14.88Mpps | 바깥
+C1000-8P-2G | 1G 8개, PoE+ | 1G 2개 | 67W | 20Gbps | 14.88Mpps | 안
+C1000-8P-E-2G | 1G 8개, PoE+ | 1G 2개 | 67W | 20Gbps | 14.88Mpps | 바깥
+C1000-8FP-2G | 1G 8개, PoE+ | 1G 2개 | 120W | 20Gbps | 14.88Mpps | 안
+C1000-8FP-E-2G | 1G 8개, PoE+ | 1G 2개 | 120W | 20Gbps | 14.88Mpps | 바깥
+C1000-16T-2G | 1G 16개 | 1G 2개 | - | 36Gbps | 26.78Mpps | 안
+C1000-16T-E-2G | 1G 16개 | 1G 2개 | - | 36Gbps | 26.78Mpps | 바깥
+C1000-16P-2G | 1G 16개, PoE+ | 1G 2개 | 120W | 36Gbps | 26.78Mpps | 안
+C1000-16P-E-2G | 1G 16개, PoE+ | 1G 2개 | 120W | 36Gbps | 26.78Mpps | 바깥
+C1000-16FP-2G | 1G 16개, PoE+ | 1G 2개 | 240W | 36Gbps | 26.78Mpps | 안
+C1000-24T-4G | 1G 24개 | 1G 4개 | - | 56Gbps | 41.67Mpps | 안
+C1000-24P-4G | 1G 24개, PoE+ | 1G 4개 | 195W | 56Gbps | 41.67Mpps | 안
+C1000-24FP-4G | 1G 24개, PoE+ | 1G 4개 | 370W | 56Gbps | 41.67Mpps | 안
+C1000-48T-4G | 1G 48개 | 1G 4개 | - | 104Gbps | 77.38Mpps | 안
+C1000-48P-4G | 1G 48개, PoE+ | 1G 4개 | 370W | 104Gbps | 77.38Mpps | 안
+C1000-48FP-4G | 1G 48개, PoE+ | 1G 4개 | 740W | 104Gbps | 77.38Mpps | 안
+C1000-24T-4X | 1G 24개 | 10G 4개 | - | 128Gbps | 95.23Mpps | 안
+C1000-24P-4X | 1G 24개, PoE+ | 10G 4개 | 195W | 128Gbps | 95.23Mpps | 안
+C1000-24FP-4X | 1G 24개, PoE+ | 10G 4개 | 370W | 128Gbps | 95.23Mpps | 안
+C1000-48T-4X | 1G 48개 | 10G 4개 | - | 176Gbps | 130.94Mpps | 안
+C1000-48P-4X | 1G 48개, PoE+ | 10G 4개 | 370W | 176Gbps | 130.94Mpps | 안
+C1000-48FP-4X | 1G 48개, PoE+ | 10G 4개 | 740W | 176Gbps | 130.94Mpps | 안
+C1000FE-24T-4G | 100M 24개 | 1G 4개 | - | 12.8Gbps | 9.52Mpps | 안
+C1000FE-24P-4G | 100M 24개, PoE+ | 1G 4개 | 195W | 12.8Gbps | 9.52Mpps | 안
+C1000FE-48T-4G | 100M 48개 | 1G 4개 | - | 17.6Gbps | 13.09Mpps | 안
+C1000FE-48P-4G | 100M 48개, PoE+ | 1G 4개 | 370W | 17.6Gbps | 13.09Mpps | 안
+! 명령은 IOS(IOS-XE 아님)입니다. 9000 시리즈의 명령과 조금씩 다릅니다.
+
+% c1200 | Catalyst 1200 | c1200, catalyst 1200, 카탈리스트 1200 | 스위치 | 소규모 사무실용 스위치. 웹 화면으로 관리. CBS220, 250 의 다음 | Cisco Catalyst 1200 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-1200-series-switches/nb-06-cat1200-ser-data-sheet-cte-en.html | 2026년 8월 판
+= MAC 주소 | 8,000
+= IPv4 경로 | 정적 경로 32, IP 인터페이스 16
+= VLAN | ?
+= 플래시 | 512MB
+= 점보 프레임 | 9000바이트(기본 MTU 2000)
+= 스택 | 안 됨
+= 동작 온도 | 영하 5~50도(8T-D 는 0도부터)
+@ 모델 | 포트 | 업링크 | PoE 전력 | 스위칭 용량 | 전달 속도 | 버퍼 | 최대 소비 전력
+C1200-8T-D | 1G 8개 | - | - | 16Gbps | 11.90Mpps | 1.5MB | 7.09W
+C1200-8T-E-2G | 1G 8개 | 1G 2개(광, 구리 겸용) | - | 20Gbps | 14.88Mpps | 1.5MB | 10.65W
+C1200-8P-E-2G | 1G 8개, PoE+ | 1G 2개(광, 구리 겸용) | 67W | 20Gbps | 14.88Mpps | 1.5MB | 87.89W
+C1200-8FP-2G | 1G 8개, PoE+ | 1G 2개(광, 구리 겸용) | 120W | 20Gbps | 14.88Mpps | 1.5MB | 145.44W
+C1200-16T-2G | 1G 16개 | 1G 2개 | - | 36Gbps | 26.78Mpps | 1.5MB | 11W
+C1200-16P-2G | 1G 16개, PoE+ | 1G 2개 | 120W | 36Gbps | 26.78Mpps | 1.5MB | 143.9W
+C1200-24T-4G | 1G 24개 | 1G 4개 | - | 56Gbps | 41.67Mpps | 1.5MB | 14.2W
+C1200-24P-4G | 1G 24개, PoE+ | 1G 4개 | 195W | 56Gbps | 41.67Mpps | 1.5MB | 235.2W
+C1200-24FP-4G | 1G 24개, PoE+ | 1G 4개 | 375W | 56Gbps | 41.67Mpps | 1.5MB | 443.5W
+C1200-48T-4G | 1G 48개 | 1G 4개 | - | 104Gbps | 77.38Mpps | 3MB | 38.8W
+C1200-48P-4G | 1G 48개, PoE+ | 1G 4개 | 375W | 104Gbps | 77.38Mpps | 3MB | 450.65W
+C1200-24T-4X | 1G 24개 | 10G 4개 | - | 128Gbps | 95.23Mpps | 1.5MB | 23.1W
+C1200-24P-4X | 1G 24개, PoE+ | 10G 4개 | 195W | 128Gbps | 95.23Mpps | 1.5MB | 240.4W
+C1200-24FP-4X | 1G 24개, PoE+ | 10G 4개 | 375W | 128Gbps | 95.23Mpps | 1.5MB | 452.9W
+C1200-48T-4X | 1G 48개 | 10G 4개 | - | 176Gbps | 130.94Mpps | 3MB | 40.01W
+C1200-48P-4X | 1G 48개, PoE+ | 10G 4개 | 375W | 176Gbps | 130.94Mpps | 3MB | 462.84W
+! 이름은 Catalyst 지만 IOS-XE 가 아닙니다. 명령이 9000 시리즈와 다릅니다.
+! OSPF 같은 라우팅 프로토콜이 없고 정적 경로만 됩니다.
+
+% c1300 | Catalyst 1300, 1300X | c1300, c1300x, catalyst 1300, catalyst 1300x, 카탈리스트 1300 | 스위치 | 소규모 사무실용 L3 스위치. 웹 화면으로 관리하고 스택이 됨. CBS350 의 다음 | Cisco Catalyst 1300 and 1300X Series Switches | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-1300-series-switches/nb-06-cat1300-ser-data-sheet-cte-en.html | 2026년 11월 판
+= CPU | ARM 2코어 1.5GHz
+= 플래시 | 512MB(1300), 1GB(1300X)
+= MAC 주소 | 16,000(1G 모델), 32,000(10G 모델과 1300X)
+= IPv4 경로 | 990(1G 모델), 7168(10G 모델과 1300X)
+= ACL | 1024(1G), 2048(10G), 3072(1300X)
+= VLAN | 4094
+= 스택 | 8대까지. 업링크가 10G 인 모델과 10G 모델만
+= 점보 프레임 | 9000바이트(기본 MTU 2000)
+= MSTP 인스턴스 | 16
+@ 모델 | 포트 | 업링크 | PoE 전력 | 스위칭 용량 | 전달 속도 | 버퍼 | 최대 소비 전력
+C1300-8FP-2G | 1G 8개, PoE+ | 1G 2개(광, 구리 겸용) | 120W | 20Gbps | 14.88Mpps | 1.5MB | 145.44W
+C1300-8T-E-2G | 1G 8개 | 1G 2개(광, 구리 겸용) | - | 20Gbps | 14.88Mpps | 1.5MB | 10.65W
+C1300-8P-E-2G | 1G 8개, PoE+ | 1G 2개(광, 구리 겸용) | 67W | 20Gbps | 14.88Mpps | 1.5MB | 87.89W
+C1300-16T-2G | 1G 16개 | 1G 2개 | - | 36Gbps | 26.78Mpps | 1.5MB | 11.2W
+C1300-16P-2G | 1G 16개, PoE+ | 1G 2개 | 120W | 36Gbps | 26.78Mpps | 1.5MB | 152.7W
+C1300-16FP-2G | 1G 16개, PoE+ | 1G 2개 | 240W | 36Gbps | 26.78Mpps | 1.5MB | 281.9W
+C1300-24T-4G | 1G 24개 | 1G 4개 | - | 56Gbps | 41.67Mpps | 1.5MB | 14.8W
+C1300-24P-4G | 1G 24개, PoE+ | 1G 4개 | 195W | 56Gbps | 41.67Mpps | 1.5MB | 233.2W
+C1300-24FP-4G | 1G 24개, PoE+ | 1G 4개 | 375W | 56Gbps | 41.67Mpps | 1.5MB | 452.3W
+C1300-48T-4G | 1G 48개 | 1G 4개 | - | 104Gbps | 77.38Mpps | 1.5MB | 38.8W
+C1300-48P-4G | 1G 48개, PoE+ | 1G 4개 | 375W | 104Gbps | 77.38Mpps | 1.5MB | 450.65W
+C1300-48FP-4G | 1G 48개, PoE+ | 1G 4개 | 740W | 104Gbps | 77.38Mpps | 1.5MB | 854.45W
+C1300-16P-4X | 1G 16개, PoE+ | 10G 4개 | 120W | 112Gbps | 83.32Mpps | 1.5MB | 157.6W
+C1300-24T-4X | 1G 24개 | 10G 4개 | - | 128Gbps | 95.23Mpps | 1.5MB | 22.4W
+C1300-24P-4X | 1G 24개, PoE+ | 10G 4개 | 195W | 128Gbps | 95.23Mpps | 1.5MB | 235.8W
+C1300-24FP-4X | 1G 24개, PoE+ | 10G 4개 | 375W | 128Gbps | 95.23Mpps | 1.5MB | 454.2W
+C1300-48T-4X | 1G 48개 | 10G 4개 | - | 176Gbps | 130.94Mpps | 1.5MB | 40.01W
+C1300-48P-4X | 1G 48개, PoE+ | 10G 4개 | 375W | 176Gbps | 130.94Mpps | 1.5MB | 462.84W
+C1300-48FP-4X | 1G 48개, PoE+ | 10G 4개 | 740W | 176Gbps | 130.94Mpps | 1.5MB | 874.52W
+C1300-8MGP-2X | 1G 4개 + 2.5G까지 4개, PoE+ | 10G 2개 | 120W | 68Gbps | 50.60Mpps | 1.5MB | 145.1W
+C1300-24MGP-4X | 1G 16개 + 2.5G까지 8개, PoE+ | 10G 4개 | 375W | 152Gbps | 113.08Mpps | 1.5MB | 459W
+C1300-48MGP-4X | 1G 32개 + 2.5G까지 16개, PoE+ | 10G 4개 | 740W | 224Gbps | 166.65Mpps | 3MB | 883.4W
+C1300-12XT-2X | 10G 구리 12개 | 10G 2개 | - | 280Gbps | 208.33Mpps | 3MB | 52W
+C1300-12XS | 10G SFP+ 10개 | 10G 2개(구리와 광 겸용) | - | 240Gbps | 178.57Mpps | 3MB | 26.1W
+C1300-16XTS | 10G 구리 8개 | 10G SFP+ 8개 | - | 320Gbps | 238.1Mpps | 3MB | 35.2W
+C1300-24XS | 10G SFP+ 20개 | 10G 4개(구리와 광 겸용) | - | 480Gbps | 357.14Mpps | 8MB | 49.46W
+C1300-24XT | 10G 구리 20개 | 10G 4개(구리와 광 겸용) | - | 480Gbps | 357.14Mpps | 8MB | 88W
+C1300-24XTS | 10G 구리 12개 | 10G SFP+ 12개 | - | 480Gbps | 357.12Mpps | 8MB | 88.2W
+C1300X-24T-4X | 1G 24개 | 10G 4개(스택으로 쓰면 25G) | - | 128Gbps | 95.23Mpps | 3MB | 32.1W
+C1300X-48T-4X | 1G 48개 | 10G 4개(스택으로 쓰면 25G) | - | 176Gbps | 130.95Mpps | 3MB | 72.1W
+C1300X-24P-4X | 1G 24개, PoE+ | 10G 4개(스택으로 쓰면 25G) | 385W | 128Gbps | 95.23Mpps | 3MB | 487W
+C1300X-48P-4X | 1G 48개, PoE+ | 10G 4개(스택으로 쓰면 25G) | 740W | 176Gbps | 130.95Mpps | 3MB | 891.3W
+C1300X-24MU-4X | 2.5G까지 24개, PoE++ | 10G 4개(스택으로 쓰면 25G) | 740W | 200Gbps | 148.80Mpps | 3MB | 870.4W
+C1300X-10NU-2X | 5G까지 10개, PoE++ | 10G 2개(스택으로 쓰면 25G) | 385W | 140Gbps | 104.16Mpps | 3MB | 453.2W
+C1300X-24NGU-4X | 1G 16개 + 5G까지 8개, PoE++ | 10G 4개(스택으로 쓰면 25G) | 740W | 192Gbps | 142.85Mpps | 3MB | 909.8W
+C1300X-48NGU-4X | 1G 40개 + 5G까지 8개, PoE++ | 10G 4개(스택으로 쓰면 25G) | 740W | 240Gbps | 178.57Mpps | 8MB | 869.1W
+! 이름은 Catalyst 지만 IOS-XE 가 아닙니다. 명령이 9000 시리즈와 다릅니다.
+! 스택은 같은 묶음끼리만 됩니다. 1300 의 1G 모델, 1300 의 10G 모델, 1300X 는 서로 섞지 못합니다.
+! OSPF 는 1300X 만 됩니다.
+
+% c2960x | Catalyst 2960-X, 2960-XR | 2960x, 2960xr, 2960-x, 2960-xr, catalyst 2960x, 카탈리스트 2960x | 스위치 | 지금도 현장에 많은 예전 층 스위치. 다음 세대는 Catalyst 9200 | Cisco Catalyst 2960-X and 2960-XR Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-2960-x-series-switches/datasheet_c78-728232.html | 2021년 11월 판
+= VLAN 번호 | 4096
+= 점보 프레임 | 9216바이트
+@ 모델 | 포트 | 업링크 | PoE 전력 | 스위칭 용량 | 전달 속도 | 스택(FlexStack-Plus) | 소프트웨어 | 동시에 쓰는 VLAN
+WS-C2960X-48FPD-L | 1G 48개, PoE+ | 10G 2개 | 740W | 216Gbps | 130.9Mpps | 됨 | LAN Base | 1023
+WS-C2960X-48LPD-L | 1G 48개, PoE+ | 10G 2개 | 370W | 216Gbps | 130.9Mpps | 됨 | LAN Base | 1023
+WS-C2960X-24PD-L | 1G 24개, PoE+ | 10G 2개 | 370W | 216Gbps | 95.2Mpps | 됨 | LAN Base | 1023
+WS-C2960X-48TD-L | 1G 48개 | 10G 2개 | - | 216Gbps | 130.9Mpps | 됨 | LAN Base | 1023
+WS-C2960X-24TD-L | 1G 24개 | 10G 2개 | - | 216Gbps | 95.2Mpps | 됨 | LAN Base | 1023
+WS-C2960X-48FPS-L | 1G 48개, PoE+ | 1G 4개 | 740W | 216Gbps | 107.1Mpps | 됨 | LAN Base | 1023
+WS-C2960X-48LPS-L | 1G 48개, PoE+ | 1G 4개 | 370W | 216Gbps | 107.1Mpps | 됨 | LAN Base | 1023
+WS-C2960X-24PS-L | 1G 24개, PoE+ | 1G 4개 | 370W | 216Gbps | 71.4Mpps | 됨 | LAN Base | 1023
+WS-C2960X-24PSQ-L | 1G 24개, PoE+(8포트만) | 1G 4개(광 2, 구리 2) | 110W | 216Gbps | 71.4Mpps | 안 됨 | LAN Base | 1023
+WS-C2960X-48TS-L | 1G 48개 | 1G 4개 | - | 216Gbps | 107.1Mpps | 됨 | LAN Base | 1023
+WS-C2960X-24TS-L | 1G 24개 | 1G 4개 | - | 216Gbps | 71.4Mpps | 됨 | LAN Base | 1023
+WS-C2960X-48TS-LL | 1G 48개 | 1G 2개 | - | 100Gbps | 104.2Mpps | 안 됨 | LAN Lite | 64
+WS-C2960X-24TS-LL | 1G 24개 | 1G 2개 | - | 100Gbps | 68.5Mpps | 안 됨 | LAN Lite | 64
+WS-C2960XR-48FPD-I | 1G 48개, PoE+ | 10G 2개 | 740W | 216Gbps | 130.9Mpps | 됨 | IP Lite | 1023
+WS-C2960XR-48LPD-I | 1G 48개, PoE+ | 10G 2개 | 370W | 216Gbps | 130.9Mpps | 됨 | IP Lite | 1023
+WS-C2960XR-24PD-I | 1G 24개, PoE+ | 10G 2개 | 370W | 216Gbps | 95.2Mpps | 됨 | IP Lite | 1023
+WS-C2960XR-48TD-I | 1G 48개 | 10G 2개 | - | 216Gbps | 130.9Mpps | 됨 | IP Lite | 1023
+WS-C2960XR-24TD-I | 1G 24개 | 10G 2개 | - | 216Gbps | 95.2Mpps | 됨 | IP Lite | 1023
+WS-C2960XR-48FPS-I | 1G 48개, PoE+ | 1G 4개 | 740W | 216Gbps | 107.1Mpps | 됨 | IP Lite | 1023
+WS-C2960XR-48LPS-I | 1G 48개, PoE+ | 1G 4개 | 370W | 216Gbps | 107.1Mpps | 됨 | IP Lite | 1023
+WS-C2960XR-24PS-I | 1G 24개, PoE+ | 1G 4개 | 370W | 216Gbps | 71.4Mpps | 됨 | IP Lite | 1023
+WS-C2960XR-48TS-I | 1G 48개 | 1G 4개 | - | 216Gbps | 107.1Mpps | 됨 | IP Lite | 1023
+WS-C2960XR-24TS-I | 1G 24개 | 1G 4개 | - | 216Gbps | 71.4Mpps | 됨 | IP Lite | 1023
+! 새로 사는 장비가 아닙니다. 바꿀 때는 9200L 이나 9200 을 봅니다.
+! 스택은 뒷면 모듈(C2960X-STACK)을 따로 꽂아야 됩니다.
+
+% c3650 | Catalyst 3650 | 3650, c3650, 카탈리스트 3650 | 스위치 | 예전 층 스위치. 업링크가 고정. 바꿀 때는 Catalyst 9300 이나 9300L | Cisco Catalyst 3650 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-3650-series-switches/data_sheet-c78-729449.html | 2018년 5월 판
+= 스위칭 용량 | 48포트 176Gbps, 24포트 92Gbps(1G 모델). 10G까지 되는 모델은 254Gbps 이상
+= 스택 | StackWise-160, 160Gbps
+= MAC 주소 | 32,000
+= IPv4 경로 | 24,000(ARP 포함)
+= 메모리, 플래시 | 4GB, 2GB(10G까지 되는 모델은 4GB)
+= VLAN, SVI | 4094, 1000
+= 점보 프레임 | 9198바이트
+@ 모델 | 포트 | 업링크 | 기본 전원 | PoE 전력 | 전달 속도
+WS-C3650-24TS | 1G 24개 | 1G 4개 | 250W | - | 41.66Mpps
+WS-C3650-48TS | 1G 48개 | 1G 4개 | 250W | - | 77.37Mpps
+WS-C3650-24PS | 1G 24개, PoE+ | 1G 4개 | 640W | 390W | 41.66Mpps
+WS-C3650-48PS | 1G 48개, PoE+ | 1G 4개 | 640W | 390W | 77.37Mpps
+WS-C3650-48FS | 1G 48개, PoE+ | 1G 4개 | 1025W | 775W | 77.37Mpps
+WS-C3650-24TD | 1G 24개 | 10G 2개 + 1G 2개 | 250W | - | 68.45Mpps
+WS-C3650-48TD | 1G 48개 | 10G 2개 + 1G 2개 | 250W | - | 104.16Mpps
+WS-C3650-24PD | 1G 24개, PoE+ | 10G 2개 + 1G 2개 | 640W | 390W | 68.45Mpps
+WS-C3650-24PDM | 1G 24개, PoE+ | 10G 2개 + 1G 2개 | 640W | 390W | 68.45Mpps
+WS-C3650-48PD | 1G 48개, PoE+ | 10G 2개 + 1G 2개 | 640W | 390W | 104.16Mpps
+WS-C3650-48FD | 1G 48개, PoE+ | 10G 2개 + 1G 2개 | 1025W | 775W | 104.16Mpps
+WS-C3650-8X24PD | 10G까지 8개 + 1G 16개, PoE+ | 10G 2개 + 1G 2개 | 715W | 435W | 172.61Mpps
+WS-C3650-12X48FD | 10G까지 12개 + 1G 36개, PoE+ | 10G 2개 + 1G 2개 | 1100W | 660W | 261.90Mpps
+WS-C3650-48TQ | 1G 48개 | 10G 4개 | 250W | - | 130.95Mpps
+WS-C3650-48PQ | 1G 48개, PoE+ | 10G 4개 | 640W | 390W | 130.95Mpps
+WS-C3650-48FQ | 1G 48개, PoE+ | 10G 4개 | 1025W | 775W | 130.95Mpps
+WS-C3650-48FQM | 1G 48개, PoE+ | 10G 4개 | 975W | 775W | 130.95Mpps
+WS-C3650-8X24UQ | 10G까지 8개 + 1G 16개, UPOE | 10G 4개 | 1100W | 820W | 202.38Mpps
+WS-C3650-12X48UQ | 10G까지 12개 + 1G 36개, UPOE | 10G 4개 | 1100W | 660W | 291.66Mpps
+WS-C3650-12X48UR | 10G까지 12개 + 1G 36개, UPOE | 10G 8개 | 1100W | 660W | 351.19Mpps
+WS-C3650-12X48UZ | 10G까지 12개 + 1G 36개, UPOE | 40G 2개 | 1100W | 660W | 351.19Mpps
+! 새로 사는 장비가 아닙니다. 지금 나오는 모델과 스택으로 섞이지 않습니다.
+
+% c3850 | Catalyst 3850 | 3850, c3850, 카탈리스트 3850 | 스위치 | 예전 층과 집선 스위치. 업링크 모듈을 바꿈. 다음 세대는 Catalyst 9300 과 9500 | Cisco Catalyst 3850 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-3850-series-switches/datasheet_c78-720918.html | 2019년 2월 판
+= 업링크 | 모듈(48XS 는 모듈 자리 없음)
+= 스택 | StackWise-480, 480Gbps(48XS 는 안 됨)
+= MAC 주소 | 32,000
+= IPv4 경로 | 24,000(ARP 포함)
+= 메모리, 플래시 | 4GB, 2GB(12XS, 24XS 는 플래시 4GB, 48XS 는 8GB, 8GB)
+= VLAN, SVI | 4000, 1000
+= 점보 프레임 | 9198바이트
+@ 모델 | 포트 | 기본 전원 | PoE 전력 | 스위칭 용량 | 전달 속도
+WS-C3850-24T | 1G 24개 | 350W | - | 92Gbps | 68.4Mpps
+WS-C3850-48T | 1G 48개 | 350W | - | 176Gbps | 130.95Mpps
+WS-C3850-24P | 1G 24개, PoE+ | 715W | 435W | 92Gbps | 68.4Mpps
+WS-C3850-48P | 1G 48개, PoE+ | 715W | 435W | 176Gbps | 130.95Mpps
+WS-C3850-48F | 1G 48개, PoE+ | 1100W | 800W | 176Gbps | 130.95Mpps
+WS-C3850-24U | 1G 24개, UPOE | 1100W | 800W | 92Gbps | ?
+WS-C3850-48U | 1G 48개, UPOE | 1100W | 800W | 176Gbps | ?
+WS-C3850-24XU | 10G까지 24개, UPOE | 1100W | 580W | 640Gbps | 500Mpps(80바이트)
+WS-C3850-12X48U | 10G까지 12개 + 1G 36개, UPOE | 1100W | 630W | 472Gbps | 460Mpps
+WS-C3850-12S | 1G 광 12개 | 350W | - | 68Gbps | 50.5Mpps
+WS-C3850-24S | 1G 광 24개 | 350W | - | 92Gbps | 68.4Mpps
+WS-C3850-12XS | 10G 광 12개 | 350W | - | ? | 227.28Mpps
+WS-C3850-24XS | 10G 광 24개 | 715W | - | ? | 454.55Mpps
+WS-C3850-48XS | 10G 광 48개 | 750W | - | 1280Gbps | 909Mpps
+! 새로 사는 장비가 아닙니다. 바꿀 때는 9300, 광 포트 모델은 9500 이나 9300X 를 봅니다.
+
+% c3560cx | Catalyst 3560-CX, 2960-CX | 3560cx, 2960cx, 3560-cx, 2960-cx, 카탈리스트 3560cx | 스위치 | 팬이 없는 예전 작은 스위치. 다음 세대는 Catalyst 9200CX | Cisco Catalyst 3560-CX and 2960-CX Series Compact Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-3560-cx-series-switches/datasheet-c78-733229.html | 2024년 10월 판
+= 메모리, 플래시 | 512MB, 128MB
+= 동시에 쓰는 VLAN | 1023(3560CX), 255(2960CX)
+@ 모델 | 포트 | 업링크 | PoE 전력 | 스위칭 용량
+WS-C3560CX-8TC-S | 1G 8개 | 1G 구리 2개 + 1G 광 2개 | - | 32Gbps
+WS-C3560CX-12TC-S | 1G 12개 | 1G 구리 2개 + 1G 광 2개 | - | 32Gbps
+WS-C3560CX-8PC-S | 1G 8개, PoE+ | 1G 구리 2개 + 1G 광 2개 | 240W | 32Gbps
+WS-C3560CX-12PC-S | 1G 12개, PoE+ | 1G 구리 2개 + 1G 광 2개 | 240W | 32Gbps
+WS-C3560CX-12PD-S | 1G 12개, PoE+ | 1G 구리 2개 + 10G 광 2개 | 240W | 68Gbps
+WS-C3560CX-8PT-S | 1G 8개, PoE+ | 1G 구리 2개(위 스위치에서 전기를 받음) | 146W | 32Gbps
+WS-C3560CX-8XPD-S | 1G 6개 + 10G까지 2개, PoE+ | 10G 광 2개 | 240W | 92Gbps
+WS-C2960CX-8TC-L | 1G 8개 | 1G 구리 2개 + 1G 광 2개 | - | 24Gbps
+WS-C2960CX-8PC-L | 1G 8개, PoE+ | 1G 구리 2개 + 1G 광 2개 | 124W | 24Gbps
+! 새로 사는 장비가 아닙니다. 바꿀 때는 9200CX 를 봅니다.
+
+% c9600 | Catalyst 9600 수퍼바이저 | c9600, 9600, c9606r, 9606r, catalyst 9600, 카탈리스트 9600, c9600 supervisor | 스위치(섀시) | 본사 백본용 섀시. C9606R 섀시 하나에 수퍼바이저 2장, 라인카드 4장 | Cisco Catalyst 9600 Series Switches Data Sheet | https://www.cisco.com/site/us/en/products/collateral/networking/switches/catalyst-9600-series-switches/nb-06-cat9600-series-data-sheet-cte-en.html | 2027년 1월에 확인
+= 섀시 | C9606R 하나. 슬롯 6개(가운데 3, 4번이 수퍼바이저), 높이 8U
+= 전원 자리 | 4개. 최소 2개
+= 전원 종류 | AC 3000W, AC 2000W, DC 2000W
+= 동작 온도 | 영하 5~45도(1800m 까지)
+= 이중화 | SSO, ISSU, StackWise Virtual
+@ 모델 | 스위칭 용량 | 슬롯 하나 | 전달 속도 | MAC 주소 | IPv4 경로 | IPv6 경로 | 멀티캐스트 경로 | 보안 ACL(IPv4 / IPv6) | 버퍼 | 메모리 | SVI | 첫 소프트웨어
+C9600-SUP-1 | 9.6Tbps | 2.4Tbps | 3Bpps | 128,000 | 256,000 | 256,000 | 32,000 | 27,000 / 13,500 | 108MB | 16GB | 1,000 | 16.11.1
+C9600X-SUP-2 | 25.6Tbps | 6.4Tbps | 8Bpps | 256,000 | 2,000,000 | 1,000,000 | 32,000 | 8,000 / 4,000 | 80MB + 8GB(HBM) | 32GB | 4,096 | 17.7.1
+! 표의 최대값은 자원 배분(SDM 템플릿)을 그쪽으로 몰았을 때입니다. SUP-1 의 기본 템플릿은 MAC 32,000, 경로 212,000 입니다.
+! SUP-2 는 경로가 많은 대신 VPLS, MPLS over GRE, 양방향 PIM 이 안 됩니다(데이터시트 기준). 쓰는 기능이 있는지 먼저 확인합니다.
+! 110V 로 쓰면 전원 하나가 내는 힘이 절반입니다(3000W 전원이 1500W).
+
+% c9600lc | Catalyst 9600 라인카드 | c9600 라인카드, 9600 라인카드, 9600 linecard, c9600 line card | 스위치(섀시) | C9606R 에 꽂는 라인카드 | Cisco Catalyst 9600 Series Switches Data Sheet | https://www.cisco.com/site/us/en/products/collateral/networking/switches/catalyst-9600-series-switches/nb-06-cat9600-series-data-sheet-cte-en.html | 2027년 1월에 확인
+@ 모델 | 포트 | SUP-1 | SUP-2 | 최대 전력(SUP-1 / SUP-2)
+C9600X-LC-56YL4C | 50G까지 56개 + 100G 4개 | 안 됨 | 됨 | - / 420W
+C9600X-LC-32CD | 100G 30개 + 400G 2개 | 안 됨 | 됨 | - / 420W
+C9600-LC-40YL4CD | 50G까지 40개 + 100G 2개 + 200G 2개 + 400G 2개 | 됨(1G, 25G, 100G) | 됨 | 420W / 420W
+C9600-LC-24C | 100G 12개 또는 40G 24개(SUP-2 는 100G 24개) | 됨 | 됨 | 200W / 280W
+C9600-LC-48YL | 25G까지 48개(SUP-2 는 50G까지) | 됨 | 됨 | 230W / 300W
+C9600-LC-48TX | 10G 구리 48개 | 됨 | 됨(10G 만) | 315W / 315W
+C9600-LC-48S | 1G 광 48개 | 됨 | 안 됨 | 160W / -
+! 같은 카드도 수퍼바이저에 따라 되는 속도가 다릅니다. SUP-2 에서는 1G 가 거의 안 됩니다.
+
+% c9610 | C9610 수퍼바이저 | c9610, 9610, c9610r, 9610r, catalyst 9610 | 스위치(섀시) | 2025년에 나온 백본 섀시. Catalyst 9600 보다 큼 | Cisco C9610 Series Smart Switches Data Sheet | https://www.cisco.com/site/us/en/products/collateral/networking/switches/c9610-series-smart-switches/c9610-series-smart-switches-ds.html | 2027년 1월에 확인
+= 섀시 | C9610R 하나. 슬롯 10개(5, 6번이 수퍼바이저), 라인카드 8장, 높이 18U
+= 전원 자리 | 8개. 최소 4개(3000W)
+= 스위칭 용량 | 51.2Tbps
+= 슬롯 하나 | 6.4Tbps
+= 전달 속도 | 15.6Bpps
+= MAC 주소 | 128,000
+= ARP | 128,000
+= 멀티캐스트 경로 | 32,000
+= 메모리, 플래시 | 32GB, 16GB
+= VLAN, SVI | 4094, 4000
+= 점보 프레임 | 9216바이트
+= 동작 온도 | 영하 5~45도(해수면), 40도(1800m 까지)
+= 첫 소프트웨어 | 17.18.1
+@ 모델 | IPv4 경로 | IPv6 경로 | 보안 ACL(들어옴 / 나감) | 버퍼 | NetFlow(들어옴 / 나감)
+C9610-SUP-3 | 1,000,000 | 500,000 | 21,000 / 21,000 | 256MB | 32,000 / 32,000
+C9610-SUP-3XL | 2,000,000 | 1,000,000 | 36,000 / 36,000 | 256MB + 8GB | 64,000 / 64,000
+! 9600 라인카드 일부(LC-32CD, LC-40YL4CD, LC-56YL4C, LC-48TX)를 어댑터로 꽂아 쓸 수 있습니다.

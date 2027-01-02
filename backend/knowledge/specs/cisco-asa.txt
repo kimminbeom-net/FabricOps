@@ -1,0 +1,23 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% asa5500x | ASA 5500-X | asa5500-x, asa 5500-x, asa5500, asa 5500, 5506-x, 5508-x, 5516-x, 5525-x, 5545-x, 5555-x, asa5506, asa5508, asa5516, asa5525, asa5545, asa5555, 5506, 5508, 5516, 5525, 5545, 5555 | 방화벽 | 예전 ASA. 바꿀 때는 Firepower 1000, Secure Firewall 1200, 3100 | Cisco ASA 5500 Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/asa-firepower-services/datasheet-c78-742475.html | 2020년 3월 판
+@ 모델 | 상태 기반 속도(최대) | 상태 기반 속도(섞인 통신) | IPsec VPN | 동시 연결 | 1초 새 연결 | FTD: 방화벽+앱 인식+침입 방지 | 포트 | 컨텍스트(최대) | 이중화
+ASA5506-X | 750Mbps | 300Mbps | 100Mbps | 50,000 | 5,000 | 125Mbps | 1G 8개 | - | 액티브/스탠바이
+ASA5508-X | 1Gbps | 500Mbps | 175Mbps | 100,000 | 10,000 | 250Mbps | 1G 8개 | 5 | 둘 다 됨
+ASA5516-X | 1.8Gbps | 900Mbps | 250Mbps | 250,000 | 20,000 | 450Mbps | 1G 8개 | 5 | 둘 다 됨
+ASA5525-X | 2Gbps | 1Gbps | 300Mbps | 500,000 | 20,000 | 650Mbps | 1G 8개(6개 더) | 20 | 둘 다 됨
+ASA5545-X | 3Gbps | 1.5Gbps | 400Mbps | 750,000 | 30,000 | 1Gbps | 1G 8개(6개 더) | 50 | 둘 다 됨
+ASA5555-X | 4Gbps | 2Gbps | 700Mbps | 1,000,000 | 50,000 | 1.2Gbps | 1G 8개(6개 더) | 100 | 둘 다 됨
+! FTD 를 올리면 속도가 크게 떨어집니다. FTD 값은 1024바이트 패킷으로 잰 것입니다.
+! 모델마다 올릴 수 있는 마지막 ASA, FTD 버전이 정해져 있습니다. 업그레이드 전에 호환표를 봅니다.
+
+% asa5585 | ASA 5585-X | asa5585, asa 5585, asa5585-x, 5585-x, 5585, ssp-10, ssp-20, ssp-40, ssp-60 | 방화벽 | 예전 데이터센터용 ASA. 바꿀 때는 Secure Firewall 4200 | Cisco ASA 5585-X Stateful Firewall Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/asa-5500-series-next-generation-firewalls/datasheet-c78-730903.html | 2017년 6월 판
+= 높이 | 2U
+= VLAN | 1,024
+@ 모델 | 상태 기반 속도(최대) | 상태 기반 속도(섞인 통신) | IPsec VPN | 동시 연결 | 1초 새 연결 | VPN 접속자 | 컨텍스트(최대) | 포트
+ASA5585-S10 | 4Gbps | 2Gbps | 1Gbps | 1,000,000 | 50,000 | 5,000 | 100 | 1G 8개 + 10G 2개
+ASA5585-S20 | 10Gbps | 5Gbps | 2Gbps | 2,000,000 | 125,000 | 10,000 | 250 | 1G 8개 + 10G 2개
+ASA5585-S40 | 20Gbps | 10Gbps | 3Gbps | 4,000,000 | 200,000 | 10,000 | 250 | 1G 6개 + 10G 4개
+ASA5585-S60 | 40Gbps | 20Gbps | 5Gbps | 10,000,000 | 350,000 | 10,000 | 250 | 1G 6개 + 10G 4개
+! S10, S20, S40, S60 은 꽂는 모듈(SSP-10, 20, 40, 60)입니다.

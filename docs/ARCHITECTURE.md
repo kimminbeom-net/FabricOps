@@ -49,7 +49,7 @@ flowchart LR
 | `backend/triage.py`, `typo.py` | 되물으며 장애 좁히기(`knowledge/triage.txt`), 오타 고쳐 읽기 |
 | `backend/library.py`, `docparse.py` | 공식 문서와 쪽 색인 검색(SQLite FTS5), PDF 읽기(별도 프로세스) |
 | `backend/chats.py`, `howto.py` | 사용자별 대화 저장, 버튼 길 안내 |
-| `backend/knowledge/` | 지식 카드 2,912장(기술 설명서 `guides/` 포함), 명령어 사전(`commands/`, 46종 8,566개), 설정서(`recipes/`)와 명령 줄 설명(`lines/`), 장애 대응서(`scenarios/`), 질문 예시(`asks.txt`), 공식 문서 54개의 목록과 쪽 색인, 현장 용어, 시험 문제 68개 |
+| `backend/knowledge/` | 지식 카드 2,912장(기술 설명서 `guides/` 포함), 명령어 사전(`commands/`, 46종 11,015개), 설정서(`recipes/`)와 명령 줄 설명(`lines/`), 장애 대응서(`scenarios/`), 질문 예시(`asks.txt`), 공식 문서 54개의 목록과 쪽 색인, 현장 용어, 시험 문제 68개 |
 | `frontend/js/rackcore.js` | 랙 계산 엔진 (검증, 자동 배치, 자재 목록, 데이터 정리). 브라우저와 Node에서 같이 돌아감 |
 | `frontend/js/assist.js` | 사내 AI 채팅과 관리 화면 |
 | `frontend/js/rounds.js`, `visit.js`, `prov.js` | 정기점검과 장비 정보, 방문 기록, 초기 설정 화면 |

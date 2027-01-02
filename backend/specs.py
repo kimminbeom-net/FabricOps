@@ -17,7 +17,7 @@ from pathlib import Path
 DIR = Path(__file__).resolve().parent / "knowledge" / "specs"
 WANT = re.compile(r"사양|스펙|제원|데이터\s?시트|data\s?sheet|\bspecs?\b|성능|처리량|스루풋|throughput|스위칭 용량|전달 속도|포트\s?(?:수|구성|몇)|몇\s?포트|모델\s?(?:종류|목록|별)|라인업|얼마나|몇\s?(?:대|개|와트|w\b|기가|g\b|u\b|명)|최대|한도", re.I)
 VERSUS = re.compile(r"차이|비교|\bvs\b|뭐가 (?:달라|다르|좋|나아)|어떤 게 (?:좋|나)|다른 점", re.I)
-WORK = re.compile(r"설정|명령|안\s?(?:돼|되|됨|붙|켜|나와|보여)|장애|고장|업그레이드|초기화|재부팅|비밀번호|올리는|교체|연결하는|묶는|버그|오류|에러|로그|라이선스|느려|끊", re.I)
+WORK = re.compile(r"설정|처럼|만들|열기|열려|명령|안\s?(?:돼|되|됨|붙|켜|나와|보여)|장애|고장|업그레이드|초기화|재부팅|비밀번호|올리는|교체|연결하는|묶는|버그|오류|에러|로그|라이선스|느려|끊", re.I)
 # 묻는 말 → 표의 항목 이름에 들어 있는 낱말
 ASK = [("PoE", r"poe|피오이|급전"), ("스택", r"스택|stack"), ("MAC", r"\bmac\b|맥 주소"), ("IPv4 경로", r"경로|라우팅 테이블|route|ipv4"), ("IPv6", r"ipv6"), ("ACL", r"\bacl\b"), ("버퍼", r"버퍼|buffer"),
        ("메모리", r"메모리|dram|\bram\b"), ("전원", r"전원|파워|psu"), ("전력", r"소비 ?전력|전기|몇 ?와트|최대 전력"), ("업링크", r"업링크|uplink"), ("포트", r"포트|port|인터페이스"), ("스위칭 용량", r"스위칭|용량|대역폭|bandwidth"), ("전달", r"전달 ?속도|mpps|bpps|포워딩"),
@@ -28,7 +28,7 @@ ASK = [(a, re.compile(b, re.I)) for a, b in ASK]
 
 class Shelf:
     def __init__(self):
-        self.lock, self.stamp, self.fam, self.sku, self.al = threading.Lock(), None, {}, {}, {}
+        self.lock, self.stamp, self.fam, self.sku, self.al, self.long = threading.Lock(), None, {}, {}, {}, []
 
     def load(self) -> "Shelf":
         st = tuple((p.name, p.stat().st_mtime_ns) for p in sorted(DIR.glob("*.txt")))
@@ -63,6 +63,7 @@ class Shelf:
                     for a in _short(c[0]):
                         sku.setdefault(a, (f["id"], c[0]))
         self.fam, self.sku, self.al = fam, sku, al
+        self.long = sorted((a for a in al if re.search(r"secure(?:router|firewall)|라인카드|^sup\d|nexus\d|컨트롤러", a)), key=len, reverse=True)
 
 
 def _key(s: str) -> str:
@@ -71,13 +72,20 @@ def _key(s: str) -> str:
 
 def _short(m: str) -> list[str]:
     """C9300-48P 는 9300-48P 로도, N9K-C93180YC-FX3 은 93180YC-FX3 으로도 부름"""
-    k, out = m.lower(), [m.lower()]
-    for a in ("n9k-", "c", "cw", "csf", "fpr"):
+    k, out = m.lower(), [m.lower(), _key(m)]
+    for a in ("n9k-", "ws-", "n3k-", "n77-", "ucsc-", "ucsx-", "ucs-", "ucsb-", "ws-x45-", "n5k-c", "n6k-c", "air-ap", "asa", "mds ", "c", "cw", "csf", "fpr"):
         if k.startswith(a) and len(k) > len(a) + 3:
             k2 = k[len(a):]
             out.append(k2)
             if a == "n9k-":
                 out += [k2[1:], "n" + k2[1:]]
+            out.append(_key(k2))
+            if a == "ws-" and k2[0] == "c":
+                out.append(k2[1:])
+            if a == "air-ap":
+                out += ["ap" + k2, k2[:-1] + "e"] if k2[-1] == "i" and "1562" not in k2 else ["ap" + k2]
+    if re.fullmatch(r"asa55\d\d-x|ws-c2960l-.+-ll", k):      # 끝 글자를 빼고도 부름
+        out += [x for y in list(out) if (x := re.sub(r"-?(?:x|ll)$", "", y)) and re.search(r"[a-z]", x)]
     return out
 
 
@@ -88,9 +96,25 @@ _TOK = re.compile(r"[A-Za-z0-9]{2,16}(?:-[A-Za-z0-9]{1,12}){0,4}")
 def _found(q: str) -> tuple[list[tuple[str, str]], list[str], list[str]]:
     """(정확한 모델, 제품군, 모델처럼 생겼는데 없는 것)"""
     B, sk, fa, no = BOOK.load(), [], [], []
-    for t in _TOK.findall(q):
+    T = _TOK.findall(q)
+    for a, b in zip(T, T[1:]):      # 'c240 m7', 'mds 9148t', '8300 secure router' 처럼 띄어 쓴 이름
+        if re.search(r"\d{3}", a + b) and re.search(r"[a-z]", a + b, re.I):
+            k = _key(a + b)
+            if k in B.sku:
+                sk.append(B.sku[k])
+            elif k in B.al:
+                fa.append(B.al[k])
+            else:
+                continue
+            T = [x for x in T if x not in (a, b)]
+    low = _key(q)
+    for a in B.long:
+        if not sk and not fa and a in low:
+            fa.append(B.al[a])
+            T = [x for x in T if _key(x) not in a]
+    for t in T:
         k = t.lower()
-        k = k[3:] if k.startswith("ws-") else k
+        k = k if k in B.sku else k[3:] if k.startswith("ws-") else k
         if not re.search(r"\d{3}", k):
             continue
         if k not in B.sku and (m := re.fullmatch(r"(.{6,40}?)-(?:a|e|m|10a|10e|edu|k9|1a|1e)", k)) and m[1] in B.sku:      # 주문할 때 붙는 라이선스 글자(-A, -E)
@@ -101,12 +125,13 @@ def _found(q: str) -> tuple[list[tuple[str, str]], list[str], list[str]]:
             fa.append(B.al[_key(k)])
         elif "-" in k and (h := [v for s, v in B.sku.items() if s.startswith(k + "-")]):      # C9200L-48P → 업링크마다 다른 모델들
             sk += list(dict.fromkeys(h))[:4]
-        elif re.fullmatch(r"(?:c9|c8|n9k-c9|cw9|fpr|csf)[a-z0-9\-]{3,24}", k):
+        elif _key(k) in B.sku:
+            sk.append(B.sku[_key(k)])
+        elif re.fullmatch(r"(?:c[2-9]\d|c1[0-3]|n9k-|n3k-|n77-|n7k-|n2k-|cw9|fpr|csf|ie-?\d|isr-?\d|asr-?\d|ncs-?5|n540|asa55|n[56]k-|ds-c9|ucs[cx]-|air-)[a-z0-9\-]{2,24}", k):
             no.append(t)
     if not sk and not fa:
-        low = _key(q)
         for a, i in sorted(B.al.items(), key=lambda x: -len(x[0])):
-            if len(a) >= 6 and a in low and not a.isdigit():
+            if (len(a) >= 6 or a in ("ftdv", "asav", "sm40", "sm48", "sm56")) and a in low and not a.isdigit():
                 fa.append(i)
                 break
     return list(dict.fromkeys(sk)), list(dict.fromkeys(fa)), no
@@ -183,7 +208,7 @@ def choose(q: str) -> dict | None:
         return None
     out = []
     for f in BOOK.load().fam.values():
-        if f["kind"] != "스위치" or not f["id"].startswith("c9"):
+        if f["kind"] != "스위치" or not f["id"].startswith(("c9", "c1")):
             continue
         for m, r in f["rows"].items():
             v = dict(zip(f["cols"], r))
@@ -198,15 +223,41 @@ def choose(q: str) -> dict | None:
     return {"title": f"조건에 맞는 시스코 스위치 {len(out)}개", "md": md + "\n업링크가 \"모듈\" 이면 업링크 모듈을 따로 사서 꽂습니다. 가격과 단종 여부는 들어 있지 않으니 파트너에게 확인하세요.", "opts": [{"t": m, "q": f"{m} 사양"} for _, m, *_ in out[:10]], "ref": _ref(out[0][0]), "id": "spec:pick"}
 
 
+def group(q: str) -> dict | None:
+    """'nexus 9300 사양' 처럼 세대가 여럿인 이름: 어느 세대인지 고르게 함"""
+    if not (m := re.search(r"(?:nexus|넥서스|n9k)[\s-]?(93|95|97|77|70)00(?![\s-]?(?:ex|fx|gx|h|se))|(?<![가-힣A-Za-z])(?:ie|산업용)(?=\s?(?:스위치|switch))", q, re.I)) or not WANT.search(q) and not VERSUS.search(q):
+        return None
+    if m[0] in ("ie", "IE", "산업용"):
+        L = [f for f in BOOK.load().fam.values() if f["kind"] == "산업용 스위치"]
+        return {"title": f"시스코 산업용 스위치 {len(L)}가지", "md": "| 제품 | 어떤 것 | 모델 |\n| --- | --- | --- |\n" + "\n".join(f"| {f['name']} | {f['one']} | {len(f['rows'])}개 |" for f in L), "opts": [{"t": f["name"], "q": f"{f['name']} 사양"} for f in L], "ref": _ref(L[0]), "id": "spec:ie"}
+    L = [f for f in BOOK.load().fam.values() if f["id"].startswith("n" + m[1] + "00")]
+    if len(L) < 2:
+        return None
+    md = "이름이 같아도 세대마다 값이 다릅니다. 모델 이름 끝의 글자가 세대입니다.\n| 세대 | 어떤 것 | 모델 |\n| --- | --- | --- |\n" + "\n".join(f"| {f['name']} | {f['one']} | {', '.join(x.replace('N9K-', '') for x in list(f['rows'])[:4])}{' 등' if len(f['rows']) > 4 else ''} |" for f in L)
+    return {"title": f"Nexus {m[1]}00 은 {len(L)}가지", "md": md, "opts": [{"t": f["name"], "q": f"{f['name']} 사양"} for f in L], "ref": _ref(L[0]), "id": f"spec:n{m[1]}00"}
+
+
 def none(t: str) -> dict:
     """사양표에 없는 모델. 비슷한 모델의 값을 그 모델 것처럼 보여 주지 않음"""
     L = list(BOOK.load().fam.values())
-    return {"title": f"{t} 은(는) 사양표에 없습니다", "md": "비슷한 모델의 값을 대신 보여 드리면 틀릴 수 있어 답하지 않습니다. 모델 이름의 글자를 한 번 더 확인하거나, 데이터시트 PDF 를 AI 화면에 넣어 주세요.\n#### 들어 있는 제품\n" + "\n".join(f"- {f['name']}: {len(f['rows'])}개 모델" for f in L), "opts": [{"t": f["name"], "q": f"{f['name']} 사양"} for f in L[:12]], "ref": {}, "id": "spec:none"}
+    return {"title": f"{t} 은(는) 사양표에 없습니다", "md": "비슷한 모델의 값을 대신 보여 드리면 틀릴 수 있어 답하지 않습니다. 모델 이름의 글자를 한 번 더 확인하거나, 데이터시트 PDF 를 AI 화면에 넣어 주세요.\n#### 들어 있는 제품\n" + "\n".join(f"- {k}: " + ", ".join(f["name"] for f in L if f["kind"] == k) for k in dict.fromkeys(f["kind"] for f in L)), "opts": [{"t": f["name"], "q": f"{f['name']} 사양"} for f in L[:12]], "ref": {}, "id": "spec:none"}
+
+
+OLDWLC = re.compile(r"(?<!\d)(2504|3504|5508|5520|8510|8540|7510|5760)(?!\d)")
+
+
+def want_old(q: str) -> bool:
+    """예전 무선 컨트롤러(WLC 5508 같은 것)는 표에 없음. 번호가 같은 방화벽의 값을 보여 주지 않음"""
+    return bool(re.search(r"wlc|컨트롤러|controller|air-ct", q, re.I) and OLDWLC.search(q) and re.search(r"사양|스펙|제원|성능|처리량|데이터\s?시트|몇\s?대", q))
 
 
 def answer(q: str, prev: str = "") -> dict | None:
+    if len(q) < 60 and not WORK.search(q) and (g := group(q)):
+        return g
+    if want_old(q):
+        return none("WLC " + OLDWLC.search(q)[1])
     sk, fa, no = _found(q)
-    if not re.search(r"사양|스펙|제원|성능|처리량|차이|비교|데이터\s?시트|파이어|firepower|secure|시큐어|nexus|넥서스|시스코|cisco|카탈|catalyst|\bvs\b", q, re.I) and not re.search(r"[A-Za-z]\d{3}|\d{3}[A-Za-z]|\d{4}-\d\d", q):      # '포트 3110 열기' 의 숫자는 모델이 아님
+    if not re.search(r"사양|스펙|제원|성능|처리량|차이|비교|데이터\s?시트|파이어|firepower|secure|시큐어|\bmds\b|\bucs\b|\b[ia]sr\b|\bncs\b|\bsns\b|ftdv|asav|\bfex\b|라우터|스위치|방화벽|서버|aironet|에어로넷|\bsup\d|nexus|넥서스|시스코|cisco|카탈|catalyst|\bvs\b", q, re.I) and not re.search(r"[A-Za-z]\d{3}|\d{3}[A-Za-z]|\d{4}-\d\d", q):      # '포트 3110 열기' 의 숫자는 모델이 아님
         sk, fa = [], []
     want, vs = bool(WANT.search(q)), bool(VERSUS.search(q))
     if not sk and not fa and prev and len(q) < 26 and not WORK.search(q) and (_asked(q, [a for a, _ in ASK]) or want) and WANT.search(prev):      # '그럼 버퍼는?'

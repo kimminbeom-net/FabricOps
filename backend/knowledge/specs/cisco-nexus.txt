@@ -1,0 +1,202 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% n9300fx2 | Nexus 9300-FX2 | 9300-fx2, n9300 fx2, 9336c-fx2, 93240yc-fx2 | 스위치 | 100G 리프와 작은 스파인으로 많이 씀 | Cisco N9300-FX2 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-742282.html | 2026년 10월 판
+= CPU, 버퍼 | 4코어, 40MB
+= 메모리, SSD | 24GB, 128GB
+= IPv4 경로 | 896,000
+= MAC 주소 | 256,000
+= ECMP | 64갈래
+@ 모델 | 포트 | 보통 전력
+N9K-C9336C-FX2 | 100G 36개 | 337W
+N9K-C9336C-FX2-E | 100G 36개 | 337W
+N9K-C93240YC-FX2 | 25G 48개 + 100G 12개 | 298W
+N9K-C93360YC-FX2 | 25G 96개 + 100G 12개 | 404W
+N9K-C93216TC-FX2 | 10G 구리 96개 + 100G 12개 | 580W
+! 경로와 MAC 의 최대값은 쓰는 라우팅 템플릿에 따라 달라집니다.
+
+% n9300gx | Nexus 9300-GX | 9300-gx, n9300 gx, 9316d-gx, 93600cd-gx, 9364c-gx | 스위치 | 400G 가 처음 들어간 세대. 스파인용 | Cisco N9300-GX Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/nexus-9300-gx-series-switches-ds.html | 2026년 10월 판
+= CPU, 버퍼 | 4코어, 80MB
+= 메모리, SSD | 32GB, 128GB
+= IPv4 경로 | 896,000
+= MAC 주소 | 512,000
+= ECMP | 64갈래
+@ 모델 | 포트 | 보통 전력
+N9K-C9316D-GX | 400G 16개 | 420W
+N9K-C93600CD-GX | 100G 28개 + 400G 8개 | 586W
+N9K-C9364C-GX | 100G 64개 | 811W
+
+% n9300ex | Nexus 9300-EX | 9300-ex, n9300 ex, 93180yc-ex, 93108tc-ex, 93180lc-ex | 스위치 | 지금도 많이 남아 있는 앞 세대 리프 | Cisco N9300-EX Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-742283.html | 2026년 7월 판
+= CPU, 버퍼 | 4코어, 40MB
+= 메모리, SSD | 24GB, 64GB
+= IPv4 경로 | 896,000
+= MAC 주소 | 256,000
+= ECMP | 64갈래
+@ 모델 | 포트 | 보통 전력
+N9K-C93180YC-EX | 25G 48개 + 100G 6개 | 210W
+N9K-C93108TC-EX | 10G 구리 48개 + 100G 6개 | 290W
+N9K-C93180LC-EX | 40G 32개 또는 100G 18개 | 220W
+! 새로 살 때는 FX3 를 봅니다.
+
+% n9300x24 | Nexus 9300 24포트 모델 | 93180yc-fx3h, 93108tc-fx3h, 93180yc-fx-24, 93108tc-fx-24, n9300 24포트 | 스위치 | 48포트 장비에서 24포트만 열어 싸게 파는 모델 | Cisco N9300-EX, FX, and FX3 24 Port Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-743149.html | 2026년 10월 판
+= CPU, 버퍼 | 4코어, 40MB
+= ECMP | 64갈래
+@ 모델 | 포트 | 메모리 | 보통 전력 | IPv4 경로 | MAC 주소
+N9K-C93180YC-FX3H | 25G 24개 + 100G 6개 | 16GB | 325W | 1,792,000 | 512,000
+N9K-C93108TC-FX3H | 10G 구리 24개 + 100G 6개 | 16GB | 360W | 1,792,000 | 512,000
+N9K-C93180YC-FX-24 | 25G 24개 + 100G 6개 | 24GB | 260W | 1,792,000 | 512,000
+N9K-C93108TC-FX-24 | 10G 구리 24개 + 100G 6개 | 24GB | 276W | 1,792,000 | 512,000
+N9K-C93180YC-EX-24 | 25G 24개 + 100G 6개 | 24GB | 210W | 896,000 | 256,000
+N9K-C93108TC-EX-24 | 10G 구리 24개 + 100G 6개 | 24GB | 290W | 896,000 | 256,000
+! 나머지 24포트는 라이선스로 엽니다.
+
+% n9300se1 | Nexus 9300-SE1 | 9300-se1, n9300 se1, 9336c-se1, 9396y12c-se1, 9348y12c-se1 | 스위치 | 새로 나온 리프용 세대 | Cisco N9300-SE1 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/nexus-9300-se1-switch-ds.html | 2026년 10월 판
+= CPU, 버퍼 | 6코어, 64MB
+= 메모리 | 32GB
+= IPv4 경로 | 2,000,000
+= MAC 주소 | 1,250,000
+= ECMP | 128갈래
+@ 모델 | 포트 | 보통 전력
+N9K-C9336C-SE1 | 100G 36개 | 320W
+N9K-C9396T12C-SE1 | 10G 구리 96개 + 100G 12개 | 583W
+N9K-C9396Y12C-SE1 | 25G 48개 + 50G 48개 + 100G 12개 | 325W
+N9K-C9348Y12C-SE1 | 25G 32개 + 50G 16개 + 100G 12개 | 265W
+
+% n9300h | Nexus 9300-H1, H2R | 9364c-h1, 93400ld-h1, 9332d-h2r, 9300-h1, 9300-h2r | 스위치 | 큰 표와 깊은 버퍼가 필요한 곳 | Cisco N9300-H2 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/nexus-9332d-h2r-switch-ds.html | 2026년 11월 판
+= IPv4 경로 | 2,000,000
+= MAC 주소 | 1,000,000
+= ECMP | 128갈래
+= 메모리 | 32GB(64GB까지)
+= 포트 채널 | 512개, 하나에 32포트
+@ 모델 | 포트 | 버퍼
+N9K-C9364C-H1 | 100G 64개 | 40MB
+N9K-C93400LD-H1 | 50G 48개 + 400G 4개 | 40MB
+N9K-C9332D-H2R | 400G 32개 | 80MB + 8GB(HBM)
+
+% n9300spine | Nexus 9332C, 9364C | 9332c, 9364c, n9332c, n9364c | 스위치 | 1U, 2U 짜리 고정 스파인. ACI 스파인으로 많이 씀 | Cisco N9332C and N9364C Fixed Spine Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-739886.html | 2026년 10월 판
+= IPv4 경로 | 기본 7,000, LPM 우선 262,000
+= IPv4 호스트 | 기본 96,000, LPM 우선 262,000
+= MAC 주소 | 92,000
+= 버퍼 | 40MB
+@ 모델 | 포트
+N9K-C9332C | 100G 32개 + 10G 2개
+N9K-C9364C | 100G 64개 + 10G 2개
+! 기본 템플릿의 경로가 적습니다. 경계 장비로 쓸 때는 라우팅 템플릿을 바꿔야 합니다.
+
+% n9300fx3s | Nexus 93180YC-FX3S | 93180yc-fx3s, fx3s | 스위치 | FX3 에 정밀 시각 동기(PTP, SyncE)를 더한 모델 | Cisco N9300-FX3S Series Switch Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-744874.html | 2026년 10월 판
+@ 모델 | 포트 | 메모리 | 버퍼 | 보통 전력 | IPv4 경로 | MAC 주소
+N9K-C93180YC-FX3S | 25G 48개 + 100G 6개 | 32GB까지 | 40MB | 325W | 1,792,000 | 512,000
+
+% n9364e | Nexus 9364E-SG2 | 9364e-sg2, n9364e, nexus 800g | 스위치 | 800G 64포트. AI 서버망과 대형 스파인용 | Cisco N9364E-SG2 Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/nexus-9364e-sg2-switch-ds.html | 2026년 7월 판
+@ 모델 | 포트 | 버퍼 | 메모리
+N9364E-SG2-Q | 800G QSFP-DD 64개 | 256MB | 32GB(64GB까지)
+N9364E-SG2-O | 800G OSFP 64개 | 256MB | 32GB(64GB까지)
+
+% n9200 | Nexus 9200 | nexus 9200, n9200, 92348gc, 92160yc, 92300yc, 9272q | 스위치 | ACI 에는 못 쓰는 NX-OS 전용 앞 세대. 92348GC 는 관리망에 씀 | Cisco N9200 Platform Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-735989.html | 2026년 8월 판
+= ECMP | 64갈래(FX3 는 128)
+@ 모델 | 포트 | 메모리 | 보통 전력 | IPv4 경로 | MAC 주소
+N9K-C92348GC-X | 1G 구리 48개 + 25G 4개 + 100G 2개 | 8GB | 150W | 16,000 | 97,000
+N9K-C92348GC-FX3 | 1G 구리 48개 + 25G 4개 + 100G 2개 | 32GB | 226W | 1,792,000 | 512,000
+N9K-C92160YC-X | 25G 48개 + 40G 6개(4개는 100G) | 16GB | 170W | 6,000 | 92,000
+N9K-C92300YC | 25G 48개 + 100G 18개 | 16GB | 260W | 6,000 | 92,000
+N9K-C9272Q | 40G 72개 | 16GB | 310W | 6,000 | 92,000
+N9K-C92304QC | 40G 56개 + 100G 8개 | 16GB | 305W | 6,000 | 92,000
+N9K-C9236C | 100G 36개 | 16GB | 275W | 6,000 | 92,000
+! 경로 수는 기본 템플릿 값입니다.
+
+% n9500 | Nexus 9500 섀시 | nexus 9500, n9500, 9504, 9508, 9516, n9k-c9504, n9k-c9508 | 스위치(섀시) | 데이터센터 스파인용 섀시 | Cisco N9500 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-729404.html | 2026년 8월 판
+= 수퍼바이저 | 2장
+= 시스템 컨트롤러 | 2장
+= 패브릭 모듈 | 6장까지
+@ 모델 | 라인카드 자리 | 전원 자리 | 높이
+N9K-C9504 | 4 | 4 | 7U
+N9K-C9508 | 8 | 8 | 13U
+N9K-C9516 | 16 | 10 | 21U
+! 전체 속도는 라인카드와 패브릭 모듈의 조합이 정합니다.
+
+% n9500lc | Nexus 9500 라인카드 | nexus 9500 라인카드, x9736c-fx, x9732c-ex, x9716d-gx, n9k-x9736c-fx | 스위치(섀시) | 9500 에 꽂는 카드. 이름 끝이 세대 | Cisco N9500 Cloud-Scale Line Cards and Fabric Modules Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/datasheet-c78-736677.html | 2026년 8월 판
+@ 모델 | 포트 | 속도 | 전달 속도 | 버퍼 | 최고 속도에 필요한 패브릭 모듈 | MAC 주소
+N9K-X9716D-GX | 400G 16개 | 12.8Tbps | 4.3Bpps | 160MB | 4장 | 1,000,000
+N9K-X9736C-FX3 | 100G 36개 | 7.2Tbps | 2.4Bpps | 160MB | 5장 | 512,000
+N9K-X9736C-FX | 100G 36개 | 7.2Tbps | 2.4Bpps | 160MB | 5장 | 512,000
+N9K-X9732C-FX | 100G 32개 | 6.4Tbps | 2.16Bpps | 160MB | 4장 | 512,000
+N9K-X9732C-EX | 100G 32개 | 6.4Tbps | 4.3Bpps | 160MB | 4장 | 512,000
+N9K-X9736C-EX | 100G 36개 | 6.4Tbps | 4.9Bpps | 160MB | 4장 | 512,000
+N9K-X97160YC-EX | 25G 48개 + 100G 4개 | 3.2Tbps | 2.17Bpps | 80MB | 4장 | 512,000
+N9K-X9788TC-FX | 10G 구리 48개 + 100G 4개 | 1.76Tbps | 0.59Bpps | 80MB | 4장 | 512,000
+N9K-X9624D-R2 | 400G 24개 | 9.6Tbps | ? | 16GB | ? | 750,000
+N9K-X9636C-RX | 100G 36개 | 3.6Tbps | ? | 16GB | ? | 750,000
+N9K-X9636C-R | 100G 36개 | 3.6Tbps | ? | 24GB | ? | 750,000
+N9K-X96136YC-R | 25G 32개 + 10G 16개 + 100G 4개 | 1.2Tbps | ? | 4GB | ? | 750,000
+! R 로 끝나는 카드(깊은 버퍼)와 EX, FX, GX 카드는 패브릭 모듈이 달라 한 섀시에 섞지 못합니다.
+
+% n9800 | Nexus 9800 | nexus 9800, n9800, 9808, 9804, n9k-c9808, n9k-c9804 | 스위치(섀시) | 800G 세대의 큰 섀시. 라인카드 기준 | Cisco N9800 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/nexus9800-series-switches-ds.html | 2026년 6월 판
+= 섀시 | N9K-C9804(라인카드 4장), N9K-C9808(8장)
+= 패브릭 모듈, 수퍼바이저 | 8장, 2장
+@ 모델 | 포트 | 속도 | 전달 속도 | 버퍼 | MACsec
+N9K-X9836E-SP2R-O | 800G 36개 | 28.8Tbps | ? | 288MB + 32GB | 모든 포트
+N9K-X9836DM-A | 400G 36개 | 14.4Tbps | 9.374Bpps | 324MB + 24GB | 모든 포트
+N9K-X98900CD-A | 100G 34개 + 400G 14개 | 9Tbps | 5.858Bpps | 216MB + 16GB | 100G 16개
+
+% n9400 | Nexus 9408 | nexus 9400, n9400, 9408, n9k-c9408 | 스위치(섀시) | 4U 섀시에 작은 카드 8장을 꽂는 400G 스위치 | Cisco N9400 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/nexus9400-series-switches-ds.html | 2026년 10월 판
+= 섀시 | N9K-C9408. 카드 8자리, 수퍼바이저 1장, 전원 4개, 4U
+= IPv4 경로 | 1,000,000
+= MAC 주소 | 500,000
+= ECMP | 64갈래
+= MACsec | 모든 포트
+@ 모델 | 포트 | 전력(보통 / 최대)
+N9K-X9400-8D | 400G 8개 | 120W / 140W
+N9K-X9400-16W | 200G 16개 | 100W / 145W
+N9K-X9400-22L | 50G 22개 | 52W / 110W
+
+% n7700 | Nexus 7700 | nexus 7700, n7700, n77, 7702, 7706, 7710, 7718 | 스위치(섀시) | 예전 데이터센터 코어. VDC, OTV, FEX 를 쓰던 곳 | Cisco Nexus 7700 Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-7000-series-switches/data_sheet_c78-728187.html | 2020년 5월 판
+= 수퍼바이저 | 2E(4코어 2개, 32GB), 3E(8코어, 64GB)
+@ 모델 | 카드 자리 | 최대 포트 | 높이
+N77-C7702 | 1 | 10G 48개 / 40G 24개 / 100G 12개 | 3U
+N77-C7706 | 4 | 10G 192개 / 40G 96개 / 100G 48개 | 9U
+N77-C7710 | 8 | 10G 384개 / 40G 192개 / 100G 96개 | 14U
+N77-C7718 | 16 | 10G 768개 / 40G 384개 / 100G 192개 | ?
+! 새로 사는 장비가 아닙니다. 바꿀 때는 Nexus 9500 이나 9300 을 봅니다.
+
+% n7700lc | Nexus 7700 라인카드 | nexus 7700 라인카드, n77-f3, n77-m3, n77-f4 | 스위치(섀시) | 이름의 M 은 표가 크고 F 는 포트가 많음 | Cisco Nexus 7700 M3-Series 48-Port 1 and 10 Gigabit Ethernet Module Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-7000-series-switches/datasheet-c78-736537.html | 2018년 4월 판
+@ 모델 | 포트 | 전달 속도 | 버퍼 | MAC 주소 | MACsec
+N77-M348XP-23L | 10G 48개 | 720Mpps | 1.5GB | 384,000 | 됨
+N77-M324FQ-25L | 40G 24개 | 1.44Bpps | 3GB | 384,000 | 됨
+N77-M312CQ-26L | 100G 12개 | ? | 4GB | 384,000 | 됨
+N77-F348XP-23 | 10G 48개 | 720Mpps | 72MB | 64,000 | ?
+N77-F312CK-26 | 100G 12개 | 1.8Bpps | 144MB | 64,000 | ?
+N77-F430CQ-36 | 100G 30개 | 1.44Bpps | 204MB | 384,000 | ?
+! M 과 F 카드는 기능(OTV, MPLS, FEX)이 다릅니다. 같은 VDC 에 섞으면 작은 쪽 표에 맞춰집니다.
+
+% n7000 | Nexus 7000 | nexus 7000, n7000, n7k, 7004, 7009, 7010, 7018 | 스위치(섀시) | Nexus 7700 앞 세대 | Cisco Nexus 7000 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-7000-series-switches/Data_Sheet_C78-437762.html | 2021년 1월 판
+@ 모델 | 카드 자리 | 높이
+N7K-C7004 | 2 | 7U
+N7K-C7009 | 7 | 14U
+N7K-C7010 | 8 | 21U
+N7K-C7018 | 16 | ?
+! 새로 사는 장비가 아닙니다.
+
+% n3000 | Nexus 3000 | nexus 3000, n3000, n3k, 3048, 3172, 31108, 3232c, 36180yc | 스위치 | NX-OS 를 쓰는 값싼 계열. 짧은 지연이나 관리망에 씀 | Cisco Nexus 3172PQ, 3172TQ, 3172TQ-32T, 3172PQ-XL, and 3172TQ-XL Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-3000-series-switches/data_sheet_c78-729483.html | 2018년 10월 판
+= 점보 프레임 | 9216바이트
+= 높이 | 1U
+@ 모델 | 포트 | 스위칭 용량 | 전달 속도 | MAC 주소
+N3K-C3048TP | 1G 구리 48개 + 10G 4개 | 176Gbps | 132Mpps | 128,000
+N3K-C3172PQ | 10G 48개 + 40G 6개 | 1.4Tbps | 1Bpps | 288,000
+N3K-C3172TQ | 10G 구리 48개 + 40G 6개 | 1.4Tbps | 1Bpps | 288,000
+N3K-C31108PC-V | 10G 48개 + 100G 6개 | 2.16Tbps | 1.2Bpps | 288,000
+N3K-C31108TC-V | 10G 구리 48개 + 100G 6개 | 2.16Tbps | 1.2Bpps | 288,000
+N3K-C3232C | 100G 32개 | 6.4Tbps | 3.3Bpps | 40,000
+N3K-C36180YC-R | 25G 48개 + 100G 6개 | 1.8Tbps | 1.67Bpps | 750,000
+
+% n2000 | Nexus 2000, 2300(FEX) | nexus 2000, nexus 2300, n2k, fex, 2248tp, 2232pp, 2348upq, 2348tq | FEX | 부모 스위치의 포트를 늘려 주는 상자. 혼자서는 동작하지 않음 | Cisco Nexus 2300 Platform Fabric Extenders Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/nexus-2000-series-fabric-extenders/datasheet-c78-731663.html | 2021년 9월 판
+@ 모델 | 서버 쪽 포트 | 부모 쪽 포트
+N2K-C2348UPQ | 10G 48개 | 40G 6개
+N2K-C2348TQ | 10G 구리 48개 | 40G 6개
+N2K-C2332TQ | 10G 구리 32개 | 40G 4개
+N2K-C2248TP | 1G 구리 48개 | 10G 4개
+N2K-C2224TP | 1G 구리 24개 | 10G 2개
+N2K-C2148T | 1G 구리 48개 | 10G 4개
+N2K-C2232PP | 10G 32개 | 10G 8개
+N2K-C2248PQ | 10G 48개 | 40G 4개
+N2K-C2232TM | 10G 구리 32개 | 10G 8개
+! FEX 안에서는 스위칭이 안 됩니다. 같은 FEX 의 서버끼리도 부모까지 올라갔다 옵니다.

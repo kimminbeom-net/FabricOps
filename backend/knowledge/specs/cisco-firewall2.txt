@@ -1,0 +1,85 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% fpr2100 | Firepower 2100 | fpr2100, firepower 2100, 2100, 파이어파워 2100 | 방화벽 | 예전 중간급 방화벽. 바꿀 때는 Secure Firewall 1200 상위나 3100 | Cisco Firepower 2100 Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/firepower-2100-series/datasheet-c78-742473.html | 2021년 7월 판
+= 높이 | 1U
+= 클러스터 | 안 됨. 이중화는 액티브/스탠바이
+@ 모델 | 방화벽+앱 인식+침입 방지 | TLS 풀기 | IPsec VPN | 동시 세션 | 1초 새 연결 | VPN 상대 | 포트 | 저장소 | 전원 | ASA 상태 기반 속도 | ASA 동시 연결
+FPR2110 | 2.6Gbps | 365Mbps | 950Mbps | 1,000,000 | 14,000 | 1,500 | 1G 12개 + 1G SFP 4개 | 100GB | 250W 1개 | 3Gbps | 1,000,000
+FPR2120 | 3.4Gbps | 475Mbps | 1.2Gbps | 1,500,000 | 18,000 | 3,500 | 1G 12개 + 1G SFP 4개 | 100GB | 250W 1개 | 6Gbps | 1,500,000
+FPR2130 | 5.4Gbps | 760Mbps | 1.9Gbps | 2,000,000 | 30,000 | 7,500 | 1G 12개 + 10G SFP+ 4개, 모듈 1자리 | 200GB | 400W 1개(2개까지) | 10Gbps | 2,000,000
+FPR2140 | 10.4Gbps | 1.4Gbps | 3.6Gbps | 3,000,000 | 57,000 | 10,000 | 1G 12개 + 10G SFP+ 4개, 모듈 1자리 | 200GB | 400W 2개 | 20Gbps | 3,000,000
+! 새로 사는 장비가 아닙니다. 지원하는 FTD 버전에도 끝이 있으니 업그레이드 전에 릴리스 노트를 봅니다.
+! FTD 값은 1024바이트 패킷으로 잰 것입니다.
+
+% fpr4100 | Firepower 4100 | fpr4100, firepower 4100, 4100, 파이어파워 4100 | 방화벽 | 큰 회사와 데이터센터용. 섀시 관리(FXOS)가 따로 있음 | Cisco Firepower 4100 Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/firepower-4100-series/datasheet-c78-742474.html | 2023년 9월 판
+= 높이 | 1U
+= 클러스터 | 16대까지
+= 나눠 쓰기 | 멀티 인스턴스 됨
+= 모듈 | 100G 2개, 40G 4개, 10G 8개, 1G 8개
+@ 모델 | 방화벽+앱 인식+침입 방지 | TLS 풀기 | IPsec VPN | 동시 세션 | 1초 새 연결 | VPN 상대 | 포트 | 저장소 | 전원 | ASA 상태 기반 속도 | ASA 동시 연결
+FPR4112 | 19Gbps | 4.5Gbps | 8.5Gbps | 10,000,000 | 98,000 | 10,000 | 10G SFP+ 8개, 모듈 2자리 | 400GB | 1100W 1개(2개까지) | 40Gbps | 10,000,000
+FPR4115 | 33Gbps | 6.5Gbps | 12.5Gbps | 15,000,000 | 210,000 | 15,000 | 10G SFP+ 8개, 모듈 2자리 | 400GB | 1100W 1개(2개까지) | 80Gbps | 15,000,000
+FPR4125 | 45Gbps | 8.5Gbps | 19Gbps | 25,000,000 | 269,000 | 20,000 | 10G SFP+ 8개, 모듈 2자리 | 800GB | 1100W 2개 | 80Gbps | 25,000,000
+FPR4145 | 53Gbps | 10Gbps | 24Gbps | 30,000,000 | 365,000 | 20,000 | 10G SFP+ 8개, 모듈 2자리 | 800GB | 1100W 2개 | 80Gbps | 40,000,000
+! FXOS 와 FTD 또는 ASA 를 따로 올립니다. 버전 짝을 먼저 확인합니다.
+! FTD 값은 1024바이트 패킷으로 잰 것입니다.
+
+% fpr9300 | Firepower 9300 | fpr9300, firepower 9300, sm-40, sm-48, sm-56, sm40, sm48, sm56, 파이어파워 9300 | 방화벽 | 3U 섀시에 보안 모듈을 3장까지 꽂는 통신사, 데이터센터용 | Cisco Firepower 9300 Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/firepower-9000-series/datasheet-c78-742471.html | 2024년 10월 판
+= 보안 모듈 자리 | 3개
+= 포트 | 10G SFP+ 8개, 네트워크 모듈 2자리(100G, 40G, 10G)
+= 높이 | 3U
+= 저장소 | 모듈마다 1.6TB
+= 클러스터 | 보안 모듈 16개까지
+@ 모델 | 방화벽+앱 인식+침입 방지 | TLS 풀기 | IPsec VPN | 동시 세션 | 1초 새 연결 | VPN 상대 | ASA 상태 기반 속도 | ASA 동시 연결
+FPR9300 SM-40 | 55Gbps | 10Gbps | 27Gbps | 35,000,000 | 380,000 | 20,000 | 80Gbps | 55,000,000
+FPR9300 SM-48 | 65Gbps | 11Gbps | 33Gbps | 35,000,000 | 450,000 | 20,000 | 80Gbps | 60,000,000
+FPR9300 SM-56 | 68Gbps | 12Gbps | 36Gbps | 35,000,000 | 490,000 | 20,000 | 80Gbps | 60,000,000
+FPR9300 SM-56 x3 | 190Gbps | 28Gbps | 110Gbps | 60,000,000 | 1,100,000 | 60,000 | 235Gbps | 195,000,000
+! 한 섀시에 모듈 세 장을 묶은 값이 "x3" 줄입니다.
+
+% sf6100 | Secure Firewall 6100 | csf6100, fpr6100, secure firewall 6100, 6100, 시큐어 파이어월 6100 | 방화벽 | 가장 큰 데이터센터용 방화벽. 랙 2U | Cisco Secure Firewall 6100 Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/firewalls/secure-firewall-6100-series/secure-firewall-6100-series-ds.html | 2026년 10월 판
+= 포트 | 50G까지 12개 + 200G까지 4개, 모듈 2자리
+= 높이 | 2U
+= 클러스터 | 16대까지
+= 가상 방화벽(context, ASA) | 10개 기본, 250개까지
+@ 모델 | 방화벽+앱 인식+침입 방지 | TLS 풀기 | IPsec VPN | 동시 세션 | 1초 새 연결 | VPN 상대 | 저장소 | ASA 상태 기반 속도 | ASA 동시 연결
+CSF6120 | - | - | - | - | - | 45,000 | 2 x 1.8TB | 350Gbps | 60,000,000
+CSF6130 | - | - | - | - | - | 60,000 | 2 x 1.8TB | 550Gbps | 90,000,000
+CSF6160 | 550Gbps | 100Gbps | 450Gbps | 75,000,000 | 1,500,000 | 60,000 | 2 x 3.6TB | 650Gbps | 240,000,000
+CSF6170 | 600Gbps | 150Gbps | 550Gbps | 120,000,000 | 2,700,000 | 60,000 | 2 x 7.2TB | 750Gbps | 360,000,000
+! 6120 과 6130 은 데이터시트에 ASA 로 쓰는 값만 있습니다.
+
+% sf200 | Secure Firewall 200 | csf200, secure firewall 200, 시큐어 파이어월 200 | 방화벽 | 작은 지점용. 책상 위 크기 | Cisco Secure Firewall 200 Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/firewalls/secure-firewall-200-series/secure-firewall-200-ds.html | 2026년 10월 판
+= 이중화 | 액티브/스탠바이
+@ 모델 | 방화벽+앱 인식+침입 방지 | TLS 풀기 | IPsec VPN | 동시 세션 | 1초 새 연결 | VPN 상대 | 포트 | 저장소 | ASA 상태 기반 속도 | ASA 동시 연결
+CSF220 | 1.5Gbps | 0.7Gbps | 1.2Gbps | 30,000 | 6,000 | 50 | 1G 4개 + 1G SFP 1개 | 64GB | 2Gbps | 100,000
+CSF240P | 3Gbps | 0.9Gbps | 3Gbps | 50,000 | 15,000 | 75 | 1G 8개 + 1G SFP 2개(4개는 PoE+, 모두 120W) | 64GB | 3.5Gbps | 200,000
+! 클러스터, 멀티 인스턴스, 가상 방화벽(context)은 안 됩니다.
+
+% ftdv | FTDv(가상 방화벽) | ftdv, ftd virtual, threat defense virtual, ftd 가상 | 방화벽 | VMware, KVM, 클라우드에 올리는 FTD. 등급(라이선스)에 따라 속도를 막아 둠 | Cisco Secure Firewall Threat Defense Virtual Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/firewalls/threat-defense-virtual-ds.html | 2026년 4월 판
+= vCPU 4개일 때 | 방화벽+앱 인식+침입 방지 4.5Gbps, IPsec 2.2Gbps, 동시 세션 100,000
+= vCPU 8개일 때 | 방화벽+앱 인식+침입 방지 7Gbps, IPsec 3.2Gbps, 동시 세션 250,000
+= vCPU 12개일 때 | 방화벽+앱 인식+침입 방지 18Gbps, IPsec 6Gbps, 동시 세션 500,000
+= vCPU 16개일 때 | 방화벽+앱 인식+침입 방지 25Gbps, IPsec 10.5Gbps, 동시 세션 2,000,000
+= vCPU 32개일 때 | 방화벽+앱 인식+침입 방지 55Gbps, IPsec 35Gbps, 동시 세션 4,000,000
+= vCPU 64개일 때 | 방화벽+앱 인식+침입 방지 85Gbps, IPsec 67Gbps, 동시 세션 8,000,000
+@ 모델 | 속도 제한 | 원격 접속 VPN
+FTDv5 | 100Mbps | 50
+FTDv10 | 1Gbps | 250
+FTDv20 | 3Gbps | 250
+FTDv30 | 5Gbps | 250
+FTDv50 | 10Gbps | 750
+FTDv100 | 16Gbps | 10,000
+FTDvU | 제한 없음(vCPU 만큼) | 32,000
+! 등급의 속도와 vCPU 가 내는 속도 가운데 낮은 쪽이 실제 한계입니다.
+
+% asav | ASAv(가상 방화벽) | asav, asa virtual, asa 가상 | 방화벽 | VMware, KVM, 클라우드에 올리는 ASA | Cisco Secure Firewall ASA Virtual (ASAv) Data Sheet | https://www.cisco.com/c/en/us/products/collateral/security/adaptive-security-virtual-appliance-asav/adapt-security-virtual-appliance-ds.html | 2024년 10월 판
+@ 모델 | 상태 기반 속도 | 섞인 통신 속도 | IPsec VPN | 1초 새 연결 | 동시 세션 | VLAN | VPN 상대 | 메모리
+ASAv5 | 100Mbps | 100Mbps | 100Mbps | 12,500 | 50,000 | 25 | 50 | 2GB
+ASAv10 | 1Gbps | 1Gbps | 1Gbps | 40,000 | 100,000 | 50 | 250 | 2GB
+ASAv30 | 2Gbps | 2Gbps | 2Gbps | 160,000 | 500,000 | 200 | 750 | 8GB
+ASAv50 | 10Gbps | 10Gbps | 6Gbps | 270,000 | 2,000,000 | 1,024 | 10,000 | 16GB
+ASAv100 | 20Gbps | 20Gbps | 12Gbps | 600,000 | 4,000,000 | 1,024 | 20,000 | 32GB
+ASAv-U | 90Gbps | 60Gbps | 30Gbps | 1,000,000 | 8,000,000 | 1,024 | 30,000 | 32+GB
+! ASAv-U 값은 ASA 9.22 부터 KVM 과 ESXi 기준입니다.

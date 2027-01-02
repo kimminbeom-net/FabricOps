@@ -155,7 +155,7 @@ ping vrf CUST-A 10.50.0.1 :: VRF 안에서 핑 @vrf.ping
 dir harddisk: :: 파일 목록 @file.dir
 copy running-config harddisk:/before.cfg :: 설정 백업 @cfg.save
 install add source harddisk: image.iso :: 이미지 올리기
-install activate id 5 :: !새 패키지 켜기. 재부팅될 수 있음 @os.install
+install activate id 5 :: !SMU 나 패키지 설치(켜기). 재부팅될 수 있음 @os.install
 install commit :: 켠 패키지를 확정
 install remove inactive all :: 쓰지 않는 패키지 지우기 @os.clean
 reload location all :: !전체 재부팅 @sys.reload

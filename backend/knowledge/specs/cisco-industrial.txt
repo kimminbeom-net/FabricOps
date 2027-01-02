@@ -1,0 +1,163 @@
+# 시스코 장비 사양표. 숫자는 시스코 공식 데이터시트에서 옮겼고 설명은 직접 씀
+# 줄 모양은 cisco-switch.txt 위쪽 설명과 같음
+
+% ie3100 | Catalyst IE3100 | ie3100, ie-3100, ie3105, ie-3105 | 산업용 스위치 | 공장, 도로용 작은 DIN 레일 스위치. 늘리는 모듈 없음 | Cisco Catalyst IE3100 Rugged Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/networking/industrial-switches/catalyst-ie3100-rugged-series/catalyst-ie3100-rugged-series-ds.html | 2026년 11월 판
+= MAC 주소 | 8,000
+= VLAN | 256
+= IPv4 경로 | 2,000
+= IGMP 그룹 | 512
+= STP 인스턴스 | 128
+= 메모리, 플래시 | 2GB, 1.5GB(쓸 수 있는 만큼)
+= 전원 | 직류 12~48V(PoE 모델은 54V까지)
+@ 모델 | 포트 | 업링크 | PoE 전력 | 전달 대역폭 | 전달 속도
+IE-3100-4T2S | 1G 4개 | 1G 2개 | - | 6Gbps | 8.928Mpps
+IE-3100-8T2C | 1G 8개 | 1G 2개(광, 구리 겸용) | - | 10Gbps | 14.88Mpps
+IE-3100-8T4S | 1G 8개 | 1G 4개 | - | 12Gbps | 17.856Mpps
+IE-3100-18T2C | 1G 18개 | 1G 2개(광, 구리 겸용) | - | 20Gbps | 29.76Mpps
+IE-3100-18T2C-CC | 1G 18개 | 1G 2개(광, 구리 겸용) | - | 20Gbps | 29.76Mpps
+IE-3100-4P2S | 1G 4개, PoE+ | 1G 2개 | 120W | 6Gbps | 8.928Mpps
+IE-3100-8P2C | 1G 8개, PoE+ | 1G 2개(광, 구리 겸용) | 240W | 10Gbps | 14.88Mpps
+IE-3100-3P1U2S | 1G 4개, PoE+(그중 1개는 90W까지) | 1G 2개 | 120W | 6Gbps | 8.928Mpps
+IE-3100-6P2U2C | 1G 8개, PoE+(그중 2개는 90W까지) | 1G 2개(광, 구리 겸용) | 240W | 10Gbps | 14.88Mpps
+IE-3105-8T2C | 1G 8개 | 1G 2개(광, 구리 겸용) | - | 10Gbps | 14.88Mpps
+IE-3105-18T2C | 1G 18개 | 1G 2개(광, 구리 겸용) | - | 20Gbps | 29.76Mpps
+! PoE+ 를 쓰려면 54V 직류 전원이 필요합니다.
+! IE3105 는 같은 포트에 기능이 더 있는 모델입니다.
+
+% ie3300 | Catalyst IE3300 | ie3300, ie-3300 | 산업용 스위치 | DIN 레일 스위치. 옆에 모듈을 하나 붙여 포트를 늘림 | Cisco Catalyst IE3300 Rugged Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-ie3300-rugged-series/catalyst-ie3300-rugged-series-ds.html | 2026년 11월 판
+= 늘리는 모듈 | 1개(8포트, 16포트, 2.5G 4포트). 붙이면 26포트까지
+= MAC 주소 | 16,000
+= VLAN | 256
+= IPv4 경로 | 3,000
+= IPv6 경로 | 512
+= ACL | 3,000
+= 메모리, 플래시 | 4GB, 1.5GB(쓸 수 있는 만큼)
+= 점보 프레임 | 8996바이트
+= 전달 속도 | 모든 포트가 최고 속도
+@ 모델 | 포트 | 업링크 | PoE 전력(본체 / 모듈 포함) | 소비 전력
+IE-3300-8T2S | 1G 8개 | 1G 2개 | - | 23W
+IE-3300-8P2S | 1G 8개, PoE+ | 1G 2개 | 240W / 360W | 32W
+IE-3300-8T2X | 1G 8개 | 10G 2개 | - | 28W
+IE-3300-8U2X | 1G 8개, PoE(60W까지) | 10G 2개 | 480W | 42W
+! PoE 는 48V, PoE+ 는 54V 직류 전원이 필요합니다.
+! -E 는 Network Essentials, -A 는 Network Advantage 라이선스입니다.
+
+% ie3400 | Catalyst IE3400 | ie3400, ie-3400 | 산업용 스위치 | IE3300 에 보안(SGT)과 이중화(PRP, HSR, DLR)를 더한 모델 | Cisco Catalyst IE3400 Rugged Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-ie3400-rugged-series/cat-ie3400-rugged-series-ds.html | 2026년 11월 판
+= 늘리는 모듈 | 1개. 붙이면 26포트까지
+= MAC 주소 | 16,000
+= VLAN | 256
+= IPv4 경로 | 3,000
+= IPv6 경로 | 512
+= ACL | 3,000
+= 메모리, 플래시 | 4GB, 1.5GB(쓸 수 있는 만큼)
+= 점보 프레임 | 8996바이트
+= 전달 속도 | 모든 포트가 최고 속도
+@ 모델 | 포트 | 업링크 | PoE 전력(모듈 포함) | 소비 전력
+IE-3400-8T2S | 1G 8개 | 1G 2개 | - | 36W
+IE-3400-8P2S | 1G 8개, PoE+ | 1G 2개 | 480W | 47W
+! PRP, HSR, DLR 같은 이중화는 모듈과 버전에 따라 되는 포트가 다릅니다.
+
+% ie3500 | Cisco IE3500 | ie3500, ie-3500, ie3505, ie-3505 | 산업용 스위치 | IE3300, IE3400 의 다음 세대. 업링크가 3개 | Cisco IE3500 Rugged Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/networking/industrial-switches/ie3500-rugged-series/ie3500-rugged-series-ds.html | 2026년 11월 판
+= 늘리는 모듈 | 1개
+= MAC 주소 | 24,000
+= VLAN | 동시에 1024개, 번호 4096까지
+= IPv4 경로 | 7,000
+= IPv6 경로 | 3,500
+= ACL | 1,536
+= SVI | 32
+= IGMP 그룹 | 1,024
+= 플래시 | 5.1GB(쓸 수 있는 만큼)
+= 점보 프레임 | 9198바이트
+@ 모델 | 포트 | 업링크 | PoE 전력(본체 / 모듈 포함) | 소비 전력
+IE-3500-8T3S | 1G 8개 | 1G 3개 | - | 29W
+IE-3500-8P3S | 1G 8개, PoE+ | 1G 3개 | 240W / 360W | 32W
+IE-3505-8T3S | 1G 8개 | 1G 3개 | - | 41W
+IE-3505-8P3S | 1G 8개, PoE+ | 1G 3개 | 240W / 480W | 42W
+IE-3500-8T3X | 1G 8개 | 10G 3개 | - | 37W
+IE-3500-8U3X | 1G 8개, PoE(4PPoE) | 10G 3개 | 480W / 480W | 49W
+
+% ie9300 | Catalyst IE9300 | ie9300, ie-9300, ie9310, ie9320, ie-9310, ie-9320 | 산업용 스위치 | 19인치 랙에 넣는 산업용 1U 스위치. IE5000, IE4010 의 다음 | Cisco Catalyst IE9300 Rugged Series Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-ie9300-rugged-series/catalyst-ie9300-rugged-series-ds.html | 2026년 11월 판
+= MAC 주소 | 24,000
+= VLAN | 동시에 1024개, 번호 4096까지
+= IPv4 경로 | 7,000(직접 붙은 단말은 따로 8,192)
+= IPv6 경로 | 3,500
+= ACL | 1,536
+= SVI | 984
+= GRE 터널 | 10
+= 메모리, 플래시 | 4GB, 2.5GB(쓸 수 있는 만큼)
+= SDA | Fabric Edge 가상 네트워크 32개
+@ 모델 | 포트 | 업링크 | 스위칭 용량 | 전달 속도 | 스택 | 소비 전력(PoE 빼고)
+IE-9310-26S2C | 1G 광 22개 + 1G 겸용 2개 | 1G 4개 | 56Gbps | 41.66Mpps | 안 됨 | 61W
+IE-9320-26S2C | 1G 광 22개 + 1G 겸용 2개 | 1G 4개 | 56Gbps | 41.66Mpps | 4대까지 | 64W
+IE-9320-22S2C4X | 1G 광 22개 + 1G 겸용 2개 | 10G 4개 | 128Gbps | 95.23Mpps | 4대까지 | 73W
+IE-9320-24P4S | 1G 24개, PoE+ | 1G 4개 | 56Gbps | 41.66Mpps | 4대까지 | 37W
+IE-9320-24T4X | 1G 24개 | 10G 4개 | 128Gbps | 95.23Mpps | 4대까지 | 35W
+IE-9320-24P4X | 1G 24개, PoE+ | 10G 4개 | 128Gbps | 95.23Mpps | 4대까지 | 39W
+IE-9320-16P8U4X | 1G 16개(PoE+) + 2.5G까지 8개(90W PoE) | 10G 4개 | 152Gbps | 113.09Mpps | 4대까지 | 45W
+IE-9310-16P8S4X | 1G 16개(PoE+) + 1G 광 8개 | 10G 4개 | 128Gbps | 95.23Mpps | 안 됨 | 76W
+! PoE 전력은 꽂은 전원(150W, 250W, 400W 하나나 둘)에 따라 달라집니다.
+
+% ie4000 | IE 4000 | ie4000, ie-4000 | 산업용 스위치 | 예전 DIN 레일 스위치. 바꿀 때는 IE3400, IE3500 | Cisco Industrial Ethernet 4000 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/industrial-ethernet-4000-series-switches/datasheet-c78-733058.html | 2024년 1월 판
+= 업링크 | 1G 4개(광, 구리 겸용)
+= MAC 주소 | 16,000
+= VLAN | 1,000
+= IGMP 그룹 | 1,000
+= ACL | 1,000(기본 템플릿)
+= 동작 온도 | 영하 40~70도(바람이 통하는 함), 60도(막힌 함)
+@ 모델 | 포트 | PoE 전력
+IE-4000-4TC4G-E | 100M 겸용 4개 | -
+IE-4000-8T4G-E | 100M 8개 | -
+IE-4000-8S4G-E | 100M 광 8개 | -
+IE-4000-4T4P4G-E | 100M 4개 + 100M PoE+ 4개 | 125W
+IE-4000-16T4G-E | 100M 16개 | -
+IE-4000-4S8P4G-E | 100M 광 4개 + 100M PoE+ 8개 | 125W
+IE-4000-8GT4G-E | 1G 8개 | -
+IE-4000-8GS4G-E | 1G 광 8개 | -
+IE-4000-4GC4GP4G-E | 1G 겸용 4개 + 1G PoE+ 4개 | 125W
+IE-4000-16GT4G-E | 1G 16개 | -
+IE-4000-8GT8GP4G-E | 1G 8개 + 1G PoE+ 8개 | 240W
+IE-4000-4GS8GP4G-E | 1G 광 4개 + 1G PoE+ 8개 | 125W
+! 새로 사는 장비가 아닙니다.
+
+% ie5000 | IE 5000 | ie5000, ie-5000 | 산업용 스위치 | 예전 19인치 산업용 스위치. 바꿀 때는 IE9300 | Cisco Industrial Ethernet 5000 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/industrial-ethernet-5000-series-switches/datasheet-c78-734967.html | 2024년 1월 판
+= 포트 | 1G 광 12개 + 1G PoE+ 12개
+= MAC 주소 | 16,000
+= VLAN | 1,005
+= ACL | 1,000(기본 템플릿)
+= 소비 전력 | 90W(PoE 빼고)
+= 동작 온도 | 영하 40~70도(바람이 통하는 함), 60도(막힌 함)
+@ 모델 | 업링크 | 스위칭 용량 | 전달 속도
+IE-5000-12S12P-10G | 10G 4개 | 128Gbps | 95.238Mpps
+IE-5000-16S12P | 1G 4개 | 56Gbps | 41.67Mpps
+! 새로 사는 장비가 아닙니다.
+
+% ie2000 | IE 2000 | ie2000, ie-2000 | 산업용 스위치 | 예전 작은 DIN 레일 스위치. 바꿀 때는 IE3100 | Cisco Industrial Ethernet 2000 Series Switches Data Sheet | https://www.cisco.com/c/en/us/products/collateral/switches/industrial-ethernet-2000-series-switches/datasheet-c78-730729.html | 2023년 11월 판
+= 동작 온도 | 영하 40~70도(바람이 통하는 함), 60도(막힌 함)
+= 소비 전력 | 4포트 15W, 8포트 20W, 16포트 30W 까지
+@ 모델 | 포트 | 소프트웨어 | PoE
+IE-2000-4TS-L | 100M 4개 + 100M 광 2개 | LAN Lite | 안 됨
+IE-2000-4TS-B | 100M 4개 + 100M 광 2개 | LAN Base | 안 됨
+IE-2000-4T-L | 100M 6개 | LAN Lite | 안 됨
+IE-2000-4T-B | 100M 6개 | LAN Base | 안 됨
+IE-2000-4TS-G-L | 100M 4개 + 1G 광 2개 | LAN Lite | 안 됨
+IE-2000-4TS-G-B | 100M 4개 + 1G 광 2개 | LAN Base | 안 됨
+IE-2000-4T-G-L | 100M 4개 + 1G 2개 | LAN Lite | 안 됨
+IE-2000-4T-G-B | 100M 4개 + 1G 2개 | LAN Base | 안 됨
+IE-2000-4S-TS-G-L | 100M 광 4개 + 1G 광 2개 | LAN Lite | 안 됨
+IE-2000-4S-TS-G-B | 100M 광 4개 + 1G 광 2개 | LAN Base | 안 됨
+IE-2000-8TC-L | 100M 8개 + 100M 겸용 2개 | LAN Lite | 안 됨
+IE-2000-8TC-B | 100M 8개 + 100M 겸용 2개 | LAN Base | 안 됨
+IE-2000-8TC-G-L | 100M 8개 + 1G 겸용 2개 | LAN Lite | 안 됨
+IE-2000-8TC-G-B | 100M 8개 + 1G 겸용 2개 | LAN Base | 안 됨
+IE-2000-8TC-G-E | 100M 8개 + 1G 겸용 2개 | LAN Base | 안 됨
+IE-2000-16TC-L | 100M 16개 + 100M 겸용 2개 + 100M 광 2개 | LAN Lite | 안 됨
+IE-2000-16TC-B | 100M 16개 + 100M 겸용 2개 + 100M 광 2개 | LAN Base | 안 됨
+IE-2000-16TC-G-L | 100M 16개 + 1G 겸용 2개 + 100M 광 2개 | LAN Lite | 안 됨
+IE-2000-16TC-G-E | 100M 16개 + 1G 겸용 2개 + 100M 광 2개 | LAN Base | 안 됨
+IE-2000-16TC-G-X | 100M 16개 + 1G 겸용 2개 + 100M 광 2개 | LAN Base | 안 됨
+IE-2000-8TC-G-N | 100M 8개 + 1G 겸용 2개 | Enhanced LAN Base | 안 됨
+IE-2000-16TC-G-N | 100M 16개 + 1G 겸용 2개 + 100M 광 2개 | Enhanced LAN Base | 안 됨
+IE-2000-16PTC-G-L | 100M 16개 + 1G 겸용 2개 | LAN Lite | 됨
+IE-2000-16PTC-G-E | 100M 16개 + 1G 겸용 2개 | LAN Base | 됨
+IE-2000-16PTC-G-NX | 100M 16개 + 1G 겸용 2개 | Enhanced LAN Base | 됨
+! 새로 사는 장비가 아닙니다.

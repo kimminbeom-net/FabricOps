@@ -1,0 +1,214 @@
+%+ ftd
+# mgmt | 관리 주소와 FMC 연결 설정 | 관리 ip 바꾸기 게이트웨이 dns 호스트 이름 fmc 등록 https ssh 허용 프록시
+configure manager add 10.1.1.20 KEY1234 :: FMC 에 등록. FMC 쪽에도 같은 키를 넣음
+configure manager add DONTRESOLVE KEY1234 NAT01 :: FMC 가 NAT 뒤에 있을 때 등록. NAT ID 를 양쪽에 똑같이
+configure manager local :: 장비 안의 관리 화면(FDM)으로 관리
+configure manager edit UUID1 hostname 10.1.1.21 :: FMC 주소가 바뀌었을 때 고치기
+configure network ipv4 manual 10.1.1.5 255.255.255.0 10.1.1.1 :: !관리 IP 바꾸기. 접속이 끊김
+configure network ipv4 dhcp :: 관리 IP 를 DHCP 로
+configure network ipv4 delete :: !관리 IP 지우기
+configure network ipv6 manual 2001:db8:1::5 64 2001:db8:1::1 :: 관리 IPv6 주소
+configure network ipv6 router :: 관리 IPv6 를 라우터 광고로 받기
+configure network dns servers 10.1.1.53 :: DNS 서버
+configure network dns searchdomains corp.local :: 이름 뒤에 붙일 도메인
+configure network hostname FTD01 :: 장비 이름
+configure network http-proxy :: 인터넷에 나갈 프록시. 라이선스와 업데이트에 씀
+configure network http-proxy-disable :: 프록시 지우기
+configure network static-routes ipv4 add management0 10.2.0.0 255.255.0.0 10.1.1.254 :: 관리 포트의 정적 경로
+configure network management-data-interface :: !데이터 포트로 FMC 와 통신하게 하기. 지점에 관리망이 없을 때
+configure network mtu 1400 :: 관리 포트 MTU
+configure network speed 1000 management0 :: 관리 포트 속도
+configure network ipv4 dhcp-server-enable 192.168.45.46 192.168.45.254 :: 관리 포트에서 주소 나눠 주기
+configure network ipv4 dhcp-server-disable :: 주소 나눠 주기 끄기
+configure https-access-list 10.1.0.0/16 :: 관리 화면(HTTPS)에 들어올 수 있는 주소
+configure ssh-access-list 10.1.0.0/16 :: SSH 로 들어올 수 있는 주소. 빼먹으면 못 들어옴
+configure disable-https-access :: !관리 화면 접속 모두 막기
+configure disable-ssh-access :: !SSH 접속 모두 막기
+configure ssl-protocol tlsv1.2 :: 관리 화면이 쓸 TLS 버전
+configure firewall transparent :: !투명 모드로. 설정이 지워짐
+configure firewall routed :: !라우팅 모드로. 설정이 지워짐
+configure policy rollback :: !지난 정책으로 되돌리기. 새 정책 때문에 FMC 와 끊겼을 때
+configure cert-update run-now :: CA 인증서 묶음을 지금 받기
+configure cert-update auto-update enable :: CA 인증서 묶음을 저절로 받기
+show network-static-routes :: 관리 포트의 정적 경로
+show network-dhcp-server :: 관리 포트의 DHCP 서버
+show https-access-list :: HTTPS 허용 주소
+show ssh-access-list :: SSH 허용 주소
+show ssl-protocol :: 관리 화면의 TLS 버전
+show cert-update :: CA 인증서 묶음 받기 설정
+show rollback-status :: 정책 되돌리기 결과
+sftunnel-status-brief :: FMC 와의 통신 통로가 붙었는지 한눈에
+show ntp :: 시각 맞추기 상태
+show model :: 모델
+show serial-number :: 시리얼 번호
+show summary :: 모델, 버전, 정책, 포트 요약
+show last-upgrade status :: 지난 업그레이드 결과
+show time :: 지금 시각
+# user | 장비 계정 | 사용자 비밀번호 잠금 만료 admin 계정 만들기
+configure user add oper1 basic :: CLI 계정 만들기. 권한은 basic 이나 config
+configure user access oper1 config :: 권한 바꾸기
+configure user delete oper1 :: !계정 지우기
+configure user password oper1 :: 비밀번호 바꾸기
+configure user unlock oper1 :: 잠긴 계정 풀기
+configure user disable oper1 :: 계정 막기
+configure user enable oper1 :: 막은 계정 풀기
+configure user forcereset oper1 :: 다음 로그인 때 비밀번호를 바꾸게
+configure user aging oper1 90 7 :: 비밀번호를 90일마다, 7일 전에 알림
+configure user maxfailedlogins oper1 5 :: 몇 번 틀리면 잠글지
+configure user minpasswdlen oper1 12 :: 비밀번호 최소 길이
+configure user strengthcheck oper1 enable :: 비밀번호 규칙 검사
+configure unlock_time 30 :: 잠긴 계정이 저절로 풀리는 시간
+configure ssh pubkeys add ecdsa-sha2-nistp256 KEY1 :: 지금 계정에 SSH 공개 키 등록
+show user :: 계정 목록과 잠김
+# conn2 | 연결, NAT, 규칙 | 세션 연결 수 nat 적중 규칙 히트 지우기 차단 shun
+show conn address 10.1.1.100 detail :: 그 주소의 연결과 상태
+clear conn address 10.1.1.100 :: !그 주소의 연결 끊기
+show local-host 10.1.1.100 :: 그 단말의 연결과 NAT
+clear local-host 10.1.1.100 :: !그 단말의 연결과 NAT 지우기
+clear xlate :: !주소 변환 모두 지우기. 연결이 끊김
+show nat pool :: PAT 풀이 얼마나 찼는지
+show nat proxy-arp :: NAT 때문에 대신 답하는 ARP
+clear nat counters :: NAT 적중 수 지우기
+show rule hits :: 접근 규칙마다 맞은 횟수. 안 쓰는 규칙 찾기
+clear rule hits :: 규칙 적중 수 지우기
+show object-group :: 객체 묶음과 적중
+show access-list | include 10.1.1.100 :: 그 주소가 든 규칙
+clear access-list OUT counters :: 접근 목록 적중 수 지우기
+shun 203.0.113.9 :: !그 주소를 지금 바로 막기. 규칙보다 먼저 봄
+show shun :: 막아 둔 주소
+clear shun :: 막은 것 모두 풀기
+show service-policy :: 검사 엔진별 드롭
+show service-policy inspect sip :: SIP 검사 결과
+show fqdn :: 이름으로 만든 규칙이 푼 IP
+show dns :: 방화벽이 푼 이름
+clear dns :: 푼 이름 지우고 다시 묻기
+show time-range :: 시간 규칙
+show policy-route :: 정책 경로(PBR)를 건 포트
+show path-monitoring :: 회선 품질 측정값
+show zone :: 구역과 포트
+show inline-set :: 인라인(IPS) 포트 짝
+show flow-offload statistics :: 하드웨어로 넘긴 흐름
+show elephant-flow status :: 아주 큰 흐름 감지가 켜져 있는지
+show threat-detection statistics host 10.1.1.100 :: 그 단말의 통계
+show threat-detection rate :: 공격 의심 이벤트 빈도
+show threat-detection shun :: 공격 의심으로 저절로 막은 주소
+clear threat-detection shun :: 저절로 막은 주소 풀기
+# load | 느릴 때, 자원 | cpu 메모리 블록 드롭 snort 부하 느림 로그
+show processes cpu-usage sorted :: CPU 를 많이 쓰는 프로세스
+show memory detail :: 메모리
+show blocks :: 패킷 버퍼. LOW 가 0 이면 모자랐던 것
+clear blocks :: 버퍼 통계 지우기
+show traffic :: 포트별 속도
+clear traffic :: 포트별 속도 통계 지우기
+show perfmon :: 연결, 변환, 검사의 초당 수
+show resource usage :: 연결, NAT 같은 자원의 사용량과 한도
+show snort instances :: snort 프로세스 목록
+show snort counters :: snort 안의 세부 수
+show snort cpu :: snort CPU
+show snort flows :: snort 가 보고 있는 흐름
+show snort tls-offload :: TLS 풀기를 하드웨어로 하는지
+clear snort statistics :: snort 통계 지우기
+clear asp drop :: 버린 수 지우기
+show asp inspect-dp snort :: snort 로 넘기는 큐
+show asp inspect-dp snort queue-exhaustion :: snort 큐가 넘친 기록
+show asp event dp-cp :: 데이터 쪽에서 제어 쪽으로 올라오는 일
+show asp load-balance :: 코어에 얼마나 고르게 나뉘는지
+show asp table classify :: 규칙이 내려간 표
+show asp table socket :: 방화벽이 직접 듣는 포트
+show disk-manager :: 이벤트와 로그가 쓰는 공간
+show logging :: 방화벽 엔진 로그
+show logging setting :: 로그를 어디로 보내는지
+show crashinfo :: 죽었을 때의 기록
+show coredump :: 코어 덤프 설정
+show environment :: 온도, 팬, 전원
+show ssd :: SSD 상태
+show raid :: RAID 상태
+show module :: 모듈 상태
+show processes :: 프로세스
+show counters :: 내부 카운터
+show packet-statistics Ethernet1/1 :: 그 포트를 지난 패킷이 어디서 버려졌는지
+system support ssl-client-hello-enabled aggressive_tls13_downgrade false :: !TLS 첫 인사 처리를 바꾸는 숨은 설정. TAC 이 시킬 때
+system support elephant-flow-detection enable :: 아주 큰 흐름 감지 켜기
+system support rule-profiling-snort3 start :: snort3 규칙마다 걸린 시간 재기 시작
+system support view-files :: 장비 안의 로그 파일 골라 보기
+tail-logs :: 로그 파일을 이어서 보기
+# net2 | 인터페이스와 라우팅 | 포트 상태 경로 arp vlan 포트 채널 이웃 라우팅 프로토콜
+show nameif :: 포트 이름과 보안 수준
+show ip address :: 포트 IP
+show interface GigabitEthernet0/0 detail :: 그 포트의 오류까지
+clear interface GigabitEthernet0/0 :: 포트 카운터 지우기
+show route management-only :: 관리용 경로
+show vrf :: 가상 라우터
+show arp :: ARP 표
+clear arp :: ARP 표 지우기
+show vlan :: 서브 인터페이스의 VLAN
+show bridge-group :: 브리지 그룹(투명 모드)
+show mac-address-table :: MAC 표(투명 모드)
+show port-channel summary :: 포트 채널
+show lacp neighbor :: LACP 상대
+show switch mac-address-table :: 1010, 1210 의 내장 스위치 MAC 표
+show switch vlan :: 내장 스위치의 VLAN
+show power inline :: PoE 포트(1010, 1210CP)
+show track :: 경로 추적
+show sla monitor operational-state :: SLA 측정 결과
+show bgp summary :: BGP 이웃
+show ospf neighbor :: OSPF 이웃
+show eigrp neighbors :: EIGRP 이웃
+show route-map :: 라우트 맵
+show prefix-list :: 프리픽스 리스트
+clear route :: !배운 경로 지우고 다시 배우기
+show bfd neighbors :: BFD 이웃
+show dhcpd binding :: 방화벽이 나눠 준 주소
+show dhcprelay statistics :: DHCP 릴레이 수
+# ha2 | 이중화와 클러스터 자세히 | 이중화 전환 기록 클러스터 제어 노드
+show failover state :: 누가 액티브인지와 마지막에 바뀐 이유
+show failover history :: 역할이 바뀐 기록
+show failover descriptor :: 포트가 어떻게 짝지어졌는지
+show failover exec mate :: 상대 장비에 보낼 명령의 위치
+failover exec mate show version :: 상대 장비에서 명령 치기
+failover active :: !이 장비를 액티브로
+failover reset :: 실패로 표시된 장비를 정상으로 돌리기
+failover reload-standby :: !스탠바이 재부팅
+configure high-availability disable :: !이중화 깨기
+show monitor-interface :: 이중화가 지켜보는 포트
+clear failover statistics :: 이중화 통계 지우기
+show cluster history :: 클러스터에 들고 난 기록
+cluster enable :: 이 노드를 클러스터에 다시 넣기
+cluster disable :: !이 노드를 클러스터에서 빼기
+cluster control-node unit FTD2 :: !제어 노드를 바꾸기
+cluster exec show conn count :: 모든 노드에서 명령 치기
+cluster remove unit FTD3 :: !노드 빼기
+# vpn2 | VPN 자세히 | 터널 ike ipsec 사용자 접속 끊기
+show crypto ikev1 sa :: IKEv1 1단계
+show crypto ipsec sa peer 203.0.113.2 :: 그 상대의 2단계와 오간 수
+show vpn-sessiondb summary :: VPN 종류별 수
+show vpn-sessiondb detail l2l :: 거점 터널 자세히
+vpn-sessiondb logoff name USER1 :: !그 사용자의 VPN 끊기
+clear crypto ipsec sa peer 203.0.113.2 :: !그 상대의 2단계 지우고 다시 맺기
+clear crypto ikev2 sa 203.0.113.2 :: !그 상대의 1단계 지우기
+show crypto isakmp stats :: IKE 통계
+show crypto ca certificates :: 인증서
+show crypto ca trustpool :: 기본으로 믿는 CA
+show crypto accelerator statistics :: 암호화 칩 사용
+show ssl :: SSL 설정과 쓰는 인증서
+show aaa-server :: 인증 서버 상태와 응답
+test aaa-server authentication RAD1 host 10.1.1.30 username user1 password Pass1234 :: 인증 서버 시험
+aaa-server RAD1 active host 10.1.1.30 :: 죽은 것으로 표시된 인증 서버를 다시 쓰기
+show ip local pool VPNPOOL :: VPN 주소가 얼마나 남았는지
+# file2 | 파일, 시험 도구 | 파일 보내기 캡처 받기 dns 시험 복구 초기화
+file list :: 공용 폴더의 파일
+file secure-copy 10.1.1.9 admin /tmp FILE1 :: 파일을 SCP 로 보내기
+file copy 10.1.1.9 admin /tmp FILE1 :: 파일을 FTP 로 보내기
+file delete FILE1 :: !파일 지우기
+copy /pcap capture:CAP1 disk0:/CAP1.pcap :: 잡은 패킷을 파일로
+clear capture CAP1 :: 잡은 패킷만 비우기
+nslookup www.cisco.com :: 관리 쪽 DNS 시험
+dig www.cisco.com :: DNS 를 자세히 시험
+ping system 10.1.1.1 :: 관리 포트에서 핑
+traceroute system 10.1.1.1 :: 관리 포트에서 가는 길
+restore remote-manager-backup location 10.1.1.9 admin /backup FTD.tar :: !백업에서 장비 되살리기. 장비를 바꿨을 때
+system lockdown-sensor :: !운영체제 셸(expert)을 영구히 막기
+verify disk0:/IMAGE1 :: 이미지가 깨지지 않았는지
+fsck disk0: :: 디스크 검사
+history :: 친 명령 기록
+show banner :: 로그인 안내문
