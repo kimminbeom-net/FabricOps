@@ -1,0 +1,3178 @@
+# 공식 명령 참고서에 있는 명령 이름. ~~ 뒤는 이름의 낱말을 우리말로 이은 풀이, :: 뒤는 사람이 읽고 쓰듯 따로 적은 설명
+@ 
+accept-own ~~ 받아들이기 OWN 켜기
+{vrf ipv4 address family} additional-paths install backup ~~ 추가 길 설치 예비 설정
+{vrf ipv4 address family} advertise best-external ~~ 광고 최적 외부 설정
+{ipv4 address family} advertise local-labeled-route safi-unicast disable ~~ 광고 로컬 레이블 경로 SAFI 유니캐스트 끄기
+{neighbor address-family} advertise permanent-network ~~ 광고 영구 네트워크 정하기
+{vrf address-family} advertise vpn-imported label-mode per-vrf ~~ 광고 VPN imported 레이블 방식 마다 VRF 켜기
+{ipv4 address family} aigp ~~ AIGP 켜기
+{neighbor address family} aigp send-cost-community ~~ AIGP 보내기 비용 커뮤니티 설정
+{bgp vrf address-family} allow vpn default-originate ~~ VPN 기본값 만들어 알리기 허용
+{neighbor address-family} allowconfedas-in ~~ allowconfedas 들어오는 켜기
+{c} as-format ~~ AS 형식 설정
+{router} as-league peers ~~ AS league 상대 설정
+as-path-loopcheck out disable ~~ AS 길 loopcheck 나가는 끄기
+{router} attribute-filter group ~~ 속성 필터 그룹 설정
+{bgp attribute-filter group} attribute large-community ~~ 속성 큰 커뮤니티 정하기
+{router} bgp as-path-loopcheck ~~ BGP AS 길 loopcheck 켜기
+{router} bgp auto-policy-soft-reset disable ~~ BGP 자동 정책 SOFT 초기화 끄기
+{router} bgp bestpath aigp ignore ~~ BGP 최적 경로 AIGP 무시 설정
+{router} bgp bestpath as-path ignore ~~ BGP 최적 경로 AS 경로 무시 설정
+{router} bgp bestpath cost-community ignore ~~ BGP 최적 경로 비용 커뮤니티 무시 설정
+{router} bgp bestpath med confed ~~ BGP 최적 경로 MED confed 켜기
+{router} bgp bestpath origin-as allow invalid ~~ BGP 최적 경로 출처 AS 허용 잘못된 허용
+{ipv4 rt-constraint address fam} bestpath as-path multipath-relax ~~ BGP IPv4 RT-filter address family: 최적 경로 AS 경로 다중 경로 relax 켜기
+{address family} bgp client-to-client reflection disable ~~ BGP 단말 로 단말 반사 끄기
+{router} bgp confederation peers ~~ BGP 연합 상대 설정
+{router} bgp enforce-first-as disable ~~ BGP 강제 첫 AS 끄기
+{router} bgp fast-external-fallover disable ~~ BGP 빠른 외부 끊김 감지 끄기
+{router} bgp graceful-restart graceful-reset ~~ BGP 무중단 재시작 무중단 초기화 설정
+{router} bgp graceful-restart purge-time ~~ BGP 무중단 재시작 비우기 시간 정하기
+{router} bgp graceful-restart restart-time ~~ BGP 무중단 재시작 재시작 시간 정하기
+{router} bgp graceful-restart stalepath-time ~~ BGP 무중단 재시작 오래된 길 시간 정하기
+bgp import-delay ~~ BGP 가져오기 지연 켜기
+bgp label-delay ~~ BGP 레이블 지연 켜기
+{router} bgp log neighbor changes disable ~~ BGP 로그 이웃 변경 끄기
+{router bgp} bgp lpts-secure-binding ~~ BGP LPTS 보안 바인딩 켜기
+{router} bgp maximum neighbor ~~ BGP 최대 이웃 정하기
+{router} bgp multipath as-path ~~ BGP 다중 경로 AS 경로 설정
+{router} bgp policy propagation input flow-tag ~~ BGP 정책 전파 들어오는 흐름 태그 설정
+{router} bgp scan-time ~~ BGP 스캔 시간 설정
+{router} bgp update-delay ~~ BGP 업데이트 지연 정하기
+{router} bgp write-limit ~~ BGP 쓰기 한도 정하기
+{rpki server} bind-source ~~ rpki-server: 묶기 출발지 정하기
+{neighbor} bmp-activate ~~ BMP 활성화 켜기
+{router} bmp advertisement-interval ~~ BMP 광고 간격 정하기
+{router} bmp scan-time ~~ BMP 스캔 시간 설정
+{neighbor} capability additional-paths receive ~~ 기능 협상 추가 길 받기 설정
+{neighbor} capability additional-paths send ~~ 기능 협상 추가 길 보내기 설정
+{ipv4 address family group} capability orf prefix ~~ 기능 협상 ORF 대역 설정
+{c} cef consistency-hashing auto-recovery ~~ CEF 일치 hashing 자동 복구 켜기
+{c} cef fast-reroute follow bgp-pic ~~ CEF 빠른 우회 따라가기 BGP PIC 설정
+clear bgp current-mode ~~ BGP 현재 방식 지우기
+clear bgp flap-statistics ~~ BGP FLAP 통계 지우기
+clear bgp long-lived-stale ~~ BGP 긴 lived 오래된 지우기
+clear bgp nexthop performance-statistics ~~ BGP 다음 홉 성능 통계 지우기
+clear bgp peer-drops ~~ BGP 상대 버림 지우기
+clear bgp performance-statistics ~~ BGP 성능 통계 지우기
+clear bgp rpki ~~ BGP RPKI 지우기
+clear bgp self-originated ~~ BGP 자기 만든 지우기
+clear bgp shutdown ~~ BGP 내리기 지우기
+{bgp neighbor address-family} cluster-id allow-equal ~~ 클러스터 ID 허용 같은 켜기
+{ipv4 address family} default-martian-check disable ~~ 기본값 martian 확인 끄기
+{router} default-metric ~~ BGP: 기본값 메트릭 정하기
+{router} distribute bgp-ls ~~ ISIS: 나누기 BGP LS 설정
+{router} distribute bgp-ls ~~ OSPF: 나누기 BGP LS 설정
+{router} distributed speaker ~~ 분산 스피커 켜기
+{address-family link-state} domain-distinguisher ~~ 도메인 구분자 설정
+{neighbor} dscp ~~ BGP: DSCP 정하기
+{bgp address family} dynamic-med interval ~~ 동적 MED 간격 정하기
+{ipv4 or ipv6 address-family} ecmp-delay ~~ ECMP 지연 설정
+{vni nve} host-reachability protocol bgp ~~ 호스트 도달 여부 프로토콜 BGP 설정
+{router} ibgp policy out enforce-modifications ~~ IBGP 정책 나가는 강제 modifications 켜기
+{neighbor} keychain-disable ~~ 키 체인 끄기 설정
+{neighbor} keychain inheritance-disable ~~ 키 체인 상속 끄기 설정
+{vrf} label-allocation-mode ~~ 레이블 할당 방식 정하기
+{c} lpts punt excessive-flow-trap penalty-timeout bgp ~~ LPTS CPU 전달 지나친 흐름 트랩 벌점 제한 시간 BGP 정하기
+{c} lpts punt excessive-flow-trap routing-protocols-enable ~~ LPTS CPU 전달 지나친 흐름 트랩 라우팅 프로토콜 켜기
+{class-map} match flow-tag ~~ 흐름 태그 조건으로 고르기
+{ipv4 rt-constraint address fam} maximum-paths external-rtfilter ~~ BGP IPv4 RT-filter address family: 최대 길 외부 rtfilter 켜기
+{router} mpls activate ~~ BGP: MPLS 활성화 켜기
+{router} mvpn ~~ MVPN 켜기
+{vrf neighbor} neighbor internal-vpn-client ~~ 이웃 내부 VPN 단말 설정
+{ipv4 address family} network backdoor ~~ 네트워크 백도어 정하기
+{xr config} bgp nexthop resolution allow-default ~~ BGP 다음 홉 해석 허용 기본값 설정
+nexthop resolution prefix-length minimum ~~ 다음 홉 해석 대역 길이 최소 정하기
+{c} nsr disable ~~ BGP: NSR 끄기
+{bgp neighbor} otc-local-role ~~ OTC 로컬 역할 설정
+{neighbor} password-disable ~~ 비밀번호 끄기 설정
+{address-family} permanent-network ~~ 영구 네트워크 만들기
+{neighbor} precedence ~~ precedence 정하기
+{rpki server} preference ~~ rpki-server: 우선순위 정하기
+{rpki server} purge-time ~~ rpki-server: 비우기 시간 설정
+{neighbor} remote-as ~~ BGP: 원격 AS 만들기
+{route-policy} replace as-path all ~~ 바꾸기 AS 경로 모두 설정
+{rpki server} response-time ~~ rpki-server: 응답 시간 설정
+{l2vpn address family} retain local-label ~~ 유지 로컬 레이블 설정
+{router} route-monitoring inbound post-policy ~~ 경로 감시 들어오는 후 정책 켜기
+{router} route-monitoring local-rib ~~ 경로 감시 로컬 RIB 켜기
+{router bgp} rpki route ~~ RPKI 경로 설정
+{c} selective-vrf-download disable ~~ 골라서 VRF 내려받기 끄기
+{neighbor} send-buffer-size ~~ 보내기 버퍼 크기 정하기
+{ipv4 address family group} send-community-gshut-ebgp ~~ 보내기 커뮤니티 gshut EBGP 설정
+{route-policy} set flow-tag ~~ 흐름 태그 정하기
+show bgp as-neighbors ~~ BGP AS 이웃 보기
+show bgp af-group ~~ BGP AF 그룹 보기
+show bgp aggregate-contributors ~~ BGP 요약 contributors 보기
+show bgp attribute-key ~~ BGP 속성 키 보기
+show bgp l2vpn vpls ~~ BGP L2VPN VPLS 보기
+show bgp memory history ~~ BGP 메모리 기록 보기
+show bgp neighbors nsr ~~ BGP 이웃 NSR 보기
+show bgp session-group ~~ BGP 세션 그룹 보기
+show bgp summary nsr ~~ BGP 요약 NSR 보기
+show bgp truncated-communities ~~ BGP truncated-communities 보기
+show bgp update in error process ~~ BGP 업데이트 들어오는 오류 프로세스 보기
+show bgp update out filter-group ~~ BGP 업데이트 나가는 필터 그룹 보기
+show bgp update out process ~~ BGP 업데이트 나가는 프로세스 보기
+show bgp update out sub-group ~~ BGP 업데이트 나가는 SUB 그룹 보기
+show bgp update out update-group ~~ BGP 업데이트 나가는 업데이트 그룹 보기
+show bgp vrf update in error ~~ BGP VRF 업데이트 들어오는 오류 보기
+show lpts punt excessive-flow-trap bgp ~~ LPTS CPU 전달 지나친 흐름 트랩 BGP 보기
+show running-config lpts punt excessive-flow-trap ~~ LPTS CPU 전달 지나친 흐름 트랩 현재 설정 보기
+show svd role ~~ SVD 역할 보기
+show svd state ~~ SVD 상태 보기
+show tcp pcb ~~ TCP PCB 보기
+{neighbor address family} signalling disable ~~ 신호 끄기
+{router} socket receive-buffer-size ~~ 소켓 받기 버퍼 크기 정하기
+{router} socket send-buffer-size ~~ 소켓 보내기 버퍼 크기 정하기
+{neighbor} speaker-id ~~ 스피커 ID 설정
+{administrative} svd platform enable ~~ SVD 플랫폼 켜기
+{router} tcp mss inheritance-disable ~~ TCP MSS 상속 끄기 설정
+{router} update in error-handling basic disable ~~ 업데이트 들어오는 오류 처리 기본 끄기
+{router} update in error-handling extended ~~ 업데이트 들어오는 오류 처리 확장 켜기
+{router} update in error-handling treat-as-withdraw ~~ BGP: 업데이트 들어오는 오류 처리 treat AS 철회 거르기
+{neighbor} update in labeled-unicast equivalent ~~ 업데이트 들어오는 레이블 유니캐스트 equivalent 설정
+{router} update limit ~~ 업데이트 한도 정하기
+{ipv4 address family} update limit address-family ~~ 업데이트 한도 주소 체계 정하기
+{ipv4 address family} update limit sub-group ~~ 업데이트 한도 SUB 그룹 정하기
+{router} update out logging ~~ 업데이트 나가는 로그 켜기
+{non-vrf neighbor address famil} update out originator-loopcheck disable ~~ 업데이트 나가는 만든 쪽 loopcheck 끄기
+update wait-install ~~ 업데이트 대기 설치 설정
+{system admin config} update wait-install delay startup ~~ 업데이트 대기 설치 지연 시작 설정
+{c} class-map type traffic ~~ BGP-flowspec: 분류 맵 종류 트래픽 만들기
+{policy map} class type traffic ~~ 등급 종류 트래픽 걸기
+{route-policy} destination-prefix in ~~ 목적지 대역 들어오는 거르기
+{c} flowspec ~~ FlowSpec 자리로 들어가기
+{if} flowspec disable ~~ FlowSpec 끄기
+{ipv4 address family} local-install ~~ 로컬 설치 걸기
+{class map} match destination-address ~~ 목적지 주소 조건으로 고르기
+{class map} match destination-port ~~ 목적지 포트 조건으로 고르기
+{class map} match fragment-type ~~ 조각 종류 조건으로 고르기
+{class map} match icmp code ~~ ICMP 코드 조건으로 고르기
+{class map} match icmp type ~~ ICMP 종류 조건으로 고르기
+{class map} match packet length ~~ 패킷 길이 조건으로 고르기
+{class map} match source-address ~~ 출발지 주소 조건으로 고르기
+{class map} match source-port ~~ 출발지 포트 조건으로 고르기
+{class map} match tcp flag ~~ TCP 플래그 조건으로 고르기
+{policy-map} redirect ~~ BGP Flowspec: 돌려보내기 설정
+{route-policy} source prefix ~~ 출발지 대역 거르기
+{if} bfd address-family ipv4 echo minimum-interval ~~ BFD 주소 체계 IPv4 ECHO 최소 간격 설정
+{if} bfd address-family ipv4 timers ~~ BFD 주소 체계 IPv4 타이머 설정
+{bfd} bundle coexistence bob-blb ~~ 묶음 공존 bob-blb 설정
+{c} bfd dampening ~~ BFD 플랩 억제 설정
+{c} bfd dampening disable ~~ BFD 플랩 억제 끄기
+{c} bfd echo ipv4 bundle-per-member minimum-interval ~~ BFD ECHO IPv4 묶음 마다 멤버 최소 간격 설정
+{mpls te tunnel interface} bfd encap-mode ~~ BFD 캡슐화 방식 켜기
+{c} bfd multipath include location ~~ BFD 다중 경로 포함 위치 설정
+{router} bfd bundle per-member mode ~~ BFD 묶음 마다 멤버 방식 켜기
+clear bfd counters ~~ BFD 카운터 지우기
+clear bfd dampening ~~ BFD 플랩 억제 지우기
+{bfd} echo ipv4 source ~~ ECHO IPv4 출발지 정하기
+{bfd} echo latency detect ~~ ECHO 지연 감지 켜기
+{bfd} echo startup validate ~~ ECHO 시작 검증 켜기
+{c} hw-module bfd-hw-offload ~~ 카드 BFD 하드웨어 오프로드 켜기
+{bfd} ipv6 checksum ~~ IPv6 체크섬 켜기
+{bfd} multihop ttl-drop-threshold ~~ 멀티홉 TTL 버림 기준값 정하기
+show bfd hw-offload ~~ BFD 하드웨어 오프로드 보기
+show bfd mib session ~~ BFD MIB 세션 보기
+show bfd multipath ~~ BFD 다중 경로 보기
+{ipv4 address family} auto-summary ~~ EIGRP: 자동 요약 켜기
+{ipv4 vrf address family} autonomous-system ~~ 자율 시스템 설정
+{if} bandwidth-percent ~~ EIGRP: 대역폭 퍼센트 설정
+clear eigrp neighbors ~~ EIGRP 이웃 지우기
+clear eigrp topology ~~ EIGRP 토폴로지 지우기
+{ipv4 address family} default-metric ~~ EIGRP: 기본값 메트릭 정하기
+{if} hold-time ~~ EIGRP: 유지 시간 설정
+{ipv4 address family} log-neighbor-changes ~~ 로그 이웃 변경 켜기
+{ipv4 address family} log-neighbor-warnings ~~ 로그 이웃 경고 켜기
+{ipv4 address family} metric maximum-hops ~~ 메트릭 최대 홉 설정
+{ipv4 address family} metric rib-scale ~~ 메트릭 RIB 규모 정하기
+{ipv4 address family} metric version ~~ EIGRP: 메트릭 버전 설정
+{ipv4 address family} metric weights ~~ 메트릭 weights 켜기
+{ipv4 vrf address family} neighbor maximum-prefix ~~ 이웃 최대 대역 제한
+{if} next-hop-self disable ~~ 다음 홉 자기 끄기
+{router configration ipv4 addre} nsf disable ~~ EIGRP: NSF 끄기
+{if} passive-interface ~~ EIGRP: passive 포트 설정
+{ipv4 vrf address family} redistribute maximum-prefix ~~ 최대 대역 재분배
+{router} remote-neighbor ~~ unicast: 원격 이웃 설정
+{c} router eigrp ~~ 라우터 EIGRP 설정
+show eigrp accounting ~~ EIGRP 사용 기록 보기
+show eigrp interfaces ~~ EIGRP 포트 보기
+show eigrp neighbors ~~ EIGRP 이웃 보기
+show eigrp topology ~~ EIGRP 토폴로지 보기
+show eigrp traffic ~~ EIGRP 트래픽 보기
+{if} split-horizon disable ~~ EIGRP: 스플릿 호라이즌 끄기
+{if} summary-address ~~ EIGRP: 요약 경로 설정
+{ipv4 address family} timers active-time ~~ 타이머 동작 중 시간 정하기
+{ipv4 address family} timers nsf route-hold ~~ EIGRP: 타이머 NSF 경로 유지 정하기
+{ipv4 address family} variance ~~ 다른 값 허용 배수 정하기
+{router} address-family multicast topology ~~ IS-IS: 주소 체계 멀티캐스트 토폴로지 켜기
+{address family} adjacency-check disable ~~ 인접 관계 확인 끄기
+{router} adjacency stagger ~~ IS-IS: 인접 관계 시차 설정
+{is-is interface} algorithm ~~ 알고리즘 설정
+{address family} attached-bit send ~~ 붙은 비트 보내기 설정
+{c} authentication-check disable ~~ 인증 확인 끄기
+clear isis statistics ~~ IS-IS 통계 지우기
+{if} cost-fallback anomaly delay ~~ 비용 대신 쓸 것 이상 지연 설정
+{interface address family} disable ~~ IS-IS: 끄기 설정
+{interface address family} fast-reroute per-link ~~ IS-IS: 빠른 우회 마다 링크 켜기
+{ipv4 unicast address family} fast-reroute per-link priority-limit ~~ IS-IS: 빠른 우회 마다 링크 우선순위 한도 켜기
+{ipv4 unicast address family} fast-reroute per-link use-candidate-only ~~ IS-IS: 빠른 우회 마다 링크 쓰기 후보 전용 설정
+{ipv4 unicast address family} fast-reroute per-prefix load-sharing disable ~~ IS-IS: 빠른 우회 마다 대역 부하 나누기 끄기
+{ipv4 unicast address family} fast-reroute per-prefix tiebreaker ~~ IS-IS: 빠른 우회 마다 대역 tiebreaker 설정
+{ipv4 unicast address family} fast-reroute per-prefix use-candidate-only ~~ IS-IS: 빠른 우회 마다 대역 쓰기 후보 전용 설정
+{if} hello-password accept ~~ hello 비밀번호 받아들이기 설정
+{router} hostname dynamic disable ~~ 호스트 이름 동적 끄기
+{router} ignore-lsp-errors ~~ 무시 LSP 오류 설정
+{router} instance-id ~~ 인스턴스 ID 켜기
+{interface address family} ipfrr lfa ~~ IP 빠른 우회 LFA 설정
+{interface address family} ipfrr lfa exclude interface ~~ IP 빠른 우회 LFA 제외 포트 설정
+{address family} ispf ~~ ISPF 설정
+{isis interface} link-down fast-detect ~~ 링크 다운 빠른 감지 켜기
+{is-is interface} link-group ~~ 링크 그룹 설정
+{router} log pdu drops ~~ 로그 PDU 버림 설정
+{if} lsp fast-flood threshold ~~ LSP 빠른 플러딩 기준값 설정
+{router} lsp-fast-flooding ~~ LSP 빠른 플러딩 켜기
+{if} lsp-interval ~~ LSP 간격 설정
+{router} lsp-password accept ~~ LSP 비밀번호 받아들이기 설정
+{address family} maximum-redistributed-prefixes ~~ IS-IS: 최대 재분배된 대역 정하기
+{is-is} maximum-propagated-prefixes ~~ IS-IS: 최대 propagated 대역 설정
+{is-is router lsp-fast-flooding} max-lsp-tx ~~ 최대 LSP 보내기 정하기
+{address family} metric fallback anomaly ~~ 메트릭 대신 쓸 것 이상 설정
+{if} mesh-group ~~ IS-IS: 메시 그룹 설정
+{address family} metric-style narrow ~~ 메트릭 방식 좁은 설정
+{address family} metric-style transition ~~ 메트릭 방식 전환 설정
+{router} min-lsp-arrivaltime ~~ 최소 LSP arrivaltime 정하기
+{ipv4 address family} mpls traffic-eng multicast-intact ~~ IS-IS: MPLS TE 멀티캐스트 온전한 켜기
+{c} mpls traffic-eng path-selection ignore overload ~~ MPLS TE 길 고르기 무시 과부하 설정
+{router} nsf interface-expires ~~ NSF 포트 expires 설정
+{router} nsf interface-timer ~~ NSF 포트 타이머 설정
+{router} nsf lifetime ~~ IS-IS: NSF 유효 기간 설정
+{router} oor-set-overload-bit disable ~~ OOR 설정 과부하 비트 끄기
+{isis} protocol shutdown ~~ IS-IS: 프로토콜 내리기
+{router} psnp-interval ~~ PSNP 간격 설정
+{is-is router lsp-fast-flooding} remote-psnp-delay ~~ 원격 PSNP 지연 정하기
+{if} retransmit-throttle-interval ~~ 다시 보내기 조절 간격 설정
+{c} router isis static neighbor ~~ 라우터 IS-IS 고정 이웃 켜기
+{isis address-family} route source first-hop ~~ 경로 출발지 첫 홉 설정
+set default-isis-instance ~~ 기본값 IS-IS 인스턴스 정하기
+{address family} set-attached-bit ~~ 설정 붙은 비트 설정
+show isis areas ~~ IS-IS 영역 보기
+show isis checkpoint adjacency ~~ IS-IS 체크포인트 인접 관계 보기
+show isis checkpoint interface ~~ IS-IS 체크포인트 포트 보기
+show isis checkpoint lsp ~~ IS-IS 체크포인트 LSP 보기
+show isis database-log ~~ IS-IS 데이터베이스 로그 보기
+show isis database summary area ~~ IS-IS 데이터베이스 요약 영역 보기
+show isis mesh-group ~~ IS-IS 메시 그룹 보기
+show isis mpls traffic-eng advertisements ~~ IS-IS MPLS TE 광고 보기
+show isis protocol ~~ IS-IS 프로토콜 보기
+show isis spf-log area ipv4 ~~ IS-IS SPF 로그 영역 IPv4 보기
+{config} snmp-server traps isis ~~ SNMP 트랩 IS-IS 설정
+{system admin config} spf-interval ietf ~~ SPF 간격 IETF 정하기
+{address family} spf prefix-priority ~~ IS-IS: SPF 대역 우선순위 걸기
+{if} suppressed ~~ 숨긴 켜기
+{interface address family} tag ~~ IS-IS: 태그 걸기
+{is-is address family} topology-id ~~ 토폴로지 ID 설정
+{router is-is} trace ~~ IS-IS: 내부 기록 정하기
+ucmp ~~ IS-IS: UCMP 켜기
+ucmp delay-interval ~~ UCMP 지연 간격 정하기
+ucmp exclude interface ~~ UCMP 제외 포트 설정
+{router} adjacency stagger ~~ OSPF: 인접 관계 시차 설정
+{router} capability opaque disable ~~ 기능 협상 opaque 끄기
+{ospfv2 vrf} capability vrf-lite ~~ OSPFv2: 기능 협상 VRF 라이트 설정
+clear ospf redistribution ~~ OSPF 재분배 지우기
+{if} cost-fallback ~~ OSPF: 비용 대신 쓸 것 걸기
+{if} database-filter all out ~~ OSPF: 데이터베이스 필터 나가는 모두 거르기
+{router} default-metric ~~ OSPF: 기본값 메트릭 정하기
+{if} demand-circuit ~~ OSPF: 필요할 때 회선 설정
+{vrf} disable-dn-bit-check ~~ 끄기 DN 비트 확인 정하기
+{vrf} domain-id ~~ OSPF: 도메인 ID 정하기
+{vrf} domain-tag ~~ 도메인 태그 정하기
+{router} exchange-timer ~~ 교환 타이머 정하기
+{if} fast-reroute per-link exclude interface ~~ 빠른 우회 마다 링크 제외 포트 설정
+{if} fast-reroute per-prefix exclude interface ~~ OSPFv2: 빠른 우회 마다 대역 제외 포트 설정
+{if} fast-reroute per-prefix lfa-candidate ~~ OSPFv2: 빠른 우회 마다 대역 LFA 후보 만들기
+{router} fast-reroute per-prefix remote-lfa ~~ OSPFv2: 빠른 우회 마다 대역 원격 LFA 설정
+{router ospf} fast-reroute per-prefix use-candidate-only ~~ OSPFv2: 빠른 우회 마다 대역 쓰기 후보 전용 제한
+{if} flood-reduction ~~ OSPF: 플러딩 줄이기 거르기
+{router} ignore lsa mospf ~~ LSA mospf 무시
+{ospf interface} loopback stub-network ~~ 루프백 STUB 네트워크 켜기
+{c} lpts punt excessive-flow-trap penalty-timeout ospf ~~ LPTS CPU 전달 지나친 흐름 트랩 벌점 제한 시간 OSPF 정하기
+{router} max external-lsa ~~ 최대 외부 LSA 정하기
+{router} max-lsa ~~ 최대 LSA 제한
+{router} maximum interfaces ~~ OSPF: 최대 포트 제한
+{router} maximum redistributed-prefixes ~~ OSPF: 최대 재분배된 대역 제한
+{router} mpls traffic-eng igp-intact ~~ OSPF: MPLS TE IGP 온전한 설정
+{router} mpls traffic-eng multicast-intact ~~ OSPF: MPLS TE 멀티캐스트 온전한 켜기
+{router} mpls traffic-eng ldp-sync-update ~~ OSPF: MPLS TE LDP 동기화 업데이트 켜기
+{area} multi-area-interface ~~ 여러 영역 포트 켜기
+{if} neighbor database-filter all out ~~ 이웃 데이터베이스 필터 나가는 모두 거르기
+{router} nsf flush-delay-time ~~ OSPF: NSF 비우기 지연 시간 설정
+{router} nsf interval ~~ OSPF: NSF 간격 설정
+{router} nsf lifetime ~~ OSPF: NSF 유효 기간 설정
+{c} ospf name-lookup ~~ OSPF 이름 찾기 설정
+{router} packet-size ~~ OSPF: 패킷 크기 설정
+{router} protocol shutdown ~~ 프로토콜 내리기
+{router} queue dispatch flush-lsa ~~ 큐 나눠 보내기 비우기 LSA 정하기
+{router} queue dispatch incoming ~~ 큐 나눠 보내기 들어오는 제한
+{router} queue dispatch rate-limited-lsa ~~ 큐 나눠 보내기 속도 제한된 LSA 정하기
+{router} queue dispatch spf-lsa-limit ~~ 큐 나눠 보내기 SPF LSA 한도 정하기
+{router} queue limit ~~ 큐 한도 정하기
+{router} security ttl ~~ OSPF: 보안 TTL 정하기
+{router} segment-routing sr-prefer prefix-list ~~ 세그먼트 라우팅 SR 우선 프리픽스 목록 설정
+{vrf area} sham-link ~~ SHAM 링크 설정
+show lpts punt excessive-flow-trap ospf ~~ LPTS CPU 전달 지나친 흐름 트랩 OSPF 보기
+show ospf flood-list ~~ OSPF 플러딩 목록 보기
+show ospf sham-links ~~ OSPF SHAM 링크 보기
+{router} snmp context ~~ OSPF: SNMP 컨텍스트 정하기
+{vrf} snmp trap ~~ OSPF: SNMP 트랩 켜기
+{router} snmp trap rate-limit ~~ OSPF: SNMP 트랩 속도 제한 정하기
+{ospf router} spf prefix-priority ~~ OSPFv2: SPF 대역 우선순위 설정
+{router} timers lsa group-pacing ~~ 타이머 LSA 그룹 속도 고르기 정하기
+{router} transmit-delay ~~ OSPF: 보내기 지연 정하기
+{ospfv3 vrf} capability vrf-lite ~~ OSPFv3: 기능 협상 VRF 라이트 설정
+clear ospfv3 process ~~ OSPFv3 프로세스 지우기
+clear ospfv3 redistribution ~~ OSPFv3 재분배 지우기
+clear ospfv3 routes ~~ OSPFv3 경로 지우기
+clear ospfv3 statistics ~~ OSPFv3 통계 지우기
+{if} database-filter all out ~~ OSPFv3: 데이터베이스 필터 나가는 모두 거르기
+{router ospfv3} default-metric ~~ OSPFv3: 기본값 메트릭 정하기
+{if} demand-circuit ~~ OSPFv3: 필요할 때 회선 설정
+{router ospfv3} distance ospfv3 ~~ 거리 OSPFv3 만들기
+{if} distribute-list prefix-list in ~~ 나누기 목록 프리픽스 목록 들어오는 거르기
+{router ospfv3} distribute-list prefix-list out ~~ 나누기 목록 프리픽스 목록 나가는 거르기
+{vrf} domain-id ~~ OSPFv3: 도메인 ID 정하기
+{if} encryption ~~ 암호화 설정
+{if} flood-reduction ~~ OSPFv3: 플러딩 줄이기 거르기
+{if} instance ~~ OSPFv3: 인스턴스 정하기
+{router ospfv3} maximum interfaces ~~ OSPFv3: 최대 포트 정하기
+{router ospfv3} maximum redistributed-prefixes ~~ OSPFv3: 최대 재분배된 대역 제한
+{c} ospfv3 name-lookup ~~ OSPFv3 이름 찾기 설정
+{router ospfv3} packet-size ~~ OSPFv3: 패킷 크기 설정
+{ospfv3} protocol shutdown ~~ OSPFv3: 프로토콜 내리기
+{ospfv3 router area sub} sham-link ~~ OSPFv3: SHAM 링크 설정
+show ospfv3 border-routers ~~ OSPFv3 경계 라우터 보기
+show ospfv3 flood-list ~~ OSPFv3 플러딩 목록 보기
+show ospfv3 message-queue ~~ OSPFv3 메시지 큐 보기
+show ospfv3 request-list ~~ OSPFv3 요청 목록 보기
+show ospfv3 retransmission-list ~~ OSPFv3 다시 보내기 목록 보기
+show ospfv3 statistics rib-thread ~~ OSPFv3 통계 RIB thread 보기
+show ospfv3 summary-prefix ~~ OSPFv3 요약 경로 보기
+show ospfv3 virtual-links ~~ OSPFv3 가상 링크 보기
+{router ospfv3} snmp context ~~ OSPFv3: SNMP 컨텍스트 정하기
+{ospfv3 vrf} snmp trap ~~ OSPFv3: SNMP 트랩 켜기
+{router ospfv3} snmp trap rate-limit ~~ OSPFv3: SNMP 트랩 속도 제한 정하기
+{router} spf prefix-priority ~~ OSPFv3: SPF 대역 우선순위 설정
+{router ospfv3} stub-router ~~ STUB 라우터 정하기
+{router ospfv3} timers lsa arrival ~~ 타이머 LSA 도착 정하기
+{router ospfv3} timers pacing flood ~~ 타이머 속도 고르기 플러딩 설정
+{router ospfv3} timers pacing lsa-group ~~ 타이머 속도 고르기 LSA 그룹 정하기
+{router ospfv3} timers pacing retransmission ~~ 타이머 속도 고르기 다시 보내기 설정
+{router ospfv3} trace ~~ OSPFv3: 내부 기록 정하기
+{process} transmit-delay ~~ OSPFv3: 보내기 지연 정하기
+{router} address-family next-hop dampening disable ~~ 주소 체계 다음 홉 플랩 억제 끄기
+{c} lcc ~~ LCC 켜기
+{c} rcc ~~ RCC 설정
+{router} recursion-depth-max ~~ 재귀 깊이 최대 정하기
+{c} router rib ~~ 라우터 RIB 자리로 들어가기
+{router address family} rump always-replicate ~~ RUMP 항상 복제 켜기
+show lcc statistics ~~ LCC 통계 보기
+show mpls lsd forwarding ~~ MPLS LSD 전달 보기
+show rcc ~~ RCC 보기
+show rcc statistics ~~ RCC 통계 보기
+show rcc vrf ~~ RCC VRF 보기
+show rib afi-all ~~ RIB AFI 모두 보기
+show rib attributes ~~ RIB 속성 보기
+show rib client-id ~~ RIB 단말 ID 보기
+show rib extcomms ~~ RIB extcomms 보기
+show rib firsthop ~~ RIB firsthop 보기
+show rib history ~~ RIB 기록 보기
+show rib next-hop ~~ RIB 다음 홉 보기
+show rib opaques ~~ RIB opaques 보기
+show rib recursion-depth-max ~~ RIB 재귀 깊이 최대 보기
+show rib statistics ~~ RIB 통계 보기
+show rib trace ~~ RIB 내부 기록 보기
+show rib vpn-attributes ~~ RIB VPN 속성 보기
+show rib vrf ~~ RIB VRF 보기
+show route local ~~ 경로 로컬 보기
+show route quarantined ~~ 경로 quarantined 보기
+{if} authentication keychain mode ~~ RIP: 인증 키 체인 방식 켜기
+{router} auto-summary ~~ RIP: 자동 요약 켜기
+{router} broadcast-for-v2 ~~ 브로드캐스트 용 v2 설정
+clear rip ~~ RIP 지우기
+clear rip database ~~ RIP 데이터베이스 지우기
+clear rip interface ~~ RIP 포트 지우기
+clear rip out-of-memory ~~ RIP 나가는 메모리 지우기
+clear rip statistics ~~ RIP 통계 지우기
+{router} default-metric ~~ RIP: 기본값 메트릭 정하기
+{if} metric-zero-accept ~~ 메트릭 ZERO 받아들이기 켜기
+{router} output-delay ~~ 나가는 지연 정하기
+{if} passive-interface ~~ RIP: passive 포트 거르기
+{if} poison-reverse ~~ 포이즌 역방향 켜기
+{if} receive version ~~ 받기 버전 설정
+{c} router rip ~~ 라우터 RIP 설정
+{if} send version ~~ 보내기 버전 설정
+show rip ~~ RIP 보기
+show rip database ~~ RIP 데이터베이스 보기
+show rip interface ~~ RIP 포트 보기
+show rip statistics ~~ RIP 통계 보기
+{if} split-horizon disable ~~ RIP: 스플릿 호라이즌 끄기
+{router} timers basic ~~ 타이머 기본 정하기
+{router} validate-update-source disable ~~ 검증 업데이트 출발지 끄기
+{route-policy} add ~~ 더하기 만들기
+{route-policy} as-path in ~~ AS 경로 들어오는 설정
+{route-policy} as-path is-local ~~ AS 경로 로컬 정하기
+{route-policy} as-path length ~~ AS 경로 길이 설정
+{route-policy} as-path neighbor-is ~~ AS 경로 이웃 확인
+{route-policy} as-path originates-from ~~ AS 경로 originates 부터 설정
+{route-policy} as-path passes-through ~~ AS 경로 passes 통과 확인
+{c} as-set ~~ AS 설정 만들기
+{route-policy} as-path unique-length ~~ AS 경로 고유 길이 설정
+{route-policy} community is-empty ~~ 커뮤니티 빈 확인
+{route-policy} community matches-any ~~ 커뮤니티 일치 아무 설정
+{route-policy} community matches-every ~~ 커뮤니티 일치 마다 설정
+{route-policy} delete extcommunity rt ~~ 확장 커뮤니티 RT 지우기
+{route-policy} destination in ~~ 목적지 들어오는 설정
+{c} end-global ~~ 끝 전체 설정
+{route-policy} end-policy ~~ 끝 정책 설정
+{as path set} end-set ~~ 끝 설정
+{c} event prefix route-policy pass ~~ 이벤트 대역 경로 정책 PASS 설정
+{route-policy} extcommunity rt is-empty ~~ 확장 커뮤니티 RT 빈 확인
+{route-policy} extcommunity rt matches-any ~~ 확장 커뮤니티 RT 일치 아무 설정
+{route-policy} extcommunity rt matches-every ~~ 확장 커뮤니티 RT 일치 마다 설정
+{route-policy} extcommunity rt matches-within ~~ 확장 커뮤니티 RT 일치 안의 설정
+{c} extcommunity-set bandwidth ~~ 확장 커뮤니티 설정 대역폭 만들기
+{c} extcommunity-set cost ~~ 확장 커뮤니티 설정 비용 만들기
+{c} extcommunity-set opaque ~~ 확장 커뮤니티 설정 opaque 만들기
+{c} extcommunity-set seg-nh ~~ 확장 커뮤니티 설정 seg-nh 만들기
+{c} extcommunity-set soo ~~ 확장 커뮤니티 설정 SOO 만들기
+{route-policy} extcommunity soo is-empty ~~ 확장 커뮤니티 SOO 빈 정하기
+{route-policy} extcommunity soo matches-any ~~ 확장 커뮤니티 SOO 일치 아무 설정
+{route-policy} extcommunity soo matches-every ~~ 확장 커뮤니티 SOO 일치 마다 설정
+{route-policy} globalVarN is ~~ globalVarN 확인
+{route-policy} if route-aggregated ~~ IF 경로 묶인 설정
+{route-policy} is-best-path ~~ 최적 길 확인
+{route-policy} is-backup-path ~~ 예비 길 설정
+{route-policy} is-multi-path ~~ 여러 길 확인
+{route-policy} local-preference ~~ 로컬 선호도 설정
+{route-policy} large-community is-empty ~~ 큰 커뮤니티 빈 확인
+{route-policy} med ~~ MED 설정
+{route-policy} next-hop in ~~ 다음 홉 들어오는 설정
+{route-policy} orf prefix in ~~ ORF 대역 들어오는 설정
+{route-policy} origin is ~~ 출처 설정
+{route-policy} ospf-area ~~ OSPF 영역 설정
+{c} ospf-area-set ~~ OSPF 영역 설정 만들기
+{route-policy} path-type is ~~ 길 종류 설정
+{route-policy} protocol ~~ 프로토콜 확인
+{route-policy} rd in ~~ RD 들어오는 설정
+{route-policy} replace as-path ~~ 바꾸기 AS 경로 설정
+{route-policy} remove as-path private-as ~~ AS 경로 사설 AS 지우기
+{route-policy} rib-has-route ~~ RIB HAS 경로 확인
+{route-policy} route-has-label ~~ 경로 HAS 레이블 확인
+{route-policy} route-type is ~~ 경로 종류 설정
+{c} rpl editor ~~ RPL editor 정하기
+{c} rpl maximum ~~ RPL 최대 설정
+{c} rpl set-exit-as-abort ~~ RPL 설정 EXIT AS 중단 정하기
+{route-policy} set administrative-distance ~~ 관리 거리 정하기
+{route-policy} set aigp-metric ~~ AIGP 메트릭 정하기
+{route-policy} set core-tree ~~ 코어 나무 정하기
+{route-policy} set dampening ~~ 플랩 억제 정하기
+{route-policy} set fallback-vrf-lookup ~~ 대신 쓸 것 VRF 찾기 정하기
+{route-policy} set eigrp-metric ~~ EIGRP 메트릭 정하기
+{route-policy} set extcommunity color ~~ 확장 커뮤니티 색 정하기
+{route-policy} set extcommunity cost ~~ 확장 커뮤니티 비용 정하기
+{route-policy} set ip-precedence ~~ IP precedence 정하기
+{route-policy} set isis-metric ~~ IS-IS 메트릭 정하기
+{route-policy} set label ~~ 레이블 정하기
+{route-policy} set label-mode ~~ 레이블 방식 정하기
+{route-policy} set large-community ~~ 큰 커뮤니티 정하기
+{route-policy} set level ~~ 단계 정하기
+{route-policy} set ospf-metric ~~ OSPF 메트릭 정하기
+{route-policy} set otc-local-role ~~ OTC 로컬 역할 정하기
+{route-policy} set path-selection ~~ 길 고르기 정하기
+{route-policy} set path-selection all advertise unique-nexthop-check-disable ~~ 길 고르기 광고 고유 다음 홉 확인 끄기 모두 정하기
+{route-policy} set rib-metric ~~ RIB 메트릭 정하기
+{route-policy} set rip-metric ~~ RIP 메트릭 정하기
+{route-policy} set rip-tag ~~ RIP 태그 정하기
+{routing policy} set rpf-topology ~~ RPF 토폴로지 정하기
+{c} set rtset route-limit ~~ rtset 경로 한도 정하기
+{route-policy} set spf-priority ~~ SPF 우선순위 정하기
+{route-policy} set traffic-index ~~ 트래픽 색인 정하기
+{route-policy} set vpn-distinguisher ~~ VPN 구분자 정하기
+show rpl active as-path-set ~~ RPL 동작 중 AS 길 설정 보기
+show rpl active community-set ~~ RPL 동작 중 커뮤니티 설정 보기
+show rpl active extcommunity-set ~~ RPL 동작 중 확장 커뮤니티 설정 보기
+show rpl active prefix-set ~~ RPL 동작 중 대역 설정 보기
+show rpl active rd-set ~~ RPL 동작 중 RD 설정 보기
+show rpl as-path-set attachpoints ~~ RPL AS 길 설정 걸린 곳 보기
+show rpl as-path-set references ~~ RPL AS 길 설정 참조 보기
+show rpl community-set attachpoints ~~ RPL 커뮤니티 설정 걸린 곳 보기
+show rpl community-set references ~~ RPL 커뮤니티 설정 참조 보기
+show rpl extcommunity-set ~~ RPL 확장 커뮤니티 설정 보기
+show rpl inactive as-path-set ~~ RPL 멈춘 AS 길 설정 보기
+show rpl inactive community-set ~~ RPL 멈춘 커뮤니티 설정 보기
+show rpl inactive extcommunity-set ~~ RPL 멈춘 확장 커뮤니티 설정 보기
+show rpl inactive prefix-set ~~ RPL 멈춘 대역 설정 보기
+show rpl inactive rd-set ~~ RPL 멈춘 RD 설정 보기
+show rpl maximum ~~ RPL 최대 보기
+show rpl policy-global references ~~ RPL 정책 전체 참조 보기
+show rpl prefix-set attachpoints ~~ RPL 대역 설정 걸린 곳 보기
+show rpl prefix-set references ~~ RPL 대역 설정 참조 보기
+show rpl rd-set ~~ RPL RD 설정 보기
+show rpl rd-set attachpoints ~~ RPL RD 설정 걸린 곳 보기
+show rpl rd-set references ~~ RPL RD 설정 참조 보기
+show rpl route-policy inline ~~ RPL 경로 정책 인라인 보기
+show rpl route-policy oraa-count ~~ RPL 경로 정책 ORAA 개수 보기
+show rpl route-policy uses ~~ RPL 경로 정책 USES 보기
+show rpl unused as-path-set ~~ RPL 안 쓰는 AS 길 설정 보기
+show rpl unused community-set ~~ RPL 안 쓰는 커뮤니티 설정 보기
+show rpl unused extcommunity-set ~~ RPL 안 쓰는 확장 커뮤니티 설정 보기
+show rpl unused prefix-set ~~ RPL 안 쓰는 대역 설정 보기
+show rpl unused rd-set ~~ RPL 안 쓰는 RD 설정 보기
+{route-policy} source in ~~ 출발지 들어오는 확인
+{bgp address-family vrf all} source rt ~~ 출발지 RT 설정
+{route-policy} tag ~~ 태그 설정
+{route-policy} tag in ~~ 태그 들어오는 설정
+{route-policy} unsuppress-route ~~ 다시 보이기 경로 설정
+{route-policy} var globalVarN ~~ VAR globalVarN 걸기
+{route-policy} vpn-distinguisher is ~~ VPN 구분자 설정
+{static router} maximum path ~~ static: 최대 길 정하기
+{address family} route ~~ static: 경로 만들기
+{c} router-convergence ~~ 라우터 수렴 설정
+monitor-convergence ~~ IS-IS: 감시 수렴 켜기
+{router} monitor-convergence ~~ OSPF: 감시 수렴 켜기
+{router-convergence} collect-diagnostics ~~ RCMD: 모으기 진단 설정
+{router-convergence} event-buffer-size ~~ RCMD: 이벤트 버퍼 크기 정하기
+{router-convergence} max-events-stored ~~ RCMD: 최대 이벤트 stored 설정
+{router-convergence} monitoring-interval ~~ RCMD: 감시 간격 설정
+{router-convergence} node disable ~~ RCMD: 노드 끄기
+{router is-is monitor-convergen} prefix-list ~~ monitor-convergence IS-IS: 프리픽스 목록 켜기
+{router ospf monitor-convergenc} prefix-list ~~ monitor-convergence OSPF: 프리픽스 목록 켜기
+{router-convergence} protocol ~~ RCMD: 프로토콜 정하기
+show rcmd isis event prefix ~~ RCMD IS-IS 이벤트 대역 보기
+show rcmd ospf event prefix ~~ RCMD OSPF 이벤트 대역 보기
+show rcmd ospf event spf ~~ RCMD OSPF 이벤트 SPF 보기
+{router-convergence} storage-location ~~ 스토리지 위치 정하기
+track-external-routes ~~ 추적 외부 경로 켜기
+track-summary-routes ~~ 추적 요약 경로 켜기
+clear lisp vrf ~~ LISP VRF 지우기
+{lisp} decapsulation filter rloc source ~~ 캡슐 벗기기 필터 RLOC 출발지 켜기
+eid-mtu ~~ EID MTU 설정
+{lisp} eid-table ~~ EID 표 설정
+etr ~~ ETR 켜기
+etr accept-map-request-mapping ~~ ETR 받아들이기 맵 요청 짝짓기 설정
+etr map-cache-ttl ~~ ETR 맵 캐시 TTL 설정
+etr map-server ~~ ETR 맵 서버 설정
+{lisp ipv4 address family} itr map-resolver ~~ ITR 맵 해석기 설정
+locator reachability ~~ 로케이터 도달 여부 설정
+{lisp} locator-set ~~ 로케이터 설정
+{lisp} locator-table ~~ 로케이터 표 걸기
+{lisp} loc-reach-algorithm rloc-probing ~~ LOC 도달 알고리즘 RLOC 탐침 설정
+map-cache-limit ~~ 맵 캐시 한도 설정
+map-cache ~~ 맵 캐시 설정
+map-request-source ~~ 맵 요청 출발지 설정
+{lisp} map-server rloc members distribute ~~ 맵 서버 RLOC 멤버 나누기 켜기
+{lisp eid-table} map-server rloc members modify-discovered ~~ 맵 서버 RLOC 멤버 고치기 발견된 켜기
+{lisp} other-xtr-probe ~~ 다른 XTR 탐침 설정
+proxy-etr ~~ 프록시 ETR 설정
+proxy-itr ~~ 프록시 ITR 설정
+{lisp} remote-rloc-probe ~~ 원격 RLOC 탐침 설정
+{c} router lisp ~~ 라우터 LISP 자리로 들어가기
+show lisp decapsulation filter ~~ LISP 캡슐 벗기기 필터 보기
+show lisp session ~~ LISP 세션 보기
+show lisp site rloc members ~~ LISP 사이트 RLOC 멤버 보기
+show lisp site ~~ LISP 사이트 보기
+solicit-map-request ~~ 요청 맵 요청 설정
+use-petr ~~ 쓰기 PETR 정하기
+{mpls ldp} backoff ~~ 물러나기 설정
+clear mpls ldp forwarding ~~ MPLS LDP 전달 지우기
+clear mpls ldp msg-counters neighbor ~~ MPLS LDP 메시지 카운터 이웃 지우기
+clear mpls ldp nsr statistics neighbor ~~ MPLS LDP NSR 통계 이웃 지우기
+debug mpls ldp rsi ~~ MPLS LDP RSI 디버그 켜기
+debug mpls ldp vrf ~~ MPLS LDP VRF 디버그 켜기
+{mpls ldp} default-route ~~ 기본 경로 켜기
+{mpls ldp} default-vrf implicit-ipv4 disable ~~ 기본값 VRF 암묵적 IPv4 끄기
+{mpls ldp} discovery instance-tlv disable ~~ 발견 인스턴스 TLV 끄기
+{mpls ldp} downstream-on-demand ~~ 아래쪽 켜기 필요할 때 설정
+{mpls ldp} entropy-label ~~ 엔트로피 레이블 켜기
+{mpls ldp} explicit-null ~~ 명시한 null 설정
+{admin} hw-module label-allocation bvi-routes disable ~~ 카드 레이블 할당 BVI 경로 끄기
+{c} hw-module l3 feature mpls-over-udp-decap enable ~~ 카드 L3 기능 MPLS OVER UDP decap 켜기
+{mpls ldp interface} igp auto-config disable ~~ IGP 자동 설정 끄기
+{mpls ldp} igp sync delay on-proc-restart ~~ IGP 동기화 지연 켜기 프로세스 재시작 설정
+{mpls ldp label} implicit-null-override ~~ 암묵적 null 덮어쓰기 설정
+{c} l2vpn neighbor all ldp flap ~~ L2VPN 이웃 LDP FLAP 모두 설정
+{mpls ldp} log graceful-restart ~~ 로그 무중단 재시작 정하기
+{mpls ldp} log nsr ~~ 로그 NSR 켜기
+{mpls ldp mldp} make-before-break ~~ MAKE 앞 끊기 켜기
+{mpls ldp} mldp disable ~~ MLDP 끄기
+{mpls ldp mldp} mldp logging notifications ~~ MLDP 로그 알림 설정
+{mpls ldp mldp} mofrr ~~ MPLS-LDP: mofrr 켜기
+mpls lsd app-reg-delay disable ~~ MPLS LSD 애플리케이션 REG 지연 끄기
+{mpls ldp} neighbor dual-stack tlv-compliance ~~ 이웃 이중 스택 TLV 규정 준수 설정
+{mpls ldp} neighbor dual-stack transport-connection max-wait ~~ 이웃 이중 스택 전송 연결 최대 대기 설정
+{mpls ldp} neighbor dual-stack transport-connection prefer ipv4 for-peers ~~ 이웃 이중 스택 전송 연결 우선 IPv4 용 상대 설정
+{mpls ldp} neighbor password disable ~~ 이웃 비밀번호 끄기
+{mpls ldp mldp} recursive-fec ~~ 거쳐 푸는 FEC 켜기
+show mpls ldp backoff ~~ MPLS LDP 물러나기 보기
+show mpls ldp capabilities ~~ MPLS LDP 기능 협상 보기
+show mpls ldp nsr pending neighbor ~~ MPLS LDP NSR 대기 중 이웃 보기
+show mpls ldp nsr statistics ~~ MPLS LDP NSR 통계 보기
+show mpls ldp nsr summary ~~ MPLS LDP NSR 요약 보기
+show mpls ldp statistics fwd-setup ~~ MPLS LDP 통계 FWD 설정 보기
+show mpls ldp trace vrf ~~ MPLS LDP 내부 기록 VRF 보기
+show mpls mldp database ~~ MPLS MLDP 데이터베이스 보기
+show lcc ~~ LCC 보기
+{mpls ldp} signalling dscp ~~ LDP: 신호 DSCP 걸기
+{c} snmp-server traps mpls ldp ~~ SNMP 트랩 MPLS LDP 설정
+{mpls ldp mldp} static ~~ 고정 켜기
+{mpls ldp} address-family ipv4/ipv6 label ~~ 주소 체계 IPv4 IPv6 레이블 설정
+{mpls static} address family ipv4 unicast ~~ mpls-static: 주소 계열 IPv4 유니캐스트 켜기
+clear mpls static local-label discrepancy ~~ MPLS 고정 로컬 레이블 discrepancy 지우기
+show mpls static local-label ~~ MPLS 고정 로컬 레이블 보기
+show mpls static summary ~~ MPLS 고정 요약 보기
+{mpls static address family ipv} top-label-hash ~~ 상위 레이블 해시 설정
+clear mpls forwarding counters ~~ MPLS 전달 카운터 지우기
+{c} hw-module l3 feature per-prefix-egress-stats enable ~~ 카드 L3 기능 마다 대역 나가는 통계 켜기
+{if} mpls label-security ~~ MPLS 레이블 보안 설정
+show mpls ea interfaces ~~ MPLS EA 포트 보기
+show mpls forwarding label-security interface ~~ MPLS 전달 레이블 보안 포트 보기
+show mpls forwarding label-security summary location ~~ MPLS 전달 레이블 보안 요약 위치 보기
+show mpls lsd clients ~~ MPLS LSD 단말 보기
+show mpls lsd forwarding labels ~~ MPLS LSD 전달 레이블 보기
+show mpls lsd forwarding summary ~~ MPLS LSD 전달 요약 보기
+show mpls traffic-eng fast-reroute log ~~ MPLS TE 빠른 우회 로그 보기
+{interface} advertise delay ~~ 광고 지연 설정
+clear performance-measurement counters ~~ 성능 측정 카운터 지우기
+clear performance-measurement delay interfaces ~~ 성능 측정 지연 포트 지우기
+clear performance-measurement responder ~~ 성능 측정 응답자 지우기
+{performance-measurement} delay-profile interfaces ~~ 지연 프로필 포트 자리로 들어가기
+{probe} probe ~~ 탐침 설정
+show performance-measurement counters ~~ 성능 측정 카운터 보기
+show performance-measurement history ~~ 성능 측정 기록 보기
+show performance-measurement proc-fsm ~~ 성능 측정 프로세스 FSM 보기
+show performance-measurement responder ~~ 성능 측정 응답자 보기
+show performance-measurement summary ~~ 성능 측정 요약 보기
+{mpls-te accounting interface} accounting interfaces mpls ipv4 rsvp-te ~~ 사용 기록 포트 MPLS IPv4 RSVP TE 켜기
+{mpls-te automatic bandwidth in} adjustment-threshold ~~ MPLS-TE: adjustment 기준값 설정
+{mpls-te interface} admin-weight ~~ 관리자 가중치 설정
+{mpls-te automatic bandwidth in} application ~~ MPLS-TE: 애플리케이션 설정
+{mpls-te interface} attribute-flags ~~ 속성 플래그 설정
+{mpls-te interface} attribute-names ~~ 속성 이름 설정
+{mpls te} attribute-set ~~ 속성 설정
+{mpls-te} auto-bw collect frequency ~~ MPLS-TE: 자동 대역폭 모으기 주파수 설정
+{interface tunnel te} autoroute destination ~~ 자동 경로 목적지 설정
+{mpls te} auto-tunnel pcc ~~ 자동 터널 PCC 켜기
+{mpls-te} auto-tunnel backup reoptimize ~~ MPLS-TE: 자동 터널 예비 다시 고르기 설정
+{mpls-te} auto-tunnel p2mp ~~ 자동 터널 P2MP 켜기
+{if} backup-bw ~~ 예비 대역폭 설정
+{mpls-te interface} backup-path tunnel-te ~~ 예비 길 터널 TE 정하기
+{mpls-te} bandwidth-accounting ~~ 대역폭 사용 기록 켜기
+{auto-tunnel backup} bandwidth-protection maximum-aggregate ~~ 대역폭 보호 최대 요약 설정
+{if} bidirectional ~~ 양방향 설정
+{mpls-te automatic bandwidth in} bw-limit ~~ MPLS-TE: 대역폭 한도 설정
+{mpls-te stateful pce} capabilities ~~ MPLS-TE: 기능 협상 켜기
+clear mpls traffic-eng auto-bw ~~ MPLS TE 자동 대역폭 지우기
+clear mpls traffic-eng auto-tunnel backup unused ~~ MPLS TE 자동 터널 예비 안 쓰는 지우기
+clear mpls traffic-eng auto-tunnel mesh ~~ MPLS TE 자동 터널 메시 지우기
+clear mpls traffic-eng counters auto-tunnel mesh ~~ MPLS TE 카운터 자동 터널 메시 지우기
+clear mpls traffic-eng counters auto-tunnel backup ~~ MPLS TE 카운터 자동 터널 예비 지우기
+clear mpls traffic-eng counters global ~~ MPLS TE 카운터 전체 지우기
+clear mpls traffic-eng counters signaling ~~ MPLS TE 카운터 신호 지우기
+clear mpls traffic-eng counters soft-preemption ~~ MPLS TE 카운터 SOFT 선점 지우기
+clear mpls traffic-eng event-history tunnels ~~ MPLS TE 내부 이벤트 기록 터널 지우기
+clear mpls traffic-eng fast-reroute log ~~ MPLS TE 빠른 우회 로그 지우기
+clear mpls traffic-eng link-management statistics ~~ MPLS TE 링크 관리 통계 지우기
+clear mpls traffic-eng pce ~~ MPLS TE PCE 지우기
+clear pbr counters interface ~~ PBR 카운터 포트 지우기
+{mpls-te automatic bandwidth in} collect-bw-only ~~ MPLS-TE: 모으기 대역폭 전용 설정
+{if} delegation ~~ 위임 켜기
+{explicit path} disable ~~ explicit-path: 끄기 설정
+{p2mp destination interface} disable ~~ P2MP TE: 끄기 설정
+{mpls-te} ds-te bc-model ~~ DS TE BC 모델 켜기
+{mpls-te} ds-te mode ~~ DS TE 방식 설정
+{mpls-te} ds-te te-classes ~~ DS TE TE classes 자리로 들어가기
+{auto-tunnel backup} exclude srlg ~~ auto-tunnel backup: SRLG 제외
+{mpls-te pce stateful-client} fast-repair ~~ 빠른 복구 설정
+{if} fast-reroute protect ~~ 빠른 우회 보호 켜기
+{mpls-te} fast-reroute timers promotion ~~ 빠른 우회 타이머 promotion 설정
+{mpls-te} flooding threshold ~~ 플러딩 기준값 정하기
+{mpls-te interface} flooding thresholds ~~ 플러딩 기준값 정하기
+{mpls-te} forward-class ~~ 전달 등급 만들기
+{c} interface tunnel-mte ~~ 포트 터널 MTE 설정
+{c} interface tunnel-te ~~ 포트 터널 TE 설정
+{c} ipv4 unnumbered mpls traffic-eng ~~ IPv4 주소 빌려 쓰기 MPLS TE 정하기
+{mpls-te} link-management timers bandwidth-hold ~~ 링크 관리 타이머 대역폭 유지 정하기
+{mpls-te} link-management timers periodic-flooding ~~ 링크 관리 타이머 주기 플러딩 정하기
+{mpls-te} link-management timers preemption-delay ~~ 링크 관리 타이머 선점 지연 정하기
+{mpls-te} load-share unequal ~~ 부하 나누기 다른 값 설정
+{class-map} match mpls disposition ~~ MPLS disposition 조건으로 고르기
+mpls traffic-eng anycast-prefer-igp-cost ~~ MPLS TE anycast 우선 IGP 비용 켜기
+mpls traffic-eng auto-bw apply ~~ MPLS-TE: MPLS TE 자동 대역폭 적용 걸기
+{c} mpls traffic-eng event-history ~~ MPLS-TE: MPLS TE 내부 이벤트 기록 켜기
+{c} mpls traffic-eng event-history tunnel ~~ MPLS-TE: MPLS TE 내부 이벤트 기록 터널 설정
+mpls traffic-eng fast-reroute promote ~~ MPLS TE 빠른 우회 승격 설정
+{router} mpls traffic-eng level ~~ MPLS TE 단계 설정
+mpls traffic-eng link-management bandwidth-accounting apply all ~~ MPLS TE 링크 관리 대역폭 사용 기록 적용 모두 걸기
+mpls traffic-eng link-management flood ~~ MPLS TE 링크 관리 플러딩 켜기
+mpls traffic-eng path-protection switchover tunnel-te ~~ MPLS TE 길 보호 전환 터널 TE 설정
+mpls traffic-eng pce activate-pcep ~~ MPLS TE PCE 활성화 PCEP 설정
+mpls traffic-eng pce redelegate ~~ MPLS TE PCE redelegate 설정
+mpls traffic-eng pce reoptimize ~~ MPLS TE PCE 다시 고르기 설정
+{xr config} mpls traffic-eng pce reoptimize disable ~~ MPLS TE PCE 다시 고르기 끄기
+mpls traffic-eng resetup ~~ MPLS TE resetup 설정
+{c} mpls traffic-eng reoptimize events link-up ~~ MPLS TE 다시 고르기 이벤트 링크 업 켜기
+{mpls transport profile} mpls traffic-eng repotimize mesh group ~~ MPLS TE repotimize 메시 그룹 설정
+mpls traffic-eng signal path-error soft-preempt transit ~~ MPLS TE 신호 길 오류 SOFT 선점 거쳐 가기 설정
+{c} mpls traffic-eng srlg ~~ MPLS TE SRLG 자리로 들어가기
+mpls traffic-eng teardown ~~ MPLS TE 끊기 설정
+{c} mpls traffic-eng topology block-verify-after-rpfo ~~ MPLS TE 토폴로지 차단 확인 뒤 RPFO 거르기
+{xr config} mpls traffic-eng tunnel preferred ~~ MPLS TE 터널 우선 설정
+{is-is address family} mpls traffic-eng tunnel restricted ~~ MPLS TE 터널 restricted 정하기
+{c} mpls traffic-eng timers backoff-timer ~~ MPLS TE 타이머 물러나기 타이머 설정
+{mpls-te} named-tunnels tunnel-te ~~ 이름 붙은 터널 터널 TE 설정
+{auto-tunnel backup} nhop-only ~~ auto-tunnel backup: NHOP 전용 설정
+{mpls-te automatic bandwidth in} overflow threshold ~~ MPLS-TE: 넘침 기준값 설정
+{mpls-te} path-protection timers reopt-after-switchover ~~ 길 보호 타이머 reopt 뒤 전환 설정
+{c} path-selection cost-limit ~~ 길 고르기 비용 한도 정하기
+{mpls-te} path-selection ignore overload ~~ MPLS-TE: 길 고르기 무시 과부하 설정
+{mpls-te} path-selection invalidation ~~ 길 고르기 invalidation 설정
+{mpls-te} path-selection loose-expansion affinity ~~ MPLS-TE: 길 고르기 느슨한 확장 어피니티 정하기
+{mpls-te} path-selection loose-expansion metric ~~ MPLS-TE: 길 고르기 느슨한 확장 메트릭 설정
+{mpls-te} pce address ~~ MPLS-TE: PCE 주소 설정
+{mpls-te} pce deadtimer ~~ MPLS-TE: PCE deadtimer 설정
+{mpls-te} pce keepalive ~~ MPLS-TE: PCE keepalive 설정
+{mpls-te} pce peer ~~ MPLS-TE: PCE 상대 설정
+{mpls-te} pce reoptimize ~~ MPLS-TE: PCE 다시 고르기 설정
+{mpls-te} pce request-timeout ~~ MPLS-TE: PCE 요청 제한 시간 설정
+{mpls-te} pce stateful-client ~~ PCE 상태 기억 단말 자리로 들어가기
+{mpls-te interface} pce tcp-ao ~~ PCE TCP AO 설정
+{mpls-te} pce tolerance keepalive ~~ MPLS-TE: PCE 허용 오차 keepalive 설정
+{mpls-te pce} peer source ipv4 ~~ 상대 출발지 IPv4 설정
+{mpls-te pce} precedence ~~ MPLS-TE: precedence 설정
+{mpls-te pce} redelegation-timeout ~~ redelegation 제한 시간 설정
+{policy-map class type} redirect default-route nexthop ~~ 돌려보내기 기본 경로 다음 홉 설정
+{policy-map class type} redirect nexthop ~~ 돌려보내기 다음 홉 설정
+{mpls-te} reoptimize timers delay ~~ MPLS-TE: 다시 고르기 타이머 지연 설정
+{mpls-te} route-priority ~~ 경로 우선순위 켜기
+{mpls-te} router-id secondary ~~ MPLS-TE: 라우터 ID 보조 설정
+{policy-map class type} set destination-address ~~ 목적지 주소 정하기
+{mpls-te} set forward-class ~~ 전달 등급 정하기
+{policy-map} set ipv4 df ~~ IPv4 DF 정하기
+{policy-map class type} set source-address ~~ 출발지 주소 정하기
+{c} service-policy apply-order pbr qos ~~ 정책 적용 적용 순서 PBR QOS 설정
+{c} service-policy apply-order qos pbr ~~ 정책 적용 적용 순서 QOS PBR 설정
+show interfaces tunnel-te accounting ~~ 포트 터널 TE 사용 기록 보기
+show isis mpls traffic-eng tunnel ~~ IS-IS MPLS TE 터널 보기
+show mpls traffic-eng affinity-map ~~ MPLS TE 어피니티 맵 보기
+show mpls traffic-eng attribute-set ~~ MPLS TE 속성 설정 보기
+show mpls traffic-eng auto-tunnel backup ~~ MPLS TE 자동 터널 예비 보기
+show mpls traffic-eng auto-tunnel mesh ~~ MPLS TE 자동 터널 메시 보기
+show mpls traffic-eng chunks ~~ MPLS TE 조각 보기
+show mpls traffic-eng collaborator-timers ~~ MPLS TE collaborator 타이머 보기
+show mpls traffic-eng counters bandwidth-accounting ~~ MPLS TE 카운터 대역폭 사용 기록 보기
+show mpls traffic-eng counters global ~~ MPLS TE 카운터 전체 보기
+show mpls traffic-eng counters signaling ~~ MPLS TE 카운터 신호 보기
+show mpls traffic-eng ds-te te-class ~~ MPLS TE DS TE TE 등급 보기
+show mpls traffic-eng event-history tunnels ~~ MPLS TE 내부 이벤트 기록 터널 보기
+show mpls traffic-eng forwarding-adjacency ~~ MPLS TE 전달 인접 관계 보기
+show mpls traffic-eng igp-areas ~~ MPLS TE IGP 영역 보기
+show mpls traffic-eng link-management bandwidth-allocation ~~ MPLS TE 링크 관리 대역폭 할당 보기
+show mpls traffic-eng link-management bfd-neighbors ~~ MPLS TE 링크 관리 BFD 이웃 보기
+show mpls traffic-eng link-management igp-neighbors ~~ MPLS TE 링크 관리 IGP 이웃 보기
+show mpls traffic-eng link-management statistics ~~ MPLS TE 링크 관리 통계 보기
+show mpls traffic-eng link-management summary ~~ MPLS TE 링크 관리 요약 보기
+show mpls traffic-eng maximum tunnels ~~ MPLS TE 최대 터널 보기
+show mpls traffic-eng pce lsp-database ~~ MPLS TE PCE LSP 데이터베이스 보기
+show mpls traffic-eng pce peer ~~ MPLS TE PCE 상대 보기
+show mpls traffic-eng pce tunnels ~~ MPLS TE PCE 터널 보기
+show mpls traffic-eng preemption log ~~ MPLS TE 선점 로그 보기
+show mpls traffic-eng self-ping statistics ~~ MPLS TE 자기 핑 통계 보기
+show mpls traffic-eng tunnels auto-bw brief ~~ MPLS TE 터널 자동 대역폭 요약 보기
+show mpls traffic-eng tunnels bidirectional-associated ~~ MPLS TE 터널 양방향 결합된 보기
+show mpls traffic-eng link-management soft-preemption ~~ MPLS TE 링크 관리 SOFT 선점 보기
+show policy-map type pbr interface ~~ 정책 맵 종류 PBR 포트 보기
+show srlg ~~ SRLG 보기
+{mpls-te} signalling advertise explicit-null ~~ MPLS-TE: 신호 광고 명시한 null 정하기
+{c} snmp traps mpls traffic-eng ~~ SNMP 트랩 MPLS TE 켜기
+{mpls te} soft-preemption frr-rewrite ~~ SOFT 선점 FRR 바꾸기 켜기
+{c} srlg ~~ SRLG 설정
+{mpls-te pce} stateful-client delegation ~~ 상태 기억 단말 위임 켜기
+{mpls-te pce} state-timeout ~~ 상태 제한 시간 설정
+{mpls-te} timers loose-path ~~ MPLS-TE: 타이머 느슨한 길 설정
+{auto-tunnel backup} timers removal unused ~~ auto-tunnel backup: 타이머 지우기 안 쓰는 설정
+{mpls-te} topology holddown sigerr ~~ MPLS-TE: 토폴로지 억누름 시간 sigerr 정하기
+{auto-tunnel backup} tunnel-id ~~ auto-tunnel backup: 터널 ID 설정
+{p2mp auto-tunnel} tunnel-id ~~ auto-tunnel p2mp: 터널 ID 설정
+{auto-tunnel stateful pce clien} tunnel-id ~~ auto-tunnel pcc: 터널 ID 설정
+{rsvp interface} bandwidth mam ~~ RSVP: 대역폭 MAM 설정
+{rsvp interface} bandwidth rdm ~~ RSVP: 대역폭 RDM 설정
+clear rsvp authentication ~~ RSVP 인증 지우기
+clear rsvp counters authentication ~~ RSVP 카운터 인증 지우기
+clear rsvp counters all ~~ RSVP 카운터 모두 지우기
+clear rsvp counters chkpt ~~ RSVP 카운터 체크포인트 지우기
+clear rsvp counters events ~~ RSVP 카운터 이벤트 지우기
+clear rsvp counters messages ~~ RSVP 카운터 메시지 지우기
+clear rsvp counters oor ~~ RSVP 카운터 OOR 지우기
+clear rsvp counters prefix-filtering ~~ RSVP 카운터 대역 거르기 지우기
+{rsvp authentication} key-source key-chain ~~ RSVP: 키 출발지 키 체인 정하기
+{rsvp authentication} life-time ~~ RSVP: 수명 시간 정하기
+{c} mpls traffic-eng lsp-oor ~~ MPLS TE LSP OOR 정하기
+{c} rsvp bandwidth mam ~~ RSVP 대역폭 MAM 설정
+{c} rsvp bandwidth rdm ~~ RSVP 대역폭 RDM 설정
+{c} rsvp neighbor ~~ RSVP 이웃 정하기
+show rsvp authentication ~~ RSVP 인증 보기
+show rsvp counters oor ~~ RSVP 카운터 OOR 보기
+show rsvp counters prefix-filtering ~~ RSVP 카운터 대역 거르기 보기
+show rsvp fast-reroute ~~ RSVP 빠른 우회 보기
+show rsvp graceful-restart ~~ RSVP 무중단 재시작 보기
+show rsvp hello instance ~~ RSVP hello 인스턴스 보기
+show rsvp hello instance interface-based ~~ RSVP hello 인스턴스 포트 기반 보기
+show rsvp request ~~ RSVP 요청 보기
+show rsvp sender ~~ RSVP 보내는 쪽 보기
+{rsvp interface} signalling dscp ~~ RSVP: 신호 DSCP 설정
+{rsvp} signalling graceful-restart ~~ 신호 무중단 재시작 켜기
+{rsvp interface} signalling hello graceful-restart interface-based ~~ 신호 hello 무중단 재시작 포트 기반 켜기
+{rsvp} signalling hello graceful-restart refresh interval ~~ 신호 hello 무중단 재시작 새로 고침 간격 설정
+{rsvp} signalling hello graceful-restart refresh misses ~~ 신호 hello 무중단 재시작 새로 고침 빗나감 설정
+{rsvp} signalling prefix-filtering access-list ~~ 신호 대역 거르기 ACL 정하기
+{rsvp} signalling prefix-filtering default-deny-action ~~ 신호 대역 거르기 기본값 거부 동작 설정
+{rsvp interface} signalling rate-limit ~~ 신호 속도 제한
+{rsvp interface} signalling refresh missed ~~ 신호 새로 고침 놓친 정하기
+{rsvp interface} signalling refresh reduction bundle-max-size ~~ 신호 새로 고침 줄이기 묶음 최대 크기 설정
+{rsvp interface} signalling refresh reduction disable ~~ 신호 새로 고침 줄이기 끄기
+{rsvp interface} signalling refresh reduction reliable ~~ 신호 새로 고침 줄이기 신뢰 전송 설정
+{rsvp} signalling refresh reduction reliable retransmit-time ~~ 신호 새로 고침 줄이기 신뢰 전송 다시 보내기 시간 정하기
+{rsvp interface} signalling refresh reduction summary ~~ 신호 새로 고침 줄이기 요약 설정
+{rsvp authentication} window-size ~~ RSVP: 창 크기 정하기
+{mpls-te gmpls uni controller} announce srlgs ~~ 광고 srlgs 설정
+{mpls-te} attribute-set xro ~~ 속성 설정 XRO 정하기
+{gmpls-uni} controller dwdm ~~ GMPLS: 컨트롤러 DWDM 정하기
+{gmpls-uni controller tunnel-pr} destination ipv4 unicast ~~ 목적지 IPv4 유니캐스트 정하기
+{lmp gmpls-uni neighbor} dynamic ~~ 동적 켜기
+{gmpls-uni controller tunnel-pr} encoding-type ~~ GMPLS-UNI: 인코딩 종류 걸기
+{lmp controller neighbor} encoding-type ~~ LMP: 인코딩 종류 걸기
+{mpls-te attribute-set} exclude ~~ MPLS-TE: 제외 설정
+{mpls-te} gmpls optical-uni ~~ gmpls 광 UNI 켜기
+{gmpls-uni controller tunnel-pr} g-pid ~~ g-pid 걸기
+{lmp gmpls-uni neighbor} hello ~~ GMPLS-UNI: hello 설정
+{lmp gmpls-uni controller neigh} ipcc routed ~~ LMP: IPCC 라우팅 정하기
+{lmp gmpls-uni controller} link-id ipv4 unicast ~~ LMP: 링크 ID IPv4 유니캐스트 정하기
+{c} lmp ~~ LMP 켜기
+{gmpls-uni controller tunnel-pr} logging events lsp-status state ~~ GMPLS: 로그 이벤트 LSP 상태 상태 정하기
+mpls traffic-eng optical-uni reoptimize tunnel-id ~~ MPLS TE 광 UNI 다시 고르기 터널 ID 설정
+{lmp gmpls-uni controller} neighbor interface-id unnumbered ~~ 이웃 포트 ID 주소 빌려 쓰기 정하기
+{lmp gmpls-uni controller} neighbor link-id ipv4 unicast ~~ 이웃 링크 ID IPv4 유니캐스트 정하기
+record srlg ~~ 레코드 SRLG 설정
+{lmp gmpls uni} router-id ipv4 unicast ~~ 라우터 ID IPv4 유니캐스트 설정
+show mpls traffic-eng link-management optical-uni ~~ MPLS TE 링크 관리 광 UNI 보기
+{rsvp} signalling out-of-band vrf ~~ 신호 나가는 대역 VRF 설정
+{rsvp controller} signalling refresh out-of-band interval ~~ 신호 새로 고침 나가는 대역 간격 정하기
+{rsvp controller} signalling refresh out-of-band missed ~~ 신호 새로 고침 나가는 대역 놓친 정하기
+{mpls-te gmpls uni controller} switching-type ~~ GMPLS-UNI: 스위칭 종류 걸기
+{lmp controller neighbor} switching-type ~~ LMP: 스위칭 종류 걸기
+{gmpls-uni controller tunnel-pr} tunnel-id ~~ GMPLS: 터널 ID 정하기
+{gmpls-uni} tunnel-properties ~~ 터널 속성 설정
+{mpls oam} address-family ipv4 reply ~~ 주소 체계 IPv4 응답 설정
+{mpls oam} address-family ipv6 reply ~~ 주소 체계 IPv6 응답 설정
+clear mpls oam counters ~~ MPLS OAM 카운터 지우기
+{mpls oam} echo disable-vendor-extension ~~ ECHO 끄기 제조사 확장 설정
+{mpls oam} echo lsp-properties-timeout ~~ ECHO LSP 속성 제한 시간 설정
+{mpls oam} echo revision ~~ ECHO revision 정하기
+ping mpls traffic-eng tunnel-tp ~~ 핑 MPLS TE 터널 TP 정하기
+ping mpls traffic-eng tunnel-mte ~~ P2MP: 핑 MPLS TE 터널 MTE 정하기
+ping pseudowire multisegment ~~ 핑 가상 회선 multisegment 확인
+show mpls oam ~~ MPLS OAM 보기
+show mpls oam database ~~ MPLS OAM 데이터베이스 보기
+traceroute pseudowire multisegment ~~ 경로 추적 가상 회선 multisegment 확인
+traceroute mpls traffic-eng tunnel-mte ~~ P2MP: 경로 추적 MPLS TE 터널 MTE 정하기
+traceroute mpls traffic-eng tunnel-tp ~~ 경로 추적 MPLS TE 터널 TP 설정
+{mpls-tp} fault-oam-refresh ~~ 장애 OAM 새로 고침 설정
+{if} link-id ~~ 링크 ID 만들기
+{lsp interface} lockout ~~ MPLS LSP: 잠금 켜기
+{mpls transport profile} node-id ~~ 노드 ID 걸기
+{mpls transport profile} alarm ~~ MPLS: 경보 켜기
+{mpls-tp} fast-protect ~~ 빠른 보호 켜기
+{mpls transport profile} mid ~~ MID 정하기
+{mpls transport profile interfa} protect ~~ 보호 설정
+{mpls transport profile interfa} working ~~ 동작 설정
+{mpls transport profile midpoin} forward ~~ 전달 설정
+{mpls transport profile midpoin} reverse ~~ 역방향 설정
+{pce} address ipv4 ~~ PCE: 주소 IPv4 설정
+{is-is interface address-family} adjacency-sid ~~ 인접 관계 SID 설정
+{flex-algo} advertise-definition ~~ 광고 정의 켜기
+{is-is interface address-family} apply-weight ecmp-only bandwidth ~~ 적용 가중치 ECMP 전용 대역폭 켜기
+{is-is interface address-family} bandwidth-metric flex-algo ~~ 대역폭 메트릭 Flex 알고리즘 설정
+{multicast routing vrf address } bgp auto-discovery segment-routing ~~ BGP 자동 발견 세그먼트 라우팅 설정
+{bgp} bgp best-path sr-policy ~~ BGP 최적 길 SR 정책 정하기
+clear segment-routing local-block discrepancy all ~~ 세그먼트 라우팅 로컬 차단 discrepancy 모두 지우기
+clear traffic-collector ipv4 counters prefix ~~ 트래픽 수집기 IPv4 카운터 대역 지우기
+clear traffic-collector ipv4 counters tunnels ~~ 트래픽 수집기 IPv4 카운터 터널 지우기
+{is-is flexible algorithm} data-plane ~~ 데이터 영역 켜기
+{pce} disjoint-path ~~ PCE: 겹치지 않는 길 자리로 들어가기
+{neighbor} egress-engineering ~~ 나가는 엔지니어링 설정
+{multicast routing vrf address } encapsulation-type srv6 relax-sid ~~ 캡슐화 종류 SRv6 relax SID 설정
+{tunnel interface} fast-detect sbfd ~~ 빠른 감지 SBFD 켜기
+{is-is interface address-family} generic-metric flex-algo ~~ 일반 메트릭 Flex 알고리즘 설정
+{pce disjoint} group-id type ~~ PCE: 그룹 ID 종류 설정
+{is-is flex-algo auto-cost} group-mode ~~ 그룹 방식 켜기
+{if} isis prefix-attributes n-flag-clear ~~ IS-IS 대역 속성 n 플래그 지우기 정하기
+{pce timers} keepalive ~~ PCE: keepalive 설정
+{sbfd} local-discriminator ~~ 로컬 discriminator 설정
+{pce disjoint} lsp ~~ PCE: LSP 만들기
+{is-is flexible algorithm} maximum-delay ~~ 최대 지연 설정
+{is-is flexible algorithm} metric-type bandwidth ~~ 메트릭 종류 대역폭 설정
+{flex-algo} metric-type delay ~~ 메트릭 종류 지연 설정
+{is-is flex algo} metric-type generic ~~ 메트릭 종류 일반 설정
+{ipv4 address family} microloop avoidance rib-update-delay ~~ microloop 회피 RIB 업데이트 지연 정하기
+{is-is flexible algorithm} minimum-bandwidth ~~ 최소 대역폭 설정
+{pce timers} minimum-peer-keepalive ~~ 최소 상대 keepalive 설정
+{pce} override-rules ~~ PCE: 덮어쓰기 규칙 설정
+{c} pce ~~ PCE 켜기
+{c} pce segment-routing traffic-eng p2mp ~~ PCE 세그먼트 라우팅 TE P2MP 설정
+pce try-regex ~~ PCE TRY 정규식 확인
+{sr-te-policy} performance-measurement delay-measurement ~~ 성능 측정 지연 측정 걸기
+{c} performance-measurement interface ~~ 성능 측정 포트 설정
+{c} performance-measurement delay-profile endpoint ~~ 성능 측정 지연 프로필 단말 설정
+{c} performance-measurement delay-profile interfaces ~~ 성능 측정 지연 프로필 포트 설정
+{c} performance-measurement delay-profile name ~~ 성능 측정 지연 프로필 이름 설정
+{c} performance-measurement delay-profile ~~ 성능 측정 지연 프로필 만들기
+{c} performance-measurement endpoint ~~ 성능 측정 단말 켜기
+{sr-te-policy} performance-measurement liveness-detection ~~ 성능 측정 생존 확인 감지 걸기
+{c} performance-measurement liveness-profile endpoint ~~ 성능 측정 생존 확인 프로필 단말 설정
+{c} performance-measurement liveness-profile ~~ 성능 측정 생존 확인 프로필 만들기
+{c} performance-measurement protocol twamp-light measurement delay ~~ 성능 측정 프로토콜 twamp 빛 측정 지연 설정
+{c} performance measurment source-address ~~ 성능 measurment 출발지 주소 설정
+ping mpls nil-fec labels ~~ 핑 MPLS NIL FEC 레이블 확인
+{is-is interface address-family} prefix-unreachable ~~ 대역 도달 불가 설정
+{is-is flex-algo auto-cost} reference-bandwidth ~~ 참조 대역폭 설정
+{sbfd remote-target} remote-discriminator ~~ 원격 discriminator 정하기
+{sbfd} remote-target ~~ 원격 대상 설정
+{pce timers} reoptimization ~~ 다시 고르기 설정
+{c} sbfd ~~ SBFD 자리로 들어가기
+{c} segment-routing mapping-server ~~ 세그먼트 라우팅 짝짓기 서버 설정
+{ipv4 address family} segment-routing prefix-sid-map advertise-local ~~ 세그먼트 라우팅 대역 SID 맵 광고 로컬 켜기
+{ipv4 address family} segment-routing prefix-sid-map receive disable ~~ 세그먼트 라우팅 대역 SID 맵 받기 끄기
+{performance measurement endpoi} segment-routing traffic-eng explicit ~~ 세그먼트 라우팅 TE 명시한 설정
+show bfd label session ~~ BFD 레이블 세션 보기
+show bfd reflector ~~ BFD 반사기 보기
+show bfd target-identifier ~~ BFD 대상 식별자 보기
+show bgp egress-engineering ~~ BGP 나가는 엔지니어링 보기
+show ospf routes flex-algo ~~ OSPF 경로 Flex 알고리즘 보기
+show ospf segment-routing prefix-sid-map ~~ OSPF 세그먼트 라우팅 대역 SID 맵 보기
+show mrib nsf private ~~ MRIB NSF 사설 보기
+show pce override-rules detail ~~ PCE 덮어쓰기 규칙 자세히 보기
+show pce lsp p2mp ~~ PCE LSP P2MP 보기
+show pim vrf ~~ PIM VRF 보기
+show segment-routing traffic-eng p2mp policy ~~ 세그먼트 라우팅 TE P2MP 정책 보기
+show traffic-collector ~~ 트래픽 수집기 보기
+show traffic-collector ipv4 counters label ~~ 트래픽 수집기 IPv4 카운터 레이블 보기
+show traffic-collector ipv4 counters prefix ~~ 트래픽 수집기 IPv4 카운터 대역 보기
+show traffic-collector ipv4 counters tunnels ~~ 트래픽 수집기 IPv4 카운터 터널 보기
+{pce} state-sync ipv4 ~~ PCE: 상태 동기화 IPv4 설정
+{pce disjoint} strict ~~ PCE: 엄격 설정
+{pce} tcp-buffer ~~ PCE: TCP 버퍼 설정
+traceroute mpls nil-fec labels ~~ 경로 추적 MPLS NIL FEC 레이블 확인
+{c} traffic-collector ~~ 트래픽 수집기 켜기
+{c} traffic-collector interface ~~ 트래픽 수집기 포트 설정
+{c} traffic-collector statistics collection-interval ~~ 트래픽 수집기 통계 수집 간격 정하기
+{c} traffic-collector statistics history-size ~~ 트래픽 수집기 통계 기록 크기 설정
+{c} traffic-collector statistics history-timeout ~~ 트래픽 수집기 통계 기록 제한 시간 설정
+{accounting interface} accounting interfaces segment-routing mpls ~~ 사용 기록 포트 세그먼트 라우팅 MPLS 켜기
+{xr config} accounting prefixes ipv6 mode ~~ 사용 기록 대역 IPv6 방식 켜기
+{sr-te policy pcc profile} autoroute include ipv6 all ~~ 자동 경로 포함 IPv6 모두 켜기
+{sr-te} bfd timers ~~ BFD 타이머 정하기
+{bgp} bgp bestpath igp-metric sr-policy ~~ BGP 최적 경로 IGP 메트릭 SR 정책 설정
+{sr-te policy steering} bgp prefix-path-label ignore ~~ BGP 대역 길 레이블 무시 설정
+clear segment-routing srv6 sid ~~ 세그먼트 라우팅 SRv6 SID 지우기
+{sr-te} effective-metric ~~ effective 메트릭 정하기
+hw-module l3 feature sharedlspa enable ~~ 카드 L3 기능 sharedlspa 켜기
+{sr-te} kshortest-paths ~~ kshortest 길 정하기
+{sr-te} maximum-sid-depth ~~ 최대 SID 깊이 정하기
+{sr-te} max-install-standby-cpaths ~~ 최대 설치 대기 cpaths 설정
+{bgp} nexthop validation color-extcomm disable ~~ 다음 홉 검증 색 확장 커뮤니티 끄기
+{bgp} nexthop validation color-extcomm sr-policy ~~ 다음 홉 검증 색 확장 커뮤니티 SR 정책 켜기
+{bgp} nexthop validation use-locator ~~ 다음 홉 검증 쓰기 로케이터 켜기
+{sr-te} on-demand constraints ~~ 켜기 필요할 때 제약 설정
+{sr-te} on-demand dynamic affinity ~~ 켜기 필요할 때 동적 어피니티 설정
+{sr-te} on-demand dynamic bounds ~~ 켜기 필요할 때 동적 bounds 설정
+{sr-te} on-demand dynamic disjoint-path ~~ 켜기 필요할 때 동적 겹치지 않는 길 설정
+{sr-te} on-demand dynamic pcep ~~ 켜기 필요할 때 동적 PCEP 설정
+{sr-te} on-demand dynamic sid-algorithm ~~ 켜기 필요할 때 동적 SID 알고리즘 설정
+{sr-te} on-demand maximum-sid-depth ~~ 켜기 필요할 때 최대 SID 깊이 정하기
+{sr-te} on-demand steering ~~ 켜기 필요할 때 유도 거르기
+{sr-te policy sr-te odn sr-te p} path-invalidation drop ~~ 길 invalidation 버림 켜기
+{sr-te} pcc source-address ~~ PCC 출발지 주소 설정
+{sr-te} pcc timers ~~ PCC 타이머 설정
+{sr-te policy sr-te odn} policy bfd ~~ 정책 BFD 켜기
+{sr-te policy} policy binding-sid mpls ~~ 정책 바인딩 SID MPLS 정하기
+{sr-te policy} policy candidate-paths constraints affinity ~~ 정책 후보 길 제약 어피니티 설정
+{sr-te} policy candidate-paths constraints disjoint-path ~~ 정책 후보 길 제약 겹치지 않는 길 설정
+{sr-te} policy candidate-paths constraints resources ~~ 정책 후보 길 제약 자원 설정
+{sr-te} policy candidate-paths dynamic ~~ 정책 후보 길 동적 설정
+{sr-te} policy candidate-paths dynamic metric ~~ 정책 후보 길 동적 메트릭 정하기
+{st-te policy} policy candidate-paths explicit ~~ 정책 후보 길 명시한 정하기
+{sr-te policy} policy candidate-paths per-flow ~~ 정책 후보 길 마다 흐름 설정
+{sr-te} policy candidate-paths preference lock duration ~~ 정책 후보 길 우선순위 잠금 지속 시간 켜기
+{sr-te policy} policy color end-point ~~ 정책 색 끝 지점 설정
+{sr-te} policy ipv6 disable ~~ 정책 IPv6 끄기
+{sr-te} policy path-protection ~~ 정책 길 보호 켜기
+{sr-te} policy performance-measurement ~~ 정책 성능 측정 걸기
+{sr-te} policy shutdown ~~ 정책 내리기
+{sr-te} resource-list ~~ 자원 목록 설정
+show cef ipv6 accounting ~~ CEF IPv6 사용 기록 보기
+show segment-routing traffic-eng database explicit-bsid srv6 ~~ 세그먼트 라우팅 TE 데이터베이스 명시한 BSID SRv6 보기
+{sr-te} te-latency ~~ TE 지연 켜기
+{controller ots} ampli-control-mode ~~ ampli 제어 방식 설정
+{coherent dsp controller} controller coherentDSP ~~ 컨트롤러 coherentDSP 설정
+{optics controller} controller optics ~~ 컨트롤러 광모듈 설정
+{c} controller ots ~~ QDD OLS: 컨트롤러 OTS 설정
+{controller ots} egress-ampli-gain ~~ 나가는 ampli GAIN 설정
+{controller ots} egress-ampli-osri ~~ 나가는 ampli OSRI 설정
+{controller ots} egress-ampli-power ~~ 나가는 ampli 전원 설정
+{controller ots} egress-ampli-safety-control-mode ~~ 나가는 ampli 안전 제어 방식 켜기
+{controller ots} rx-low-threshold ~~ 받기 낮음 기준값 설정
+show controllers coherentDSP ~~ 컨트롤러 coherentDSP 보기
+show controllers ots ~~ QDD OLS: 컨트롤러 OTS 보기
+{controller ots} tx-low-threshold ~~ 보내기 낮음 기준값 설정
+{dwdm} admin-state ~~ 관리자 상태 설정
+{c} controller dwdm ~~ 컨트롤러 DWDM 설정
+{dwdm} g709 bdi-to-client-gais ~~ g709 BDI 로 단말 GAIS 설정
+{dwdm} g709 enable ~~ g709 켜기
+{dwdm} g709 fec ~~ g709 FEC 설정
+{dwdm} g709 odu overhead tti ~~ g709 ODU 오버헤드 TTI 설정
+{dwdm} g709 odu report disable ~~ g709 ODU 보고 끄기
+{dwdm} g709 otu overhead tti ~~ g709 OTU 오버헤드 TTI 설정
+{dwdm} g709 otu report disable ~~ g709 OTU 보고 끄기
+{dwdm} g709 otu threshold ~~ g709 OTU 기준값 설정
+{dwdm} g709 tim-to-client-gais ~~ g709 TIM 로 단말 GAIS 설정
+{dwdm} g709 tti-processing ~~ g709 TTI 처리 설정
+{dwdm} log signal ~~ 로그 신호 켜기
+{dwdm} network connection id ~~ 네트워크 연결 ID 설정
+{dwdm} network port id ~~ 네트워크 포트 ID 걸기
+{dwdm} pm fec report enable ~~ PM FEC 보고 켜기
+{dwdm} pm fec threshold ~~ PM FEC 기준값 설정
+{dwdm} pm optics report enable ~~ PM 광모듈 보고 켜기
+{dwdm} pm optics threshold ~~ PM 광모듈 기준값 설정
+{dwdm} pm otn report enable ~~ PM OTN 보고 켜기
+{dwdm} pm otn threshold ~~ PM OTN 기준값 설정
+{dwdm} proactive ~~ 미리 설정
+{dwdm} proactive revert threshold ~~ 미리 되돌리기 기준값 설정
+{dwdm} proactive revert window ~~ 미리 되돌리기 창 설정
+{dwdm} proactive trigger threshold ~~ 미리 시작 조건 기준값 설정
+{dwdm} proactive trigger window ~~ 미리 시작 조건 창 설정
+show controller dwdm ~~ 컨트롤러 DWDM 보기
+show controller dwdm pm ~~ 컨트롤러 DWDM PM 보기
+show vtxp-monitored ports ~~ vtxp-monitored 포트 보기
+{if} transport-mode ~~ WAN/OTN: 전송 방식 정하기
+{dwdm} wavelength ~~ wavelength 설정
+clear lldp ~~ LLDP 지우기
+clear mac-accounting ~~ Ethernet: MAC 사용 기록 지우기
+{wanphy} crc-ber auto-recover ~~ CRC BER 자동 복구 켜기
+{if} lldp enable ~~ LLDP 켜기
+{c} lldp holdtime ~~ LLDP 유지 시간 정하기
+{c} lldp reinit ~~ LLDP reinit 정하기
+{c} lldp timer ~~ LLDP 타이머 정하기
+{c} lldp tlv-select disable ~~ LLDP TLV 고르기 끄기
+{if} mac-accounting ~~ MAC 사용 기록 만들기
+{if} mac-address ~~ Ethernet: MAC 주소 정하기
+{if} packet-gap non-standard ~~ 패킷 GAP 아닌 표준 정하기
+{wanphy} report crc-ber ~~ 보고 CRC BER 켜기
+show lldp entry ~~ LLDP 항목 보기
+show lldp errors ~~ LLDP 오류 보기
+show lldp interface ~~ LLDP 포트 보기
+show lldp traffic ~~ LLDP 트래픽 보기
+show mac-accounting ~~ Ethernet: MAC 사용 기록 보기
+{if} small-frame-padding ~~ 작은 프레임 채우기 켜기
+{if} transport-mode ~~ UDLR: 전송 방식 정하기
+{eoam} action capabilities-conflict ~~ 동작 기능 협상 충돌 설정
+{eoam} action critical-event ~~ 동작 위급 이벤트 설정
+{eoam} action discovery-timeout ~~ 동작 발견 제한 시간 설정
+{eoam} action dying-gasp ~~ 동작 dying-gasp 설정
+{eoam} action high-threshold ~~ 동작 높음 기준값 설정
+{eoam} action remote-loopback ~~ 동작 원격 루프백 설정
+{eoam} action session-down ~~ 동작 세션 다운 설정
+{eoam} action session-up ~~ 동작 세션 업 설정
+{eoam} action uni-directional link-fault ~~ 동작 uni-directional 링크 장애 설정
+{eoam} action wiring-conflict ~~ 동작 wiring 충돌 설정
+{sla profile statistics} aggregate ~~ 요약 설정
+{cfm-dmn-svc} ais transmission ~~ AIS 전송 설정
+{if-cfm} ais transmission up ~~ AIS 전송 업 설정
+{sla profile statistics} buckets archive ~~ 버킷 보관 설정
+{sla profile statistics} buckets size ~~ 버킷 크기 설정
+clear error-disable ~~ 오류 끄기 지우기
+clear ethernet cfm ccm-learning-database location ~~ 이더넷 CFM CCM 학습 데이터베이스 위치 지우기
+clear ethernet cfm interface statistics ~~ 이더넷 CFM 포트 통계 지우기
+clear ethernet cfm local meps ~~ 이더넷 CFM 로컬 MEPS 지우기
+clear ethernet cfm offload ~~ 이더넷 CFM 오프로드 지우기
+clear ethernet cfm peer meps ~~ 이더넷 CFM 상대 MEPS 지우기
+clear ethernet cfm traceroute-cache ~~ 이더넷 CFM 경로 추적 캐시 지우기
+clear ethernet lmi interfaces ~~ 이더넷 LMI 포트 지우기
+clear ethernet oam statistics ~~ 이더넷 OAM 통계 지우기
+clear ethernet sla statistics all ~~ 이더넷 SLA 통계 모두 지우기
+clear ethernet sla statistics on-demand ~~ 이더넷 SLA 통계 켜기 필요할 때 지우기
+clear ethernet sla statistics profile ~~ 이더넷 SLA 통계 프로필 지우기
+clear ethernet udld statistics ~~ 이더넷 UDLD 통계 지우기
+{eoam} connection timeout ~~ 연결 제한 시간 정하기
+{cfm-dmn-svc} continuity-check archive hold-time ~~ 연속성 확인 보관 유지 시간 설정
+{cfm-dmn-svc} continuity-check interval ~~ 연속성 확인 간격 켜기
+{cfm-dmn-svc} continuity-check loss auto-traceroute ~~ 연속성 확인 손실 자동 경로 추적 설정
+{if-cfm-mep} cos ~~ CFM: COS 설정
+debug ethernet cfm packets ~~ 이더넷 CFM 패킷 디버그 켜기
+debug ethernet cfm protocol-state ~~ 이더넷 CFM 프로토콜 상태 디버그 켜기
+{cfm-dmn-svc} efd ~~ EFD 켜기
+{c} error-disable recovery cause ~~ 오류 끄기 복구 원인 설정
+{c} ethernet cfm ~~ 이더넷 CFM 자리로 들어가기
+{if} ethernet cfm ~~ 이더넷 CFM 자리로 들어가기
+{if} ethernet lmi ~~ 이더넷 LMI 켜기
+{if} ethernet oam ~~ 이더넷 OAM 켜기
+ethernet oam loopback ~~ 이더넷 OAM 루프백 켜기
+{c} ethernet oam profile ~~ 이더넷 OAM 프로필 만들기
+{c} ethernet sla ~~ 이더넷 SLA 자리로 들어가기
+ethernet sla on-demand operation type cfm-loopback probe ~~ 이더넷 SLA 켜기 필요할 때 동작 종류 CFM 루프백 탐침 설정
+ethernet sla on-demand operation type cfm-synthetic-loss-measurement probe ~~ 이더넷 SLA 켜기 필요할 때 동작 종류 CFM synthetic 손실 측정 탐침 설정
+{ethernet interface} ethernet udld reset interface ~~ 이더넷 UDLD 초기화 포트 다시 시작
+{if} ethernet uni id ~~ 이더넷 UNI ID 정하기
+{if-elmi} extension remote-uni disable ~~ 확장 원격 UNI 끄기
+{ethernet oam link monitor} frame-period threshold ~~ 프레임 기간 기준값 설정
+{ethernet oam link monitor} frame-period window ~~ 프레임 기간 창 설정
+{ethernet oam link monitor} frame-seconds threshold ~~ 프레임 초 기준값 설정
+{ethernet oam link monitor} frame-seconds window ~~ 프레임 초 창 설정
+{ethernet oam link monitor} frame threshold ~~ 프레임 기준값 설정
+{ethernet oam link monitor} frame window ~~ 프레임 창 설정
+{eoam} link-monitor ~~ 링크 감시 자리로 들어가기
+{cfm-dmn-svc} log ais ~~ 로그 AIS 설정
+{cfm-dmn-svc} log continuity-check errors ~~ 로그 연속성 확인 오류 켜기
+{cfm-dmn-svc} log continuity-check mep changes ~~ 로그 연속성 확인 MEP 변경 켜기
+{cfm-dmn-svc} log crosscheck errors ~~ 로그 맞춰 보기 오류 켜기
+{if-elmi} log disable ~~ 로그 끄기
+{cfm-dmn-svc} log efd ~~ 로그 EFD 켜기
+{cfm-dmn-svc} maximum-meps ~~ 최대 MEPS 설정
+{cfm-dmn-svc} mep crosscheck ~~ MEP 맞춰 보기 자리로 들어가기
+{cfm-xcheck} mep-id ~~ MEP ID 켜기
+{if-cfm} mep domain ~~ MEP 도메인 만들기
+{eoam} mib-retrieval ~~ MIB 가져오기 켜기
+{cfm-dmn-svc} mip auto-create ~~ MIP 자동 만들기 켜기
+{ethernet oam link monitor} monitoring ~~ 감시 켜기
+{sla-prof-pb} packet size ~~ 패킷 크기 설정
+ping ethernet cfm ~~ 핑 이더넷 CFM 설정
+{if-elmi} polling-verification-timer ~~ 조회 확인 타이머 정하기
+{sla-prof} probe ~~ SLA: 탐침 자리로 들어가기
+{if-eoam} profile ~~ EOAM: 프로필 걸기
+{sla} profile ~~ SLA: 프로필 만들기
+{eoam} remote-loopback ~~ 원격 루프백 켜기
+{eoam} require-remote ~~ 필수 원격 설정
+{sla-prof} schedule ~~ SLA: 일정 설정
+{sla-prof-pb} send ~~ SLA: 보내기 설정
+show error-disable ~~ 오류 끄기 보기
+show efd database ~~ EFD 데이터베이스 보기
+show efd interface ~~ EFD 포트 보기
+show ethernet cfm ccm-learning-database ~~ 이더넷 CFM CCM 학습 데이터베이스 보기
+show ethernet cfm configuration-errors ~~ 이더넷 CFM 설정 오류 보기
+show ethernet cfm interfaces ais ~~ 이더넷 CFM 포트 AIS 보기
+show ethernet cfm interfaces statistics ~~ 이더넷 CFM 포트 통계 보기
+show ethernet cfm local maintenance-points ~~ 이더넷 CFM 로컬 유지보수 지점 보기
+show ethernet cfm local meps ~~ 이더넷 CFM 로컬 MEPS 보기
+show ethernet cfm peer meps ~~ 이더넷 CFM 상대 MEPS 보기
+show ethernet cfm summary ~~ 이더넷 CFM 요약 보기
+show ethernet cfm traceroute-cache ~~ 이더넷 CFM 경로 추적 캐시 보기
+show ethernet lmi interfaces ~~ 이더넷 LMI 포트 보기
+show ethernet loopback active ~~ 이더넷 루프백 동작 중 보기
+show ethernet loopback permitted ~~ 이더넷 루프백 permitted 보기
+show ethernet oam configuration ~~ 이더넷 OAM 설정 보기
+show ethernet oam discovery ~~ 이더넷 OAM 발견 보기
+show ethernet oam event-log ~~ 이더넷 OAM 이벤트 로그 보기
+show ethernet oam interfaces ~~ 이더넷 OAM 포트 보기
+show ethernet oam statistics ~~ 이더넷 OAM 통계 보기
+show ethernet oam summary ~~ 이더넷 OAM 요약 보기
+show ethernet sla configuration-errors ~~ 이더넷 SLA 설정 오류 보기
+show ethernet sla operations ~~ 이더넷 SLA 동작 보기
+show ethernet sla statistics ~~ 이더넷 SLA 통계 보기
+show ethernet udld statistics ~~ 이더넷 UDLD 통계 보기
+{if-cfm-mep} sla operation ~~ SLA 동작 만들기
+{c} snmp-server traps ethernet cfm ~~ SNMP 트랩 이더넷 CFM 켜기
+{c} snmp-server traps ethernet oam events ~~ SNMP 트랩 이더넷 OAM 이벤트 켜기
+{sla-prof} statistics measure ~~ 통계 측정 켜기
+{if-elmi} status-counter ~~ 상태 카운터 정하기
+{ethernet oam link monitor} symbol-period threshold ~~ 기호 기간 기준값 설정
+{ethernet oam link monitor} symbol-period window ~~ 기호 기간 창 설정
+{sla-prof-pb} synthetic loss calculation packets ~~ synthetic 손실 calculation 패킷 설정
+{cfm-dmn-svc} tags ~~ TAGS 정하기
+traceroute cache ~~ 경로 추적 캐시 정하기
+traceroute ethernet cfm ~~ 경로 추적 이더넷 CFM 설정
+{eoam} uni-directional link-fault detection ~~ uni-directional 링크 장애 감지 켜기
+clear frame-relay multilink interface ~~ 프레임 릴레이 멀티링크 포트 지우기
+clear frame-relay lmi interface ~~ 프레임 릴레이 LMI 포트 지우기
+{fr-vc} encap ~~ PVC: 캡슐화 정하기
+{if} encapsulation frame-relay ~~ 캡슐화 프레임 릴레이 켜기
+{if} frame-relay intf-type ~~ 프레임 릴레이 INTF 종류 설정
+{if} frame-relay lmi disable ~~ 프레임 릴레이 LMI 끄기
+{if} frame-relay lmi-n391dte ~~ 프레임 릴레이 LMI n391dte 정하기
+{if} frame-relay lmi-n392dce ~~ 프레임 릴레이 LMI n392dce 정하기
+{if} frame-relay lmi-n392dte ~~ 프레임 릴레이 LMI n392dte 정하기
+{if} frame-relay lmi-n393dce ~~ 프레임 릴레이 LMI n393dce 정하기
+{if} frame-relay lmi-n393dte ~~ 프레임 릴레이 LMI n393dte 정하기
+{if} frame-relay lmi-t391dte ~~ 프레임 릴레이 LMI t391dte 정하기
+{if} frame-relay lmi-t392dce ~~ 프레임 릴레이 LMI t392dce 정하기
+{if} frame-relay lmi-type ~~ 프레임 릴레이 LMI 종류 정하기
+{if} frame-relay multilink ack ~~ 프레임 릴레이 멀티링크 확인 응답 설정
+{if} frame-relay multilink bandwidth-class ~~ 프레임 릴레이 멀티링크 대역폭 등급 설정
+{if} frame-relay multilink bid ~~ 프레임 릴레이 멀티링크 BID 만들기
+{if} frame-relay multilink hello ~~ 프레임 릴레이 멀티링크 hello 설정
+{if} frame-relay multilink lid ~~ 프레임 릴레이 멀티링크 LID 만들기
+{if} frame-relay multilink retry ~~ 프레임 릴레이 멀티링크 다시 시도 설정
+{subif} pvc ~~ frame relay: PVC 걸기
+show frame-relay lmi ~~ 프레임 릴레이 LMI 보기
+show frame-relay lmi-info ~~ 프레임 릴레이 LMI 정보 보기
+show frame-relay multilink ~~ 프레임 릴레이 멀티링크 보기
+show frame-relay pvc ~~ 프레임 릴레이 PVC 보기
+show frame-relay vcm-info interface ~~ 프레임 릴레이 VCM 정보 포트 보기
+{c} snmp-server traps frame-relay pvc ~~ SNMP 트랩 프레임 릴레이 PVC 켜기
+mlacp reset priority ~~ mlacp 초기화 우선순위 다시 시작
+mlacp switchback ~~ mlacp switchback 설정
+{bundle interface} mlacp switchover maximize ~~ mlacp 전환 maximize 정하기
+{bundle interface} mlacp switchover type ~~ mlacp 전환 종류 정하기
+{c} replace ~~ 바꾸기 설정
+show ethernet cfm interfaces bandwidth-notifications ~~ 이더넷 CFM 포트 대역폭 알림 보기
+show mlacp inconsistencies ~~ mlacp 불일치 보기
+clear controller backplane ethernet location statistics ~~ 컨트롤러 백플레인 이더넷 위치 통계 지우기
+show controllers backplane ethernet local brief ~~ 컨트롤러 백플레인 이더넷 로컬 요약 보기
+show controllers backplane ethernet local clients ~~ 컨트롤러 백플레인 이더넷 로컬 단말 보기
+show controllers backplane ethernet local detail ~~ 컨트롤러 백플레인 이더넷 로컬 자세히 보기
+show controllers backplane ethernet local multicast groups ~~ 컨트롤러 백플레인 이더넷 로컬 멀티캐스트 그룹 보기
+show controllers backplane ethernet location brief ~~ 컨트롤러 백플레인 이더넷 위치 요약 보기
+show controllers backplane ethernet location clients ~~ 컨트롤러 백플레인 이더넷 위치 단말 보기
+show controllers backplane ethernet location detail ~~ 컨트롤러 백플레인 이더넷 위치 자세히 보기
+show controllers backplane ethernet location multicast groups ~~ 컨트롤러 백플레인 이더넷 위치 멀티캐스트 그룹 보기
+{c} interface bvi ~~ 포트 BVI 만들기
+{l2vpn bridge group bridge doma} routed interface bvi ~~ 라우팅 포트 BVI 걸기
+show interfaces bvi ~~ 포트 BVI 보기
+{redundancy group iccp} backbone interface ~~ backbone 포트 설정
+{if} bundle lacp delay ~~ 묶음 LACP 지연 걸기
+{redundancy group iccp} isolation recovery-delay ~~ 격리 복구 지연 정하기
+{if} lacp cisco enable ~~ LACP 시스코 켜기
+{if} lacp churn logging ~~ LACP churn 로그 설정
+{if} lacp collector-max-delay ~~ LACP 수집기 최대 지연 설정
+{if} lacp fast-switchover ~~ LACP 빠른 전환 설정
+{bundle interface} lacp non-revertive ~~ LACP 아닌 되돌아가기 설정
+lacp packet-capture ~~ LACP 패킷 캡처 설정
+{redundancy iccp group} member neighbor ~~ 멤버 이웃 설정
+{redundancy iccp group} mlacp connect ~~ mlacp 연결 정하기
+{bundle interface} mlacp iccp-group ~~ mlacp ICCP 그룹 설정
+{redundancy iccp group} mlacp node ~~ mlacp 노드 설정
+{bundle interface} mlacp port-priority ~~ mlacp 포트 우선순위 정하기
+{redundancy iccp group} mlacp system mac ~~ mlacp 시스템 MAC 설정
+{redundancy iccp group} mlacp system priority ~~ mlacp 시스템 우선순위 설정
+{c} redundancy iccp group ~~ 이중화 ICCP 그룹 설정
+{l2vpn pseudowire class} redundancy one-way ~~ 이중화 하나 WAY 설정
+show bundle replication bundle-ether ~~ 묶음 복제 묶음 ether 보기
+show iccp group ~~ ICCP 그룹 보기
+show lacp bundle ~~ LACP 묶음 보기
+show lacp io ~~ LACP IO 보기
+show lacp packet-capture ~~ LACP 패킷 캡처 보기
+show lacp port ~~ LACP 포트 보기
+show mlacp ~~ mlacp 보기
+show mlacp counters ~~ mlacp 카운터 보기
+{c} interface MgmtEth ~~ 포트 MgmtEth 자리로 들어가기
+{management interface} ipv6 address autoconfig ~~ IPv6 주소 autoconfig 설정
+{if} mac-address ~~ Management Ethernet: MAC 주소 정하기
+{c} controller MgmtMultilink ~~ 컨트롤러 MgmtMultilink 설정
+{c} interface multilink ~~ 포트 멀티링크 설정
+{if} multilink ~~ 멀티링크 자리로 들어가기
+{if} multilink fragment ~~ 멀티링크 조각 정하기
+{if} multilink group ~~ 멀티링크 그룹 걸기
+show controllers mgmtmultilink ~~ 컨트롤러 mgmtmultilink 보기
+show interfaces multilink ~~ 포트 멀티링크 보기
+{pos} crc ~~ POS: CRC 정하기
+{c} interface pos ~~ 포트 POS 자리로 들어가기
+{if} keepalive ~~ POS: keepalive 정하기
+{if} pos ~~ POS 자리로 들어가기
+show interfaces pos ~~ 포트 POS 보기
+{pos} transmit-delay ~~ 보내기 지연 정하기
+clear iphc ipv4 ~~ IPHC IPv4 지우기
+{serial} crc ~~ serial: CRC 정하기
+{iphc profile} feedback disable ~~ 피드백 끄기
+{frame relay virtual circuit} fragment end-to-end ~~ 조각 끝 로 끝 켜기
+{c} interface serial ~~ 포트 시리얼 설정
+{serial} invert ~~ 뒤집기 설정
+iphc profile ~~ IPHC 프로필 만들기
+{if} ipv4 iphc profile ~~ IPv4 IPHC 프로필 걸기
+{if} keepalive ~~ serial: keepalive 정하기
+{iphc profile} max-header ~~ 최대 헤더 만들기
+{iphc profile} non-tcp compression ~~ 아닌 TCP 압축 켜기
+{iphc profile} non-tcp context absolute ~~ 아닌 TCP 컨텍스트 절대 설정
+{iphc profile} refresh max-period ~~ 새로 고침 최대 기간 설정
+{iphc profile} refresh max-time ~~ 새로 고침 최대 시간 설정
+{iphc profile} refresh rtp ~~ 새로 고침 RTP 켜기
+{iphc profile} rtp ~~ RTP 켜기
+{if} scramble ~~ 뒤섞기 켜기
+{if} serial ~~ 시리얼 설정
+show iphc idb ~~ IPHC IDB 보기
+show iphc ipv4 rtp ~~ IPHC IPv4 RTP 보기
+show iphc platform trace ~~ IPHC 플랫폼 내부 기록 보기
+show iphc profile ~~ IPHC 프로필 보기
+show iphc trace all ~~ IPHC 내부 기록 모두 보기
+show tech-support iphc ~~ IPHC 기술 지원 정보 보기
+{iphc profile} tcp compression ~~ TCP 압축 켜기
+{iphc profile} tcp context absolute ~~ TCP 컨텍스트 절대 설정
+{serial} transmit-delay ~~ serial: 보내기 지연 정하기
+{sonet} ais-shut ~~ SONET: AIS SHUT 켜기
+{sonet/sdh path} ais-shut ~~ SONET path: AIS SHUT 켜기
+aps group ~~ APS 그룹 설정
+{c} aps group ~~ APS 그룹 만들기
+{sonet controller} au ~~ AU 정하기
+{sonet/sdh path} b3-ber-prdi ~~ b3 BER PRDI 켜기
+{aps group} channel local ~~ 채널 로컬 걸기
+{aps group} channel remote ~~ 채널 원격 걸기
+clear counters sonet ~~ 카운터 SONET 지우기
+{sonet/sdh} clock source ~~ SONET: 시각 출발지 정하기
+{c} controller ~~ SONET: 컨트롤러 자리로 들어가기
+{sts path} delay clear ~~ 지연 지우기 설정
+{sts path} delay trigger ~~ 지연 시작 조건 설정
+{sonet/sdh} down-when-looped ~~ 다운 루프 설정
+{sonet/sdh} framing ~~ SONET: 프레이밍 정하기
+{sonet controller} line delay clear ~~ 라인 지연 지우기 설정
+{sonet controller} line delay trigger ~~ 라인 지연 시작 조건 설정
+{aps group} lockout ~~ 잠금 설정
+{sonet/sdh} overhead ~~ SONET: 오버헤드 정하기
+{sonet/sdh path} overhead ~~ SONET path: 오버헤드 정하기
+{sonet controller} path delay clear ~~ 길 지연 지우기 설정
+{sonet controller} path delay trigger ~~ 길 지연 시작 조건 설정
+{sonet controller} path ~~ SONET: 길 자리로 들어가기
+{sonet/sdh} report ~~ SONET: 보고 허용
+{sonet/sdh path} report ~~ SONET path: 보고 설정
+{aps group} revert ~~ 되돌리기 켜기
+{sonet/sdh path} scrambling disable ~~ SONET path: scrambling 끄기
+show aps ~~ APS 보기
+show aps agents ~~ APS 에이전트 보기
+show aps group ~~ APS 그룹 보기
+show controllers pos ~~ 컨트롤러 POS 보기
+show controllers sonet ~~ 컨트롤러 SONET 보기
+show sonet-local trace frr ~~ SONET 로컬 내부 기록 FRR 보기
+{sonet controller} sts ~~ STS 정하기
+{sonet/sdh} threshold ~~ SONET: 기준값 정하기
+{sonet/sdh path} threshold ~~ SONET path: 기준값 정하기
+{sonet controller} tug3 ~~ TUG3 정하기
+{sonet/sdh path} uneq-shut ~~ SONET path: uneq-shut 켜기
+{aps group} unidirectional ~~ 단방향 설정
+{sonet controller} width ~~ 폭 정하기
+bert e1 ~~ BERT E1 켜기
+bert e3 ~~ BERT e3 켜기
+bert error ~~ BERT 오류 설정
+bert interval ~~ BERT 간격 정하기
+bert pattern ~~ BERT 모양 켜기
+bert t1 ~~ BERT T1 켜기
+bert t3 ~~ BERT t3 켜기
+cablelength ~~ 케이블 길이 정하기
+channel-group ~~ 채널 그룹 설정
+clear controller lnm ~~ 컨트롤러 LNM 지우기
+clear controller t1 ~~ 컨트롤러 T1 지우기
+clear controller t3 ~~ 컨트롤러 t3 지우기
+clock source ~~ T1/E1: 시각 출발지 정하기
+clock source ~~ T3/E3: 시각 출발지 정하기
+{c} controller e1 ~~ 컨트롤러 E1 설정
+{c} controller e3 ~~ 컨트롤러 e3 설정
+{c} controller t1 ~~ 컨트롤러 T1 설정
+{c} controller t3 ~~ 컨트롤러 t3 설정
+delay clear ~~ T1/E1: 지연 지우기 설정
+delay clear ~~ T3/E3: 지연 지우기 설정
+delay trigger ~~ T1/E1: 지연 시작 조건 설정
+delay trigger ~~ T3/E3: 지연 시작 조건 설정
+down-when-looped ~~ T1/E1: 다운 루프 설정
+down-when-looped ~~ T3/E3: 다운 루프 설정
+dsu bandwidth ~~ DSU 대역폭 정하기
+dsu mode ~~ DSU 방식 정하기
+dsu remote ~~ DSU 원격 정하기
+fdl ~~ FDL 켜기
+framing ~~ E1: 프레이밍 정하기
+framing ~~ E3: 프레이밍 정하기
+framing ~~ T1: 프레이밍 정하기
+framing ~~ T3: 프레이밍 정하기
+linecode ~~ 회선 부호 정하기
+lnm major-warning ~~ LNM 중대 경고 켜기
+lnm minor-warning ~~ LNM 경미 경고 켜기
+lnm remove ~~ LNM 지우기
+lnm syslog ~~ LNM SYSLOG 켜기
+mdl ~~ MDL 설정
+national bits ~~ E1: 국가용 비트 정하기
+national bits ~~ E3: 국가용 비트 켜기
+show controllers e1 ~~ 컨트롤러 E1 보기
+show controllers e3 ~~ 컨트롤러 e3 보기
+show controllers lnm ~~ 컨트롤러 LNM 보기
+show controllers t1 ~~ 컨트롤러 T1 보기
+show controllers t3 ~~ 컨트롤러 t3 보기
+{channel group} timeslots ~~ 타임슬롯 걸기
+yellow ~~ yellow 켜기
+{monitor session} acl ~~ ACL 설정
+clear monitor-session counters ~~ 미러링 카운터 지우기
+{monitor sessions} destination interface ~~ 목적지 포트 걸기
+{monitor session} destination pseudowire ~~ 목적지 가상 회선 설정
+{monitor} mirror enable ~~ 미러 켜기
+{monitor session} mirror first ~~ 미러 첫 설정
+{monitor session} mirror interval ~~ 미러 간격 설정
+{monitor session} monitor-session destination file ~~ 미러링 목적지 파일 설정
+{subinterface} dot1q vlan ~~ 802.1Q VLAN 걸기
+clear controller wanphy ~~ 컨트롤러 WANPHY 지우기
+clear counters wanphy ~~ 카운터 WANPHY 지우기
+{c} controller wanphy ~~ 컨트롤러 WANPHY 자리로 들어가기
+{wanphy} report sd-ber ~~ 보고 SD BER 켜기
+{wanphy} report sf-ber disable ~~ 보고 SF BER 끄기
+show controllers wanphy ~~ 컨트롤러 WANPHY 보기
+{wanphy} threshold sd-ber ~~ 기준값 SD BER 설정
+{wanphy} threshold sf-ber ~~ 기준값 SF BER 설정
+clear canbus ~~ canbus 지우기
+clear plugin slot counts ~~ 플러그인 슬롯 개수 지우기
+{administration} environment altitude ~~ 환경 고도 정하기
+{admin} fabric enable mode ~~ 패브릭 방식 정하기
+{admin} fpd auto-reload ~~ FPD 자동 재시작 켜기
+{c} fpd auto-reload ~~ Cisco IOS XR 64-bit: FPD 자동 재시작 켜기
+{admin} hw-module cmp disable ~~ 카드 CMP 끄기
+{admin} hw-module external-usb disable ~~ 카드 외부 USB 끄기
+{admin config} hw-module high-bandwidth ~~ 카드 높음 대역폭 설정
+{c} hw-module location port breakout ~~ 카드 위치 포트 포트 쪼개기 설정
+{c} hw-module location breakout ~~ 카드 위치 포트 쪼개기 설정
+{c} hw-module location bay port port-mode ~~ 카드 위치 BAY 포트 포트 방식 설정
+{c} hw-module location slice config-mode ~~ 카드 위치 slice 설정 방식 설정
+{c} hw-module location slice power-down ~~ 카드 위치 slice 전원 다운 설정
+{administration} hw-module mac-move police-mode ~~ 카드 MAC 옮기기 속도 제한 방식 설정
+{administration} hw-module power location ~~ 카드 전원 위치 설정
+{administration} hw-module power disable ~~ 카드 전원 끄기
+{admin config} hw-module power saving ~~ 카드 전원 saving 설정
+{c} hw-module processor location mode ~~ 카드 처리기 위치 방식 설정
+{administration} hw-module profile feature ~~ 카드 프로필 기능 켜기
+{config} hw-module profile itcam ~~ 카드 프로필 itcam 설정
+hw-module profile route-reflector ~~ 카드 프로필 경로 반사기 켜기
+{administration} hw-module profile scale ~~ 카드 프로필 규모 정하기
+{c} hw-module port-control license ~~ 카드 포트 제어 라이선스 설정
+{c} hw-module port-control non-combo-mode ~~ 카드 포트 제어 아닌 combo 방식 설정
+{administration} hw-module reset auto ~~ 카드 초기화 자동 다시 시작
+{c} isolation enable ~~ 격리 켜기
+{c} isolation multiple ~~ 격리 여러 설정
+{administration} led mode ~~ LED 방식 정하기
+{administration} power budget enforcement disable ~~ 전원 예산 적용 끄기
+{administration} power budget reservation ~~ 전원 예산 예약 설정
+{administration} power budget enforcement n-plus-1 redundancy ~~ 전원 예산 적용 n-plus-1 이중화 설정
+{administration} power single-feed location ~~ 전원 하나 FEED 위치 설정
+power-mgmt action ~~ 전원 관리 동작 설정
+power-mgmt redundancy ~~ 전원 관리 이중화 정하기
+show apm psa status ~~ APM PSA 상태 보기
+show apm psm status ~~ APM PSM 상태 보기
+show canbus ~~ canbus 보기
+show controllers pm ixdb ~~ 컨트롤러 PM IXDB 보기
+show dsc ~~ DSC 보기
+show hw-module subslot brief ~~ 카드 서브슬롯 요약 보기
+show hw-module subslot config ~~ 카드 서브슬롯 설정 보기
+show hw-module subslot counters ~~ 카드 서브슬롯 카운터 보기
+show hw-module subslot errors ~~ 카드 서브슬롯 오류 보기
+show hw-module subslot plim-subblock ~~ 카드 서브슬롯 plim-subblock 보기
+show hw-module subslot registers ~~ 카드 서브슬롯 레지스터 보기
+show hw-module subslot status ~~ 카드 서브슬롯 상태 보기
+show operational ~~ 운영 보기
+show power allotted ~~ 전원 allotted 보기
+show power capacity ~~ 전원 용량 보기
+show power summary ~~ 전원 요약 보기
+show platform slices ~~ 플랫폼 slices 보기
+show plugin slot counts ~~ 플러그인 슬롯 개수 보기
+show environment altitude ~~ 환경 고도 보기
+show environment fans ~~ 환경 팬 보기
+show environment power-supply ~~ 환경 전원 공급 보기
+atomic-disable ~~ atomic 끄기 켜기
+clear access-list ipv6 ~~ ACL IPv6 지우기
+copy access-list ipv6 ~~ ACL IPv6 복사
+{ipv4 access list} deny ~~ IPv4: 거부 설정
+{ipv6 access list} deny ~~ IPv6: 거부 설정
+{c} hardware access-list atomic disable ~~ 하드웨어 ACL atomic 끄기
+{c} hardware access-list l3-compression-optimisation ~~ 하드웨어 ACL L3 압축 optimisation 설정
+{c} ipv4 access-list log-update rate ~~ IPv4 ACL 로그 업데이트 속도 정하기
+{c} ipv4 access-list log-update threshold ~~ IPv4 ACL 로그 업데이트 기준값 정하기
+{c} ipv6 access-list log-update rate ~~ IPv6 ACL 로그 업데이트 속도 정하기
+{c} ipv6 access-list log-update threshold ~~ IPv6 ACL 로그 업데이트 기준값 정하기
+{c} ipv6 access-list maximum ace threshold ~~ IPv6 ACL 최대 ACL 줄 기준값 정하기
+{c} ipv6 access-list maximum acl threshold ~~ IPv6 ACL 최대 ACL 기준값 정하기
+{c} interface ipv4/ipv6 access-group ~~ 포트 IPv4 IPv6 ACL 적용 설정
+{access list} packet-length ~~ 패킷 길이 켜기
+{ipv4 access list} permit ~~ IPv4: 허용 설정
+{ipv6 access list} permit ~~ IPv6: 허용 설정
+{ipv4 access list} remark ~~ IPv4: 설명 설정
+{ipv6 access list} remark ~~ IPv6: 설명 설정
+resequence access-list ipv6 ~~ 번호 다시 매기기 ACL IPv6 설정
+show access-lists afi-all ~~ ACL AFI 모두 보기
+show object-group port ~~ 객체 묶음 포트 보기
+{if} arp cache-limit ~~ ARP 캐시 한도 설정
+{if} arp dagr ~~ ARP DAGR 설정
+{if} arp gratuitous ignore ~~ ARP 무상 무시 설정
+{if} arp learning ~~ ARP 학습 켜기
+{c} arp police-interval ~~ ARP 속도 제한 간격 허용
+{if} arp purge-delay ~~ ARP 비우기 지연 설정
+{if} local-proxy-arp ~~ 로컬 프록시 ARP 켜기
+{dagr peer interface} priority-timeout ~~ 우선순위 제한 시간 설정
+{dagr peer interface} route distance ~~ 경로 거리 설정
+{dagr peer interface} route metric ~~ 경로 메트릭 설정
+show arp idb ~~ ARP IDB 보기
+show arp dagr ~~ ARP DAGR 보기
+{c} cef adjacency route override rib ~~ CEF 인접 관계 경로 덮어쓰기 RIB 설정
+{c} cef platform load-balancing fields ~~ CEF 플랫폼 부하 나누기 fields 정하기
+clear adjacency statistics ~~ 인접 관계 통계 지우기
+clear cef ipv4 drops ~~ CEF IPv4 버림 지우기
+clear cef ipv4 exceptions ~~ CEF IPv4 예외 지우기
+clear cef ipv4 interface bgp-policy-statistics ~~ CEF IPv4 포트 BGP 정책 통계 지우기
+clear cef ipv4 interface rpf-statistics ~~ CEF IPv4 포트 RPF 통계 지우기
+clear cef ipv6 drops ~~ CEF IPv6 버림 지우기
+clear cef ipv6 exceptions ~~ CEF IPv6 예외 지우기
+clear cef ipv6 interface bgp-policy-statistics ~~ CEF IPv6 포트 BGP 정책 통계 지우기
+{c} interface tunnel forwarding adjacency ~~ 포트 터널 전달 인접 관계 켜기
+{c} interface tunnel ipv6 enable ~~ 포트 터널 IPv6 켜기
+{if} ipv4 bgp policy accounting ~~ IPv4 BGP 정책 사용 기록 켜기
+{if} ipv4 bgp policy propagation ~~ IPv4 BGP 정책 전파 켜기
+{if} ipv6 verify unicast source reachable-via ~~ IPv6 확인 유니캐스트 출발지 도달 가능 거쳐 켜기
+{c} rp mgmtethernet forwarding ~~ RP mgmtethernet 전달 켜기
+show cef bgp-attribute ~~ CEF BGP 속성 보기
+show cef external ~~ CEF 외부 보기
+show cef ipv4 adjacency ~~ CEF IPv4 인접 관계 보기
+show cef ipv4 adjacency hardware ~~ CEF IPv4 인접 관계 하드웨어 보기
+show cef ipv4 drops ~~ CEF IPv4 버림 보기
+show cef ipv4 exceptions ~~ CEF IPv4 예외 보기
+show cef ipv4 hardware ~~ CEF IPv4 하드웨어 보기
+show cef ipv4 interface ~~ CEF IPv4 포트 보기
+show cef ipv4 interface bgp-policy-statistics ~~ CEF IPv4 포트 BGP 정책 통계 보기
+show cef ipv4 non-recursive ~~ CEF IPv4 아닌 거쳐 푸는 보기
+show cef ipv4 resource ~~ CEF IPv4 자원 보기
+show cef ipv4 summary ~~ CEF IPv4 요약 보기
+show cef ipv4 unresolved ~~ CEF IPv4 안 풀린 보기
+show cef ipv6 adjacency ~~ CEF IPv6 인접 관계 보기
+show cef ipv6 adjacency hardware ~~ CEF IPv6 인접 관계 하드웨어 보기
+show cef ipv6 drops ~~ CEF IPv6 버림 보기
+show cef ipv6 exact-route ~~ CEF IPv6 정확한 경로 보기
+show cef ipv6 exceptions ~~ CEF IPv6 예외 보기
+show cef ipv6 hardware ~~ CEF IPv6 하드웨어 보기
+show cef ipv6 interface ~~ CEF IPv6 포트 보기
+show cef ipv6 non-recursive ~~ CEF IPv6 아닌 거쳐 푸는 보기
+show cef ipv6 resource ~~ CEF IPv6 자원 보기
+show cef ipv6 summary ~~ CEF IPv6 요약 보기
+show cef ipv6 unresolved ~~ CEF IPv6 안 풀린 보기
+show cef mpls adjacency ~~ CEF MPLS 인접 관계 보기
+show cef mpls adjacency hardware ~~ CEF MPLS 인접 관계 하드웨어 보기
+show cef mpls drops ~~ CEF MPLS 버림 보기
+show cef mpls interface ~~ CEF MPLS 포트 보기
+show cef mpls unresolved ~~ CEF MPLS 안 풀린 보기
+bootfile ~~ 부팅 파일 설정
+clear dhcp ipv4 server binding ~~ DHCP IPv4 서버 바인딩 지우기
+clear dhcp ipv4 server statistics ~~ DHCP IPv4 서버 통계 지우기
+clear dhcp ipv4 snoop binding ~~ DHCP IPv4 snoop 바인딩 지우기
+clear dhcp ipv6 proxy binding ~~ DHCP IPv6 프록시 바인딩 지우기
+{dhcp relay profile} client-mac-mismatch ~~ 단말 MAC 불일치 켜기
+{dhcp ipv6} database ~~ DHCPv6 Binding: 데이터베이스 켜기
+show dhcp ipv4 client ~~ DHCP IPv4 단말 보기
+show dhcp ipv4 client statistics ~~ DHCP IPv4 단말 통계 보기
+clear dhcp ipv4 client ~~ DHCP IPv4 단말 지우기
+clear dhcp ipv4 client statistics ~~ DHCP IPv4 단말 통계 지우기
+show tech support dhcp ipv4 client ~~ 기술 지원 지원 DHCP IPv4 단말 보기
+{c} dhcp ipv6 ~~ DHCP IPv6 켜기
+dhcp ipv4 none ~~ DHCP IPv4 NONE 설정
+{dhcp ipv4} duplicate-mac-allowed ~~ 중복 MAC 허용 켜기
+{dhcp ipv6 relay profile} iana-route-add ~~ IANA 경로 더하기 켜기
+{dhcpv4 server profile} limit lease ~~ 한도 임대 설정
+netbios-name-server ~~ netbios 이름 서버 설정
+netbios-node-type ~~ netbios 노드 종류 설정
+option ~~ 옵션 설정
+{dhcp ipv4} profile ~~ DHCP: 프로필 설정
+{dhcp ipv6} quiet-on-unspec-fail ~~ 조용히 켜기 unspec 실패 설정
+{dhcp ipv4 proxy profile} relay information authenticate ~~ 릴레이 정보 인증 정하기
+{dhcp ipv4 relay profile} relay information check ~~ 릴레이 정보 확인 설정
+{dhcp ipv4 relay profile relay} relay information option allow-untrusted ~~ 릴레이 정보 옵션 허용 신뢰 안 하는 설정
+{dhcp ipv4 server profile class} relay-response-on-src-intf ~~ 릴레이 응답 켜기 출발지 INTF 설정
+{dhcpv6 relay profile} relay subscriber-id ~~ 릴레이 가입자 ID 설정
+{dhcpv4 server profile} requested-ip-address-check ~~ requested IP 주소 확인 확인
+{dhcp ipv4 server profile} subnet-mask ~~ 서브넷 마스크 설정
+{dhcp ipv4 proxy profile} secure-arp ~~ 보안 ARP 켜기
+{dhcp ipv4 server profile} sessions mac throttle ~~ 세션 MAC 조절 켜기
+show dhcp ipv4 proxy interface ~~ DHCP IPv4 프록시 포트 보기
+show dhcp ipv4 relay profile name ~~ DHCP IPv4 릴레이 프로필 이름 보기
+show dhcp ipv4 server profile ~~ DHCP IPv4 서버 프로필 보기
+show dhcp ipv6 database ~~ DHCP IPv6 데이터베이스 보기
+show dhcp ipv6 interface ~~ DHCP IPv6 포트 보기
+show dhcp ipv4 snoop statistics ~~ DHCP IPv4 snoop 통계 보기
+show dhcp ipv6 proxy binding ~~ DHCP IPv6 프록시 바인딩 보기
+show dhcp ipv6 relay binding ~~ DHCP IPv6 릴레이 바인딩 보기
+show dhcp ipv6 relay statistics ~~ DHCP IPv6 릴레이 통계 보기
+clear dhcp ipv6 relay binding ~~ DHCP IPv6 릴레이 바인딩 지우기
+clear dhcp ipv6 relay statistics ~~ DHCP IPv6 릴레이 통계 지우기
+show dhcp ipv6 proxy interface ~~ DHCP IPv6 프록시 포트 보기
+show dhcp vrf ipv4 server statistics ~~ DHCP VRF IPv4 서버 통계 보기
+{dhcpv4 server profile} time-server ~~ 시간 서버 설정
+{dhcp ipv6 profile} trust relay-reply ~~ 신뢰 릴레이 응답 설정
+{dhcp ipv4 snoop profile} trusted ~~ 신뢰하는 설정
+{c} cinetd rate-limit ~~ cinetd 속도 제한 설정
+clear host ~~ 호스트 지우기
+{c} domain ipv6 host ~~ 도메인 IPv6 호스트 만들기
+{c} domain list ~~ 도메인 목록 만들기
+{c} ftp client anonymous-password ~~ FTP 단말 익명 비밀번호 걸기
+{c} ftp client passive ~~ FTP 단말 passive 설정
+{c} ftp client password ~~ FTP 단말 비밀번호 정하기
+{c} ftp client username ~~ FTP 단말 사용자 정하기
+{c} logging source-interface vrf ~~ 로그 출발지 포트 VRF 설정
+ping bulk ~~ network: 핑 한꺼번에 확인
+{c} rcp client source-interface ~~ RCP 단말 출발지 포트 정하기
+{c} rcp client username ~~ RCP 단말 사용자 설정
+scp ~~ SCP 설정
+show cinetd services ~~ cinetd 서비스 보기
+{c} telnet client source-interface ~~ telnet 단말 출발지 포트 정하기
+{c} telnet dscp ~~ telnet DSCP 만들기
+{line console} telnet transparent ~~ telnet 투명 설정
+{c} tftp server ~~ TFTP 서버 켜기
+{hsrp group} address global ~~ HSRP: 주소 전체 설정
+{hsrp slave} address global subordinate ~~ HSRP: 주소 전체 하위 설정
+{hsrp slave} address linklocal ~~ HSRP: 주소 linklocal 설정
+{hsrp virtual router} address secondary ~~ hsrp: 주소 보조 설정
+clear hsrp statistics ~~ HSRP 통계 지우기
+{hsrp interface} hsrp authentication ~~ HSRP 인증 설정
+{hsrp interface} hsrp bfd fast-detect ~~ HSRP BFD 빠른 감지 켜기
+{hsrp interface} hsrp bfd minimum-interval ~~ HSRP BFD 최소 간격 설정
+{hsrp interface} hsrp bfd multiplier ~~ HSRP BFD 배수 정하기
+{hsrp interface} hsrp delay ~~ HSRP 지연 설정
+{hsrp interface} hsrp ipv4 ~~ HSRP IPv4 켜기
+{hsrp interface} hsrp mac-address ~~ HSRP MAC 주소 정하기
+{hsrp interface} hsrp preempt ~~ HSRP 선점 설정
+{hsrp interface} hsrp priority ~~ HSRP 우선순위 설정
+{hsrp interface} hsrp redirects ~~ HSRP 돌려보내기 설정
+{hsrp interface} hsrp timers ~~ HSRP 타이머 설정
+{hsrp interface} hsrp track ~~ HSRP 추적 설정
+{hsrp interface} hsrp use-bia ~~ HSRP 쓰기 BIA 설정
+{hsrp group} session name ~~ 세션 이름 설정
+show hsrp bfd ~~ HSRP BFD 보기
+show hsrp mgo ~~ HSRP MGO 보기
+show hsrp statistics ~~ HSRP 통계 보기
+show hsrp summary ~~ HSRP 요약 보기
+{hsrp slave} hsrp slave follow ~~ HSRP 보조 따라가기 설정
+{hsrp slave} subordinate primary virtual IPv4 address ~~ 하위 주 가상 IPv4 주소 설정
+{hsrp slave} subordinate secondary virtual IPv4 address ~~ 하위 보조 가상 IPv4 주소 설정
+{hsrp slave} subordinate virtual mac address ~~ 하위 가상 MAC 주소 설정
+clear lpts ifib statistics ~~ LPTS IFIB 통계 지우기
+clear lpts pifib hardware statistics ~~ LPTS pifib 하드웨어 통계 지우기
+clear lpts pifib statistics ~~ LPTS pifib 통계 지우기
+show lpts clients ~~ LPTS 단말 보기
+show lpts ifib slices ~~ LPTS IFIB slices 보기
+show lpts ifib statistics ~~ LPTS IFIB 통계 보기
+show lpts ifib times ~~ LPTS IFIB times 보기
+show lpts mpa groups ~~ LPTS MPA 그룹 보기
+show lpts pifib hardware context ~~ LPTS pifib 하드웨어 컨텍스트 보기
+show lpts pifib hardware static-police ~~ LPTS pifib 하드웨어 고정 속도 제한 보기
+show lpts pifib hardware usage ~~ LPTS pifib 하드웨어 사용량 보기
+show lpts pifib statistics ~~ LPTS pifib 통계 보기
+show lpts port-arbitrator statistics ~~ LPTS 포트 arbitrator 통계 보기
+show lpts vrf ~~ LPTS VRF 보기
+show operational LptsIfib ~~ 운영 LptsIfib 보기
+show operational LptsPifib ~~ 운영 LptsPifib 보기
+clear ipv6 neighbors ~~ IPv6 이웃 지우기
+clear ipv6 path-mtu ~~ IPv6 길 MTU 지우기
+{config} icmp ipv4 rate-limit unreachable ~~ ICMP IPv4 속도 제한 도달 불가 제한
+{config} ipv4 assembler max-packets ~~ IPv4 assembler 최대 패킷 설정
+{config} ipv4 assembler timeout ~~ IPv4 assembler 제한 시간 정하기
+{config} ipv4 conflict-policy ~~ IPv4 충돌 정책 켜기
+{if} ipv4 helper-address ~~ IPv4 도우미 주소 설정
+{if} ipv4 mask-reply ~~ IPv4 마스크 응답 켜기
+{if} ipv4 redirects ~~ IPv4 돌려보내기 켜기
+{config} ipv4 source-route ~~ IPv4 출발지 경로 켜기
+{if} ipv4 tcp-mss-adjust ~~ IPv4 TCP MSS 맞춤 켜기
+{config} ipv4 virtual address ~~ IPv4 가상 주소 만들기
+{if} ipv6 address link-local ~~ IPv6 주소 링크 로컬 설정
+{c} ipv6 assembler ~~ IPv6 assembler 설정
+{config} ipv6 conflict-policy ~~ IPv6 충돌 정책 켜기
+{config} ipv6 hop-limit ~~ IPv6 홉 한도 설정
+{config} ipv6 icmp error-interval ~~ IPv6 ICMP 오류 간격 설정
+{if} ipv6 mtu ~~ IPv6 MTU 정하기
+{config} ipv6 nd ~~ IPv6 ND 설정
+{if} ipv6 nd dad attempts ~~ IPv6 ND DAD 시도 횟수 설정
+{if} ipv6 nd managed-config-flag ~~ IPv6 ND 관리되는 설정 플래그 정하기
+{if} ipv6 nd ns-interval ~~ IPv6 ND NS 간격 설정
+{if} ipv6 nd other-config-flag ~~ IPv6 ND 다른 설정 플래그 정하기
+{if} ipv6 nd prefix ~~ IPv6 ND 대역 설정
+{if} ipv6 nd ra-interval ~~ IPv6 ND RA 간격 설정
+{if} ipv6 nd ra-lifetime ~~ IPv6 ND RA 유효 기간 설정
+{if} ipv6 nd ra dns server ~~ IPv6 ND RA DNS 서버 설정
+{if} ipv6 nd ra dns search list ~~ IPv6 ND RA DNS 찾기 목록 설정
+{if} ipv6 nd ra specific route ~~ IPv6 ND RA 특정 경로 설정
+{if} ipv6 nd reachable-time ~~ IPv6 ND 도달 가능 시간 설정
+{if} ipv6 nd redirects ~~ IPv6 ND 돌려보내기 설정
+{if} ipv6 nd router-preference ~~ IPv6 ND 라우터 우선순위 설정
+{if} ipv6 nd suppress-ra ~~ IPv6 ND 숨기기 RA 거르기
+{config} ipv6 neighbor ~~ IPv6 이웃 설정
+{c} ipv6 path-mtu enable ~~ IPv6 길 MTU 켜기
+{c} ipv6 path-mtu timeout ~~ IPv6 길 MTU 제한 시간 정하기
+ipv6 source-route ~~ IPv6 출발지 경로 켜기
+{if} ipv6 tcp-mss-adjust ~~ IPv6 TCP MSS 맞춤 켜기
+{if} ipv6 unreachables disable ~~ IPv6 도달 불가 끄기
+{config} ipv6 virtual address ~~ IPv6 가상 주소 만들기
+{c} local pool ~~ 로컬 풀 만들기
+show arm conflicts ~~ ARM conflicts 보기
+show arm database ~~ ARM 데이터베이스 보기
+show arm router-ids ~~ ARM 라우터 ID 보기
+show arm registrations producers ~~ ARM 등록 만드는 쪽 보기
+show arm summary ~~ ARM 요약 보기
+show arm vrf-summary ~~ ARM VRF 요약 보기
+show clns statistics ~~ CLNS 통계 보기
+show local pool ~~ 로컬 풀 보기
+show ipv6 neighbors summary ~~ IPv6 이웃 요약 보기
+show ipv6 path-mtu ~~ IPv6 길 MTU 보기
+show ipv6 traffic ~~ IPv6 트래픽 보기
+show mpa client ~~ MPA 단말 보기
+show mpa groups ~~ MPA 그룹 보기
+show mpa ipv4 ~~ MPA IPv4 보기
+show mpa ipv6 ~~ MPA IPv6 보기
+{policy map class} service-function-path ~~ 서비스 기능 길 설정
+{service function chaining} service-function-chaining path id ~~ 서비스 기능 잇기 길 ID 만들기
+{service function chaining} service-function-chaining sf ~~ 서비스 기능 잇기 SF 만들기
+{service function chaining} service-function-chaining sff ~~ 서비스 기능 잇기 SFF 만들기
+{pmipv6 domain} auth-option ~~ 인증 옵션 켜기
+{pmipv6 lma mll customer} auth-option ~~ pmipv6-lma-mll-cust: 인증 옵션 켜기
+{pmipv6 lma} bce ~~ BCE 설정
+{pmipv6 lma mll customer} bce ~~ pmipv6-lma-mll-cust: BCE 설정
+{pmipv6 lma} bri ~~ BRI 설정
+{pmipv6 domain nai} customer ~~ pmipv6-domain-nai: 고객 설정
+{pmipv6 lma mll} customer ~~ pmipv6-lma-mll: 고객 설정
+clear ipv6 mobile pmipv6 lma binding ~~ IPv6 모바일 PMIPv6 LMA 바인딩 지우기
+clear ipv6 mobile pmipv6 lma statistics ~~ IPv6 모바일 PMIPv6 LMA 통계 지우기
+{pmipv6 lma} default profile ~~ 기본값 프로필 켜기
+{pmipv6 lma} dscp control-plane ~~ pmipv6-lma: DSCP 제어 영역 설정
+{pmipv6 lma mag} dscp control-plane ~~ pmipv6-lma-mag: DSCP 제어 영역 설정
+{pmipv6 lma} dynamic mag learning ~~ 동적 MAG 학습 켜기
+{pmipv6 lma} enforce heartbeat-to-mag ~~ pmipv6-lma: 강제 heartbeat 로 MAG 설정
+{pmipv6 lma} heartbeat ~~ pmipv6-lma: heartbeat 설정
+{pmipv6 lma mll customer} heartbeat ~~ pmipv6-lma-mll-cust: heartbeat 설정
+{pmipv6 lma} hnp ~~ HNP 설정
+{c} ipv6 mobile pmipv6-domain ~~ IPv6 모바일 PMIPv6 도메인 설정
+{c} ipv6 mobile pmipv6-lma ~~ IPv6 모바일 PMIPv6 LMA 설정
+{pmipv6 lma-mag} ipv4-address ~~ IPv4 주소 설정
+{pmipv6 lma-mag} ipv6-address ~~ IPv6 주소 설정
+{pmipv6 domain} lma ~~ LMA 정하기
+{pmipv6 lma} mag ~~ MAG 설정
+{pmipv6 lma mll} mnp ~~ pmipv6-lma-mll: MNP 설정
+{pmipv6 lma mll customer} mnp ~~ pmipv6-lma-mll-cust: MNP 설정
+{pmipv6 lma} mobility-service mobile-local-loop ~~ 이동성 서비스 모바일 로컬 루프 설정
+{pmipv6 domain} nai ~~ pmipv6-domain: NAI 설정
+{pmipv6 lma} redistribute home-address ~~ pmipv6-lma: 홈 주소 재분배
+{pmipv6 lma} replay-protection ~~ 재전송 보호 설정
+show ipv6 mobile pmipv6 lma binding ~~ IPv6 모바일 PMIPv6 LMA 바인딩 보기
+show ipv6 mobile pmipv6 lma globals ~~ IPv6 모바일 PMIPv6 LMA 전체 값 보기
+show ipv6 mobile pmipv6 lma stats ~~ IPv6 모바일 PMIPv6 LMA 통계 보기
+clear prefix-list ipv4 ~~ 프리픽스 목록 IPv4 지우기
+clear prefix-list ipv6 ~~ 프리픽스 목록 IPv6 지우기
+copy prefix-list ipv4 ~~ 프리픽스 목록 IPv4 복사
+copy prefix-list ipv6 ~~ 프리픽스 목록 IPv6 복사
+{ipv4 prefix list} deny ~~ prefix-list: 거부 설정
+ipv4 prefix-list ~~ IPv4 프리픽스 목록 만들기
+ipv6 prefix-list ~~ IPv6 프리픽스 목록 만들기
+{ipv4 prefix list} permit ~~ prefix-list: 허용 설정
+{ipv4 prefix-list} remark ~~ prefix-list: 설명 설정
+resequence prefix-list ipv4 ~~ 번호 다시 매기기 프리픽스 목록 IPv4 설정
+resequence prefix-list ipv6 ~~ 번호 다시 매기기 프리픽스 목록 IPv6 설정
+show prefix-list ~~ 프리픽스 목록 보기
+show prefix-list afi-all ~~ 프리픽스 목록 AFI 모두 보기
+show prefix-list ipv4 ~~ 프리픽스 목록 IPv4 보기
+show prefix-list ipv4 standby ~~ 프리픽스 목록 IPv4 대기 보기
+show prefix-list ipv6 ~~ 프리픽스 목록 IPv6 보기
+clear nsr ncd client ~~ NSR NCD 단말 지우기
+clear nsr ncd queue ~~ NSR NCD 큐 지우기
+clear raw statistics pcb ~~ 원본 통계 PCB 지우기
+clear tcp nsr client ~~ TCP NSR 단말 지우기
+clear tcp nsr pcb ~~ TCP NSR PCB 지우기
+clear tcp nsr session-set ~~ TCP NSR 세션 설정 지우기
+clear tcp nsr statistics client ~~ TCP NSR 통계 단말 지우기
+clear tcp nsr statistics pcb ~~ TCP NSR 통계 PCB 지우기
+clear tcp nsr statistics session-set ~~ TCP NSR 통계 세션 설정 지우기
+clear tcp nsr statistics summary ~~ TCP NSR 통계 요약 지우기
+clear tcp pcb ~~ TCP PCB 지우기
+clear tcp statistics ~~ TCP 통계 지우기
+clear udp statistics ~~ UDP 통계 지우기
+{c} forward-protocol udp ~~ 전달 프로토콜 UDP 설정
+{c} nsr process-failures switchover ~~ NSR 프로세스 실패 전환 설정
+{c} service tcp-small-servers ~~ 서비스 TCP 작은 서버 켜기
+{c} service udp-small-servers ~~ 서비스 UDP 작은 서버 켜기
+show nsr ncd client ~~ NSR NCD 단말 보기
+show nsr ncd queue ~~ NSR NCD 큐 보기
+show raw brief ~~ 원본 요약 보기
+show raw detail pcb ~~ 원본 자세히 PCB 보기
+show raw extended-filters ~~ 원본 확장 필터 보기
+show raw statistics pcb ~~ 원본 통계 PCB 보기
+show tcp detail ~~ TCP 자세히 보기
+show tcp dump-file ~~ TCP 덤프 파일 보기
+show tcp extended-filters ~~ TCP 확장 필터 보기
+show tcp nsr brief ~~ TCP NSR 요약 보기
+show tcp nsr client brief ~~ TCP NSR 단말 요약 보기
+show tcp nsr detail client ~~ TCP NSR 자세히 단말 보기
+show tcp nsr detail pcb ~~ TCP NSR 자세히 PCB 보기
+show tcp nsr detail session-set ~~ TCP NSR 자세히 세션 설정 보기
+show tcp nsr session-set brief ~~ TCP NSR 세션 설정 요약 보기
+show tcp nsr statistics client ~~ TCP NSR 통계 단말 보기
+show tcp nsr statistics pcb ~~ TCP NSR 통계 PCB 보기
+show tcp nsr statistics session-set ~~ TCP NSR 통계 세션 설정 보기
+show tcp nsr statistics summary ~~ TCP NSR 통계 요약 보기
+show udp detail pcb ~~ UDP 자세히 PCB 보기
+show udp extended-filters ~~ UDP 확장 필터 보기
+show udp statistics ~~ UDP 통계 보기
+tcp dump-file convert ~~ TCP 덤프 파일 convert 설정
+{c} tcp mss ~~ TCP MSS 설정
+{c} tcp path-mtu-discovery ~~ TCP 길 MTU 발견 켜기
+{c} tcp selective-ack ~~ TCP 골라서 확인 응답 켜기
+{c} tcp synwait-time ~~ TCP synwait 시간 정하기
+{c} tcp timestamp ~~ TCP 시각 표시 설정
+{c} tcp window-size ~~ TCP 창 크기 설정
+{vrrp virtual router} address global ~~ 주소 전체 설정
+{vrrp virtual router} address linklocal ~~ 주소 linklocal 설정
+{vrrp virtual router} address secondary ~~ 주소 보조 설정
+clear vrrp statistics ~~ VRRP 통계 지우기
+{vrrp global} message state disable ~~ 메시지 상태 끄기
+{vrrp virtual router} session name ~~ vrrp: 세션 이름 설정
+{vrrp slave} vrrp slave follow ~~ VRRP 보조 따라가기 설정
+{vrrp slave} subordinate primary virtual IPv4 address ~~ vrrp: 하위 주 가상 IPv4 주소 설정
+{vrrp slave} subordinate secondary virtual IPv4 address ~~ vrrp: 하위 보조 가상 IPv4 주소 설정
+{c} snmp-server traps vrrp events ~~ SNMP 트랩 VRRP 이벤트 켜기
+{vrrp virtual router} track object ~~ vrrp: 추적 객체 켜기
+{vrrp virtual router} unicast-peer ~~ 유니캐스트 상대 켜기
+{address-family} vrrp ~~ VRRP 켜기
+{vrrp interface} vrrp assume-ownership disable ~~ VRRP assume-ownership 끄기
+{vrrp interface} vrrp bfd fast-detect ~~ VRRP BFD 빠른 감지 켜기
+{vrrp interface} vrrp bfd minimum-interval ~~ VRRP BFD 최소 간격 설정
+{vrrp interface} vrrp bfd multiplier ~~ VRRP BFD 배수 정하기
+{vrrp interface} vrrp delay ~~ VRRP 지연 설정
+{vrrp interface} vrrp ipv4 ~~ VRRP IPv4 켜기
+{vrrp virtual router} vrrp preempt ~~ VRRP 선점 설정
+{vrrp virtual router} vrrp priority ~~ VRRP 우선순위 정하기
+{vrrp virtual router} vrrp text-authentication ~~ VRRP 글자 인증 설정
+{vrrp virtual router} vrrp timer ~~ VRRP 타이머 설정
+{vrrp virtual router} vrrp track interface ~~ VRRP 추적 포트 설정
+clear performance traffic clone profile ~~ 성능 트래픽 복제 프로필 지우기
+clear performance traffic statistics ~~ 성능 트래픽 통계 지우기
+show performance traffic alerts ~~ 성능 트래픽 경보 보기
+show performance traffic clone profile ~~ 성능 트래픽 복제 프로필 보기
+show policy-map type performance-traffic ~~ 정책 맵 종류 성능 트래픽 보기
+{if} dot1q tunneling ethertype ~~ 802.1Q 터널 ethertype 설정
+{c} ethernet egress-filter ~~ 이더넷 나가는 필터 켜기
+{if} ethernet filtering ~~ 이더넷 거르기 켜기
+{subinterface} ethernet source bypass egress-filter ~~ 이더넷 출발지 우회 나가는 필터 설정
+{layer 2 transport} l2protocol ~~ Ethernet: l2protocol 설정
+{subinterface} local-traffic default encapsulation ~~ 로컬 트래픽 기본값 캡슐화 켜기
+{if} hw-module l3 feature gre-lite enable ~~ 카드 L3 기능 GRE 라이트 켜기
+{if} ipv6 mtu ~~ LxVPN: IPv6 MTU 정하기
+{if} keepalive ~~ keepalive 켜기
+{if} tunnel key ~~ 터널 키 설정
+{if} tunnel key-ignore ~~ 터널 키 무시 설정
+{if} tunnel dfbit ~~ 터널 dfbit 설정
+{if} tunnel tos ~~ 터널 TOS 정하기
+{if} tunnel ttl ~~ 터널 TTL 설정
+{if} tunnel vrf ~~ 터널 VRF 정하기
+{bgp} address-family l2vpn mspw ~~ 주소 체계 L2VPN MSPW 정하기
+{l2vpn xconnect p2p pseudowire} backup ~~ L2VPN: 예비 설정
+{l2vpn pseudowire class} backup disable ~~ L2VPN: 예비 끄기
+clear l2route evpn ipv4 ~~ L2 경로 표 EVPN IPv4 지우기
+clear l2route evpn ipv6 ~~ L2 경로 표 EVPN IPv6 지우기
+clear l2route evpn mac ~~ L2 경로 표 EVPN MAC 지우기
+clear l2vpn collaborators ~~ L2VPN collaborators 지우기
+clear l2vpn counters bridge mac-withdrawal ~~ L2VPN 카운터 브리지 MAC withdrawal 지우기
+clear l2vpn forwarding counters ~~ L2VPN 전달 카운터 지우기
+clear l2vpn forwarding counters bridge-domain mirp-lite ~~ L2VPN 전달 카운터 브리지 도메인 MIRP 라이트 지우기
+clear l2vpn forwarding message counters ~~ L2VPN 전달 메시지 카운터 지우기
+clear l2vpn forwarding table ~~ L2VPN 전달 표 지우기
+{l2vpn pseudowire class encapsu} control-word ~~ 제어 낱말 켜기
+{l2vpn bridge group bridge doma} dynamic-arp-inspection ~~ 동적 ARP 검사 확인
+{l2vpn bridge group bridge doma} flood mode ~~ 플러딩 방식 정하기
+{c} generic-interface-list ~~ 일반 포트 목록 설정
+{l2vpn routing} global-id ~~ L2VPN: 전체 ID 설정
+{p2p pseudowire} l2tp static ~~ L2TP 고정 켜기
+{l2vpn bridge group bridge doma} ip-source-guard ~~ IP 출발지 보호 켜기
+{if} l2transport l2protocol ~~ l2transport l2protocol 설정
+{if} l2transport propagate ~~ l2transport 전파 설정
+{if} l2transport service-policy ~~ l2transport 정책 적용 설정
+l2vpn switchover ~~ L2VPN 전환 설정
+{l2vpn pseudowire class mpls} load-balancing flow-label ~~ 부하 나누기 흐름 레이블 설정
+{pseudowire class} load-balancing pw-label ~~ 부하 나누기 PW 레이블 켜기
+{l2vpn} logging nsr ~~ 로그 NSR 켜기
+{l2vpn cross-connect p2p pseudo} mpls static label ~~ L2VPN: MPLS 고정 레이블 설정
+{p2p} neighbor routed ~~ 이웃 라우팅 켜기
+{c} option-b-asbr-only ~~ 옵션 b ASBR 전용 자리로 들어가기
+{l2vpn routing} pw-routing ~~ PW 라우팅 켜기
+{encapsulation mpls} preferred-path ~~ 우선 길 설정
+protocol l2tpv3 ~~ 프로토콜 l2tpv3 설정
+{l2vpn pseudowire class} pw-class encapsulation l2tpv3 ~~ PW 등급 캡슐화 l2tpv3 설정
+{c} pw-ether ~~ PW ether 설정
+{l2vpn} pw-grouping ~~ PW grouping 켜기
+{p2p} pw-iw ~~ PW IW 설정
+{l2vpn xconnect} p2p ~~ P2P 자리로 들어가기
+{l2vpn pseudowire class encapsu} sequencing ~~ L2VPN: sequencing 설정
+show bgp l2vpn mspw ~~ BGP L2VPN MSPW 보기
+show bgp vrf-db ~~ BGP VRF 데이터베이스 보기
+show dci-fabric-interconnect ~~ DCI 패브릭 interconnect 보기
+show generic-interface-list ~~ 일반 포트 목록 보기
+show l2tp session ~~ L2TP 세션 보기
+show l2tp tunnel ~~ L2TP 터널 보기
+show l2vpn atom-db ~~ L2VPN ATOM 데이터베이스 보기
+show l2vpn collaborators ~~ L2VPN collaborators 보기
+show l2vpn database ~~ L2VPN 데이터베이스 보기
+show l2vpn forwarding message counters ~~ L2VPN 전달 메시지 카운터 보기
+show l2vpn generic-interface-list ~~ L2VPN 일반 포트 목록 보기
+show l2vpn index ~~ L2VPN 색인 보기
+show l2vpn nsr ~~ L2VPN NSR 보기
+show l2vpn process fsm ~~ L2VPN 프로세스 FSM 보기
+show l2vpn provision queue ~~ L2VPN 프로비저닝 큐 보기
+show l2vpn pwhe ~~ L2VPN PWHE 보기
+show l2vpn trace ~~ L2VPN 내부 기록 보기
+show tech-support l2vpn platform no-statistics ~~ L2VPN 플랫폼 끄기 통계 기술 지원 정보 보기
+{l2vpn pseudowire class encapsu} switching-tlv ~~ L2VPN: 스위칭 TLV 설정
+{l2vpn} tag-impose ~~ 태그 impose 정하기
+tos ~~ l2vpn: TOS 설정
+transport mode ~~ L2VPN: 전송 방식 설정
+{l2vpn bridge domain} transport mode vlan passthrough ~~ 전송 방식 VLAN 통과 설정
+ttl ~~ l2vpn: TTL 설정
+{l2vpn} vpws-seamless-integration ~~ VPWS seamless integration 켜기
+action ~~ VPLS: 동작 설정
+{l2vpn bridge group bridge doma} aging ~~ VPLS: 노화 자리로 들어가기
+{l2vpn} aps-channel ~~ APS 채널 설정
+{l2vpn bridge group} bridge-domain ~~ VPLS: 브리지 도메인 만들기
+{l2vpn bridge group bridge doma} coupled-mode ~~ coupled 방식 켜기
+debug l2vpn forwarding platform vpls all location ~~ L2VPN 전달 플랫폼 VPLS 위치 모두 디버그 켜기
+{l2vpn} ethernet ring g8032 ~~ 이더넷 링 G8032 켜기
+ethernet ring g8032 profile ~~ 이더넷 링 G8032 프로필 설정
+{ethernet ring g8032} exclusion list ~~ 제외 목록 만들기
+{l2vpn bridge group bridge doma} igmp snooping disable ~~ IGMP 스누핑 끄기
+{ethernet ring g8032 instance} inclusion-list ~~ 포함 목록 걸기
+{ethernet ring g8032} instance ~~ G.8032: 인스턴스 설정
+l2vpn resynchronize forwarding mac-address-table location ~~ L2VPN resynchronize 전달 MAC 표 위치 설정
+{l2vpn bridge group bridge doma} learning disable ~~ VPLS: 학습 끄기
+level ~~ 단계 정하기
+{l2vpn bridge group bridge doma} limit ~~ VPLS: 한도 정하기
+mpls static label ~~ VPLS: MPLS 고정 레이블 설정
+{l2vpn bridge group bridge doma} multicast p2mp ~~ 멀티캐스트 P2MP 켜기
+notification ~~ VPLS: 알림 정하기
+{ethernet ring g8032} open ring ~~ 열기 링 정하기
+{ethernet ring g8032} port0 interface ~~ PORT0 포트 켜기
+{ethernet ring g8032} port1 ~~ PORT1 켜기
+{l2vpn bridge group bridge doma} port-down flush disable ~~ VPLS: 포트 다운 비우기 끄기
+{ethernet ring g8032 instance} profile ~~ 프로필 정하기
+{l2vpn} pw-oam ~~ PW OAM 설정
+{l2vpn} pw-status ~~ L2VPN: PW 상태 켜기
+{bgp autodiscovery} route-target ~~ RT 정하기
+{ethernet ring g8032 instance} rpl ~~ RPL 정하기
+show l2vpn ethernet ring g8032 ~~ L2VPN 이더넷 링 G8032 보기
+show l2vpn forwarding ethernet ring g8032 ~~ L2VPN 전달 이더넷 링 G8032 보기
+show l2vpn forwarding protection main-interface ~~ L2VPN 전달 보호 MAIN 포트 보기
+{bgp autodiscovery} signaling-protocol ~~ 신호 프로토콜 켜기
+{l2vpn bridge group bridge doma} static-address ~~ VPLS: 고정 주소 만들기
+{l2vpn} tcn-propagation ~~ TCN 전파 켜기
+time ~~ VPLS: 시간 설정
+transport rsvp-te ~~ 전송 RSVP TE 켜기
+{l2vpn bridge group bridge doma} withdraw ~~ VPLS: 철회 설정
+{evpn interface} access-signal out-of-service ~~ 접근 신호 나가는 서비스 설정
+{evpn} access-signal ~~ 접근 신호 설정
+{evpn address-family} advertise gateway-ip-disable ~~ 광고 게이트웨이 IP 끄기 설정
+{c} evpn evi ~~ EVPN EVI 설정
+{c} evpn evi multicast source-connected ~~ EVPN EVI 멀티캐스트 출발지 직접 연결 설정
+{evpn interface} ethernet-segment ~~ 이더넷 세그먼트 자리로 들어가기
+{evpn} ethernet-segment ~~ evpn: 이더넷 세그먼트 설정
+{evpn} implicit-import ~~ 암묵적 가져오기 옮기기
+l2vpn evpn ~~ L2VPN EVPN 설정
+{evpn interface} mac-flush ~~ MAC 비우기 설정
+{evpn evi} mpls static label ~~ EVPN ELAN: MPLS 고정 레이블 설정
+{l2vpn cross-connect p2p evpn e} mpls static label ~~ EVPN VPWS: MPLS 고정 레이블 설정
+non-revertive ~~ 아닌 되돌아가기 켜기
+{route-policy} set advertise-evpn-gw-ip ~~ 광고 EVPN 게이트웨이 IP 정하기
+copy access-list ethernet-service ~~ ACL 이더넷 서비스 복사
+{ethernet services access list} deny ~~ ES ACL: 거부 설정
+{if} ethernet-service access-group ~~ 이더넷 서비스 ACL 적용 정하기
+{ethernet services access list} permit ~~ ES ACL: 허용 설정
+resequence access-list ethernet-service ~~ 번호 다시 매기기 ACL 이더넷 서비스 설정
+show access-lists ethernet-services ~~ ACL 이더넷 서비스 보기
+show access-lists ethernet-services trace ~~ ACL 이더넷 서비스 내부 기록 보기
+show access-list ethernet-service usage pfilter ~~ ACL 이더넷 서비스 사용량 pfilter 보기
+show lpts pifib hardware entry optimized ~~ LPTS pifib 하드웨어 항목 최적화 보기
+{if} anycast source-interface loopback ~~ anycast 출발지 포트 루프백 설정
+{c} interface nve ~~ 포트 NVE 만들기
+{nve interface} overlay-encapsulation ~~ 오버레이 캡슐화 정하기
+show nve interface ~~ NVE 포트 보기
+{nve interface} source-interface loopback ~~ 출발지 포트 루프백 정하기
+{c} ancp ~~ ANCP 켜기
+{c} ancp an-port circuit-id ~~ ANCP AN 포트 회선 ID 만들기
+{c} ancp neighbor ~~ ANCP 이웃 설정
+{c} ancp rate-adjustment ~~ ANCP 속도 adjustment 걸기
+{c} ancp server sender-name ~~ ANCP 서버 보내는 쪽 이름 설정
+clear ancp an-port ~~ ANCP AN 포트 지우기
+clear ancp neighbor ~~ ANCP 이웃 지우기
+clear ancp summary statistics ~~ ANCP 요약 통계 지우기
+show ancp an-port ~~ ANCP AN 포트 보기
+show ancp an-port circuit-id ~~ ANCP AN 포트 회선 ID 보기
+show ancp an-port interface ~~ ANCP AN 포트 포트 보기
+show ancp an-port neighbor ~~ ANCP AN 포트 이웃 보기
+show ancp an-port state ~~ ANCP AN 포트 상태 보기
+show ancp neighbor ~~ ANCP 이웃 보기
+show ancp neighbor summary ~~ ANCP 이웃 요약 보기
+show ancp redundancy iccp ~~ ANCP 이중화 ICCP 보기
+show ancp redundancy iccp group ~~ ANCP 이중화 ICCP 그룹 보기
+show ancp summary ~~ ANCP 요약 보기
+{policy map police} exceed-action ~~ 초과 동작 설정
+{c} hw-module qos-mode pwhe-aggregate-shaper ~~ 카드 QOS 방식 PWHE 요약 속도 고르기 켜기
+{class map} match cac ~~ CAC 조건으로 고르기
+{class map} match ethertype ~~ ethertype 조건으로 고르기
+{class map} match flow-key ~~ 흐름 키 조건으로 고르기
+{class map} match fr-de ~~ fr-de 조건으로 고르기
+{class map} match frame-relay dlci ~~ 프레임 릴레이 DLCI 조건으로 고르기
+{class map} match discard-class ~~ 버림 등급 조건으로 고르기
+{policy map} set fr-de ~~ fr-de 정하기
+{policy map class} set ip encapsulation ~~ IP 캡슐화 정하기
+{ntp} dscp ~~ ntp: DSCP 설정
+{ntp} dscp precedence ~~ ntp: DSCP precedence 설정
+show qos pwhe-aggregrate-shaper ~~ QOS PWHE aggregrate 속도 고르기 보기
+show qos-ea interface ~~ QOS EA 포트 보기
+show qos status interface ~~ QOS 상태 포트 보기
+{policy map class} admit cac local ~~ 받아들이기 CAC 로컬 설정
+{policy map class cac} flow idle-timeout ~~ 흐름 유휴 제한 시간 설정
+{policy map class cac} rate ~~ 속도 설정
+{xr config} hw-module buffer-carve-mode ~~ 카드 버퍼 carve 방식 켜기
+{c} hw-module fia-buffer-profile ~~ 카드 FIA 버퍼 프로필 설정
+{c} hw-module fia-intf-policer disable ~~ 카드 FIA INTF 속도 제한 끄기
+{c} hw-module fia-vqi-shaper location ~~ 카드 FIA VQI 속도 고르기 위치 설정
+{admin} hw-module flow-qos location max-flow-count ~~ 카드 흐름 QOS 위치 최대 흐름 개수 설정
+{admin} hw-module location qos-mode port-limit-oversubscribe ~~ 카드 위치 QOS 방식 포트 한도 초과 할당 켜기
+{c} interface-taps ~~ 포트 TAPS 설정
+{policy map} police bucket ~~ 속도 제한 버킷 설정
+show fmgr interface ~~ FMGR 포트 보기
+show hw-module qos output shape granularity location ~~ 카드 QOS 나가는 속도 고르기 단위 위치 보기
+show policy-map shared-policy-instance ~~ 정책 맵 공유 정책 인스턴스 보기
+show qos flow-aware summary location ~~ QOS 흐름 인식 요약 위치 보기
+show qos shared-policy-instance ~~ QOS 공유 정책 인스턴스 보기
+{dynamic template} qos account ~~ QOS 계정 켜기
+{policy map police} violate-action ~~ violate 동작 설정
+{policy map police} child-conform-aware ~~ 하위 한도 안 인식 설정
+{policy map class} compress header ip ~~ 압축 헤더 IP 켜기
+{policy map police} conform-action ~~ 한도 안 동작 설정
+{policy map police} conform-color ~~ 한도 안 색 설정
+{admin} hw-module all qos-mode ingress-queue-enable ~~ 카드 QOS 방식 들어오는 큐 모두 켜기
+{admin} hw-module all qos-mode per-priority-buffer-limit ~~ 카드 QOS 방식 마다 우선순위 버퍼 한도 모두 켜기
+{admin} hw-module all qos-mode wred-buffer-mode ~~ 카드 QOS 방식 WRED 버퍼 방식 모두 켜기
+{admin} hw-module location qos-mode lowburst-enabled ~~ 카드 위치 QOS 방식 lowburst 켜진 켜기
+{admin} hw-module location qos-child-shaping-disabled ~~ 카드 위치 QOS 하위 속도 고르기 꺼진 설정
+{policy map class} random-detect cos ~~ 미리 버리기(WRED) COS 설정
+{policy map class} random-detect exp ~~ 미리 버리기(WRED) EXP 설정
+{policy map class} random-detect precedence ~~ 미리 버리기(WRED) precedence 설정
+show qoshal qos-mode ~~ qoshal QOS 방식 보기
+{policy map police} exceed-color ~~ 초과 색 설정
+{policy-map} fragment ~~ 조각 설정
+{class map} match dei ~~ DEI 조건으로 고르기
+{dynamic template} qos output minimum-bandwidth ~~ QOS 나가는 최소 대역폭 정하기
+{policy map class} set dei ~~ DEI 정하기
+{policy-map} service-fragment ~~ 서비스 조각 만들기
+{if} service-fragment-parent ~~ 서비스 조각 상위 걸기
+{class map} encap-sequence ~~ 캡슐화 순번 정하기
+hw-module all qos-mode aggregate-bundle-mode ~~ 카드 QOS 방식 요약 묶음 방식 모두 켜기
+show qos aggregate-bundle-mode ~~ QOS 요약 묶음 방식 보기
+{config} hw-module all qos-mode bundle-agg policer ~~ 카드 QOS 방식 묶음 AGG 속도 제한 모두 설정
+{policy map class} random-detect discard-class ~~ 미리 버리기(WRED) 버림 등급 설정
+{igmp interface} access-group ~~ IGMP: ACL 적용 정하기
+clear igmp counters ~~ IGMP 카운터 지우기
+clear igmp reset ~~ IGMP 초기화 지우기
+clear igmp unicast-qos-adjust ~~ IGMP 유니캐스트 QOS 맞춤 지우기
+{igmp vrf} explicit-tracking ~~ 명시한 추적 설정
+{c} igmp accounting ~~ IGMP 사용 기록 켜기
+{dynamic template} igmp explicit-tracking ~~ IGMP 명시한 추적 설정
+{dynamic template} igmp query-interval ~~ IGMP 질의 간격 설정
+{dynamic template} igmp query-max-response-time ~~ IGMP 질의 최대 응답 시간 설정
+{igmp interface} join-group ~~ 가입 그룹 설정
+{igmp} maximum groups-per-interface ~~ 최대 그룹 마다 포트 설정
+{igmp} nsf lifetime ~~ IGMP: NSF 유효 기간 설정
+{igmp vrf} query-interval ~~ 질의 간격 설정
+{igmp vrf} query-max-response-time ~~ 질의 최대 응답 시간 설정
+{igmp vrf} query-timeout ~~ 질의 제한 시간 설정
+{igmp vrf} robustness-count ~~ 견고성 개수 정하기
+{c} router igmp vrf ~~ 라우터 IGMP VRF 설정
+show igmp nsf ~~ IGMP NSF 보기
+show igmp nsr ~~ IGMP NSR 보기
+show igmp ssm map ~~ IGMP SSM 맵 보기
+show igmp unicast-qos-adjust statistics ~~ IGMP 유니캐스트 QOS 맞춤 통계 보기
+show igmp vrf ~~ IGMP VRF 보기
+{igmp interface} static-group ~~ 고정 그룹 설정
+{igmp} unicast-qos-adjust ~~ 유니캐스트 QOS 맞춤 설정
+{msdp} cache-sa holdtime ~~ 캐시 SA 유지 시간 설정
+{msdp} cache-sa-state ~~ 캐시 SA 상태 정하기
+clear msdp peer ~~ MSDP 상대 지우기
+clear msdp sa-cache ~~ MSDP SA 캐시 지우기
+clear msdp stats ~~ MSDP 통계 지우기
+{msdp} default-peer ~~ 기본값 상대 만들기
+{msdp} global maximum external-sa ~~ 전체 최대 외부 SA 제한
+{msdp peer} maximum external-sa ~~ 최대 외부 SA 설정
+{msdp} maximum peer-external-sa ~~ 최대 상대 외부 SA 설정
+{msdp peer} mesh-group ~~ peer: 메시 그룹 설정
+{msdp peer} remote-as ~~ multicast: 원격 AS 설정
+{msdp} sa-filter ~~ SA 필터 설정
+show msdp globals ~~ MSDP 전체 값 보기
+show msdp rpf ~~ MSDP RPF 보기
+show msdp nsr ~~ MSDP NSR 보기
+show msdp statistics peer ~~ MSDP 통계 상대 보기
+show msdp summary ~~ MSDP 요약 보기
+show msdp vrf context ~~ MSDP VRF 컨텍스트 보기
+{msdp} ttl-threshold ~~ MSDP: TTL 기준값 제한
+{multicast routing} accounting per-prefix ~~ 사용 기록 마다 대역 켜기
+{multicast routing} accounting per-prefix forward-only ~~ 사용 기록 마다 대역 전달 전용 설정
+{multicast routing} address-family ipv4 mvpn ~~ bgp: 주소 체계 IPv4 MVPN 켜기
+{bgp mvpn address-family sub} bgp auto-discovery mldp inter-as ~~ BGP 자동 발견 MLDP inter AS 켜기
+{multicast routing interface} boundary ~~ 경계 설정
+clear mfib counter ~~ MFIB 카운터 지우기
+clear mfib database ~~ MFIB 데이터베이스 지우기
+clear mfib hardware adjacency-counters ~~ MFIB 하드웨어 인접 관계 카운터 지우기
+clear mfib hardware resource-counters ~~ MFIB 하드웨어 자원 카운터 지우기
+clear mfib hardware route statistics ~~ MFIB 하드웨어 경로 통계 지우기
+{multicast routing interface} disable ~~ multicast: 끄기 설정
+{multicast routing interface} enable ~~ multicast: 켜기 켜기
+{multicast routing} forwarding-latency ~~ 전달 지연 설정
+{multicast routing} interface-inheritance disable ~~ 포트 상속 끄기
+{multicast routing} maximum disable ~~ 최대 끄기
+{pim vrf address-family} mdt c-multicast-routing ~~ MDT c 멀티캐스트 라우팅 설정
+{multicast routing vrf address-} mdt data ingress replication ~~ MDT 데이터 들어오는 복제 설정
+{multicast vrf} mdt mtu ~~ MDT MTU 설정
+{c} mhost default-interface ~~ mhost 기본값 포트 설정
+{c-multicast routing} migration route-policy ~~ migration 경로 정책 설정
+{multicast routing} oom-handling ~~ OOM 처리 켜기
+{c-multicast-routing} shared-tree-prune delay ~~ 공유 나무 가지치기 지연 정하기
+show mfib bvi ~~ MFIB BVI 보기
+show mfib encap-info ~~ MFIB 캡슐화 정보 보기
+show mfib hardware interface ~~ MFIB 하드웨어 포트 보기
+show mfib hardware ltrace ~~ MFIB 하드웨어 ltrace 보기
+show mfib platform interface ~~ MFIB 플랫폼 포트 보기
+show mfib hardware resource-counters ~~ MFIB 하드웨어 자원 카운터 보기
+show mfib hardware route accept-bitmap ~~ MFIB 하드웨어 경로 받아들이기 bitmap 보기
+show mfib hardware route internallogical ~~ MFIB 하드웨어 경로 internallogical 보기
+show mfib hardware route location ~~ MFIB 하드웨어 경로 위치 보기
+show mfib hardware route mofrr ~~ MFIB 하드웨어 경로 mofrr 보기
+show mfib hardware route olist ~~ MFIB 하드웨어 경로 olist 보기
+show mfib hardware route statistics ~~ MFIB 하드웨어 경로 통계 보기
+show mfib hardware route summary ~~ MFIB 하드웨어 경로 요약 보기
+show mfib hardware table ~~ MFIB 하드웨어 표 보기
+show mfib platform route accept-bitmap ~~ MFIB 플랫폼 경로 받아들이기 bitmap 보기
+show mfib platform ltrace ~~ MFIB 플랫폼 ltrace 보기
+show mfib platform resource-counters ~~ MFIB 플랫폼 자원 카운터 보기
+show mfib platform route location ~~ MFIB 플랫폼 경로 위치 보기
+show mfib platform route olist ~~ MFIB 플랫폼 경로 olist 보기
+show mfib platform table ~~ MFIB 플랫폼 표 보기
+show mfib platform route internallogical ~~ MFIB 플랫폼 경로 internallogical 보기
+show mfib platform connection ~~ MFIB 플랫폼 연결 보기
+show mfib platform route statistics ~~ MFIB 플랫폼 경로 통계 보기
+show mfib platform route summary ~~ MFIB 플랫폼 경로 요약 보기
+clear mfib platform route statistics ~~ MFIB 플랫폼 경로 통계 지우기
+clear mfib platform resource-counters ~~ MFIB 플랫폼 자원 카운터 지우기
+show mfib interface ~~ MFIB 포트 보기
+show mfib nsf ~~ MFIB NSF 보기
+show mfib table-info ~~ MFIB 표 정보 보기
+show mhost default-interface ~~ mhost 기본값 포트 보기
+show mhost groups ~~ mhost 그룹 보기
+show mrib client ~~ MRIB 단말 보기
+show mrib bvi ~~ MRIB BVI 보기
+show mrib mpls forwarding ~~ MRIB MPLS 전달 보기
+show mrib mpls route ~~ MRIB MPLS 경로 보기
+show mrib mpls traffic-eng fast-reroute ~~ MRIB MPLS TE 빠른 우회 보기
+show mrib nsf ~~ MRIB NSF 보기
+show mrib nsr end ~~ MRIB NSR 끝 보기
+show mrib platform bundle ~~ MRIB 플랫폼 묶음 보기
+show mrib platform interface ~~ MRIB 플랫폼 포트 보기
+show mrib platform regdb ~~ MRIB 플랫폼 regdb 보기
+show mrib platform resources ~~ MRIB 플랫폼 자원 보기
+show mrib platform trace ~~ MRIB 플랫폼 내부 기록 보기
+show mrib platform trace location standby ~~ MRIB 플랫폼 내부 기록 위치 대기 보기
+show mrib route-collapse ~~ MRIB 경로 collapse 보기
+show mrib route outgoing-interface ~~ MRIB 경로 나가는 포트 보기
+show mrib table-info ~~ MRIB 표 정보 보기
+show mrib tlc ~~ MRIB TLC 보기
+show mrib vrf ~~ MRIB VRF 보기
+{c-multicast-routing} source-tree-prune-delay ~~ 출발지 나무 가지치기 지연 정하기
+{pim c-multicast routing} suppress-pim-data-signaling ~~ 숨기기 PIM 데이터 신호 거르기
+{c-multicast-routing} suppress-shared-tree-join ~~ 숨기기 공유 나무 가입 거르기
+{multicast routing interface} ttl-threshold ~~ multicast: TTL 기준값 설정
+{c-multicast routing} unicast-reachability ~~ 유니캐스트 도달 여부 설정
+{c} cef platform lsm frr-holdtime ~~ CEF 플랫폼 LSM FRR 유지 시간 설정
+{igmp snooping profile} access-group ~~ snooping profile: ACL 적용 설정
+clear igmp snooping bridge-domain ~~ IGMP 스누핑 브리지 도메인 지우기
+clear igmp snooping group ~~ IGMP 스누핑 그룹 지우기
+clear igmp snooping port ~~ IGMP 스누핑 포트 지우기
+clear igmp snooping summary ~~ IGMP 스누핑 요약 지우기
+clear l2vpn forwarding bridge-domain mroute ~~ L2VPN 전달 브리지 도메인 멀티캐스트 경로 지우기
+{igmp snooping profile} group limit ~~ 그룹 한도 정하기
+{igmp snooping profile} group policy ~~ 그룹 정책 설정
+{igmp snooping profile} immediate-leave ~~ 바로 탈퇴 설정
+{igmp snooping profile} internal-querier ~~ 내부 질의자 설정
+{mld snooping profile} internal-querier ~~ MLD: 내부 질의자 설정
+{igmp snooping profile} internal-querier max-response-time ~~ 내부 질의자 최대 응답 시간 설정
+{igmp snooping profile} internal-querier query-interval ~~ 내부 질의자 질의 간격 설정
+{igmp snooping profile} internal-querier robustness-variable ~~ 내부 질의자 견고성 변수 설정
+{igmp snooping profile} internal-querier tcn query count ~~ 내부 질의자 TCN 질의 개수 설정
+{igmp snooping profile} internal-querier tcn query interval ~~ 내부 질의자 TCN 질의 간격 설정
+{igmp snooping profile} internal-querier timer expiry ~~ 내부 질의자 타이머 만료 설정
+{igmp snooping profile} internal-querier version ~~ 내부 질의자 버전 설정
+{igmp snooping profile} last-member-query count ~~ 마지막 멤버 질의 개수 설정
+{mld snooping profile} last-member-query count ~~ MLD: 마지막 멤버 질의 개수 설정
+{igmp snooping profile} last-member-query interval ~~ 마지막 멤버 질의 간격 설정
+{mld snooping profile} last-member-query interval ~~ MLD: 마지막 멤버 질의 간격 설정
+{igmp snooping profile} minimum-version ~~ 최소 버전 정하기
+{mld snooping profile} minimum version ~~ MLD: 최소 버전 켜기
+{c} mld snooping profile ~~ MLD 스누핑 프로필 자리로 들어가기
+{igmp snooping profile} mrouter ~~ 멀티캐스트 라우터 설정
+{l2vpn bridge domain nv satelli} nv satellite offload ipv4 multicast enable ~~ NV 위성 오프로드 IPv4 멀티캐스트 켜기
+{igmp snooping profile} querier query-interval ~~ 질의자 질의 간격 설정
+{igmp snooping profile} querier robustness-variable ~~ 질의자 견고성 변수 설정
+{igmp snooping profile} redundancy iccp-group report-standby-state disable ~~ 이중화 ICCP 그룹 보고 대기 상태 끄기
+{igmp snooping profile} report-suppression disable ~~ 보고 억제 끄기
+{mld snooping profile} report-suppression disable ~~ MLD: 보고 억제 끄기
+{igmp snooping profile} router-alert-check disable ~~ 라우터 경보 확인 끄기
+{igmp snooping profile} router-guard ~~ 라우터 보호 거르기
+show igmp snooping bridge-domain ~~ IGMP 스누핑 브리지 도메인 보기
+show igmp snooping profile ~~ IGMP 스누핑 프로필 보기
+show igmp snooping redundancy ~~ IGMP 스누핑 이중화 보기
+show igmp snooping trace ~~ IGMP 스누핑 내부 기록 보기
+show l2vpn forwarding bridge-domain mroute ~~ L2VPN 전달 브리지 도메인 멀티캐스트 경로 보기
+show l2vpn forwarding bridge-domain mroute detail ~~ L2VPN 전달 브리지 도메인 멀티캐스트 경로 자세히 보기
+show l2vpn forwarding bridge-domain mroute hardware ingress detail ~~ L2VPN 전달 브리지 도메인 멀티캐스트 경로 하드웨어 들어오는 자세히 보기
+show mld snooping bridge-domain ~~ MLD 스누핑 브리지 도메인 보기
+show mld snooping group ~~ MLD 스누핑 그룹 보기
+show mld snooping port ~~ MLD 스누핑 포트 보기
+show mld snooping profile ~~ MLD 스누핑 프로필 보기
+show mld snooping summary ~~ MLD 스누핑 요약 보기
+show mld snooping trace ~~ MLD 스누핑 내부 기록 보기
+{igmp snooping profile} startup query count ~~ 시작 질의 개수 설정
+startup query iccp-group ~~ 시작 질의 ICCP 그룹 켜기
+startup query interval ~~ 시작 질의 간격 설정
+{igmp snooping profile} startup query max-response-time ~~ 시작 질의 최대 응답 시간 설정
+{igmp snooping profile} startup query port-up disable ~~ 시작 질의 포트 업 끄기
+{igmp snooping profile} startup query process start ~~ 시작 질의 프로세스 시작 켜기
+{igmp snooping profile} startup query topology-change ~~ 시작 질의 토폴로지 변경 켜기
+{igmp snooping profile} static group ~~ 고정 그룹 설정
+{igmp snooping profile} system-ip-address ~~ 시스템 IP 주소 설정
+{igmp snooping profile} tcn flood disable ~~ TCN 플러딩 끄기
+{igmp snooping profile} tcn flood query count ~~ TCN 플러딩 질의 개수 설정
+{mld snooping profile} tcn flood query count ~~ MLD: TCN 플러딩 질의 개수 설정
+{igmp snooping profile} tcn query solicit ~~ TCN 질의 요청 켜기
+{mld snooping profile} tcn query solicit ~~ MLD: TCN 질의 요청 켜기
+{igmp snooping profile} ttl-check disable ~~ TTL 확인 끄기
+{igmp snooping profile} unsolicited-report-interval ~~ unsolicited 보고 간격 정하기
+clear pim counters ~~ PIM 카운터 지우기
+{mofrr} clone source ~~ 복제 출발지 설정
+{pim} global maximum ~~ 전체 최대 설정
+{pim} global maximum bsr crp-cache threshold ~~ 전체 최대 BSR CRP 캐시 기준값 설정
+{pim} global maximum group-mappings bsr threshold ~~ 전체 최대 그룹 짝짓기 BSR 기준값 설정
+{router pim} join-prune-mtu ~~ 가입 가지치기 MTU 설정
+{pim} maximum register-states ~~ 최대 등록 상태 설정
+{pim} maximum route-interfaces ~~ 최대 경로 포트 설정
+{pim} maximum routes ~~ 최대 경로 설정
+{pim vrf} mofrr ~~ mofrr 설정
+{pim} neighbor-check-on-recv enable ~~ 이웃 확인 켜기 받기 켜기
+{pim} neighbor-check-on-send enable ~~ 이웃 확인 켜기 보내기 켜기
+{pim} nsf lifetime ~~ PIM: NSF 유효 기간 설정
+{pim} old-register-checksum ~~ 옛 등록 체크섬 설정
+{pim} rpf topology route-policy ~~ RPF 토폴로지 경로 정책 걸기
+{pim} rpf-redirect ~~ RPF 돌려보내기 걸기
+{pim} rpf-redirect bundle ~~ RPF 돌려보내기 묶음 걸기
+{pim} rpf-vector ~~ RPF 벡터 켜기
+{pim} rpf-vector use-standard-encoding ~~ RPF 벡터 쓰기 표준 인코딩 켜기
+{pim} rp-static-deny ~~ RP 고정 거부 설정
+show auto-rp candidate-rp ~~ 자동 RP 후보 RP 보기
+show pim context ~~ PIM 컨텍스트 보기
+show pim context table ~~ PIM 컨텍스트 표 보기
+show pim global summary ~~ PIM 전체 요약 보기
+show pim join-prune statistic ~~ PIM 가입 가지치기 통계 보기
+show pim rpf-redirect ~~ PIM RPF 돌려보내기 보기
+show pim rpf-redirect route ~~ PIM RPF 돌려보내기 경로 보기
+show pim mstatic ~~ PIM mstatic 보기
+show pim nsf ~~ PIM NSF 보기
+show pim nsr ~~ PIM NSR 보기
+show pim range-list ~~ PIM 범위 목록 보기
+show pim rpf hash ~~ PIM RPF 해시 보기
+show pim rpf route-policy statistics ~~ PIM RPF 경로 정책 통계 보기
+show pim rpf route-policy test ~~ PIM RPF 경로 정책 시험 보기
+show pim rpf summary ~~ PIM RPF 요약 보기
+show pim topology detail ~~ PIM 토폴로지 자세히 보기
+show pim topology entry-flag ~~ PIM 토폴로지 항목 플래그 보기
+show pim topology interface-flag ~~ PIM 토폴로지 포트 플래그 보기
+show pim topology summary ~~ PIM 토폴로지 요약 보기
+show pim tunnel info ~~ PIM 터널 정보 보기
+show pim segment-database ~~ PIM 세그먼트 데이터베이스 보기
+{pim interface} sticky-dr ~~ 고정 기억 DR 켜기
+mrinfo ~~ mrinfo 설정
+{c} sap cache-timeout ~~ SAP 캐시 제한 시간 제한
+{c} sap listen ~~ SAP 듣기 설정
+show sap ~~ SAP 보기
+{flow monitor map} cache permanent ~~ 캐시 영구 설정
+{flow monitor map} cache immediate ~~ 캐시 바로 켜기
+clear flow exporter ~~ 흐름 내보낼 곳 지우기
+clear flow monitor ~~ 흐름 감시 지우기
+clear flow platform producer statistics location ~~ 흐름 플랫폼 만드는 쪽 통계 위치 지우기
+{flow exporter map} dscp ~~ DSCP 설정
+{if} flow datalinkframesection monitor ~~ 흐름 datalinkframesection 감시 설정
+{flow exporter map version} options ~~ 옵션 옮기기
+{flow monitor map} option filtered ~~ 옵션 걸러진 켜기
+{flow monitor map} record ipv6 ~~ 레코드 IPv6 설정
+{flow monitor map} record mpls ~~ 레코드 MPLS 설정
+{flow monitor map} record datalinksection ~~ 레코드 datalinksection 설정
+show flow exporter-map ~~ 흐름 내보낼 곳 맵 보기
+show flow monitor-map ~~ 흐름 감시 맵 보기
+show flow platform nfea sampler ~~ 흐름 플랫폼 NFEA 샘플러 보기
+show flow platform nfea interface ~~ 흐름 플랫폼 NFEA 포트 보기
+show flow platform nfea sp location ~~ 흐름 플랫폼 NFEA SP 위치 보기
+show flow platform nfea policer np ~~ 흐름 플랫폼 NFEA 속도 제한 NP 보기
+show flow platform nfea bundle ~~ 흐름 플랫폼 NFEA 묶음 보기
+show flow platform nfea chkp ~~ 흐름 플랫폼 NFEA CHKP 보기
+show flow platform pal-cpp chkpt object ~~ 흐름 플랫폼 pal-cpp 체크포인트 객체 보기
+show flow platform pal-cpp object ~~ 흐름 플랫폼 pal-cpp 객체 보기
+show controllers pse qfp feature fnf datapath ~~ 컨트롤러 PSE QFP 기능 FNF 데이터 경로 보기
+show flow trace platform producer location ~~ 흐름 내부 기록 플랫폼 만드는 쪽 위치 보기
+show flow trace ea location ~~ 흐름 내부 기록 EA 위치 보기
+{flow exporter map version} template ~~ NetFlow: 템플릿 설정
+{flow exporter map} version ipfix ~~ 버전 ipfix 설정
+hw-module profile netflow sflow-enable ~~ 카드 프로필 NetFlow sFlow 켜기
+{flow monitor map} record sflow ~~ 레코드 sFlow 켜기
+{flow monitor map} sflow options ~~ sFlow 옵션 설정
+{flow exporter map} version sflow v5 ~~ 버전 sFlow v5 설정
+{c} aaa accounting service ~~ AAA 사용 기록 서비스 만들기
+{c} aaa accounting system rp-failover ~~ AAA 사용 기록 시스템 RP 이중화 만들기
+{c} aaa accounting update ~~ AAA 사용 기록 업데이트 켜기
+{c} aaa attribute format ~~ AAA 속성 형식 만들기
+{c} aaa authentication subscriber ~~ AAA 인증 가입자 만들기
+{c} aaa authorization policy-intf ~~ AAA 권한 확인 정책 INTF 설정
+{c} aaa authorization prepaid ~~ AAA 권한 확인 prepaid 설정
+{c} aaa authorization subscriber ~~ AAA 권한 확인 가입자 만들기
+{c} aaa group server diameter ~~ BNG: AAA 그룹 서버 Diameter 설정
+{c} aaa intercept ~~ AAA 감청 켜기
+{c} aaa radius attribute ~~ AAA RADIUS 속성 설정
+{c} aaa service-accounting ~~ AAA 서비스 사용 기록 정하기
+{c} aaa server radius dynamic-author ~~ AAA 서버 RADIUS 동적 만든 사람 설정
+{interface or vlan sub-interfac} aaa radius attribute nas-port-type ~~ AAA RADIUS 속성 NAS 포트 종류 설정
+{line template} accounting ~~ line: 사용 기록 켜기
+{dynamic template} accounting aaa list ~~ 사용 기록 AAA 목록 설정
+{dynamic template} accounting aaa list type service ~~ 사용 기록 AAA 목록 종류 서비스 설정
+{subscriber} accounting prepaid ~~ 사용 기록 prepaid 설정
+{line template} authorization ~~ line: 권한 확인 켜기
+clear tacacs counters ~~ TACACS+ 카운터 지우기
+{server-group} deadtime ~~ 건너뛰는 시간 설정
+holddown-time ~~ TACACS+: 억누름 시간 시간 정하기
+{user group} inherit usergroup ~~ 물려받기 usergroup 켜기
+{line template} login authentication ~~ 로그인 인증 켜기
+{c} nacm enable-external-policies ~~ NACM 켜기 외부 정책 켜기
+{c} aaa display-login-failed-users ~~ AAA 표시 로그인 실패한 사용자 설정
+{c} radius-server attribute ~~ RADIUS 서버 속성 정하기
+{c} radius-server dead-criteria ~~ RADIUS 서버 dead 기준 설정
+{c} radius-server dead-criteria time ~~ RADIUS 서버 dead 기준 시간 정하기
+{c} radius-server dead-criteria tries ~~ RADIUS 서버 dead 기준 시도 정하기
+{c} radius-server disallow null-username ~~ RADIUS 서버 disallow null 사용자 거르기
+{c} radius-server ipv4 dscp ~~ RADIUS 서버 IPv4 DSCP 설정
+{c} radius-server load-balance ~~ RADIUS 서버 부하 나누기 설정
+{c} radius-server retransmit ~~ BNG: RADIUS 서버 다시 보내기 정하기
+{c} radius-server source-port ~~ RADIUS 서버 출발지 포트 설정
+{c} radius-server timeout ~~ BNG: RADIUS 서버 제한 시간 정하기
+{c} radius-server throttle ~~ RADIUS 서버 조절 설정
+{c} radius-server vsa attribute ignore unknown ~~ RADIUS 서버 VSA 속성 무시 모르는 정하기
+{aaa password-policy} restrict-consecutive-characters ~~ 제한 연속 characters 제한
+{radius server-group private} retransmit ~~ RADIUS: 다시 보내기 정하기
+{username} secret ~~ 비밀값 설정
+{radius server-group} server-private ~~ RADIUS: 서버 사설 설정
+{tacacs server-group} server-private ~~ TACACS+: 서버 사설 설정
+show aaa ldap timestamp ~~ AAA LDAP 시각 표시 보기
+show aaa ldap timestamp policy ~~ AAA LDAP 시각 표시 정책 보기
+show aaa trace ~~ AAA 내부 기록 보기
+show nacm ~~ XR-VM: NACM 보기
+show nacm groups ~~ NACM 그룹 보기
+show nacm groups name ~~ NACM 그룹 이름 보기
+show nacm rule-list ~~ NACM 규칙 목록 보기
+show nacm rule-list index,name ~~ NACM 규칙 목록 index,name 보기
+show nacm rule-list index,name rule ~~ NACM 규칙 목록 index,name 규칙 보기
+show nacm rule-list index,name rule index,name ~~ NACM 규칙 목록 index,name 규칙 index,name 보기
+show nacm summary ~~ NACM 요약 보기
+show radius accounting ~~ RADIUS 사용 기록 보기
+show radius client ~~ RADIUS 단말 보기
+show radius dead-criteria ~~ RADIUS dead 기준 보기
+show radius server-groups ~~ RADIUS 서버 그룹 보기
+show radius server-groups detail ~~ RADIUS 서버 그룹 자세히 보기
+show subscriber database configuration brief service-profile ~~ 가입자 데이터베이스 설정 요약 서비스 프로필 보기
+show tacacs counters ~~ TACACS+ 카운터 보기
+show tacacs details ~~ TACACS+ 자세히 보기
+show tacacs server-groups ~~ TACACS+ 서버 그룹 보기
+show tacacs source-interface ~~ TACACS+ 출발지 포트 보기
+{tacacs host} single-connection ~~ 하나 연결 설정
+{tacacs-server host} single-connection-idle-timeout ~~ 하나 연결 유휴 제한 시간 정하기
+{c} statistics period service-accounting ~~ 통계 기간 서비스 사용 기록 정하기
+{c} tacacs-server ipv4 ~~ TACACS+ 서버 IPv4 정하기
+{line template} timeout login response ~~ 제한 시간 로그인 응답 정하기
+{line template} users group ~~ 사용자 그룹 걸기
+{c} hw-module cts-enable all ~~ 카드 TrustSec 모두 켜기
+clear crypto ipsec sa ~~ IPsec SA 지우기
+{c} interface tunnel-ip ~~ GRE: 포트 터널 IP 설정
+show crypto ipsec sa ~~ IPsec SA 보기
+show crypto ipsec summary ~~ IPsec 요약 보기
+show crypto ipsec transform-set ~~ IPsec 암호 묶음 보기
+{key} accept-lifetime ~~ 받아들이기 유효 기간 정하기
+{bgp neighbor} ao ~~ AO 정하기
+clear type6 client ~~ TYPE6 단말 지우기
+{keychain-key} cryptographic-algorithm ~~ 암호 알고리즘 정하기
+key config-key password-encryption ~~ 키 설정 키 비밀번호 암호화 만들기
+{keychain-key} key-string ~~ keychain: 키 문자열 정하기
+{keychain-key} send-lifetime ~~ 보내기 유효 기간 설정
+show type6 ~~ TYPE6 보기
+{c} tcp ao ~~ TCP AO 켜기
+{macsec policy} allow ~~ macsec: 허용 설정
+{macsec policy} cipher-suite ~~ 암호 방식 묶음 설정
+{macsec policy} conf-offset ~~ 설정 보정 설정
+{keychain-key} cryptographic-algorithm ~~ MACsec: 암호 알고리즘 설정
+{macsec policy} enable-legacy-fallback ~~ 켜기 예전 대신 쓸 것 켜기
+{key chain} fallback-psk-keychain ~~ 대신 쓸 것 PSK 키 체인 만들기
+{macsec policy} impose-overhead-on-bundle ~~ impose 오버헤드 켜기 묶음 설정
+{key chain} key-string ~~ 키 문자열 정하기
+{macsec policy} key-server-priority ~~ 키 서버 우선순위 설정
+{keychain-key} lifetime ~~ 유효 기간 설정
+{c} macsec-service ~~ MACsec 서비스 설정
+{c} macsec shutdown ~~ MACsec 내리기
+{macsec policy} sak-rekey-interval ~~ SAK 키 교체 간격 정하기
+{macsec policy} security-policy ~~ 보안 정책 설정
+show macsec mka interface detail ~~ MACsec MKA 포트 자세히 보기
+show macsec mka statistics ~~ MACsec MKA 통계 보기
+show macsec mka client ~~ MACsec MKA 단말 보기
+show macsec mka standby ~~ MACsec MKA 대기 보기
+show macsec mka trace ~~ MACsec MKA 내부 기록 보기
+show macsec ea ~~ MACsec EA 보기
+show macsec open-config ~~ MACsec 열기 설정 보기
+show macsec platform hardware ~~ MACsec 플랫폼 하드웨어 보기
+show macsec platform idb ~~ MACsec 플랫폼 IDB 보기
+show macsec platform stats ~~ MACsec 플랫폼 통계 보기
+show macsec platform trace ~~ MACsec 플랫폼 내부 기록 보기
+{macsec policy} suspendFor ~~ suspendFor 설정
+{macsec policy} suspendOnRequest ~~ suspendOnRequest 설정
+{macsec policy} vlan-tags-in-clear ~~ VLAN TAGS 들어오는 지우기 설정
+{macsec policy} window-size ~~ 창 크기 설정
+{c} hardware profile li-recycle-bw ~~ 하드웨어 프로필 LI recycle 대역폭 설정
+{c} lawful-intercept disable ~~ lawful 감청 끄기
+{c} overlap-tap enable ~~ 겹침 TAP 켜기
+{interface peer} address ipv4 ~~ MPP: 주소 IPv4 설정
+{interface peer} address ipv6 ~~ MPP: 주소 IPv6 설정
+allow ~~ 허용 설정
+{management plane protection tp} allow local-port ~~ 로컬 포트 허용
+{management plane protection} inband ~~ 인밴드 설정
+{control plane} management-plane ~~ 관리 영역 설정
+{management plane protection ou} out-of-band ~~ 나가는 대역 설정
+{management plane protection} tpa ~~ MPP: TPA 설정
+{trustpoint} auto-enroll ~~ 자동 인증서 신청 정하기
+{trustpoint} ca-keypair ~~ CA 키 쌍 만들기
+clear crypto ca certificates ~~ CA 인증서 지우기
+clear crypto ca crl ~~ CA CRL 지우기
+{c} client-authentication profile ~~ 단말 인증 프로필 설정
+{trustpoint} crl optional ~~ trustpoint: CRL 선택 켜기
+crypto-sks-kme ~~ 암호화 SKS KME 보기
+crypto ca cancel-enroll ~~ CA 취소 인증서 신청 설정
+{c} crypto ca fqdn-check ip-address allow ~~ CA FQDN 확인 IP 주소 허용 설정
+crypto ca trustpool import url ~~ CA 신뢰 CA 모음 가져오기 URL 설정
+{c} crypto ca trustpool policy ~~ CA 신뢰 CA 모음 정책 설정
+crypto key generate authentication-ssh ~~ 암호화 키 만들기 인증 SSH 만들기
+crypto key generate dsa ~~ 암호화 키 만들기 DSA 만들기
+crypto key zeroize authentication-ssh ~~ 암호화 키 키 지우기 인증 SSH 지우기
+crypto key zeroize authentication rsa ~~ 암호화 키 키 지우기 인증 RSA 지우기
+crypto key zeroize dsa ~~ 암호화 키 키 지우기 DSA 지우기
+crypto key zeroize ecdsa ~~ 암호화 키 키 지우기 ecdsa 지우기
+crypto key zeroize ed25519 ~~ 암호화 키 키 지우기 ed25519 지우기
+{trustpoint} enrollment retry count ~~ 인증서 신청 다시 시도 개수 정하기
+{trustpoint} enrollment retry period ~~ 인증서 신청 다시 시도 기간 정하기
+{trustpoint} enrollment terminal ~~ 인증서 신청 터미널 정하기
+{trustpoint} enrollment url ~~ 인증서 신청 URL 정하기
+{trustpoint} ip-address ~~ trustpoint: IP 주소 정하기
+{trustpoint} key-usage ~~ 키 사용량 정하기
+{trustpoint} keypair ~~ 키 쌍 만들기
+{ssh user key} keystring ~~ keystring 옮기기
+{trustpoint} lifetime ~~ trustpoint: 유효 기간 설정
+{trustpoint} message-digest ~~ 메시지 다이제스트 설정
+{trustpoint} query url ~~ 질의 URL 정하기
+{trustpoint} renewal-message-type ~~ 갱신 메시지 종류 켜기
+{trustpoint} rsakeypair ~~ rsakeypair 정하기
+{trustpoint} security-template ~~ 보안 템플릿 만들기
+{trustpoint} serial-number ~~ trustpoint: 시리얼 번호 정하기
+{trustpoint} sftp-password ~~ trustpoint: SFTP 비밀번호 설정
+{trustpoint} sftp-username ~~ trustpoint: SFTP 사용자 설정
+{trustpoint} subject-name ~~ trustpoint: 주체 이름 정하기
+show crypto ca crls ~~ CA CRLS 보기
+show crypto ca trustpool policy ~~ CA 신뢰 CA 모음 정책 보기
+show crypto key mypubkey authentication-ssh ~~ 암호화 키 내 공개키 인증 SSH 보기
+show crypto key mypubkey dsa ~~ 암호화 키 내 공개키 DSA 보기
+show crypto key mypubkey ecdsa ~~ 암호화 키 내 공개키 ecdsa 보기
+show crypto key mypubkey ed25519 ~~ 암호화 키 내 공개키 ed25519 보기
+show crypto sks profile ~~ 암호화 SKS 프로필 보기
+show platform security integrity dossier ~~ 플랫폼 보안 무결성 dossier 보기
+{any ios xr command} utility sign ~~ 도구 서명 설정
+sam add certificate ~~ SAM 더하기 인증서 만들기
+sam delete certificate ~~ SAM 지우기 인증서 지우기
+{c} sam prompt-interval ~~ SAM 프롬프트 간격 정하기
+sam verify ~~ SAM 확인 설정
+show sam crl ~~ SAM CRL 보기
+show sam log ~~ SAM 로그 보기
+show sam package ~~ SAM 패키지 보기
+show sam sysinfo ~~ SAM sysinfo 보기
+clear ssh ~~ SSH 지우기
+clear netconf-yang agent session ~~ NETCONF YANG 에이전트 세션 지우기
+{ssh server} disable auth-methods ~~ 인증 방법 끄기
+sftp ~~ SFTP 켜기
+show ssh history details ~~ SSH 기록 자세히 보기
+show tech-support ssh ~~ SSH 기술 지원 정보 보기
+{c} ssh algorithms cipher ~~ SSH 알고리즘 암호 방식 설정
+{c} ssh client enable cipher ~~ SSH 단말 암호 방식 켜기
+{c} ssh client knownhost ~~ SSH 단말 knownhost 설정
+{c} ssh client vrf ~~ SSH 단말 VRF 설정
+{c} ssh server algorithms host-key ~~ SSH 서버 알고리즘 호스트 키 설정
+{c} ssh server certificate ~~ SSH 서버 인증서 설정
+{c} ssh disable hmac ~~ SSH 끄기 HMAC 설정
+{c} ssh server enable cipher ~~ SSH 서버 암호 방식 켜기
+{c} ssh server max-auth-limit ~~ SSH 서버 최대 인증 한도 제한
+{c} ssh server port ~~ SSH 서버 포트 설정
+{c} ssh server port-forwarding local ~~ SSH 서버 포트 전달 로컬 켜기
+{c} ssh server rekey-time ~~ SSH 서버 키 교체 시간 설정
+{c} ssh server rekey-volume ~~ SSH 서버 키 교체 volume 설정
+{c} ssh server logging ~~ SSH 서버 로그 켜기
+{c} ssh server timeout ~~ SSH 서버 제한 시간 정하기
+{c} ssh server trustpoint ~~ SSH 서버 신뢰 지점 설정
+{c} ssh server netconf port ~~ SSH 서버 NETCONF 포트 설정
+show ssl ~~ SSL 보기
+{config} enable tls ~~ TLS 켜기
+{c} logging tls-server ~~ 로그 TLS 서버 설정
+{logging tls peer} tls-hostname ~~ TLS 호스트 이름 설정
+{logging tls peer} trustpoint ~~ 신뢰 지점 설정
+{c} crypto fips-mode ~~ 암호화 FIPS 방식 설정
+{administration exec} install upgrade source ~~ 설치 업그레이드 출발지 설정
+ztp enable ~~ ZTP 켜기
+show install package ~~ 설치 패키지 보기
+{c} cdp advertise v1 ~~ CDP 광고 v1 정하기
+{c} cdp holdtime ~~ CDP 유지 시간 정하기
+{c} cdp log adjacency changes ~~ CDP 로그 인접 관계 변경 설정
+{c} cdp timer ~~ CDP 타이머 정하기
+clear cdp counters ~~ CDP 카운터 지우기
+clear cdp table ~~ CDP 표 지우기
+show cdp entry ~~ CDP 항목 보기
+show cdp interface ~~ CDP 포트 보기
+show cdp traffic ~~ CDP 트래픽 보기
+{c} mirror ~~ 미러 설정
+mirror resume ~~ 미러 재개 설정
+mirror verify ~~ 미러 확인 확인
+mirror pause ~~ 미러 일시 멈춤 설정
+show mirror ~~ 미러 보기
+{call home} active ~~ 동작 중 켜기
+{call home} alert-group disable ~~ 경보 그룹 끄기
+{c} call-home ~~ Call Home 자리로 들어가기
+call-home request ~~ Call Home 요청 설정
+call-home send ~~ Call Home 보내기 설정
+call-home send alert-group inventory ~~ Call Home 보내기 경보 그룹 부품 목록 설정
+call-home test ~~ Call Home 시험 설정
+{call-home} contact smart-licensing ~~ 담당자 스마트 라이선스 설정
+{call home} contact-email-addr ~~ 담당자 이메일 주소 정하기
+{call home} contract-id ~~ 계약 ID 정하기
+{call home} customer-id ~~ 고객 ID 정하기
+{call home profile} destination message-size-limit ~~ 목적지 메시지 크기 한도 정하기
+{call home profile} destination preferred-msg-format ~~ 목적지 우선 메시지 형식 정하기
+{call home profile} destination transport-method ~~ 목적지 전송 방법 정하기
+{call home} mail-server ~~ 메일 서버 정하기
+{call home} phone-number ~~ 전화 번호 정하기
+{call home} profile ~~ call home: 프로필 자리로 들어가기
+{call home} rate-limit ~~ 속도 제한 정하기
+{call-home} sender ~~ 보내는 쪽 정하기
+{call home} service active ~~ 서비스 동작 중 켜기
+show call-home ~~ Call Home 보기
+show call-home alert-group ~~ Call Home 경보 그룹 보기
+show call-home mail-server status ~~ Call Home 메일 서버 상태 보기
+show call-home profile ~~ Call Home 프로필 보기
+show call-home statistics ~~ Call Home 통계 보기
+show call-home trace ~~ Call Home 내부 기록 보기
+{call-home} site-id ~~ 사이트 ID 정하기
+{call home} street-address ~~ street 주소 정하기
+{call home profile} subscribe-to-alert-group environment ~~ 구독 로 경보 그룹 환경 설정
+{call home profile} subscribe-to-alert-group inventory ~~ 구독 로 경보 그룹 부품 목록 설정
+{call home profile} subscribe-to-alert-group syslog ~~ 구독 로 경보 그룹 SYSLOG 설정
+activate advanced ~~ 활성화 고급 켜기
+{c} alias ~~ 별칭 만들기
+{c} apply-group-remove ~~ 적용 그룹 지우기
+{c} apply-template ~~ 적용 템플릿 걸기
+clear comment ~~ 주석 지우기
+clear configuration commits ~~ 설정 커밋 지우기
+clear configuration inconsistency replica ~~ 설정 불일치 사본 지우기
+{c} configuration commit auto-save ~~ 설정 적용 자동 저장 켜기
+{group} end-group ~~ 끝 그룹 설정
+{template} end-template ~~ 끝 템플릿 설정
+{c} exclude-group ~~ 제외 그룹 설정
+{config} ipv6-enable ~~ IPv6 켜기
+{c} load configuration removed ~~ 부하 설정 지운 설정
+man ~~ MAN 설정
+{c} save configuration ~~ 저장 설정 옮기기
+{c} save configuration changes ~~ 저장 설정 변경 옮기기
+{c} save configuration commit changes ~~ 저장 설정 적용 변경 옮기기
+{c} save configuration failed ~~ 저장 설정 실패한 옮기기
+{c} save configuration merge ~~ 저장 설정 합치기 옮기기
+{c} save configuration removed ~~ 저장 설정 지운 옮기기
+{c} save rollback changes ~~ 저장 되돌리기 변경 옮기기
+set default-afi ~~ 기본값 AFI 정하기
+set default-safi ~~ 기본값 SAFI 정하기
+set default-vrf ~~ 기본값 VRF 정하기
+show aliases ~~ 별칭 보기
+show apply-group ~~ 적용 그룹 보기
+show configuration failed incompatible ~~ 설정 실패한 incompatible 보기
+show configuration failed remove ~~ 설정 실패한 지우기 보기
+show configuration failed rollback ~~ 설정 실패한 되돌리기 보기
+show configuration inconsistency replica ~~ 설정 불일치 사본 보기
+show configuration removed ~~ 설정 지운 보기
+show configuration running ~~ 설정 현재 보기
+show default-afi-safi-vrf ~~ 기본값 AFI SAFI VRF 보기
+{config} snmp-server script ~~ SNMP 스크립트 설정
+{xr config} service cli commit-optimized enable ~~ 서비스 CLI 적용 최적화 켜기
+{c} template ~~ 템플릿 만들기
+cd ~~ CD 정하기
+cfs check ~~ CFS 확인 지우기
+rmdir ~~ 폴더 지우기
+{xml agent tty xml agent ssl xm} iteration ~~ 반복 설정
+{c} nvgen default-sanitize ~~ nvgen 기본값 sanitize 켜기
+{xml agent xml agent ssl xml ag} session timeout ~~ 세션 제한 시간 정하기
+show xml schema ~~ XML 스키마 보기
+show xml sessions ~~ XML 세션 보기
+{xml agent xml agent ssl xml ag} streaming ~~ streaming 설정
+{xml agent} throttle ~~ 조절 설정
+{c} xml agent ~~ XML 에이전트 켜기
+{c} xml agent ssl ~~ XML 에이전트 SSL 켜기
+{c} xml agent tty ~~ XML 에이전트 TTY 켜기
+{line template} absolute-timeout ~~ 절대 제한 시간 정하기
+{line template} access-class ~~ 접근 등급 제한
+{line template} autocommand ~~ autocommand 설정
+{c} banner exec ~~ 배너 EXEC 만들기
+{c} banner incoming ~~ 배너 들어오는 만들기
+{c} banner motd ~~ 배너 MOTD 만들기
+{c} banner prompt-timeout ~~ 배너 프롬프트 제한 시간 만들기
+{line console} databits ~~ 데이터 비트 정하기
+disconnect ~~ 끊기 설정
+{line template} disconnect-character ~~ 끊기 글자 만들기
+{line template} escape-character ~~ 벗어나기 글자 만들기
+{line console} exec-timeout ~~ EXEC 제한 시간 정하기
+{line console} flowcontrol hardware ~~ 흐름 제어 하드웨어 설정
+{c} lcd alarm-category ~~ LCD 경보 범주 정하기
+{c} lcd message ~~ LCD 메시지 정하기
+{c} lcd name ~~ LCD 이름 정하기
+{line template} length ~~ 길이 정하기
+{line console} parity ~~ 패리티 정하기
+resume ~~ 재개 설정
+send ~~ 보내기 설정
+{line console} session-limit ~~ 세션 한도 정하기
+{line console} session-timeout ~~ 세션 제한 시간 정하기
+show cli submode-exit ~~ CLI submode-exit 보기
+show diag lcd-interface ~~ 진단 LCD 포트 보기
+show terminal ~~ 터미널 보기
+{line console} stopbits ~~ stopbits 정하기
+terminal cli submode-exit ~~ 터미널 CLI submode-exit 켜기
+terminal exec utility pager ~~ 터미널 EXEC 도구 페이지 나누기 설정
+{line console} timestamp disable ~~ 시각 표시 끄기
+{line console} transport input ~~ 전송 들어오는 만들기
+{line console} transport output ~~ 전송 나가는 정하기
+{line console} transport preferred ~~ 전송 우선 정하기
+{line console} width ~~ display: 폭 정하기
+{bulk statistics object list} add ~~ bulkstat object: 더하기 만들기
+{bulk statistics transfer} buffer-size ~~ 버퍼 크기 설정
+clear snmp counters ~~ SNMP 카운터 지우기
+{bulk statistics transfer} enable ~~ bulkstat: 켜기 자리로 들어가기
+{bulk statistics transfer} format ~~ bulkstat: 형식 정하기
+{bulk statistics schema} instance ~~ bulkstat schema: 인스턴스 설정
+{bulk statistics schema} instance range ~~ 인스턴스 범위 정하기
+{bulk statistics schema} instance repetition ~~ 인스턴스 반복 설정
+{snmp interface} notification linkupdown ~~ 알림 linkupdown 켜기
+{bulk statistics schema} object-list ~~ 객체 목록 정하기
+{bulk statistics schema} poll-interval ~~ 조회 간격 설정
+{bulk statistics transfer} retry ~~ 다시 시도 설정
+{bulk statistics transfer} schema ~~ 스키마 정하기
+show snmp context ~~ SNMP 컨텍스트 보기
+show snmp context-mapping ~~ SNMP 컨텍스트 짝짓기 보기
+show snmp engineid ~~ SNMP engineid 보기
+show snmp entity ~~ SNMP 개체 보기
+show snmp interface notification ~~ SNMP 포트 알림 보기
+show snmp interface regular-expression ~~ SNMP 포트 정규식 보기
+show snmp mib ~~ SNMP MIB 보기
+show snmp mib bulkstat transfer ~~ SNMP MIB bulkstat 전송 보기
+show snmp request duplicates ~~ SNMP 요청 duplicates 보기
+show snmp request incoming-queue detail ~~ SNMP 요청 들어오는 큐 자세히 보기
+show snmp request type summary ~~ SNMP 요청 종류 요약 보기
+show snmp request type detail ~~ SNMP 요청 종류 자세히 보기
+show snmp request drop summary ~~ SNMP 요청 버림 요약 보기
+show snmp request overload stats ~~ SNMP 요청 과부하 통계 보기
+show snmp statistics oid group ~~ SNMP 통계 OID 그룹 보기
+show snmp statistics pdu ~~ SNMP 통계 PDU 보기
+show snmp statistics poll oid all ~~ SNMP 통계 조회 OID 모두 보기
+show snmp mib ifmib general ~~ SNMP MIB ifmib 일반 보기
+show snmp mib ifmib cache ~~ SNMP MIB ifmib 캐시 보기
+show snmp mib ifmib statsd ~~ SNMP MIB ifmib statsd 보기
+show snmp traps details ~~ SNMP 트랩 자세히 보기
+show snmp informs details ~~ SNMP 인폼 자세히 보기
+show snmp view ~~ SNMP 뷰 보기
+{c} snmp-server chassis-id ~~ SNMP 섀시 ID 설정
+{c} snmp-server community-map ~~ SNMP 커뮤니티 맵 걸기
+{c} snmp-server context ~~ SNMP 컨텍스트 만들기
+{c} snmp-server context mapping ~~ SNMP 컨텍스트 짝짓기 설정
+{c} snmp-server drop report acl ~~ SNMP 버림 보고 ACL 걸기
+{xr config} snmp-server drop unknown-user ~~ SNMP 버림 모르는 사용자 설정
+{c} snmp-server engineid local ~~ SNMP engineid 로컬 정하기
+{c} snmp-server engineid remote ~~ SNMP engineid 원격 정하기
+{c} snmp-server entityindex persist ~~ SNMP entityindex 계속 유지 켜기
+{c} snmp-server ifmib ifalias long ~~ SNMP ifmib ifalias 긴 켜기
+{c} snmp-server ifmib internal cache max-duration ~~ SNMP ifmib 내부 캐시 최대 지속 시간 설정
+{c} snmp-server ifmib ipsubscriber ~~ SNMP ifmib ipsubscriber 켜기
+{c} snmp-server ifmib stats cache ~~ SNMP ifmib 통계 캐시 켜기
+{c} snmp-server inform ~~ SNMP 알리기 설정
+{c} snmp-server interface ~~ SNMP 포트 켜기
+{c} snmp-server interface subset ~~ SNMP 포트 일부 자리로 들어가기
+{c} snmp-server ipv4 dscp ~~ SNMP IPv4 DSCP 설정
+{c} snmp-server ipv4 precedence ~~ SNMP IPv4 precedence 설정
+{c} snmp-server mib bulkstat max-procmem-size ~~ SNMP MIB bulkstat 최대 procmem 크기 설정
+{c} snmp-server mib bulkstat object-list ~~ SNMP MIB bulkstat 객체 목록 설정
+{c} snmp-server mib bulkstat schema ~~ SNMP MIB bulkstat 스키마 설정
+{c} snmp-server mib bulkstat transfer-id ~~ SNMP MIB bulkstat 전송 ID 정하기
+{c} snmp-server mibs cbqosmib cache ~~ SNMP MIBS cbqosmib 캐시 켜기
+{c} snmp-server mibs cbqosmib persist ~~ SNMP MIBS cbqosmib 계속 유지 켜기
+{c} snmp-server mibs eventmib congestion-control ~~ SNMP MIBS eventmib 혼잡 제어 설정
+{c} snmp-server mibs eventmib packet-loss ~~ SNMP MIBS eventmib 패킷 손실 설정
+{c} snmp-server mibs sensormib cache ~~ SNMP MIBS sensormib 캐시 켜기
+{c} snmp-server mibs subscriber threshold ~~ SNMP MIBS 가입자 기준값 정하기
+{c} snmp-server mibs subscriber threshold access-if ~~ SNMP MIBS 가입자 기준값 접근 IF 설정
+{c} snmp-server notification-log-mib ~~ SNMP 알림 로그 MIB 설정
+{c} snmp-server packetsize ~~ SNMP 패킷 크기 만들기
+{c} snmp-server queue-length ~~ SNMP 큐 길이 만들기
+{c} snmp-server target list ~~ SNMP 대상 목록 만들기
+{c} snmp-server throttle-time ~~ SNMP 조절 시간 정하기
+{c} snmp-server timeouts subagent ~~ SNMP 제한 시간 subagent 정하기
+{c} snmp-server timeouts duplicate ~~ SNMP 제한 시간 중복 정하기
+{c} snmp-server trap authentication vrf disable ~~ SNMP 트랩 인증 VRF 끄기
+{c} snmp-server trap link ietf ~~ SNMP 트랩 링크 IETF 켜기
+{c} snmp-server trap throttle-time ~~ SNMP 트랩 조절 시간 정하기
+{c} snmp-server traps cbgp2 updown ~~ SNMP 트랩 CBGP2 updown 켜기
+{c} snmp-server traps mpls l3vpn ~~ SNMP 트랩 MPLS l3vpn 켜기
+{c} snmp-server traps ospf errors ~~ SNMP 트랩 OSPF 오류 켜기
+{c} snmp-server traps ospf lsa ~~ SNMP 트랩 OSPF LSA 켜기
+{c} snmp-server traps ospf retransmit ~~ SNMP 트랩 OSPF 다시 보내기 켜기
+{c} snmp-server traps ospf state-change ~~ SNMP 트랩 OSPF 상태 변경 켜기
+{c} snmp-server traps ospfv3 errors ~~ SNMP 트랩 OSPFv3 오류 켜기
+{c} snmp-server traps ospfv3 state-change ~~ SNMP 트랩 OSPFv3 상태 변경 켜기
+{c} snmp-server traps pim interface-state-change ~~ SNMP 트랩 PIM 포트 상태 변경 켜기
+{c} snmp-server traps pim invalid-message-received ~~ SNMP 트랩 PIM 잘못된 메시지 받은 켜기
+{c} snmp-server traps pim neighbor-change ~~ SNMP 트랩 PIM 이웃 변경 켜기
+{c} snmp-server traps pim rp-mapping-change ~~ SNMP 트랩 PIM RP 짝짓기 변경 켜기
+{c} snmp-server traps rsvp ~~ SNMP 트랩 RSVP 켜기
+{c} snmp-server traps selective-vrf-download role-change ~~ SNMP 트랩 골라서 VRF 내려받기 역할 변경 설정
+{c} snmp-server traps syslog ~~ SNMP 트랩 SYSLOG 켜기
+{c} snmp-server traps subscriber session-aggregation ~~ SNMP 트랩 가입자 세션 묶기 정하기
+{c} snmp-server trap-timeout ~~ SNMP 트랩 제한 시간 만들기
+snmp test trap all ~~ SNMP 시험 트랩 모두 설정
+snmp test trap entity ~~ SNMP 시험 트랩 개체 설정
+snmp test trap infra ~~ SNMP 시험 트랩 인프라 설정
+snmp test trap interface ~~ SNMP 시험 트랩 포트 설정
+snmp test trap snmp ~~ SNMP 시험 트랩 SNMP 설정
+{bulk statistics transfer} transfer-interval ~~ 전송 간격 설정
+{bulk statistics transfer} url ~~ URL 정하기
+{administration exec exec} config-register ~~ 설정 등록 만들기
+show epm trace boot ~~ EPM 내부 기록 부팅 보기
+show system backup ~~ 시스템 예비 보기
+show variables system ~~ 변수 시스템 보기
+system boot-sequence ~~ 시스템 부팅 순번 만들기
+show bcdl ~~ BCDL 보기
+show bcdl consumers ~~ BCDL consumers 보기
+show bcdl queues ~~ BCDL 큐 보기
+show bcdl tables ~~ BCDL 표 보기
+show bcdl trace ~~ BCDL 내부 기록 보기
+clock read-calendar ~~ 시각 읽기 달력 설정
+{c} clock summer-time ~~ 시각 여름 시간 설정
+clock update-calendar ~~ 시각 업데이트 달력 옮기기
+{system admin config} confdConfig cli timezone local ~~ confdConfig CLI 시간대 로컬 정하기
+{system admin config} confdConfig cli utcOffset ~~ confdConfig CLI utcOffset 정하기
+{system admin config} confdConfig cli idleTimeout ~~ confdConfig CLI idleTimeout 정하기
+{system admin config} confdConfig cli timestamp ~~ confdConfig CLI 시각 표시 켜기
+{c} locale country ~~ 언어 국가 정하기
+{c} locale language ~~ 언어 정하기
+show clock sync ~~ 시각 동기화 보기
+clear configuration ascii inconsistency ~~ 설정 ascii 불일치 지우기
+clear SyncE esmc statistics ~~ SyncE ESMC 통계 지우기
+clear SyncE wait-to-restore ~~ SyncE 대기 로 복원 지우기
+{frequency synchronization} clock-interface timing-mode ~~ 시각 포트 타이밍 방식 설정
+{c} clock-interface sync ~~ 시각 포트 동기화 설정
+{c} SyncE ~~ SyncE 켜기
+{clock interface port parameter} gps-input ~~ GPS 들어오는 설정
+{clock interface port parameter} gps-output ~~ GPS 나가는 설정
+{synce} log selection ~~ 로그 고르기 켜기
+{clock interface} port-parameters ~~ 포트 값 정하기
+{syncecfg} quality itu-t option ~~ 품질 itu-t 옵션 설정
+{interface synce} quality receive ~~ 품질 받기 설정
+{interface synce} quality transmit ~~ 품질 보내기 설정
+{controller synce} selection input ~~ 고르기 들어오는 설정
+show frequency synchronization clock-interfaces ~~ 주파수 동기화 시각 포트 보기
+show SyncE configuration-errors ~~ SyncE 설정 오류 보기
+show SyncE interfaces ~~ SyncE 포트 보기
+show frequency synchronization ptp ~~ 주파수 동기화 PTP 보기
+show SyncE selection ~~ SyncE 고르기 보기
+show frequency synchronization selection back-trace ~~ 주파수 동기화 고르기 BACK 내부 기록 보기
+show frequency synchronization selection forward-trace ~~ 주파수 동기화 고르기 전달 내부 기록 보기
+{interface synce} ssm disable ~~ SSM 끄기
+{frequency synchronization} timing-accuracy enhanced ~~ 타이밍 정확도 향상된 설정
+{interface synce} time-of-day-priority ~~ 시간 일 우선순위 정하기
+{if-freqsync} wait-to-restore ~~ 대기 로 복원 설정
+{c} grpc certificate common-name ~~ gRPC 인증서 공통 이름 정하기
+{ntp} access-group ~~ NTP: ACL 적용 정하기
+{ntp interface} broadcast ~~ 브로드캐스트 만들기
+{ntp interface} broadcast client ~~ 브로드캐스트 단말 켜기
+{ntp} broadcastdelay ~~ broadcastdelay 정하기
+{ntp} master ~~ NTP: 마스터 설정
+{ntp} master primary-reference-clock ~~ 마스터 주 참조 시각 설정
+{ntp} max-associations ~~ 최대 결합 정하기
+{ntp interface} multicast client ~~ 멀티캐스트 단말 설정
+{ntp interface} multicast destination ~~ 멀티캐스트 목적지 설정
+ntp clear ~~ NTP 지우기
+{c} ntp passive ~~ NTP passive 설정
+ntp reset drift ~~ NTP 초기화 어긋남 다시 시작
+{track} action ~~ 동작 설정
+{if} line-protocol track ~~ 라인 프로토콜 추적 걸기
+{list tracking} object ~~ 객체 설정
+{route tracking} route ipv4 ~~ 경로 IPv4 설정
+{tack list threshold} threshold percentage ~~ 기준값 퍼센트 설정
+{tack list threshold} threshold weight ~~ 기준값 가중치 설정
+{track} type list boolean ~~ 종류 목록 참거짓 설정
+{track} type list threshold percentage ~~ 종류 목록 기준값 퍼센트 설정
+{track} type list threshold weight ~~ 종류 목록 기준값 가중치 설정
+{ptp profile} announce ~~ 광고 설정
+{ptp profile} clock operation ~~ 시각 동작 설정
+{ptp} clock-advertisement telecom-profile ~~ 시각 광고 telecom 프로필 정하기
+{ptp clock} clock-class ~~ 시각 등급 설정
+{ptp} clock profile ~~ 시각 프로필 설정
+{ptp} clock-selection telecom-profile ~~ 시각 고르기 telecom 프로필 정하기
+{ptp profile} cos ~~ COS 정하기
+{ptp} delay-request ~~ 지연 요청 설정
+{ptp} detect-ptsf-unusable ~~ 감지 PTSF unusable 켜기
+{ptp profile} delay-response ~~ 지연 응답 설정
+{ptp profile} dscp ~~ PTP: DSCP 정하기
+{ptp clock} identity ~~ 신원 설정
+{ptp} local-priority ~~ 로컬 우선순위 설정
+{ptp} log best-master-clock changes ~~ 로그 최적 마스터 시각 변경 켜기
+{ptp profile} master ~~ PTP: 마스터 만들기
+{ptp} min-clock-class ~~ 최소 시각 등급 설정
+{ptp profile} multicast ~~ 멀티캐스트 켜기
+{ptp} phase-difference-threshold-breach ~~ phase 차이 기준값 breach 켜기
+{ptp clock} priority1 ~~ priority1 정하기
+{ptp clock} priority2 ~~ priority2 정하기
+{interface ptp} profile ~~ 프로필 걸기
+{ptp} profile ~~ PTP: 프로필 자리로 들어가기
+{ptp profile} port state ~~ 포트 상태 설정
+{c} ptp ~~ PTP 자리로 들어가기
+show ptp advertised-clock ~~ PTP advertised 시각 보기
+show ptp foreign-masters ~~ PTP 외부 masters 보기
+show ptp interfaces ~~ PTP 포트 보기
+show ptp local-clock ~~ PTP 로컬 시각 보기
+show ptp packet-counters ~~ PTP 패킷 카운터 보기
+show ptp unicast-peers ~~ PTP 유니캐스트 상대 보기
+{ptp profile} source ipv4 address ~~ 출발지 IPv4 주소 정하기
+{ptp profile} sync ~~ 동기화 설정
+{ptp clock} timescale ~~ timescale 정하기
+{ptp} time-of-day ~~ 시간 일 정하기
+{ptp clock} time-source ~~ 시간 출발지 정하기
+{ptp} uncalibrated-clock-class ~~ uncalibrated 시각 등급 설정
+{ptp profile} unicast-grant invalid-request ~~ 유니캐스트 허가 잘못된 요청 정하기
+clear context ~~ 컨텍스트 지우기
+{c} exception coresize ~~ 예외 coresize 설정
+{administration} exception filepath ~~ 예외 filepath 정하기
+{administration} exception pakmem ~~ 예외 pakmem 설정
+{administration} exception sprsize ~~ 예외 sprsize 정하기
+{administration exec} process core ~~ 프로세스 코어 정하기
+{administration exec exec} process mandatory ~~ 프로세스 필수 정하기
+show dll ~~ DLL 보기
+show memory compare ~~ 메모리 비교 보기
+show sdr ~~ SDR 보기
+{c} crypto ca http-proxy ~~ CA HTTP 프록시 켜기
+{administration} license smart enable ~~ 라이선스 스마트 켜기
+show license all ~~ 라이선스 모두 보기
+show license certificate ~~ 라이선스 인증서 보기
+show license entitlement ~~ 라이선스 entitlement 보기
+show license features ~~ chassis: 라이선스 기능 보기
+show license ha ~~ 라이선스 HA 보기
+show license pool ~~ 라이선스 풀 보기
+show license register-status ~~ 라이선스 등록 상태 보기
+show license scheduler ~~ 라이선스 스케줄러 보기
+show license udi ~~ smart: 라이선스 UDI 보기
+show license version ~~ 라이선스 버전 보기
+{command bulkstat data set} add cmd ~~ 명령 더하기
+{c} bulkstat data ~~ bulkstat 데이터 설정
+{bulkstat data group} context ~~ 컨텍스트 설정
+{bulkstat profile} data-group ~~ 데이터 그룹 만들기
+{bulkstat data group} discard ~~ 버림 거르기
+{bulkstat profile} enable ~~ 켜기 켜기
+{c} bulkstat filter ~~ bulkstat 필터 설정
+{bulkstat datagroup confihurati} interval ~~ bs-profile: 간격 설정
+{bulkstat snmp data set} object ~~ bs-ds-snmp: 객체 만들기
+{c} bulkstat profile ~~ bulkstat 프로필 설정
+{bulkstat snmp instance} repetition ~~ 반복 설정
+show bulkstat data-group ~~ bulkstat 데이터 그룹 보기
+show bulkstat profile ~~ bulkstat 프로필 보기
+show dcm assa ~~ DCM ASSA 보기
+show dcm client ~~ DCM 단말 보기
+show dcm data-providers ~~ DCM 데이터 providers 보기
+show dcm session ~~ DCM 세션 보기
+clear netconf-yang agent rate-limit ~~ NETCONF YANG 에이전트 속도 제한 지우기
+{c} netconf-yang agent session ~~ NETCONF YANG 에이전트 세션 정하기
+{c} netconf-yang agent rate-limit ~~ NETCONF YANG 에이전트 속도 제한 정하기
+{c} netconf-yang agent yfw idle-timeout ~~ NETCONF YANG 에이전트 YFW 유휴 제한 시간 설정
+show netconf-yang rate-limit ~~ NETCONF YANG 속도 제한 보기
+{c} ssh server capability netconf-xml ~~ SSH 서버 기능 협상 NETCONF XML 켜기
+clear license ~~ 라이선스 지우기
+clear license log ~~ 라이선스 로그 지우기
+{administration} license ~~ 라이선스 설정
+{administration exec} license add ~~ 라이선스 더하기
+{administration exec} license backup ~~ 라이선스 예비 설정
+{administration exec} license move ~~ 라이선스 옮기기 설정
+{administration exec exec} license move slot ~~ 라이선스 옮기기 슬롯 설정
+{administration exec} license remove ~~ 라이선스 지우기
+{administration exec} license restore ~~ 라이선스 복원 설정
+{administration exec} license save credential ~~ 라이선스 저장 자격 정보 설정
+{administration exec} license cm update ~~ 라이선스 CM 업데이트 설정
+show license active ~~ 라이선스 동작 중 보기
+show license allocated ~~ 라이선스 allocated 보기
+show license available ~~ 라이선스 쓸 수 있는 보기
+show license backup ~~ 라이선스 예비 보기
+show license chassis ~~ 라이선스 섀시 보기
+show license evaluation ~~ 라이선스 평가 보기
+show license expired ~~ 라이선스 만료된 보기
+show license features ~~ 라이선스 기능 보기
+show license file ~~ 라이선스 파일 보기
+show license log ~~ 라이선스 로그 보기
+show license pools ~~ 라이선스 풀 보기
+show license udi ~~ 라이선스 UDI 보기
+clear install boot-options ~~ 설치 부팅 옵션 지우기
+clear install label ~~ 설치 레이블 지우기
+clear install log-history oldest ~~ 설치 로그 기록 가장 오래된 지우기
+clear install rollback oldest ~~ 설치 되돌리기 가장 오래된 지우기
+install abort ~~ 설치 중단 설정
+install attach ~~ 설치 붙이기 걸기
+install auto-abort-timer stop ~~ 설치 자동 중단 타이머 멈추기 설정
+{administration exec} install boot-options ~~ 설치 부팅 옵션 정하기
+install label ~~ 설치 레이블 만들기
+show install audit ~~ 설치 감사 기록 보기
+show install auto-abort-timer ~~ 설치 자동 중단 타이머 보기
+show install health ~~ 설치 건강 상태 보기
+show install issu inventory ~~ 설치 ISSU 부품 목록 보기
+show install issu stage ~~ 설치 ISSU 단계 보기
+show install pie-info ~~ 설치 PIE 정보 보기
+show install which ~~ 설치 어느 보기
+show issu-warm-reload control-protocol trace ~~ ISSU 웜 재시작 제어 프로토콜 내부 기록 보기
+show zapdisk locations ~~ zapdisk locations 보기
+zapdisk start location ~~ zapdisk 시작 위치 지우기
+{system admin exec} zapdisk set ~~ zapdisk 설정 켜기
+{system admin exec} zapdisk unset ~~ zapdisk 해제 설정
+utility bc ~~ 도구 BC 설정
+utility cut ~~ 도구 끊기 설정
+utility date ~~ 도구 날짜 보기
+{administration exec} utility date set ~~ 도구 날짜 설정 정하기
+utility df ~~ 도구 DF 보기
+utility du ~~ 도구 DU 보기
+utility egrep ~~ 도구 egrep 설정
+utility fgrep ~~ 도구 fgrep 설정
+utility find ~~ 도구 찾기 설정
+utility head ~~ 도구 HEAD 옮기기
+utility less ~~ 도구 작은 보기
+utility mv ~~ 도구 MV 설정
+utility script ~~ 도구 스크립트 설정
+utility sort ~~ 도구 정렬 설정
+utility tail ~~ 도구 꼬리 옮기기
+utility uniq ~~ 도구 UNIQ 보기
+utility wc ~~ 도구 WC 설정
+utility which ~~ 도구 어느 설정
+utility xargs ~~ 도구 xargs 설정
+ztp breakout ~~ ZTP 포트 쪼개기 설정
+ztp clean ~~ ZTP 비우기 설정
+{logging suppression rule} alarm ~~ 경보 정하기
+{logging suppression rule} all-alarms ~~ 모두 경보 설정
+{logging suppression apply rule} all-of-router ~~ 모두 라우터 걸기
+clear logging correlator delete ~~ 로그 묶기 지우기
+clear logging events delete ~~ 로그 이벤트 지우기
+clear logging events reset ~~ 로그 이벤트 초기화 지우기
+{stateful correlation rule} context-correlation ~~ 컨텍스트 correlation 켜기
+{c} logging correlator apply rule ~~ 로그 묶기 적용 규칙 걸기
+{c} logging correlator apply ruleset ~~ 로그 묶기 적용 규칙 모음 걸기
+{c} logging correlator buffer-size ~~ 로그 묶기 버퍼 크기 설정
+{c} logging correlator rule ~~ 로그 묶기 규칙 만들기
+{c} logging correlator ruleset ~~ 로그 묶기 규칙 모음 자리로 들어가기
+{c} logging events buffer-size ~~ 로그 이벤트 버퍼 크기 설정
+{c} logging events display-location ~~ 로그 이벤트 표시 위치 켜기
+{c} logging events level ~~ 로그 이벤트 단계 정하기
+{c} logging events threshold ~~ 로그 이벤트 기준값 정하기
+{c} logging suppress apply rule ~~ 로그 숨기기 적용 규칙 걸기
+{c} logging suppress rule ~~ 로그 숨기기 규칙 만들기
+{stateful correlation rule} nonrootcause ~~ nonrootcause 자리로 들어가기
+{stateful correlation rule} reissue-nonbistate ~~ reissue-nonbistate 설정
+{stateful correlation rule} reparent ~~ reparent 설정
+{stateful correlation rule} rootcause ~~ rootcause 정하기
+show alarms detail ~~ 경보 자세히 보기
+show logging correlator buffer ~~ 로그 묶기 버퍼 보기
+show logging correlator info ~~ 로그 묶기 정보 보기
+show logging correlator rule ~~ 로그 묶기 규칙 보기
+show logging correlator ruleset ~~ 로그 묶기 규칙 모음 보기
+show logging events info ~~ 로그 이벤트 정보 보기
+show logging suppress rule ~~ 로그 숨기기 규칙 보기
+show snmp correlator buffer ~~ SNMP 묶기 버퍼 보기
+show snmp correlator info ~~ SNMP 묶기 정보 보기
+show snmp correlator rule ~~ SNMP 묶기 규칙 보기
+show snmp correlator ruleset ~~ SNMP 묶기 규칙 모음 보기
+{stateful correlation rule} timeout-rootcause ~~ 제한 시간 rootcause 정하기
+{c} event manager directory user ~~ 이벤트 관리자 디렉터리 사용자 정하기
+{c} event manager environment ~~ 이벤트 관리자 환경 정하기
+{c} event manager policy ~~ 이벤트 관리자 정책 설정
+{c} event manager refresh-time ~~ 이벤트 관리자 새로 고침 시간 만들기
+event manager run ~~ 이벤트 관리자 실행 설정
+{c} event manager scheduler suspend ~~ 이벤트 관리자 스케줄러 보류 설정
+show event manager directory user ~~ 이벤트 관리자 디렉터리 사용자 보기
+show event manager environment ~~ 이벤트 관리자 환경 보기
+show event manager metric hardware ~~ 이벤트 관리자 메트릭 하드웨어 보기
+show event manager metric process ~~ 이벤트 관리자 메트릭 프로세스 보기
+show event manager policy available ~~ 이벤트 관리자 정책 쓸 수 있는 보기
+show event manager policy registered ~~ 이벤트 관리자 정책 등록된 보기
+show event manager refresh-time ~~ 이벤트 관리자 새로 고침 시간 보기
+show event manager statistics-table ~~ 이벤트 관리자 통계 표 보기
+{ip sla mpls lsp monitor ping} access-list ~~ ACL 정하기
+{ip sla reaction condition} action ~~ IP SLA: 동작 정하기
+{ip sla schedule} ageout ~~ 노화 정하기
+{ip sla operation history} buckets ~~ history: 버킷 정하기
+{ip sla operation statistics} buckets ~~ statistics hourly: 버킷 정하기
+{ip sla operation statistics} buckets ~~ statistics interval: 버킷 정하기
+{ip sla udp echo} control disable ~~ 제어 끄기
+{ip sla udp echo} datasize request ~~ datasize 요청 정하기
+{ip sla udp echo} destination port ~~ 목적지 포트 정하기
+{ip sla operation statistics} distribution count ~~ 배포 개수 정하기
+{ip sla operation statistics} distribution interval ~~ 배포 간격 정하기
+{ip sla mpls lsp ping} exp ~~ EXP 정하기
+{ip sla operation history} filter ~~ IP SLA: 필터 만들기
+{ip sla mpls lsp ping} force explicit-null ~~ 강제 명시한 null 만들기
+{ip sla udp echo} history ~~ 기록 설정
+{ip sla} hw-timestamp disable ~~ 하드웨어 시각 표시 끄기
+{ip sla mpls discovery vpn} interval ~~ IP SLA: 간격 설정
+{ip sla} key-chain ~~ 키 체인 설정
+{ip sla schedule} life ~~ 수명 정하기
+{ip sla operation history} lives ~~ lives 정하기
+{ip sla} low-memory ~~ 낮음 메모리 설정
+{ip sla mpls lsp ping} lsp selector ipv4 ~~ LSP selector IPv4 정하기
+{ip sla icmp path-jitter} lsr-path ~~ LSR 길 정하기
+{ip sla operation statistics} maximum hops ~~ 최대 홉 정하기
+{ip sla} mpls discovery vpn ~~ MPLS 발견 VPN 설정
+{ip sla} mpls lsp-monitor ~~ MPLS LSP 감시 설정
+{ip sla} operation ~~ 동작 설정
+{ip sla mpls lsp ping} output interface ~~ 나가는 포트 정하기
+{ip sla mpls lsp ping} output nexthop ~~ 나가는 다음 홉 정하기
+{ip sla udp jitter} packet count ~~ 패킷 개수 정하기
+{ip sla udp jitter} packet interval ~~ 패킷 간격 정하기
+{ip sla mpls lsp monitor ping} path discover ~~ 길 발견 켜기
+{path discover} path discover echo ~~ 길 발견 ECHO 설정
+{mplslm lpd} path discover path ~~ 길 발견 길 설정
+{mplslm lpd} path discover scan ~~ 길 발견 스캔 설정
+{mplslm lpd} path discover session ~~ 길 발견 세션 설정
+{ip sla reaction} react ~~ 반응 정하기
+{ip sla mpls lsp monitor} react lpd ~~ 반응 LPD 정하기
+{ip sla mpls lsp monitor} reaction monitor ~~ 반응 감시 설정
+{ip sla} reaction operation ~~ 반응 동작 설정
+{ip sla} reaction trigger ~~ 반응 시작 조건 만들기
+{ip sla} responder ~~ 응답자 켜기
+{ip sla schedule} recurring ~~ 반복 설정
+{ip sla mpls lsp ping} reply dscp ~~ 응답 DSCP 정하기
+{ip sla mpls lsp ping} reply mode ~~ 응답 방식 정하기
+{ipsla} responder twamp ~~ 응답자 twamp 설정
+{ipsla} responder twamp-light ~~ 응답자 twamp 빛 설정
+{ip sla operation icmp path-ech} samples ~~ 샘플 정하기
+{ip sla mpls lsp monitor ping} scan delete-factor ~~ 스캔 지우기 배수 정하기
+{ip sla mpls lsp monitor ping} scan interval ~~ 스캔 간격 정하기
+{ip sla mpls lsp monitor} schedule monitor ~~ 일정 감시 설정
+{ip sla} schedule operation ~~ 일정 동작 자리로 들어가기
+{ip sla mpls lsp monitor schedu} schedule period ~~ 일정 기간 설정
+{ipsla} server twamp ~~ 서버 twamp 설정
+show ipsla application ~~ ipsla 애플리케이션 보기
+show ipsla history ~~ ipsla 기록 보기
+show ipsla mpls discovery vpn ~~ ipsla MPLS 발견 VPN 보기
+show ipsla mpls lsp-monitor lpd ~~ ipsla MPLS LSP 감시 LPD 보기
+show ipsla mpls lsp-monitor scan-queue ~~ ipsla MPLS LSP 감시 스캔 큐 보기
+show ipsla mpls lsp-monitor summary ~~ ipsla MPLS LSP 감시 요약 보기
+show ipsla statistics enhanced aggregated ~~ ipsla 통계 향상된 묶인 보기
+show ipsla twamp connection ~~ ipsla twamp 연결 보기
+show ipsla twamp session ~~ ipsla twamp 세션 보기
+show ipsla twamp standards ~~ ipsla twamp 표준 보기
+source port ~~ 출발지 포트 정하기
+{ip sla schedule} start-time ~~ 시작 시간 정하기
+{ip sla operation udp jitter} statistics ~~ 통계 정하기
+{ip sla udp echo} tag ~~ IP SLA: 태그 만들기
+{ip sla mpls lsp ping} target ipv4 ~~ 대상 IPv4 정하기
+{ip sla mpls lsp ping} target pseudowire ~~ 대상 가상 회선 정하기
+{ip sla mpls lsp ping} target traffic-eng ~~ 대상 TE 정하기
+{ip sla reaction condition} threshold ~~ 기준값 정하기
+{ip sla reaction condition} threshold type average ~~ 기준값 종류 평균 설정
+{ip sla reaction condition} threshold type consecutive ~~ 기준값 종류 연속 설정
+{ip sla reaction condition} threshold type immediate ~~ 기준값 종류 바로 설정
+{ip sla reaction condition} threshold type xofy ~~ 기준값 종류 XOFY 설정
+{ip sla udp echo} tos ~~ TOS 정하기
+{ip sla mpls lsp ping} ttl ~~ TTL 정하기
+{ip sla operation} type icmp echo ~~ 종류 ICMP ECHO 설정
+{ip sla operation} type icmp path-echo ~~ 종류 ICMP 길 ECHO 설정
+{ip sla operation} type icmp path-jitter ~~ 종류 ICMP 길 jitter 설정
+{ip sla operation} type mpls lsp ping ~~ 종류 MPLS LSP 핑 확인
+{ip sla operation} type mpls lsp trace ~~ 종류 MPLS LSP 내부 기록 설정
+{ip sla operation} type udp echo ~~ 종류 UDP ECHO 설정
+{ip sla operation} type udp jitter ~~ 종류 UDP jitter 설정
+{ip sla responder} type udp ipv4 address ~~ 종류 UDP IPv4 주소 설정
+{ip sla udp echo} verify-data ~~ 확인 데이터 확인
+{logging archive} archive-length ~~ 보관 길이 정하기
+{logging archive} archive-size ~~ 보관 크기 정하기
+{logging archive} device ~~ 장비 정하기
+{c} discriminator ~~ logging: discriminator 만들기
+{logging archive} file-size ~~ 파일 크기 정하기
+{c} logging file ~~ 로그 파일 정하기
+{c} logging format bsd ~~ 로그 형식 BSD 설정
+{c} logging history ~~ 로그 기록 정하기
+{c} logging history size ~~ 로그 기록 크기 정하기
+logging ipv4/ipv6 ~~ 로그 IPv4 IPv6 설정
+{c} logging localfilesize ~~ 로그 localfilesize 정하기
+{c} logging monitor ~~ 로그 감시 정하기
+{c} logging suppress deprecated ~~ 로그 숨기기 deprecated 설정
+{config} login-history ~~ 로그인 기록 켜기
+{logging archive} severity ~~ logging: 심각도 정하기
+{logging archive} threshold ~~ logging: 기준값 정하기
+show logging onboard ~~ 로그 내장 보기
+clear logging onboard ~~ 로그 내장 지우기
+hw-module logging onboard ~~ 카드 로그 내장 설정
+monitor controller fabric ~~ 감시 컨트롤러 패브릭 설정
+monitor controller sonet ~~ 감시 컨트롤러 SONET 설정
+{c} performance-mgmt apply monitor ~~ 성능 관리 적용 감시 걸기
+{c} performance-mgmt apply statistics ~~ 성능 관리 적용 통계 걸기
+{c} performance-mgmt apply thresholds ~~ 성능 관리 적용 기준값 걸기
+{c} performance-mgmt regular-expression ~~ 성능 관리 정규식 걸기
+{c} performance-mgmt resources dump local ~~ 성능 관리 자원 덤프 로컬 설정
+{c} performance-mgmt resources memory ~~ 성능 관리 자원 메모리 설정
+{c} performance-mgmt resources tftp-server ~~ 성능 관리 자원 TFTP 서버 설정
+{c} performance-mgmt statistics ~~ 성능 관리 통계 만들기
+{c} performance-mgmt thresholds ~~ 성능 관리 기준값 설정
+show performance-mgmt bgp ~~ 성능 관리 BGP 보기
+show performance-mgmt interface ~~ 성능 관리 포트 보기
+show performance-mgmt mpls ~~ 성능 관리 MPLS 보기
+show performance-mgmt node ~~ 성능 관리 노드 보기
+show performance-mgmt ospf ~~ 성능 관리 OSPF 보기
+show running performance-mgmt ~~ 현재 성능 관리 보기
+show health sysdb ~~ sysdb 건강 상태 보기
+{administration} diagnostic monitor ~~ 진단 감시 설정
+{administration} diagnostic monitor interval ~~ 진단 감시 간격 설정
+{administration} diagnostic monitor syslog ~~ 진단 감시 SYSLOG 켜기
+{administration} diagnostic monitor threshold ~~ 진단 감시 기준값 설정
+diagnostic ondemand action-on-failure ~~ 진단 필요할 때 동작 켜기 실패 정하기
+diagnostic ondemand iterations ~~ 진단 필요할 때 반복 정하기
+{admin} diagnostic schedule ~~ 진단 일정 설정
+diagnostic stop ~~ 진단 멈추기 설정
+show diagnostic bootup level ~~ 진단 부팅 단계 보기
+show diagnostic content ~~ 진단 내용 보기
+show diagnostic ondemand settings ~~ 진단 필요할 때 설정 보기
+show diagnostic schedule ~~ 진단 일정 보기
+show diagnostic status ~~ 진단 상태 보기
+ttcp receive ~~ TTCP 받기 켜기
+ttcp transmit ~~ TTCP 보내기 켜기
+{c} grpc aaa accounting history-memory ~~ gRPC AAA 사용 기록 기록 메모리 설정
+{c} grpc aaa accounting queue-size ~~ gRPC AAA 사용 기록 큐 크기 설정
+{c} grpc remote-connection disable ~~ gRPC 원격 연결 끄기
+{c} gnsi load service authorization policy ~~ GNSI 부하 서비스 권한 확인 정책 설정
+{c} grpc gnsi service authz default-policy allow-all ~~ gRPC GNSI 서비스 authz 기본값 정책 허용 모두 켜기
+{c} grpc gnsi service certz ssl-profile-id ~~ gRPC GNSI 서비스 certz SSL 프로필 ID 설정
+{c} grpc max-concurrent-streams ~~ gRPC 최대 concurrent streams 정하기
+script exec ~~ 스크립트 EXEC 설정
+show gnsi acctz statistics ~~ GNSI acctz 통계 보기
+show gnsi service authorization policy ~~ GNSI 서비스 권한 확인 정책 보기
+show grpc certificate ~~ gRPC 인증서 보기
+show tech-support script ~~ 스크립트 기술 지원 정보 보기
+{c} yang-server module-set ~~ YANG 서버 모듈 설정 켜기

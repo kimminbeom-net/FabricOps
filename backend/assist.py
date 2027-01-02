@@ -881,7 +881,7 @@ async def api_chat(req: Request):
 
             def book():      # 명령어 사전으로 바로 답함. 카드와 우리 회사 기록은 함께 볼 자료로
                 L = [x for x in cards if x["fit"] and x["cover"] >= 0.5][:5]
-                sh = [{"n": 1, "kind": "base", "label": "명령어 사전", "title": cm["title"], "text": CM.plain(cm, 60) or cm["title"], "md": cm["md"], "ref": {}, "view": "", "node": "", "t": ""}]
+                sh = [{"n": 1, "kind": "base", "label": "명령어 사전", "title": cm["title"], "text": CM.plain(cm, 60) or cm["title"], "md": cm["md"], "ref": cm.get("ref", {}), "view": "", "node": "", "t": ""}]
                 sh += [{k: s.get(k, "") for k in ("kind", "title", "text", "ref")} | {"n": i, "label": K.KIND["base"], "view": "", "node": "", "t": "", "md": K.md(s)} for i, s in enumerate(L, 2)]
                 sh += [{k: s.get(k, "") for k in ("kind", "title", "text", "view", "node", "t")} | {"n": len(sh) + i, "label": K.KIND[s["kind"]], "ref": {}} for i, s in enumerate([x for x in src if x["kind"] in OWN][:3], 1)]
                 yield _line({"type": "src", "src": sh, "terms": terms, "more": mo})
@@ -908,6 +908,8 @@ async def api_chat(req: Request):
                         yield x
                     return
             free = b.get("noguide") is not True and (not long or (b.get("long") is not True and bool(cards) and (cards[0]["vs"] or cards[0]["gd"]))) and (plain(q, src, cards, follow) or (follow and bool(cards) and cards[0]["gd"] and bool(K.aspects(q)[1])))
+            if cm and cm.get("weak") and cards:      # 참고서 색인에서 낱말만 겹친 명령은, 읽을 카드가 하나도 없을 때만
+                cm = None
             if cm and cards and cards[0]["gd"] and not CM.ASK.search(q):      # 'area 0 이 뭐야', '카탈리스트가 뭐야' 처럼 명령이나 장비 이름이면서 기술 이름이면 설명부터
                 cm = {**cm, "sure": False, "cover": 0}
             if cm and cards and cards[0].get("said") and cm["sure"] and cm["kind"] in ("one", "about") and not CM.ASK.search(q) and not (cm["rows"] and cm["rows"][0].cmd.lower().startswith(q.lower().strip())):      # 'vpn 512' 에 vpn-idle-timeout 처럼, 정해 둔 질문을 낱말만 겹친 명령이 가로채지 않음
@@ -1493,7 +1495,7 @@ async def _preload():
     """설정서와 예시 질문을 미리 읽어 둠. 첫 질문이 기다리지 않게"""
     await asyncio.sleep(1)
     try:
-        await asyncio.to_thread(lambda: (K.IDX.build(), RC.BOOK.load()))
+        await asyncio.to_thread(lambda: (K.IDX.build(), RC.BOOK.load(), CM.warm()))
     except Exception as e:
         print("설정서 읽기 실패", type(e).__name__, e)
 

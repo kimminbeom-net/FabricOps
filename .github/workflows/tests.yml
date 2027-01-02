@@ -90,6 +90,9 @@ jobs:
       - name: Device specs and added command files
         run: python -W ignore tests/test_specs.py
 
+      - name: Command reference index
+        run: python -W ignore tests/test_cmdref.py
+
       - name: Casual questions (explanation first)
         run: python -W ignore tests/test_talk.py
 

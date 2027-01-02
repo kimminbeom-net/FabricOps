@@ -1,0 +1,290 @@
+# 공식 명령 참고서에 있는 명령 이름. ~~ 뒤는 이름의 낱말을 우리말로 이은 풀이, :: 뒤는 사람이 읽고 쓰듯 따로 적은 설명
+@ 
+delete cuc futuredelivery ~~ CUC futuredelivery 지우기
+delete cuc locale ~~ CUC 언어 지우기
+delete dscp ~~ DSCP 지우기
+delete process ~~ 프로세스 지우기
+file delete dir tftp ~~ 파일 지우기 DIR TFTP 설정
+file dump sftpdetails ~~ 파일 덤프 sftpdetails 설정
+file dump tftp ~~ 파일 덤프 TFTP 설정
+file fragmentation sdi file ~~ 파일 조각화 SDI 파일 설정
+file fragmentation sdi all ~~ 파일 조각화 SDI 모두 설정
+file fragmentation sdl file ~~ 파일 조각화 SDL 파일 설정
+file fragmentation sdl all ~~ 파일 조각화 SDL 모두 설정
+file get salog ~~ 파일 가져오기 salog 설정
+file list salog ~~ 파일 목록 salog 설정
+file tail tftp ~~ 파일 꼬리 TFTP 설정
+file view inactivelog ~~ 파일 뷰 inactivelog 설정
+file view system-management-log ~~ 파일 뷰 시스템 관리 로그 설정
+file view tftp ~~ 파일 뷰 TFTP 설정
+license smart transport gateway ~~ 라이선스 스마트 전송 게이트웨이 설정
+license smart transport ssm-satellite ~~ Release 14SU4 and 15SU2 onwards: 라이선스 스마트 전송 SSM 위성 설정
+license smart reservation disable ~~ 라이선스 스마트 예약 끄기
+license smart reservation cancel ~~ 라이선스 스마트 예약 취소 설정
+license smart reservation install ~~ 라이선스 스마트 예약 설치 설정
+license smart reservation install-file ~~ 라이선스 스마트 예약 설치 파일 설정
+license smart reservation return authorization ~~ 라이선스 스마트 예약 돌아가기 권한 확인 설정
+license smart reservation set ~~ 라이선스 스마트 예약 설정
+license smart export request local ~~ 라이선스 스마트 내보내기 요청 로컬 설정
+license smart export return local ~~ 라이선스 스마트 내보내기 돌아가기 로컬 설정
+license smart export cancel ~~ 라이선스 스마트 내보내기 취소 설정
+run cuc preupgrade test ~~ 실행 CUC preupgrade 시험 설정
+run cuc sysagent task ~~ 실행 CUC sysagent 작업 설정
+run cuc vui rebuild ~~ 실행 CUC VUI 다시 만들기 설정
+run loadcsv ~~ 실행 loadcsv 설정
+run loadxml ~~ 실행 loadxml 설정
+run pe sql ~~ 실행 PE SQL 설정
+set account ssorecoveryurlaccess ~~ 계정 ssorecoveryurlaccess 정하기
+set account ssouidvalue ~~ 계정 ssouidvalue 정하기
+set commandcount ~~ commandcount 정하기
+set cuc jetty stderrlog ~~ CUC jetty stderrlog 정하기
+set cuc jetty stdoutlog ~~ CUC jetty stdoutlog 정하기
+set cuc jetty requestlog ~~ CUC jetty requestlog 정하기
+set cuc speechview registration certificate size ~~ CUC speechview 등록 인증서 크기 정하기
+set cuc srsv timeout ~~ CUC SRSV 제한 시간 정하기
+set cuc trace ~~ CUC 내부 기록 정하기
+set dscp marking ~~ DSCP 표시 정하기
+set http min-version HTTP/1.1 ~~ HTTP 최소 버전 HTTP 1.1 정하기
+set http min-version HTTP/2 ~~ HTTP 최소 버전 HTTP 2 정하기
+set Login Grace Timeout ~~ 로그인 유예 제한 시간 정하기
+set network dhcp eth0 ~~ 네트워크 DHCP ETH0 정하기
+set network ipv6 dhcp ~~ 네트워크 IPv6 DHCP 정하기
+set network name-service hosts cache-enable ~~ 네트워크 이름 서비스 호스트 캐시 켜기 정하기
+set network name-service hosts max-db-size ~~ 네트워크 이름 서비스 호스트 최대 데이터베이스 크기 정하기
+set network name-service hosts negative-time-to-live ~~ 네트워크 이름 서비스 호스트 없다는 응답 시간 로 실시간 정하기
+set network name-service hosts persistent ~~ 네트워크 이름 서비스 호스트 계속 유지 정하기
+set network name-service hosts positive-time-to-live ~~ 네트워크 이름 서비스 호스트 긍정 시간 로 실시간 정하기
+set network name-service hosts suggested-size ~~ 네트워크 이름 서비스 호스트 suggested 크기 정하기
+set network name-service services cache-enable ~~ 네트워크 이름 서비스 서비스 캐시 켜기 정하기
+set network name-service services max-db-size ~~ 네트워크 이름 서비스 서비스 최대 데이터베이스 크기 정하기
+set network name-service services negative-time-to-live ~~ 네트워크 이름 서비스 서비스 없다는 응답 시간 로 실시간 정하기
+set network name-service services persistent ~~ 네트워크 이름 서비스 서비스 계속 유지 정하기
+set network name-service services positive-time-to-live ~~ 네트워크 이름 서비스 서비스 긍정 시간 로 실시간 정하기
+set network name-service services suggested-size ~~ 네트워크 이름 서비스 서비스 suggested 크기 정하기
+set network ntp option ~~ 네트워크 NTP 옵션 정하기
+set network restore ~~ 네트워크 복원 정하기
+set network name-service ~~ 네트워크 이름 서비스 정하기
+set password age ~~ 비밀번호 노화 정하기
+set password change-at-login ~~ 비밀번호 변경 로그인 정하기
+set password complexity character difference ~~ 비밀번호 복잡도 글자 차이 정하기
+set password complexity character max-repeat ~~ 비밀번호 복잡도 글자 최대 반복 정하기
+set password expiry user maximum-age configure ~~ 비밀번호 만료 사용자 최대 노화 설정 정하기
+set password expiry minimum-age ~~ 비밀번호 만료 최소 노화 정하기
+set password expiry user maximum-age ~~ 비밀번호 만료 사용자 최대 노화 정하기
+set password expiry user minimum-age ~~ 비밀번호 만료 사용자 최소 노화 정하기
+set password system bootloader encryptHash ~~ 비밀번호 시스템 bootloader encryptHash 정하기
+set strace enable ~~ strace 켜기 정하기
+set strace disable ~~ strace 끄기 정하기
+set webapp session maxlimit ~~ webapp 세션 maxlimit 정하기
+set workingdir ~~ workingdir 정하기
+show cert list type ~~ 인증서 목록 종류 보기
+show cli pagination ~~ CLI pagination 보기
+show cli session timeout ~~ CLI 세션 제한 시간 보기
+show cuc config groups ~~ CUC 설정 그룹 보기
+show cuc config settings ~~ CUC 설정 보기
+show cuc dbcontents ~~ CUC dbcontents 보기
+show cuc dbschema ~~ CUC dbschema 보기
+show cuc dbserver session ~~ CUC dbserver 세션 보기
+show cuc dbserver sessions all ~~ CUC dbserver 세션 모두 보기
+show cuc dbserver sessions list ~~ CUC dbserver 세션 목록 보기
+show cuc dbserver user list ~~ CUC dbserver 사용자 목록 보기
+show cuc dbserver user waiting ~~ CUC dbserver 사용자 대기 보기
+show cuc dbtable contents ~~ CUC dbtable contents 보기
+show cuc dbtable list ~~ CUC dbtable 목록 보기
+show cuc dbtable schema ~~ CUC dbtable 스키마 보기
+show cuc dbview contents ~~ CUC dbview contents 보기
+show cuc dbview list ~~ CUC dbview 목록 보기
+show cuc dbview schema ~~ CUC dbview 스키마 보기
+show cuc jetty ssl status ~~ CUC jetty SSL 상태 보기
+show cuc locales ~~ CUC locales 보기
+show cuc speechview registration certificate size ~~ CUC speechview 등록 인증서 크기 보기
+show cuc sysagent task list ~~ CUC sysagent 작업 목록 보기
+show cuc sysagent task results ~~ CUC sysagent 작업 결과 보기
+show cuc tech dbschemaversion ~~ CUC 기술 지원 dbschemaversion 보기
+show cuc tech dbserver all ~~ CUC 기술 지원 dbserver 모두 보기
+show cuc tech dbserver integrity ~~ CUC 기술 지원 dbserver 무결성 보기
+show cuc tech dbserver log diagnostic ~~ CUC 기술 지원 dbserver 로그 진단 보기
+show cuc tech dbserver log message ~~ CUC 기술 지원 dbserver 로그 메시지 보기
+show cuc tech dbserver status ~~ CUC 기술 지원 dbserver 상태 보기
+show cuc trace levels ~~ CUC 내부 기록 levels 보기
+show dscp defaults ~~ DSCP 기본값 보기
+show dscp marking ~~ DSCP 표시 보기
+show dscp status ~~ DSCP 상태 보기
+show http min-version ~~ HTTP 최소 버전 보기
+show ipsec information ~~ IPsec 정보 보기
+show license tech support ~~ 라이선스 기술 지원 지원 보기
+show license trace ~~ 라이선스 내부 기록 보기
+show Login Grace Timeout ~~ 로그인 유예 제한 시간 보기
+show network name-service attributes ~~ 네트워크 이름 서비스 속성 보기
+show open files process ~~ 열기 파일 프로세스 보기
+show open files regexp ~~ 열기 파일 정규식 보기
+show open ports all ~~ 열기 포트 모두 보기
+show password change-at-login ~~ 비밀번호 변경 로그인 보기
+show password complexity character ~~ 비밀번호 복잡도 글자 보기
+show password expiry user ~~ 비밀번호 만료 사용자 보기
+show password expiry user list ~~ 비밀번호 만료 사용자 목록 보기
+show perf counterhelp ~~ 성능 counterhelp 보기
+show perf list categories ~~ 성능 목록 categories 보기
+show perf list instances ~~ 성능 목록 인스턴스 보기
+show perf query instance ~~ 성능 질의 인스턴스 보기
+show perf query path ~~ 성능 질의 길 보기
+show process name ~~ 프로세스 이름 보기
+show process name process-name ~~ 프로세스 이름 프로세스 이름 보기
+show process open ~~ 프로세스 열기 보기
+show process open-fd ~~ 프로세스 열기 FD 보기
+show process pid ~~ 프로세스 PID 보기
+show process search ~~ 프로세스 찾기 보기
+show process user ~~ 프로세스 사용자 보기
+show tech dberrcode ~~ 기술 지원 dberrcode 보기
+show tech devdefaults ~~ 기술 지원 devdefaults 보기
+show tech dumpCSVandXML ~~ 기술 지원 dumpCSVandXML 보기
+show tech locales ~~ 기술 지원 locales 보기
+show tech network all ~~ 기술 지원 네트워크 모두 보기
+show tech network hosts ~~ 기술 지원 네트워크 호스트 보기
+show tech network interfaces ~~ 기술 지원 네트워크 포트 보기
+show tech network resolv ~~ 기술 지원 네트워크 resolv 보기
+show tech network routes ~~ 기술 지원 네트워크 경로 보기
+show tech network sockets ~~ 기술 지원 네트워크 소켓 보기
+show tech prefs ~~ 기술 지원 prefs 보기
+show tech procedures ~~ 기술 지원 procedures 보기
+show tech triggers ~~ 기술 지원 시작 조건 보기
+show ups status ~~ UPS 상태 보기
+show vos version ~~ VOS 버전 보기
+show workingdir ~~ workingdir 보기
+unset network ntp options ~~ 네트워크 NTP 옵션 해제
+unset network ipv6 gateway ~~ 네트워크 IPv6 게이트웨이 해제
+unset network ipv6 ~~ 네트워크 IPv6 해제
+utils addon-input-validation enable ~~ addon 들어오는 검증 켜기
+utils addon-input-validation disable ~~ addon 들어오는 검증 끄기
+utils addon-input-validation status ~~ addon 들어오는 검증 상태 실행
+utils contactsearchauthentication disable ~~ contactsearchauthentication 끄기
+utils contactsearchauthentication enable ~~ contactsearchauthentication 켜기
+utils contactsearchauthentication status ~~ contactsearchauthentication 상태 실행
+utils cuc auto ~~ CUC 자동 실행
+utils cuc cluster renegotiate ~~ CUC 클러스터 renegotiate 실행
+utils cuc create report ~~ CUC 만들기 보고 실행
+utils cuc encryption ~~ CUC 암호화 실행
+utils cuc hwconfig update ~~ CUC hwconfig 업데이트 실행
+utils cuc jetty ssl disable ~~ CUC jetty SSL 끄기
+utils cuc jetty ssl enable ~~ CUC jetty SSL 켜기
+utils cuc networking ~~ CUC networking 실행
+utils cuc networking dscp ~~ CUC networking DSCP 실행
+utils cuc odbc non-secure enable ~~ CUC ODBC 비보안 켜기
+utils cuc odbc non-secure disable ~~ CUC ODBC 비보안 끄기
+utils cuc odbc non-secure status ~~ CUC ODBC 비보안 상태 실행
+utils container-engine start ~~ 컨테이너 엔진 시작 실행
+utils container-engine stop ~~ 컨테이너 엔진 멈추기 실행
+utils container-engine restart ~~ 컨테이너 엔진 재시작
+utils container-engine status ~~ 컨테이너 엔진 상태 실행
+utils dbreplication repairreplicate ~~ dbreplication repairreplicate 실행
+utils dbreplication setprocess ~~ dbreplication setprocess 실행
+utils EnhancedSecurityMode disable ~~ EnhancedSecurityMode 끄기
+utils EnhancedSecurityMode enable ~~ EnhancedSecurityMode 켜기
+utils EnhancedSecurityMode status ~~ EnhancedSecurityMode 상태 실행
+utils filebeat config ~~ filebeat 설정 실행
+utils filebeat disable ~~ filebeat 끄기
+utils filebeat enable ~~ filebeat 켜기
+utils filebeat status ~~ filebeat 상태 실행
+utils filebeat tls ~~ filebeat TLS 실행
+utils fior ~~ FIOR 실행
+utils fior disable ~~ FIOR 끄기
+utils fior enable ~~ FIOR 켜기
+utils fior list ~~ FIOR 목록 실행
+utils fior start ~~ FIOR 시작 실행
+utils fior status ~~ FIOR 상태 실행
+utils fior stop ~~ FIOR 멈추기 실행
+utils fior top ~~ FIOR 상위 실행
+utils firewall ipv4 debug ~~ 방화벽 IPv4 디버그 실행
+utils firewall ipv4 ~~ 방화벽 IPv4 실행
+utils firewall ipv4 list ~~ 방화벽 IPv4 목록 실행
+utils firewall ipv4 status ~~ 방화벽 IPv4 상태 실행
+utils firewall ipv6 debug ~~ 방화벽 IPv6 디버그 실행
+utils firewall ipv6 ~~ 방화벽 IPv6 실행
+utils firewall ipv6 list ~~ 방화벽 IPv6 목록 실행
+utils firewall ipv6 status ~~ 방화벽 IPv6 상태 실행
+utils ha failover ~~ HA 이중화 실행
+utils ha fallback ~~ HA 대신 쓸 것 실행
+utils haproxy set ~~ haproxy 설정 실행
+utils ha recover ~~ HA 복구 실행
+utils ha status ~~ HA 상태 실행
+utils ils showpeerinfo ~~ ILS showpeerinfo 실행
+utils iostat ~~ iostat 실행
+utils ipsec restart ~~ IPsec 재시작
+utils ldap config status ~~ LDAP 설정 상태 실행
+utils managementAgent alarms minpushLevel ~~ managementAgent 경보 minpushLevel 실행
+utils managementAgent alarms pushfrequency ~~ managementAgent 경보 pushfrequency 실행
+utils network arp delete ~~ 네트워크 ARP 지우기
+utils network arp set ~~ 네트워크 ARP 설정 실행
+utils network capture-rotate ~~ 네트워크 캡처 rotate 실행
+utils network ipv6 host ~~ 네트워크 IPv6 호스트 실행
+utils network ipv6 traceroute ~~ 네트워크 IPv6 경로 추적 실행
+utils network ipv6 ping ~~ 네트워크 IPv6 핑 실행
+utils network name-service ~~ 네트워크 이름 서비스 실행
+utils network usgv6 enable ~~ 네트워크 USGV6 켜기
+utils network usgv6 disable ~~ 네트워크 USGV6 끄기
+utils network usgv6 interface-reset ~~ 네트워크 USGV6 포트 초기화 실행
+utils network usgv6 ~~ 네트워크 USGV6 실행
+utils network usgv6 ping ~~ 네트워크 USGV6 핑 실행
+utils ntp auth symmetric-key ~~ NTP 인증 대칭 키 실행
+utils ntp start ~~ NTP 시작 실행
+utils os kerneldump ~~ OS kerneldump 실행
+utils os kerneldump ssh ~~ OS kerneldump SSH 실행
+utils os kerneldump status ~~ OS kerneldump 상태 실행
+utils os secure ~~ OS 보안 실행
+utils os secure dynamic-policies compile ~~ OS 보안 동적 정책 컴파일 실행
+utils os secure dynamic-policies list ~~ OS 보안 동적 정책 목록 실행
+utils os secure dynamic-policies load ~~ OS 보안 동적 정책 부하 실행
+utils os secure dynamic-policies remove ~~ OS 보안 동적 정책 지우기
+utils os secure dynamic-policies show ~~ OS 보안 동적 정책 보기 실행
+utils os secure dynamic-policies start-recording ~~ OS 보안 동적 정책 시작 녹화 실행
+utils os secure dynamic-policies stop-recording ~~ OS 보안 동적 정책 멈추기 녹화 실행
+utils PlatformWebAccess disable ~~ PlatformWebAccess 끄기
+utils PlatformWebAccess enable ~~ PlatformWebAccess 켜기
+utils PlatformWebAccess status ~~ PlatformWebAccess 상태 실행
+utils processCoreDumps disable ~~ processCoreDumps 끄기
+utils processCoreDumps enable ~~ processCoreDumps 켜기
+utils processCoreDumps status ~~ processCoreDumps 상태 실행
+utils remotesyslog set protocol tcp ~~ remotesyslog 설정 프로토콜 TCP 실행
+utils remotesyslog set protocol udp ~~ remotesyslog 설정 프로토콜 UDP 실행
+utils remotesyslog set protocol tls ~~ remotesyslog 설정 프로토콜 TLS 실행
+utils remotesyslog show protocol ~~ remotesyslog 보기 프로토콜 실행
+utils sipOAuth-mode ~~ sipOAuth 방식 실행
+utils scheduled-task disable ~~ 예약된 작업 끄기
+utils scheduled-task enable ~~ 예약된 작업 켜기
+utils scheduled-task list ~~ 예약된 작업 목록 실행
+utils set urlpattern disable ~~ 설정 urlpattern 끄기
+utils set urlpattern enable ~~ 설정 urlpattern 켜기
+utils service start ~~ 서비스 시작 실행
+utils service stop ~~ 서비스 멈추기 실행
+utils snmp config ~~ SNMP 설정 실행
+utils snmp config mib2 ~~ SNMP 설정 MIB2 실행
+utils snmp get ~~ SNMP 가져오기 실행
+utils snmp hardware-agents ~~ SNMP 하드웨어 에이전트 실행
+utils snmp test ~~ SNMP 시험 실행
+utils snmp walk ~~ SNMP WALK 실행
+utils soap realtimeservice test ~~ SOAP realtimeservice 시험 실행
+utils sso recovery-url ~~ SSO 복구 URL 실행
+utils system upgrade cluster ~~ 시스템 업그레이드 클러스터 실행
+utils system enableAdministration ~~ 시스템 enableAdministration 실행
+utils update dst ~~ 업데이트 DST 실행
+utils users validate ~~ 사용자 검증 실행
+utils vmtools status ~~ vmtools 상태 실행
+utils system upgrade dataexport initiate ~~ 시스템 업그레이드 dataexport 시작 실행
+utils system upgrade dataexport status ~~ 시스템 업그레이드 dataexport 상태 실행
+utils system upgrade dataexport cancel ~~ 시스템 업그레이드 dataexport 취소 실행
+utils tls client-auth-validation enable ~~ TLS 단말 인증 검증 켜기
+utils tls client-auth-validation disable ~~ TLS 단말 인증 검증 끄기
+utils tls client-auth-validation status ~~ TLS 단말 인증 검증 상태 실행
+utils ucmgmt agent disable ~~ 관리 접속 에이전트 끄기
+utils ucmgmt agent enable ~~ 관리 접속 에이전트 켜기
+utils ucmgmt agent remove ~~ 관리 접속 에이전트 지우기
+utils ucmgmt agent restart ~~ 관리 접속 에이전트 재시작
+utils ucmgmt agent status ~~ 관리 접속 에이전트 상태 실행
+utils ucmgmt agent verification ~~ 관리 접속 에이전트 확인 실행
+utils ucmgmt config export ~~ 관리 접속 설정 내보내기 실행
+utils ucmgmt config import ~~ 관리 접속 설정 가져오기 실행
+utils ucmgmt organization ~~ 관리 접속 조직 실행
+utils ucmgmt proxy add ~~ 관리 접속 프록시 더하기
+utils ucmgmt proxy clear ~~ 관리 접속 프록시 지우기 실행
+utils ucmgmt proxy force add ~~ 관리 접속 프록시 강제 더하기
+utils ucmgmt proxy list ~~ 관리 접속 프록시 목록 실행

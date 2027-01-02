@@ -1,0 +1,703 @@
+# 공식 명령 참고서에 있는 명령 이름. ~~ 뒤는 이름의 낱말을 우리말로 이은 풀이, :: 뒤는 사람이 읽고 쓰듯 따로 적은 설명
+@ https://www.cisco.com/c/en/us/td/docs/routers/sdwan/command/sdwan-cr-book/config-cmd.html
+aaa ~~ AAA 설정
+{c} aaa netconf-accounting ~~ AAA NETCONF 사용 기록 켜기
+access-list ~~ ACL 설정
+accounting-interval ~~ 사용 기록 간격 설정
+acct-req-attr ~~ 사용 기록 REQ 속성 설정
+address-family ~~ 주소 체계 설정
+address-pool ~~ 주소 풀 설정
+admin-auth-order ~~ 관리자 인증 순서 설정
+admin-state ~~ 관리자 상태 설정
+admin-tech-on-failure ~~ 관리자 기술 지원 켜기 실패 설정
+{router} advertise ~~ 광고 설정
+age-time ~~ 노화 시간 설정
+{system} alarms ~~ 경보 자리로 들어가기
+allow-local-exit ~~ 허용 로컬 EXIT 설정
+allow-same-site-tunnels ~~ 허용 SAME 사이트 터널 설정
+{config-profile} api-key ~~ API 키 설정
+app-route-policy ~~ 애플리케이션 경로 정책 설정
+app-visibility ~~ 애플리케이션 보임 설정
+applications ~~ 애플리케이션 설정
+apply-policy ~~ 적용 정책 설정
+archive ~~ 보관 설정
+area ~~ 영역 설정
+arp ~~ ARP 설정
+arp-timeout ~~ ARP 제한 시간 설정
+auth-fail-vlan ~~ 인증 실패 VLAN 설정
+auth-fallback ~~ 인증 대신 쓸 것 설정
+auth-order ~~ 인증 순서 설정
+auth-reject-vlan ~~ 인증 거부 VLAN 설정
+auth-req-attr ~~ 인증 REQ 속성 설정
+authentication ~~ 인증 정하기
+authentication-type ~~ 인증 종류 설정
+auto-cost reference-bandwidth ~~ 자동 비용 참조 대역폭 설정
+{config-cloudexpress} auto-sig-tunnel-probing ~~ 자동 SIG 터널 탐침 켜기
+auto-rp ~~ 자동 RP 설정
+bandwidth-downstream ~~ 대역폭 아래쪽 설정
+bandwidth-upstream ~~ 대역폭 위쪽 설정
+banner login ~~ 배너 로그인 설정
+banner motd ~~ 배너 MOTD 설정
+best-path ~~ 최적 길 설정
+bfd app-route ~~ BFD 애플리케이션 경로 설정
+bfd color ~~ BFD 색 설정
+bfd app-route color ~~ BFD 애플리케이션 경로 색 설정
+bgp ~~ BGP 설정
+bind ~~ 묶기 설정
+block-icmp-error ~~ 차단 ICMP 오류 설정
+block-non-source-ip ~~ 차단 아닌 출발지 IP 설정
+bridge ~~ 브리지 설정
+capability-negotiate ~~ 기능 협상 협상 설정
+carrier ~~ 캐리어 설정
+cflowd-template ~~ cflowd 템플릿 설정
+channel ~~ 채널 설정
+channel-bandwidth ~~ 채널 대역폭 설정
+cipher-suite ~~ 암호 방식 묶음 설정
+class-map ~~ 분류 맵 설정
+clear-dont-fragment ~~ 지우기 DONT 조각 설정
+clock ~~ 시각 설정
+cloud-qos ~~ 클라우드 QOS 설정
+cloud-qos-service-side ~~ 클라우드 QOS 서비스 SIDE 설정
+cloudexpress ~~ cloudexpress 설정
+collector ~~ 수집기 설정
+community ~~ 커뮤니티 정하기
+compatible rfc1583 ~~ 호환 rfc1583 설정
+connections-limit ~~ 연결 한도 설정
+console-baud-rate ~~ 콘솔 BAUD 속도 설정
+contact ~~ 담당자 설정
+container ~~ 컨테이너 설정
+control ~~ 제어 설정
+control-connections ~~ 제어 연결 설정
+control-direction ~~ 제어 방향 설정
+control-policy ~~ 제어 정책 설정
+control-session-pps ~~ 제어 세션 PPS 설정
+controller-group-id ~~ 컨트롤러 그룹 ID 설정
+{system} controller-group-list ~~ 컨트롤러 그룹 목록 설정
+{omp} controller-send-path-limit ~~ 컨트롤러 보내기 길 한도 정하기
+cost ~~ 비용 설정
+country ~~ 국가 설정
+{alarms} cpu-usage ~~ CPU 사용량 설정
+{c} crypto pki trustpoint ~~ PKI 신뢰 지점 설정
+crypto pki authenticate ~~ PKI 인증 설정
+crypto pki enroll ~~ PKI 인증서 신청 설정
+crypto pki import ~~ PKI 가져오기 옮기기
+{policy elephant-flow} custom-eflow ~~ 사용자 정의 eflow 만들기
+data-security ~~ 데이터 보안 설정
+dead-interval ~~ dead 간격 설정
+dead-peer-detection ~~ dead 상대 감지 설정
+default-action ~~ 기본값 동작 설정
+default-information originate ~~ 기본 경로 만들어 알리기 설정
+default-vlan ~~ 기본값 VLAN 설정
+description ~~ 설명 설정
+device-groups ~~ 장비 그룹 설정
+dhcp-helper ~~ DHCP 도우미 설정
+dhcp-server ~~ DHCP 서버 설정
+{if} dialer down-with-vInterface ~~ 다이얼러 다운 함께 vInterface 설정
+direction ~~ 방향 설정
+discard-rejected ~~ 버림 거부된 설정
+{alarms} disk-speed ~~ 디스크 속도 설정
+{alarms} disk-usage ~~ 디스크 사용량 설정
+distance ~~ 거리 설정
+dns ~~ DNS 정하기
+domain-id ~~ 도메인 ID 설정
+dot1x ~~ 802.1X 설정
+duplex ~~ 이중 방식 설정
+ebgp-multihop ~~ EBGP 멀티홉 설정
+ecmp-hash-key ~~ ECMP 해시 키 설정
+ecmp-limit ~~ ECMP 한도 설정
+eco-friendly-mode ~~ ECO 아는 방식 설정
+{policy} elephant-flow ~~ elephant 흐름 설정
+exclude ~~ 제외 설정
+exclude-controller-group-list ~~ 제외 컨트롤러 그룹 목록 설정
+flow-active-timeout ~~ 흐름 동작 중 제한 시간 설정
+flow-control ~~ 흐름 제어 설정
+flow-inactive-timeout ~~ 흐름 멈춘 제한 시간 설정
+flow-sampling-interval ~~ 흐름 샘플링 간격 설정
+flow-visibility ~~ 흐름 보임 설정
+gps-location ~~ GPS 위치 설정
+graceful-restart ~~ 무중단 재시작 설정
+group ~~ 그룹 설정
+guard-interval ~~ 보호 간격 정하기
+guest-vlan ~~ 손님용 VLAN 설정
+hello-interval ~~ hello 간격 보기
+hello-tolerance ~~ hello 허용 오차 설정
+hold-time ~~ 유지 시간 설정
+host ~~ 호스트 설정
+host-mode ~~ 호스트 방식 설정
+host-name ~~ 호스트 이름 정하기
+host-policer-pps ~~ 호스트 속도 제한 PPS 설정
+icmp-error-pps ~~ ICMP 오류 PPS 설정
+icmp-redirect-disable ~~ ICMP 돌려보내기 끄기 설정
+idle-timeout ~~ 유휴 제한 시간 설정
+igmp ~~ IGMP 설정
+{c} ike ~~ IKE 설정
+implicit-acl-logging ~~ 암묵적 ACL 로그 설정
+interface gre ~~ 포트 GRE 설정
+interface ipsec ~~ 포트 IPsec 설정
+interface irb ~~ 포트 IRB 설정
+interface ppp ~~ 포트 PPP 설정
+{ipsec} integrity-type ~~ 무결성 종류 설정
+ip address ~~ IP 주소 설정
+ip address-list ~~ IP 주소 목록 설정
+ip dhcp-client ~~ IP DHCP 단말 설정
+ip gre-route ~~ IP GRE 경로 설정
+ip ipsec-route ~~ IP IPsec 경로 설정
+ip route ~~ IP 경로 설정
+ip secondary-address ~~ IP 보조 주소 설정
+ipsec ~~ IPsec 설정
+iptables-enable ~~ iptables 켜기 설정
+ipv6 address ~~ IPv6 주소 설정
+ipv6 dhcp-client ~~ IPv6 DHCP 단말 설정
+ipv6 route ~~ IPv6 경로 설정
+join-group ~~ 가입 그룹 설정
+join-prune-interval ~~ 가입 가지치기 간격 설정
+keepalive ~~ keepalive 설정
+lease-time ~~ 임대 시간 설정
+local-interface-list ~~ 로컬 포트 목록 설정
+location ~~ 위치 설정
+log-frequency ~~ 로그 주파수 설정
+log-translations ~~ 로그 변환 설정
+logging disk ~~ 로그 디스크 설정
+{c} logging host ~~ 로그 호스트 설정
+{c} logging tls-profile ~~ 로그 TLS 프로필 설정
+logging server ~~ 로그 서버 설정
+logs ~~ 로그 설정
+low-bandwidth-link ~~ 낮음 대역폭 링크 설정
+mac-accounting ~~ MAC 사용 기록 설정
+mac-address ~~ MAC 주소 설정
+mac-authentication-bypass ~~ MAC 인증 우회 설정
+max-clients ~~ 최대 단말 설정
+max-controllers ~~ 최대 컨트롤러 설정
+max-leases ~~ 최대 임대 설정
+max-macs ~~ 최대 MACS 설정
+max-metric ~~ 최대 메트릭 설정
+max-omp-sessions ~~ 최대 OMP 세션 설정
+{alarms} memory-usage ~~ 메모리 사용량 설정
+mgmt-security ~~ 관리 보안 설정
+mode ~~ 방식 설정
+mtu ~~ MTU 설정
+multicast-buffer-percent ~~ 멀티캐스트 버퍼 퍼센트 설정
+multicast-replicator ~~ 멀티캐스트 replicator 설정
+name ~~ 이름 설정
+nas-identifier ~~ NAS 식별자 설정
+nas-ip-address ~~ NAS IP 주소 설정
+nat ~~ NAT 설정
+nat-refresh-interval ~~ NAT 새로 고침 간격 설정
+neighbor ~~ 이웃 설정
+network ~~ 네트워크 설정
+next-hop-self ~~ 다음 홉 자기 설정
+node-type ~~ 노드 종류 설정
+ntp ~~ NTP 설정
+offer-time ~~ offer 시간 설정
+{config-system} on-demand enable ~~ 켜기 필요할 때 켜기
+{config-system} on-demand idle-timeout ~~ 켜기 필요할 때 유휴 제한 시간 설정
+options ~~ 옵션 설정
+{config-profile} orgid ~~ orgid 설정
+ospf ~~ OSPF 설정
+{if} ospfv3 authentication ~~ OSPFv3 인증 정하기
+overlay-as ~~ 오버레이 AS 설정
+overload ~~ 과부하 켜기
+{c} parameter-map type umbrella global ~~ 값 묶음 종류 Umbrella 전체 자리로 들어가기
+{ntp} parent ~~ 상위 설정
+passive-interface ~~ passive 포트 설정
+password ~~ 비밀번호 설정
+{ntp} peer ~~ 상대 설정
+perfect-forward-secrecy ~~ perfect 전달 secrecy 설정
+pim ~~ PIM 설정
+pmtu ~~ PMTU 설정
+policy ipv6 ~~ 정책 IPv6 설정
+port-forward ~~ 포트 전달 설정
+port-hop ~~ 포트 홉 설정
+port-offset ~~ 포트 보정 설정
+port-scan ~~ 포트 스캔 켜기
+ppp ~~ PPP 설정
+pppoe-client ~~ PPPoE 단말 설정
+priority ~~ 우선순위 설정
+{c} probe ~~ 탐침 설정
+{c} probe-path branch ~~ 탐침 길 branch 켜기
+{c} probe-path gateway ~~ 탐침 길 게이트웨이 켜기
+profile ~~ 프로필 설정
+propagate-aspath ~~ 전파 aspath 설정
+{c} propagate-community ~~ 전파 커뮤니티 설정
+radius ~~ RADIUS 설정
+radius-servers ~~ RADIUS 서버 설정
+range ~~ 범위 설정
+reauthentication ~~ 다시 인증 설정
+{router} redistribute ~~ 재분배 재분배
+{router} redistribute leaked routes ~~ leaked 경로 재분배
+refresh ~~ 새로 고침 설정
+rekey ~~ 키 교체 설정
+remote-as ~~ 원격 AS 설정
+replay-window ~~ 재전송 창 설정
+replicator-selection ~~ replicator 고르기 설정
+respond-to-ping ~~ respond 로 핑 설정
+retransmit-interval ~~ 다시 보내기 간격 설정
+rewrite-rule ~~ 바꾸기 규칙 설정
+route-consistency-check ~~ 경로 일치 확인 설정
+{vpn} route-export ~~ 경로 내보내기 옮기기
+{sd-wan} route-import ~~ 경로 가져오기 설정
+{vpn-vpn-id} route-import-service ~~ for route leak: 경로 가져오기 서비스 켜기
+{c} route-map ~~ 라우트 맵 만들기
+route-policy ~~ 경로 정책 설정
+router ~~ 라우터 설정
+router-id ~~ 라우터 ID 설정
+{config-profile} secret ~~ 비밀값 설정
+{c} security ~~ 보안 설정
+send-community ~~ 보내기 커뮤니티 설정
+send-ext-community ~~ 보내기 EXT 커뮤니티 설정
+send-path-limit ~~ 보내기 길 한도 설정
+sense level ~~ sense 단계 정하기
+service ~~ 서비스 정하기
+{c} service-insertion appnav-controller-group appqoe ~~ 서비스 insertion appnav 컨트롤러 그룹 appqoe 설정
+{c} service-insertion service-node-group appqoe ~~ 서비스 insertion 서비스 노드 그룹 appqoe 설정
+{pmap-c} set ip next-hop verify-availability ~~ IP 다음 홉 확인 가용성 정하기
+shaping-rate ~~ 속도 고르기 속도 설정
+shutdown ~~ 내리기 설정
+snmp ~~ SNMP 설정
+sp-organization-name ~~ SP 조직 이름 설정
+speed ~~ 속도 설정
+spt-threshold ~~ SPT 기준값 설정
+ssid ~~ SSID 설정
+static ~~ 고정 설정
+static-ingress-qos ~~ 고정 들어오는 QOS 설정
+static-lease ~~ 고정 임대 설정
+system-tunnel-mtu ~~ 시스템 터널 MTU 설정
+{config} system patch-confirm ~~ 시스템 패치 확정 설정
+{router} table-map ~~ 표 맵 설정
+tacacs ~~ TACACS+ 설정
+tcp-mss-adjust ~~ TCP MSS 맞춤 설정
+tcp-optimization ~~ TCP 최적화 설정
+tcp-optimization-enabled ~~ TCP 최적화 켜진 설정
+tcp-syn-flood-limit ~~ TCP SYN 플러딩 한도 설정
+tcp-timeout ~~ TCP 제한 시간 설정
+template-refresh ~~ 템플릿 새로 고침 설정
+timeout inactivity ~~ 제한 시간 유휴 설정
+timer ~~ 타이머 설정
+{system} tracker-dns-cache-timeout ~~ 추적 DNS 캐시 제한 시간 설정
+timers ~~ 타이머 설정
+tloc-extension-gre-from ~~ TLOC 확장 GRE 부터 설정
+tloc-extension-gre-to ~~ TLOC 확장 GRE 로 설정
+{vrrp} track ~~ 추적 설정
+track-default-gateway ~~ 추적 기본값 게이트웨이 설정
+track-interface-tag ~~ 추적 포트 태그 설정
+{system} track-list ~~ 추적 목록 설정
+track-transport ~~ 추적 전송 설정
+tracker ~~ 추적 설정
+trap group ~~ 트랩 그룹 설정
+trap target ~~ 트랩 대상 설정
+tunnel-destination ~~ 터널 목적지 설정
+tunnel-source ~~ 터널 출발지 설정
+tunnel-source-interface ~~ 터널 출발지 포트 설정
+{if} tunnel vrf multiplexing ~~ 터널 VRF multiplexing 켜기
+udp-timeout ~~ UDP 제한 시간 설정
+update-source ~~ 업데이트 출발지 설정
+upgrade-confirm ~~ 업그레이드 확정 설정
+usb-controller ~~ USB 컨트롤러 설정
+user ~~ 사용자 설정
+view ~~ 뷰 설정
+vlan ~~ VLAN 설정
+vmanage-connection-preference ~~ vmanage 연결 우선순위 설정
+vpn ~~ VPN 설정
+vpn-membership ~~ VPN 가입 설정
+vrrp ~~ VRRP 설정
+wake-on-lan ~~ WAKE 켜기 LAN 설정
+wlan ~~ WLAN 설정
+wpa-personal-key ~~ WPA 개인 키 설정
+zone ~~ 존 설정
+zone-based-policy ~~ 존 기반 정책 설정
+zone-pair ~~ 존 짝 설정
+zone-to-nozone-internet ~~ 존 로 nozone internet 설정
+@ https://www.cisco.com/c/en/us/td/docs/routers/sdwan/command/sdwan-cr-book/operational-cmd.html
+clear aaa login ~~ AAA 로그인 지우기
+clear app cflowd flow-all ~~ 애플리케이션 cflowd 흐름 모두 지우기
+clear app cflowd flows ~~ 애플리케이션 cflowd 흐름 지우기
+clear app cflowd statistics ~~ 애플리케이션 cflowd 통계 지우기
+clear app dpi all ~~ 애플리케이션 DPI 모두 지우기
+clear app dpi apps ~~ 애플리케이션 DPI APPS 지우기
+clear app dpi flows ~~ 애플리케이션 DPI 흐름 지우기
+clear app log flow-all ~~ 애플리케이션 로그 흐름 모두 지우기
+clear app log flows ~~ 애플리케이션 로그 흐름 지우기
+clear arp ~~ ARP 지우기
+clear bfd transitions ~~ BFD 전환 지우기
+clear bgp all ~~ BGP 모두 지우기
+clear bgp neighbor ~~ BGP 이웃 지우기
+clear bridge mac ~~ 브리지 MAC 지우기
+clear bridge statistics ~~ 브리지 통계 지우기
+clear cellular errors ~~ 셀룰러 오류 지우기
+clear cellular session statistics ~~ 셀룰러 세션 통계 지우기
+clear cloudexpress computations ~~ cloudexpress computations 지우기
+clear cloudinit data ~~ cloudinit 데이터 지우기
+clear control connections-history ~~ 제어 연결 기록 지우기
+clear control port-index ~~ 제어 포트 색인 지우기
+clear crash ~~ 충돌 지우기
+clear dhcp server-bindings ~~ DHCP 서버 바인딩 지우기
+clear dhcp state ~~ DHCP 상태 지우기
+clear dns cache ~~ DNS 캐시 지우기
+clear dot1x client ~~ 802.1X 단말 지우기
+clear history ~~ 기록 지우기
+clear igmp interface ~~ IGMP 포트 지우기
+clear igmp protocol ~~ IGMP 프로토콜 지우기
+clear igmp statistics ~~ IGMP 통계 지우기
+clear installed-certificates ~~ 설치된 인증서 지우기
+clear interface statistics ~~ 포트 통계 지우기
+clear ip leak routes vpn ~~ IP 새어 보내기 경로 VPN 지우기
+clear ip mfib record ~~ MFIB 레코드 지우기
+clear ip mfib stats ~~ MFIB 통계 지우기
+clear ip nat filter ~~ NAT 필터 지우기
+clear ip nat statistics ~~ NAT 통계 지우기
+clear ipv6 dhcp state ~~ IPv6 DHCP 상태 지우기
+clear ipv6 neighbor ~~ IPv6 이웃 지우기
+clear ipv6 policy ~~ IPv6 정책 지우기
+clear omp peer ~~ OMP 상대 지우기
+clear omp routes ~~ OMP 경로 지우기
+clear omp tlocs ~~ OMP tlocs 지우기
+clear orchestrator connections-history ~~ 오케스트레이터 연결 기록 지우기
+clear ospf all ~~ OSPF 모두 지우기
+clear ospf database ~~ OSPF 데이터베이스 지우기
+clear pim interface ~~ PIM 포트 지우기
+clear pim neighbor ~~ PIM 이웃 지우기
+clear pim protocol ~~ PIM 프로토콜 지우기
+clear pim rp-mapping ~~ PIM RP 짝짓기 지우기
+clear pim statistics ~~ PIM 통계 지우기
+clear policer statistics ~~ 속도 제한 통계 지우기
+clear policy ~~ 정책 지우기
+clear policy zbfw filter-statistics ~~ 정책 영역 방화벽 필터 통계 지우기
+clear policy zbfw global-statistics ~~ 정책 영역 방화벽 전체 통계 지우기
+clear policy zbfw sessions ~~ 정책 영역 방화벽 세션 지우기
+clear pppoe statistics ~~ PPPoE 통계 지우기
+clear reverse-proxy context ~~ 역방향 프록시 컨텍스트 지우기
+clear system statistics ~~ 시스템 통계 지우기
+clear tunnel statistics ~~ 터널 통계 지우기
+clear wlan radius-stats ~~ WLAN RADIUS 통계 지우기
+complete-on-space ~~ complete 켜기 공간 설정
+config ~~ 설정 설정
+controller-mode ~~ 컨트롤러 방식 설정
+debug ~~ 디버그 설정
+debug packet-trace condition ~~ 패킷 내부 기록 조건 디버그 켜기
+debug platform condition mpls match-inner ~~ 플랫폼 조건 MPLS 일치 조건 안쪽 디버그 켜기
+debug-vdaemon ~~ 디버그 vdaemon 설정
+debug vdaemon peer ~~ vdaemon 상대 디버그 켜기
+file list ~~ 파일 목록 설정
+file show ~~ 파일 보기 설정
+history ~~ 기록 설정
+job stop ~~ 작업 멈추기 설정
+logout ~~ 로그아웃 설정
+{c} monitor event-trace sdwan ~~ 감시 이벤트 내부 기록 SD-WAN 설정
+monitor start ~~ 감시 시작 설정
+monitor stop ~~ 감시 멈추기 설정
+ping ~~ 핑 설정
+reboot ~~ 재부팅 설정
+request aaa unlock-user ~~ AAA 잠금 풀기 사용자 실행
+request certificate ~~ 인증서 실행
+request container image install ~~ 컨테이너 이미지 설치 실행
+request container image remove ~~ 컨테이너 이미지 지우기 실행
+request control-tunnel add ~~ 제어 터널 더하기 실행
+request control-tunnel delete ~~ 제어 터널 지우기 실행
+request controller add serial-num ~~ 컨트롤러 더하기 시리얼 번호 실행
+request controller delete serial-num ~~ 컨트롤러 지우기 시리얼 번호 실행
+request controller-upload serial-file ~~ 컨트롤러 올리기 시리얼 파일 실행
+request csr upload ~~ CSR 올리기 실행
+request daemon ncs restart ~~ 데몬 NCS 재시작 실행
+request device ~~ 장비 실행
+request device-upload ~~ 장비 올리기 실행
+request download ~~ 내려받기 실행
+request execute ~~ 실행 실행
+request firmware upgrade ~~ 펌웨어 업그레이드 실행
+request interface-reset ~~ 포트 초기화 실행
+request ipsec ike-rekey ~~ IPsec IKE 키 교체 실행
+request ipsec ipsec-rekey ~~ IPsec IPsec 키 교체 실행
+request nms cluster diagnostics ~~ NMS 클러스터 진단 실행
+request nms cluster-orchestrator ~~ NMS 클러스터 오케스트레이터 실행
+request nms coordination-server ~~ NMS coordination 서버 실행
+request nms messaging-server ~~ NMS messaging 서버 실행
+request nms olap-db ~~ NMS OLAP 데이터베이스 실행
+request nms statistics-db ~~ NMS 통계 데이터베이스 실행
+request nms server-proxy ~~ NMS 서버 프록시 실행
+{operational} request nms server-proxy set ratelimit ~~ NMS 서버 프록시 설정 속도 제한 실행
+request on-vbond-controller ~~ 켜기 vbond 컨트롤러 실행
+request on-vbond-vsmart ~~ 켜기 vbond vsmart 실행
+request port-hop ~~ 포트 홉 실행
+request reset configuration ~~ 초기화 설정 실행
+request reset logs ~~ 초기화 로그 실행
+request sla-dampening-reset color ~~ SLA 플랩 억제 초기화 색 실행
+request root-ca-crl ~~ 루트 CA CRL 실행
+request root-cert-chain ~~ 루트 인증서 체인 실행
+request software install ~~ 소프트웨어 설치 실행
+request software install-image ~~ 소프트웨어 설치 이미지 실행
+request software remove ~~ 소프트웨어 지우기 실행
+request software secure-boot ~~ 소프트웨어 보안 부팅 실행
+request software set-default ~~ 소프트웨어 설정 기본값 실행
+request software verify-image ~~ 소프트웨어 확인 이미지 실행
+request stream capture ~~ 스트림 캡처 실행
+request upload ~~ 올리기 실행
+request vedge ~~ vedge 실행
+request vedge-cloud activate ~~ vedge 클라우드 활성화 실행
+request vsmart add serial-num ~~ vsmart 더하기 시리얼 번호 실행
+request vsmart delete serial-num ~~ vsmart 지우기 시리얼 번호 실행
+request vsmart-upload serial-file ~~ vsmart 올리기 시리얼 파일 실행
+screen-length ~~ 화면 길이 설정
+screen-width ~~ 화면 폭 설정
+set platform software trace ~~ 플랫폼 소프트웨어 내부 기록 정하기
+show aaa usergroup ~~ AAA usergroup 보기
+show alarms ~~ 경보 보기
+show app cflowd collector ~~ 애플리케이션 cflowd 수집기 보기
+show app cflowd flow-count ~~ 애플리케이션 cflowd 흐름 개수 보기
+show app cflowd flows ~~ 애플리케이션 cflowd 흐름 보기
+show app cflowd statistics ~~ 애플리케이션 cflowd 통계 보기
+show app cflowd template ~~ 애플리케이션 cflowd 템플릿 보기
+show app dpi applications ~~ 애플리케이션 DPI 애플리케이션 보기
+show app dpi flows ~~ 애플리케이션 DPI 흐름 보기
+show app dpi summary statistics ~~ 애플리케이션 DPI 요약 통계 보기
+show app dpi supported-applications ~~ 애플리케이션 DPI 지원 애플리케이션 보기
+show app log flow-count ~~ 애플리케이션 로그 흐름 개수 보기
+show app log flows ~~ 애플리케이션 로그 흐름 보기
+show app tcp-opt ~~ 애플리케이션 TCP 옵션 보기
+show arp ~~ ARP 보기
+show bfd tloc-summary-list ~~ BFD TLOC 요약 목록 보기
+show bgp neighbor ~~ BGP 이웃 보기
+show bgp routes ~~ BGP 경로 보기
+show bgp summary ~~ BGP 요약 보기
+show boot-partition ~~ 부팅 파티션 보기
+show bridge interface ~~ 브리지 포트 보기
+show bridge mac ~~ 브리지 MAC 보기
+show bridge table ~~ 브리지 표 보기
+show cellular modem ~~ 셀룰러 모뎀 보기
+show cellular profiles ~~ 셀룰러 프로필 보기
+show cellular sessions ~~ 셀룰러 세션 보기
+show cellular status ~~ 셀룰러 상태 보기
+show certificate reverse-proxy ~~ 인증서 역방향 프록시 보기
+show certificate root-ca-crl ~~ 인증서 루트 CA CRL 보기
+show certificate signing-request ~~ 인증서 서명 요청 보기
+show certificate validity ~~ 인증서 유효 기간 보기
+show cli ~~ CLI 보기
+show clock ~~ 시각 보기
+show cloudexpress gateway-exits ~~ cloudexpress 게이트웨이 나가기 보기
+show cloudexpress local-exits ~~ cloudexpress 로컬 나가기 보기
+show container images ~~ 컨테이너 이미지 보기
+show container instances ~~ 컨테이너 인스턴스 보기
+show control affinity config ~~ 제어 어피니티 설정 보기
+show control affinity status ~~ 제어 어피니티 상태 보기
+show control connection-info ~~ 제어 연결 정보 보기
+show control connections-history ~~ 제어 연결 기록 보기
+show control statistics ~~ 제어 통계 보기
+show control valid-vedges ~~ 제어 올바른 vedges 보기
+show crash ~~ 충돌 보기
+show crypto pki trustpoints status ~~ PKI 신뢰 지점 상태 보기
+show devices ~~ 장비 보기
+show dhcp interface ~~ DHCP 포트 보기
+show dhcp server ~~ DHCP 서버 보기
+show dot1x clients ~~ 802.1X 단말 보기
+show dot1x interfaces ~~ 802.1X 포트 보기
+show dot1x radius ~~ 802.1X RADIUS 보기
+show hardware alarms ~~ 하드웨어 경보 보기
+show hardware environment ~~ 하드웨어 환경 보기
+show hardware inventory ~~ 하드웨어 부품 목록 보기
+show hardware poe ~~ 하드웨어 POE 보기
+show hardware real time information ~~ 하드웨어 REAL 시간 정보 보기
+show hardware temperature-thresholds ~~ 하드웨어 온도 기준값 보기
+show igmp groups ~~ IGMP 그룹 보기
+show igmp interface ~~ IGMP 포트 보기
+show igmp statistics ~~ IGMP 통계 보기
+show igmp summary ~~ IGMP 요약 보기
+show interface arp-stats ~~ 포트 ARP 통계 보기
+show interface description ~~ 포트 설명 보기
+show interface errors ~~ 포트 오류 보기
+show interface packet-sizes ~~ 포트 패킷 sizes 보기
+show interface port-stats ~~ 포트 포트 통계 보기
+show interface queue ~~ 포트 큐 보기
+show interface sfp detail ~~ 포트 SFP 자세히 보기
+show interface sfp diagnostic ~~ 포트 SFP 진단 보기
+show interface statistics ~~ 포트 통계 보기
+show ip dns-snoop ~~ IP DNS snoop 보기
+show ip fib ~~ IP FIB 보기
+show ip mfib oil ~~ MFIB OIL 보기
+show ip mfib stats ~~ MFIB 통계 보기
+show ip mfib summary ~~ MFIB 요약 보기
+show ip nat filter ~~ NAT 필터 보기
+show ip nat interface ~~ NAT 포트 보기
+show ip nat interface-statistics ~~ NAT 포트 통계 보기
+show ip routes ~~ IP 경로 보기
+show ipsec ike inbound-connections ~~ IPsec IKE 들어오는 연결 보기
+show ipsec ike outbound-connections ~~ IPsec IKE 나가는 연결 보기
+show ipsec ike sessions ~~ IPsec IKE 세션 보기
+show ipsec local-sa ~~ IPsec 로컬 SA 보기
+show ipv6 dhcp interface ~~ IPv6 DHCP 포트 보기
+show ipv6 fib ~~ IPv6 FIB 보기
+show ipv6 interface ~~ IPv6 포트 보기
+show ipv6 neighbor ~~ IPv6 이웃 보기
+show ipv6 policy access-list-associations ~~ IPv6 정책 접근 목록 결합 보기
+show ipv6 policy access-list-counters ~~ IPv6 정책 접근 목록 카운터 보기
+show ipv6 policy access-list-names ~~ IPv6 정책 접근 목록 이름 보기
+show ipv6 policy access-list-policers ~~ IPv6 정책 접근 목록 속도 제한 보기
+show ipv6 routes ~~ IPv6 경로 보기
+show jobs ~~ 작업 보기
+show licenses ~~ 라이선스 보기
+show log ~~ 로그 보기
+show logging ~~ 로그 보기
+show logging process ~~ 로그 프로세스 보기
+show logging profile sdwan ~~ 로그 프로필 SD-WAN 보기
+show monitor event-trace sdwan ~~ 감시 이벤트 내부 기록 SD-WAN 보기
+show multicast replicator ~~ 멀티캐스트 replicator 보기
+show multicast rpf ~~ 멀티캐스트 RPF 보기
+show multicast topology ~~ 멀티캐스트 토폴로지 보기
+show multicast tunnel ~~ 멀티캐스트 터널 보기
+show nms-server running ~~ NMS 서버 현재 보기
+show notification stream ~~ 스트림 보기
+show ntp associations ~~ NTP 결합 보기
+show ntp peer ~~ NTP 상대 보기
+show omp cloudexpress ~~ OMP cloudexpress 보기
+show omp multicast-auto-discover ~~ OMP 멀티캐스트 자동 발견 보기
+show omp multicast-routes ~~ OMP 멀티캐스트 경로 보기
+show omp verify-routes ~~ OMP 확인 경로 보기
+show orchestrator connections ~~ 오케스트레이터 연결 보기
+show orchestrator connections-history ~~ 오케스트레이터 연결 기록 보기
+show orchestrator local-properties ~~ 오케스트레이터 로컬 속성 보기
+show orchestrator reverse-proxy-mapping ~~ 오케스트레이터 역방향 프록시 짝짓기 보기
+show orchestrator statistics ~~ 오케스트레이터 통계 보기
+show orchestrator summary ~~ 오케스트레이터 요약 보기
+show orchestrator valid-vedges ~~ 오케스트레이터 올바른 vedges 보기
+show orchestrator valid-vmanage-id ~~ 오케스트레이터 올바른 vmanage ID 보기
+show orchestrator valid-vsmarts ~~ 오케스트레이터 올바른 vsmarts 보기
+show ospf database ~~ OSPF 데이터베이스 보기
+show ospf database-summary ~~ OSPF 데이터베이스 요약 보기
+show ospf interface ~~ OSPF 포트 보기
+show ospf neighbor ~~ OSPF 이웃 보기
+show ospf process ~~ OSPF 프로세스 보기
+show ospf routes ~~ OSPF 경로 보기
+show packet-capture ~~ 패킷 캡처 보기
+show packet-trace ~~ 패킷 내부 기록 보기
+show parser dump ~~ 해석기 덤프 보기
+show pim interface ~~ PIM 포트 보기
+show pim neighbor ~~ PIM 이웃 보기
+show pim rp-mapping ~~ PIM RP 짝짓기 보기
+show pim statistics ~~ PIM 통계 보기
+show platform resources ~~ 플랫폼 자원 보기
+show platform software trace level ~~ 플랫폼 소프트웨어 내부 기록 단계 보기
+show policer ~~ 속도 제한 보기
+show policy access-list-associations ~~ 정책 접근 목록 결합 보기
+show policy access-list-names ~~ 정책 접근 목록 이름 보기
+show policy access-list-policers ~~ 정책 접근 목록 속도 제한 보기
+show policy ef-stats ~~ 정책 EF 통계 보기
+show policy zbfw filter-statistics ~~ 정책 영역 방화벽 필터 통계 보기
+show policy zbfw global-statistics ~~ 정책 영역 방화벽 전체 통계 보기
+show policy zbfw sessions ~~ 정책 영역 방화벽 세션 보기
+show ppp interface ~~ PPP 포트 보기
+show pppoe session ~~ PPPoE 세션 보기
+show pppoe statistics ~~ PPPoE 통계 보기
+show reboot history ~~ 재부팅 기록 보기
+show sdwan alarms detail ~~ SD-WAN 경보 자세히 보기
+show sdwan alarms summary ~~ SD-WAN 경보 요약 보기
+show sdwan appqoe ~~ SD-WAN appqoe 보기
+show sdwan appqoe flow closed ~~ SD-WAN appqoe 흐름 닫힌 보기
+show sdwan appqoe flow flow-id ~~ SD-WAN appqoe 흐름 흐름 ID 보기
+show sdwan appqoe flow vpn-id ~~ SD-WAN appqoe 흐름 VPN ID 보기
+show sdwan cloudexpress gateway-exits ~~ SD-WAN cloudexpress 게이트웨이 나가기 보기
+show sdwan cloudexpress local-exits ~~ SD-WAN cloudexpress 로컬 나가기 보기
+show sdwan cloudexpress service-area-applications ~~ SD-WAN cloudexpress 서비스 영역 애플리케이션 보기
+show security-info ~~ 보안 정보 보기
+show nms server-proxy ratelimit ~~ NMS 서버 프록시 속도 제한 보기
+show support omp peer ~~ 지원 OMP 상대 보기
+show system buffer-pool-status ~~ 시스템 버퍼 풀 상태 보기
+show system netfilter ~~ 시스템 netfilter 보기
+show system on-demand ~~ 시스템 켜기 필요할 때 보기
+show system statistics ~~ 시스템 통계 보기
+show tech-support ~~ 기술 지원 정보 보기
+show tenant-mapping ~~ 테넌트 짝짓기 보기
+show tenant omp peers ~~ 테넌트 OMP 상대 보기
+show tenant omp routes ~~ 테넌트 OMP 경로 보기
+show tenant-summary ~~ 테넌트 요약 보기
+show transport connection ~~ 전송 연결 보기
+show tunnel gre-keepalives ~~ 터널 GRE keepalive 보기
+show tunnel inbound-connections ~~ 터널 들어오는 연결 보기
+show tunnel local-sa ~~ 터널 로컬 SA 보기
+show umbrella deviceid ~~ Umbrella deviceid 보기
+show uptime ~~ 켜진 시간 보기
+show users ~~ 사용자 보기
+show version ~~ 버전 보기
+show vrrp ~~ VRRP 보기
+show wlan clients ~~ WLAN 단말 보기
+show wlan interfaces ~~ WLAN 포트 보기
+show wlan radios ~~ WLAN 전파 보기
+show wlan radius ~~ WLAN RADIUS 보기
+show ztp entries ~~ ZTP 항목 보기
+test policy match control-policy ~~ 정책 일치 조건 제어 정책 시험하기
+timestamp ~~ 시각 표시 설정
+tools ip-route ~~ 도구 IP 경로 설정
+tools iperf ~~ 도구 iperf 설정
+tools minicom ~~ 도구 minicom 설정
+tools netstat ~~ 도구 netstat 설정
+tools nping ~~ 도구 nping 설정
+tools ss ~~ 도구 SS 설정
+tools stun-client ~~ 도구 STUN 단말 설정
+traceroute ~~ 경로 추적 설정
+vshell ~~ vshell 설정
+@ https://www.cisco.com/c/en/us/td/docs/routers/sdwan/command/sdwan-cr-book/config-mgmt-cmd.html
+abort ~~ 중단 설정
+describe ~~ 설명 설정
+load ~~ 부하 설정
+no ~~ 끄기 설정
+pwd ~~ 비밀번호 설정
+revert ~~ 되돌리기 설정
+rollback ~~ 되돌리기 설정
+save ~~ 저장 설정
+show configuration diff ~~ 설정 차이 보기
+show configuration merge ~~ 설정 합치기 보기
+show configuration rollback ~~ 설정 되돌리기 보기
+show configuration running ~~ 설정 현재 보기
+show full-configuration ~~ 전체 설정 보기
+@ https://www.cisco.com/c/en/us/td/docs/routers/sdwan/command/sdwan-cr-book/cmd-filters-cli-operational-cmd.html
+append ~~ 덧붙이기 설정
+begin ~~ 시작 설정
+best-effort ~~ 최적 노력 설정
+context-match ~~ 컨텍스트 일치 조건 설정
+count ~~ 개수 설정
+de-select ~~ DE 고르기 설정
+details ~~ 자세히 설정
+display xml ~~ 표시 XML 설정
+include ~~ 포함 설정
+match-all ~~ 일치 조건 모두 설정
+match-any ~~ 일치 조건 아무 설정
+more ~~ 더 설정
+repeat ~~ 반복 설정
+select ~~ 고르기 설정
+sort-by ~~ 정렬 기준 설정
+until ~~ 까지 설정
+@ https://www.cisco.com/c/en/us/td/docs/routers/sd-routing/command/reference/sd-routing-cr-book/dapr-cr-book_chapter_01.html
+clear sd-routing alarms ~~ SD 라우팅 경보 지우기
+clear sd-routing control connection-history ~~ SD 라우팅 제어 연결 기록 지우기
+clear sd-routing control connections ~~ SD 라우팅 제어 연결 지우기
+clear sd-routing control port-index ~~ SD 라우팅 제어 포트 색인 지우기
+clear sd-routing control reverse-proxy-connections ~~ SD 라우팅 제어 역방향 프록시 연결 지우기
+request platform software sd-routing activate chassis-number ~~ 플랫폼 소프트웨어 SD 라우팅 활성화 섀시 번호 실행
+request platform software sd-routing certificate install ~~ 플랫폼 소프트웨어 SD 라우팅 인증서 설치 실행
+request platform software sd-routing csr upload ~~ 플랫폼 소프트웨어 SD 라우팅 CSR 올리기 실행
+request platform software sd-routing root-cert-chain install ~~ 플랫폼 소프트웨어 SD 라우팅 루트 인증서 체인 설치 실행
+request platform software sd-routing root-cert-chain uninstall ~~ 플랫폼 소프트웨어 SD 라우팅 루트 인증서 체인 제거 실행
+show sd-routing connections detail ~~ SD 라우팅 연결 자세히 보기
+show sd-routing connections history ~~ SD 라우팅 연결 기록 보기
+show sd-routing connections summary ~~ SD 라우팅 연결 요약 보기
+show sd-routing local-properties summary ~~ SD 라우팅 로컬 속성 요약 보기
+show sd-routing local-properties vbond ~~ SD 라우팅 로컬 속성 vbond 보기
+show sd-routing local-properties wan detail ~~ SD 라우팅 로컬 속성 WAN 자세히 보기
+show sd-routing local-properties wan ipv4 ~~ SD 라우팅 로컬 속성 WAN IPv4 보기
+show sd-routing local-properties wan ipv6 ~~ SD 라우팅 로컬 속성 WAN IPv6 보기
+show sd-routing alarms detail ~~ SD 라우팅 경보 자세히 보기
+show sd-routing alarms summary ~~ SD 라우팅 경보 요약 보기
+show sd-routing certificate installed ~~ SD 라우팅 인증서 설치된 보기
+show sd-routing certificate reverse proxy ~~ SD 라우팅 인증서 역방향 프록시 보기
+show sd-routing certificate root-ca-cert ~~ SD 라우팅 인증서 루트 CA 인증서 보기
+show sd-routing certificate root-ca-crl ~~ SD 라우팅 인증서 루트 CA CRL 보기
+show sd-routing certificate serial ~~ SD 라우팅 인증서 시리얼 보기
+show sd-routing certificate signing-request ~~ SD 라우팅 인증서 서명 요청 보기
+show sd-routing certificate validity ~~ SD 라우팅 인증서 유효 기간 보기
+show sd-routing control connections detail ~~ SD 라우팅 제어 연결 자세히 보기
+show sd-routing control connections history ~~ SD 라우팅 제어 연결 기록 보기
+show sd-routing control connections summary ~~ SD 라우팅 제어 연결 요약 보기
+show sd-routing control local-properties summary ~~ SD 라우팅 제어 로컬 속성 요약 보기
+show sd-routing control local-properties vbond ~~ SD 라우팅 제어 로컬 속성 vbond 보기
+show sd-routing control local-properties wan detail ~~ SD 라우팅 제어 로컬 속성 WAN 자세히 보기
+show sd-routing control local-properties wan ipv4 ~~ SD 라우팅 제어 로컬 속성 WAN IPv4 보기
+show sd-routing control local-properties wan ipv6 ~~ SD 라우팅 제어 로컬 속성 WAN IPv6 보기
+request platform software sd-routing erase ~~ 플랫폼 소프트웨어 SD 라우팅 지우기 실행
+{config} no sd-routing ~~ SD 라우팅 끄기
+show sd-routing system status ~~ SD 라우팅 시스템 상태 보기

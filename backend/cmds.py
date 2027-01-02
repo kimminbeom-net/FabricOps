@@ -16,6 +16,7 @@ import threading
 import time
 from collections import Counter
 
+import cmdref as CR
 import gloss as G
 import kb as K
 
@@ -660,6 +661,91 @@ def _left(q: str) -> str:
 
 
 def answer(q: str, hint: str = "") -> dict | None:
+    """자주 쓰는 명령 사전에서 먼저 찾고, 없거나 덜 맞으면 공식 참고서의 명령 색인에서"""
+    return _more(q, hint, _answer(q, hint))
+
+
+def _row(e: CR.Ent) -> Row:
+    return Row(os=e.os, tid="", topic="", mode="", cmd=e.cmd, desc=e.desc, warn=e.warn, key="", w=words(e.cmd), at=0, tf=None, dt=None)
+
+
+def _rare(e: CR.Ent, L: list[CR.Ent], sure: bool) -> dict:
+    """색인의 명령 하나"""
+    n = max(2, len(e.w) - 1)
+    sib = [x for _, x in zip(range(6), (x for x in CR.IX.first.get(e.w[0], []) if x.os == e.os and x is not e and x.w != e.w and x.w[:n] == e.w[:n]))]
+    own = [x for x in CR.IX.first.get(e.w[0], []) if x.os == e.os and x is not e and x.w == e.w and (x.mode, x.desc) != (e.mode, e.desc)][:4]      # 이름은 같고 치는 자리가 다른 것
+    oth = [i for i in dict.fromkeys(x.os for x in L if x.w == e.w) if i != e.os]
+    md = f"`{e.cmd}` :: \n- **{'하는 일' if e.hand else '이름 풀이'}:** {e.desc}\n- **장비:** {BOOK.os[e.os]['name']}\n- **치는 곳:** {CR.place(e)}"
+    md += "\n- **영향:** 조심하세요. 장비가 느려지거나 통신이 끊기거나 되돌리기 어려울 수 있는 명령입니다." if e.warn else ""
+    md += f"\n- **이름이 같은 명령이 있는 장비:** {', '.join(short(i) for i in oth[:6])}" if oth else ""
+    md += "" if e.hand else "\n\n" + CR.NOTE
+    md += "\n#### 이름은 같고 치는 자리가 다른 명령\n" + "\n".join(CR.line(x) for x in own) if own else ""
+    md += "\n#### 비슷한 명령\n" + "\n".join(CR.line(x) for x in sib) if sib else ""
+    return _ans(e.cmd, md, [], [_row(e)], "one", sure=sure, ref=CR.ref(e), rare=True, named=True, cover=1.0)
+
+
+def _more(q: str, hint: str, a: dict | None) -> dict | None:
+    if len(q) > 200:
+        return a
+    q = K.chat(q)
+    os_, rest = which(q)
+    # 1) 명령을 그대로 적음: 사전의 명령보다 낱말이 더 맞는 것이 색인에 있을 때만
+    near = not a or a["kind"] in ("one", "near")
+    for m in re.finditer(r"[\x21-\x7e]+(?: [\x21-\x7e]+){0,11}", q):
+        T = [re.sub(r"^[`'\"(]+|[`'\",.?!)]+$", "", t) for t in m[0].split()]
+        T = [SHORT.get(t.lower(), t) if k == 0 else t for k, t in enumerate(T) if t and not _TAIL.match(t)]
+        if not T or len(_left(which(q[:m.start()] + " " + q[m.end():])[1])) > 1:
+            continue
+        for s in range(min(3, len(T))):
+            if s and which(" ".join(T[:s]))[1].strip():      # 앞의 낱말은 장비 이름일 때만 건너뜀
+                break
+            X = [t.lower() for t in T[s:]]
+            named = bool(os_) and (s > 0 or m.start() > 0) and ("-" in X[0] or not re.search("명령|커맨드", q))
+            if len(X) == 1 and not (named or "-" in X[0] and len(X[0]) >= 7 and not a):
+                continue
+            L = CR.exact(T[s:], os_)
+            if not L or os_ and L[0].os not in os_ and a:
+                continue
+            e, full = L[0], list(L[0].w) == X
+            top = a["rows"][0] if a and a["rows"] else None
+            if top and a["kind"] in ("one", "near", "about") and (set(X) <= set(top.cmd.lower().split()) if full else fit(_join(T[s:]), top.w)[1] >= len(e.w)):
+                return a
+            if len(X) == 1 and (not full or a and a["sure"]) or not near and not (full and (len(X) > 2 or CR.EXEC.match(e.cmd) or "-" in e.cmd)):
+                continue
+            return _rare(e, L, len(X) > 1 or "-" in X[0])
+        if near:
+            L, cut = (CR.starts(T, os_), "") if len(T) > 1 and not (a and a["sure"]) else ([], "")
+            if not L and len(T) > 4 and not (a and a["sure"]) and (L := CR.starts(T[:-1], os_)):      # 마지막 낱말만 다름
+                cut, T = f"`{' '.join(T)[:120]}` 와 똑같은 명령은 사전과 참고서 색인에 없습니다. ", T[:-1]
+            if L and len(_left(which(q[:m.start()] + " " + q[m.end():])[1])) <= 1:
+                md = cut + f"`{' '.join(T)}` 로 시작하는 명령이 {short(L[0].os)} 공식 명령 참고서에 {len(L)}개 있습니다." + (" 그중 40개입니다. 뒤를 더 적으면 줄어듭니다." if len(L) > 40 else "") + "\n" + "\n".join(CR.line(x) for x in L[:40]) + ("" if all(x.hand for x in L[:40]) else "\n\n" + CR.NOTE)
+                return _ans(f"{' '.join(T)} 로 시작하는 명령", md, [], [_row(x) for x in L[:20]], "rare", sure=True, ref=CR.ref(L[0]), rare=True)
+    # 2) 하고 싶은 일이나 기술 이름
+    rare = bool(CR.RARE.search(q))
+    if not (rare or ASK.search(q)) or len(os_) != 1 or os_[0] not in CR.IX.load():
+        return a
+    ws = _want(re.sub(r"설정|구성|전부|모두", " ", CR.RARE.sub(" ", rest)))
+    if not ws:
+        return a
+    S = CR.search(ws, os_[0], _tok)
+    if not S or len(ws) > 6:
+        return a
+    w = " ".join(re.findall(r"[A-Za-z0-9가-힣+/.-]+", _SEEW.sub(" ", _ACT.sub(" ", CR.RARE.sub(" ", rest)))))[:40].strip() or short(os_[0])
+    eng = any(x[0] < "가" for x in ws)      # 우리말로만 물으면 이름 풀이와 낱말이 우연히 겹치기 쉬움
+    if a and (a.get("sure") or not eng and a.get("cover", 1) >= 0.6) and not rare:
+        return {**a, "opts": [*a["opts"], {"t": f"드문 명령 {len(S)}개 더", "q": f"{BOOK.os[os_[0]]['al'][0]} {w} 드문 명령"}]} if a["kind"] in ("topic", "about", "act") and len(S) >= 2 else a
+    L = [e for _, e in S[:60]]
+    md = f"{short(os_[0])} 공식 명령 참고서에서 찾은 명령 {len(S) if len(S) < 200 else '200개가 넘'}{'개' if len(S) < 200 else '음'}입니다." + (" 가까운 것부터 60개만 보여 드립니다. 낱말을 더 적으면 줄어듭니다." if len(S) > 60 else "") + "\n" + "\n".join(CR.line(e) for e in L) + ("" if all(e.hand for e in L) else "\n\n" + CR.NOTE)
+    return _ans(f"{w} 드문 명령: {short(os_[0])}", md, [], [_row(e) for e in L[:20]], "rare", sure=rare or not a and eng, ref=CR.ref(L[0]), rare=True, **({} if rare or eng else {"weak": True, "named": True, "cover": 0.8}))
+
+
+def warm() -> None:
+    """많이 묻는 장비의 색인은 켤 때 미리 낱말로 나눠 둠. 처음 묻는 사람이 기다리지 않게"""
+    for i in ("iosxe", "nxos", "iosxr", "asa"):
+        CR.IX.words(i, _tok)
+
+
+def _answer(q: str, hint: str = "") -> dict | None:
     """명령어 질문이면 답, 아니면 None. sure: 카드보다 먼저 낼 만큼 확실한가"""
     BOOK.load()
     q = K.chat(q)
@@ -818,4 +904,4 @@ def plain(a: dict, n: int = 14) -> str:
 
 def stats() -> dict:
     B = BOOK.load()
-    return {"os": len(B), "rows": sum(len(o["rows"]) for o in B.values()), "topics": sum(len(o["topics"]) for o in B.values())}
+    return {"os": len(B), "rows": sum(len(o["rows"]) for o in B.values()), "topics": sum(len(o["topics"]) for o in B.values()), "index": sum(CR.stats().values())}

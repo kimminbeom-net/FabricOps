@@ -270,7 +270,7 @@ async function agAsst(){const b=agB();if(!can('console')){try{await aiBoxLoad()}
  <section class="card ai-box" id="aiBox">${aiBoxH()}</section>
 
  <section class="card"><h2>AI 가 찾아보는 자료 <small>${C.stats.total}조각</small></h2>
- <ul class="ai-k">${K.map(k=>`<li><b>${k.n}</b>${esc(k.name)}</li>`).join('')}<li title="장비와 시스템 ${+C.stats.cmds.os}종"><b>${+C.stats.cmds.rows}</b>명령어 사전</li></ul>
+ <ul class="ai-k">${K.map(k=>`<li><b>${k.n}</b>${esc(k.name)}</li>`).join('')}<li title="장비와 시스템 ${+C.stats.cmds.os}종"><b>${+C.stats.cmds.rows}</b>명령어 사전</li><li title="공식 명령 참고서에서 뽑은 드문 명령의 이름과 짧은 풀이"><b>${+C.stats.cmds.index||0}</b>참고서 명령 색인</li></ul>
  <p class="mute">장애 보고서의 원인과 조치, 인수인계, 변경 작업은 쓰는 대로 자동으로 들어갑니다. 비밀번호와 키는 가린 뒤에 찾습니다.</p>
  <div class="acts" style="justify-content:flex-start"><label class="btn">문서 올리기<input type="file" id="aiFi" accept=".txt,.md,.csv,.log,.cfg,.conf,.ini,.json,.yml,.yaml" multiple hidden></label><span class="mute">txt, md, csv, log, cfg · 문서 하나에 40만 자까지</span><span class="sp"></span><button class="btn" type="button" id="aiEx" title="올린 문서와 회사 용어를 파일 하나로 저장">지식 내보내기</button><label class="btn" title="다른 서버에서 내보낸 파일을 합치기">지식 가져오기<input type="file" id="aiIm" accept=".json" hidden></label></div>
  ${AI.docs.length?`<table><thead><tr><th>문서</th><th>올린 사람</th><th>글자 수</th><th></th></tr></thead><tbody>${AI.docs.map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.by)}</td><td>${d.chars.toLocaleString()}</td><td>${ad||d.by===S.user?`<button class="btn sm" type="button" data-ddel="${esc(d.id)}">삭제</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">올린 문서가 없습니다. 장애 대응 절차, 회선 정보, 장비 매뉴얼을 넣으면 답이 좋아집니다.</p>'}

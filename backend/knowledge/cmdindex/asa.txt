@@ -1,0 +1,2210 @@
+# 공식 명령 참고서에 있는 명령 이름. ~~ 뒤는 이름의 낱말을 우리말로 이은 풀이, :: 뒤는 사람이 읽고 쓰듯 따로 적은 설명
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/aa-ac-commands.html
+aaa accounting command :: 관리자가 친 명령을 TACACS+ 에 남기기
+{c} aaa accounting console :: 관리 접속(SSH, 콘솔)의 시작과 끝을 남기기
+{c} aaa accounting include :: 지나가는 TCP, UDP 연결의 사용 기록 남기기
+{c} aaa accounting match :: ACL 에 맞는 연결의 사용 기록 남기기
+{c} aaa authentication include :: 지나가는 연결에 로그인 요구하기
+{c} aaa authentication listener :: 로그인 창을 띄울 HTTP, HTTPS 포트 열기
+aaa authentication listener no-logout-button :: 로그인 포털에서 로그아웃 단추 없애기
+{c} aaa authentication login-history :: 로그인 기록을 간직하는 날 수
+{c} aaa authentication match :: ACL 에 맞는 연결에 로그인 요구하기
+aaa authentication secure-http-client :: 로그인할 때 비밀번호를 SSL 로 주고받기(없어진 명령)
+{c} aaa authorization command :: 명령마다 권한 확인하기
+{c} aaa authorization exec :: 관리 접속 때 권한 단계까지 확인하기
+{c} aaa authorization exec ssh-x509 :: SSH 인증서 로그인의 권한 확인하기
+aaa authorization http :: ASDM 접속의 권한 확인하기
+{c} aaa authorization include :: 지나가는 연결의 권한을 TACACS+ 로 확인하기
+{c} aaa authorization match :: ACL 에 맞는 연결의 권한 확인하기
+aaa kerberos import-keytab :: Kerberos 키탭 파일 넣기
+aaa local authentication attempts max-fail :: 비밀번호를 몇 번 틀리면 계정을 잠글지
+aaa mac-exempt :: 목록에 든 MAC 은 로그인과 권한 확인 건너뛰기
+aaa proxy-limit :: 한 사용자가 동시에 시도할 수 있는 로그인 수
+aaa sdi import-node-secret :: RSA SecurID 비밀 파일 넣기
+aaa-server active :: 죽었다고 표시된 인증 서버 다시 쓰기
+{time-range} absolute :: 시간대의 시작과 끝 날짜
+accept-subordinates :: 하위 CA 인증서도 받아들이기
+{c} access-list alert-interval :: ACL 거부 로그(106001)의 알림 간격
+access-list deny-flow-max :: 한꺼번에 기억할 거부 흐름 수
+{c} access-list rename :: ACL 이름 바꾸기
+{c} access-list standard :: 목적지만 보는 표준 ACL. OSPF 재분배에 씀
+access-list webtype :: 브라우저 VPN 에 쓰는 웹 ACL
+{group} accounting-mode :: 여러 서버에 동시에 보낼지 하나에만 보낼지
+{aaa-server host} accounting-port :: RADIUS 사용 기록 포트
+acl-netmask-convert :: RADIUS 에서 받은 ACL 의 와일드카드를 넷마스크로 바꾸기
+{dynamic-access-policy-record} action :: DAP 조건에 맞는 세션을 허용, 끊기, 격리하기
+{event manager applet} action cli command :: EEM 이 실행할 명령
+action-uri :: 로그인 창이 아이디를 보낼 웹 서버 주소
+activate-tunnel-group-script :: ASA 가 안에서 쓰는 명령. 사람이 치지 않음
+activation-key :: 라이선스 활성화 키 넣기
+{group-policy webvpn} activex-relay :: ActiveX 가 든 웹을 브라우저 VPN 에서 쓰게 하기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/ad-aq-commands.html
+ad-agent-mode :: AD 에이전트 방식 켜기(사용자 방화벽)
+address :: 봇넷 필터 목록에 IP 더하기
+address :: 미디어 중계에 쓸 주소(없어진 명령)
+address-family ipv6 :: IPv6 주소 체계 자리로 들어가기
+address-pools :: VPN 접속자에게 줄 주소 풀
+{c} admin-context :: 멀티 컨텍스트의 관리용 컨텍스트 정하기
+advertise passive-only :: passive 포트의 대역만 IS-IS 로 알리기
+{address family} aggregate-address :: BGP 경로를 묶어서 알리기
+{c} alarm contact description :: ISA 3000 경보 입력의 설명
+{c} alarm contact severity :: ISA 3000 경보 입력의 심각도
+{c} alarm contact trigger :: ISA 3000 경보가 울릴 조건(열림, 닫힘)
+alarm facility input-alarm :: ISA 3000 경보 입력이 울리면 할 일
+{c} alarm facility power-supply rps :: ISA 3000 전원 이중화 경보
+{c} alarm facility temperature :: ISA 3000 온도 경보가 울리면 할 일
+alarm facility temperature :: ISA 3000 온도 경보의 위아래 기준
+{context} allocate-ips :: IPS 가상 센서를 컨텍스트에 나눠 주기
+{parameters} allowed-eid :: LISP 검사에서 허용할 단말 대역
+{if} allow-ssc-mgmt :: ASA 5505 의 SSC 관리 VLAN 정하기
+{parameters} allow-tls :: 메일 검사에서 TLS 세션 허용하기
+{group policy} always-on-vpn :: 항상 VPN 을 켜 두는 기능을 그룹마다 끄고 켜기
+{gtp inspection policy map para} anti-replay :: GTP 순서 번호로 재전송 공격 막기
+anyconnect ask :: 접속자에게 클라이언트를 받을지 물어보기
+{anyconnect-custom-attr} anyconnect-custom :: 사용자 정의 속성의 값 정하기
+anyconnect-custom :: 사용자 정의 속성의 값 정하기
+{anyconnect-custom-attr} anyconnect-custom-attr :: 사용자 정의 속성 만들기
+{firewall} anyconnect-custom-attr :: 사용자 정의 속성의 종류 만들기
+{firewall} anyconnect-custom-data :: 사용자 정의 속성의 값 이름 만들기
+{group policy webvpn} anyconnect df-bit-ignore :: DF 비트를 무시하고 조각내기
+anyconnect dpd-interval :: 상대가 살아 있는지 확인하는 간격(DPD)
+anyconnect dtls compression :: 느린 회선에서 DTLS 압축
+{group policy webvpn} anyconnect-essentials :: AnyConnect Essentials 라이선스로 쓰기
+{webvpn} anyconnect external-browser-pkg :: 웹 로그인(SAML)에 쓸 외부 브라우저 패키지
+anyconnect firewall-rule :: 접속한 PC 에 걸 방화벽 ACL
+anyconnect keep-installer :: 클라이언트를 PC 에 남겨 두기
+anyconnect modules :: 함께 깔 모듈(진단, 네트워크 접속 관리 등)
+anyconnect mtu :: VPN 터널의 MTU
+anyconnect profiles :: 그룹에 내려보낼 접속 프로필
+anyconnect profiles :: 프로필 파일을 ASA 에 등록하기
+anyconnect ssl compression :: SSL 터널 압축
+anyconnect ssl df-bit-ignore :: 너무 큰 패킷을 강제로 조각내기
+anyconnect ssl dtls enable :: DTLS(UDP) 터널 켜기. 음성과 화상이 덜 끊김
+anyconnect ssl keepalive :: SSL 세션 유지 신호 간격
+anyconnect ssl rekey :: 세션 키를 다시 만드는 때
+{webvpn} apcf :: 웹 앱 맞춤 파일 쓰기(없어진 명령)
+app-agent heartbeat :: 앱 에이전트가 살아 있는지 확인하는 간격
+app-id :: 앱 번호로 네트워크 서비스 정하기
+{dap webvpn} appl-acl :: 브라우저 VPN 세션에 웹 ACL 걸기
+application-access :: 포털의 앱 접속 상자 꾸미기
+application-access hide-details :: 포털의 앱 접속 세부 내용 숨기기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/ar-az-commands.html
+{router} area authentication :: OSPF 영역 인증 켜기
+{router} area default-cost :: stub, NSSA 로 보내는 기본 경로 비용
+{router} area filter-list prefix :: 영역 사이로 알릴 대역 거르기
+{router} area nssa :: NSSA 영역으로 만들기
+{router isis} area-password :: IS-IS 영역 비밀번호
+{router} area stub :: stub 영역으로 만들기
+{ipv6 router ospf} area virtual-link :: OSPFv3 가상 링크
+{router ospf} area virtual-link :: OSPF 가상 링크
+{c} arp :: ARP 고정
+{c} arp-inspection :: 투명 모드에서 ARP 위조 막기
+{c} arp permit-nonconnected :: 직접 안 붙은 대역의 ARP 도 받기
+{c} arp rate-limit :: 1초에 받을 ARP 수 한도
+{c} arp timeout :: ARP 간직하는 시간
+asdm disconnect :: ASDM 접속 하나 끊기
+{c} asdm history enable :: ASDM 그래프 기록 켜기
+asdm location :: ASDM 이 쓰는 내부 명령. 사람이 치지 않음
+{c} as-path access-list :: BGP AS 경로 필터
+asp load-balance per-packet :: 패킷마다 CPU 코어에 나누기
+asp rule-engine compile-offload :: ACL 이 길 때 규칙 만들기를 따로 처리
+{if} asr-group :: 오고 가는 길이 다른 포트를 한 묶음으로
+assertion-consumer-url :: SAML 주소 정하기(없어진 명령)
+attribute bind :: VM 속성과 IP 묶음이 바뀌었을 때 처리
+attribute source-group :: vCenter 에서 VM 속성을 가져오는 에이전트
+attribute source-group host :: vCenter 주소와 계정
+attribute source-group keepalive :: vCenter 연결 유지 시간
+{dap test attributes} attributes :: DNS 서버 묶음이나 ID 의 속성 적기
+{aaa-server host} auth-cookie-name :: 로그인 확인에 쓸 쿠키 이름
+authenticated-session-username :: 두 번 인증할 때 세션에 남길 사용자 이름
+authentication eap-proxy :: L2TP 에서 EAP 를 RADIUS 로 넘기기
+{router isis} authentication key :: IS-IS 인증 키 묶음
+{if} authentication key eigrp :: EIGRP 인증 키
+authentication mode :: IS-IS 인증 방식(평문, MD5)
+authentication ms-chap-v1 :: L2TP 에서 MS-CHAP v1 쓰기
+authentication ms-chap-v2 :: L2TP 에서 MS-CHAP v2 쓰기
+authentication pap :: L2TP 에서 PAP 쓰기. 비밀번호가 평문
+authentication send-only :: IS-IS 인증을 보낼 때만 붙이기
+authentication-attr-from-server :: 두 번 인증할 때 권한 속성을 어느 서버 것으로 할지
+{webvpn} authentication-certificate :: 브라우저 VPN 접속 때 인증서 요구하기
+authentication-exclude :: 로그인 없이 열 링크
+authentication-port :: RADIUS 인증 포트
+{various} authorization-required :: 권한 확인에 실패하면 접속 막기
+authorization-server-group :: 메일 프록시의 권한 확인 서버(없어진 명령)
+authorization-server-group :: 터널 그룹의 권한 확인 서버
+{aaa-server group} authorize-only :: RADIUS 를 권한 확인에만 쓰기
+{c} auth-prompt :: 로그인 창에 보일 글
+auto-signon :: 내부 서버에 로그인 정보 대신 넣어 주기
+{router} auto-summary :: 클래스 경계에서 자동으로 묶기
+{c} auto-update device-id :: 자동 업데이트 서버에 알릴 장비 ID
+{c} auto-update poll-at :: 정한 시각에 자동 업데이트 확인
+{c} auto-update poll-period :: 자동 업데이트 확인 간격
+{c} auto-update server :: 자동 업데이트 서버 주소
+{c} auto-update timeout :: 자동 업데이트 서버가 오래 안 잡히면 통신 막기
+{c} avc :: 무선 정책에서 앱 인식 쓰기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/b-commands.html
+backup interface :: 5505 의 예비 VLAN 정하기
+backup-package auto :: ISA 3000 자동 백업과 복원
+backup-package location :: ISA 3000 백업을 둘 곳
+{group-policy} backup-servers :: 주 VPN 서버가 안 되면 쓸 서버
+{c} banner :: 로그인, 세션, ASDM 에 띄울 글
+{group-policy} banner :: VPN 접속자에게 띄울 글
+base-url :: SAML 의 ASA 주소
+{map domain} basic-mapping-rule :: MAP 의 기본 짝짓기 규칙
+basic-security :: IP 보안 옵션이 붙은 패킷 처리
+{if} bfd echo :: BFD 에코 켜기
+{if} bfd interval :: BFD 간격과 몇 번 놓치면 죽었다고 볼지
+{c} bfd map :: 멀티홉 BFD 상대 맵
+{c} bfd slow-timers :: 느린 BFD 간격
+bgp aggregate-timer :: BGP 경로를 묶는 간격
+bgp always-compare-med :: AS 가 달라도 MED 비교
+bgp asnotation dot :: AS 번호를 점 표기로
+bgp bestpath compare-routerid :: 같은 조건이면 라우터 ID 로 고르기
+bgp bestpath med missing-as-worst :: MED 가 없으면 가장 나쁜 값으로
+bgp-community new-format :: 커뮤니티를 AS:번호 꼴로 보이기
+{router} bgp default local-preference :: 기본 로컬 선호도
+bgp deterministic-med :: 같은 AS 경로끼리 먼저 MED 비교
+bgp enforce-first-as :: 첫 AS 가 이웃 AS 가 아니면 버리기
+bgp fast-external-fallover :: 링크가 죽으면 바로 이웃 끊기
+bgp graceful-restart :: BGP 무중단 재시작
+bgp inject-map :: 묶은 경로에서 일부를 골라 넣기
+{router} bgp log-neighbor-changes :: 이웃이 바뀌면 로그
+bgp maxas-limit :: AS 경로가 너무 길면 버리기
+{address family or router} bgp nexthop :: 다음 홉이 바뀌면 다시 계산하는 시간
+bgp redistribute-internal :: iBGP 경로를 IGP 로 넘기기
+bgp router-id :: BGP 라우터 ID
+bgp scan-time :: 다음 홉을 확인하는 간격
+bgp suppress-inactive :: 라우팅 표에 안 들어간 경로 안 알리기
+bgp transport :: BGP TCP 세션의 MTU 찾기
+blocks :: 메모리 블록 더 잡기
+border style :: 포털 첫 화면의 테두리 꾸미기
+browse-networks :: 포털의 네트워크 찾아보기 상자 꾸미기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/ca-cld-commands.html
+{webvpn} cache :: 브라우저 VPN 캐시 자리로
+ca-check :: 인증서의 CA 표시를 확인할지
+{webvpn cache} cache-static-content :: 고정된 웹 내용 캐시하기
+cache-time :: CRL 을 간직하는 시간(분)
+{mgcp map} call-agent :: MGCP 호 에이전트 묶음
+{parameters} call-duration-limit :: H.323 통화 시간 한도
+{parameters} call-party-numbers :: H.323 통화에 전화번호 꼭 넣게 하기
+call-home send :: 명령 결과를 Call Home 메일로 보내기
+call-home send alert-group :: 골라 둔 알림 묶음 바로 보내기
+call-home test :: Call Home 시험 메일
+capability lls :: EIGRP, OSPF 의 LLS 옵션 켜기
+capability opaque :: MPLS TE 정보를 OSPF 로 알리기
+{c} captive-portal :: FirePOWER 모듈의 로그인 포털
+cd :: 작업 폴더 옮기기
+{ca server} cdp-url :: 인증서에 넣을 CRL 주소
+{crypto ca certificate chain} certificate :: 인증서 내용 넣기
+{webvpn} certificate-group-map :: 인증서 규칙과 터널 그룹 짝짓기
+{tunnel-group ipsec-attributes} chain :: 상대에게 인증서 체인까지 보내기
+change-password :: 자기 비밀번호 바꾸기 허용
+{webvpn} character-encoding :: 포털의 글자 인코딩
+{c} checkheaps :: 메모리 점검(checkheaps) 간격
+{tcp-map} check-retransmission :: 다른 내용으로 다시 보낸 TCP 막기
+{tcp-map} checksum-verification :: TCP 체크섬 확인
+{authenticated} cipc security-mode authenticated :: IP Communicator 보안 모드 강제(없어진 명령)
+clacp static-port-priority :: 클러스터 묶음에서 포트 우선순위를 고정으로
+{cluster group} clacp system-mac :: 클러스터 묶음의 시스템 MAC
+class-map type inspect :: 앱 내용으로 고르는 분류 만들기
+class-map type management :: 관리 트래픽을 고르는 분류 만들기
+class-map type regex :: 정규식을 묶는 분류 만들기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/clear-a-to-clear-k-commands.html
+clear aaa kerberos ~~ AAA Kerberos 지우기
+clear aaa local user ~~ AAA 로컬 사용자 지우기
+clear aaa sdi node-secret ~~ AAA SDI 노드 비밀값 지우기
+clear aaa-server statistics ~~ AAA 서버 통계 지우기
+clear avc ~~ AVC 지우기
+clear bfd counters ~~ BFD 카운터 지우기
+clear bgp ~~ BGP 지우기
+clear blocks ~~ 블록 지우기
+clear-button :: 포털의 지우기 단추 꾸미기
+clear clns cache ~~ CLNS 캐시 지우기
+clear clns is-neighbors ~~ CLNS 이웃 지우기
+clear clns neighbors ~~ CLNS 이웃 지우기
+clear clns route ~~ CLNS 경로 지우기
+clear cluster info ~~ 클러스터 정보 지우기
+clear compression ~~ 압축 지우기
+clear configuration session ~~ 설정 세션 지우기
+clear console-output ~~ 콘솔 나가는 지우기
+clear coredump ~~ 코어 덤프 지우기
+clear cpu profile ~~ CPU 프로필 지우기
+clear crashinfo ~~ 충돌 기록 지우기
+clear crypto accelerator statistics ~~ 암호화 가속기 통계 지우기
+clear crypto ca crls ~~ CA CRLS 지우기
+clear crypto ca trustpool ~~ CA 신뢰 CA 모음 지우기
+clear crypto ikev1 ~~ IKEv1 지우기
+clear crypto ikev2 ~~ IKEv2 지우기
+clear crypto ipsec stats ~~ IPsec 통계 지우기
+clear crypto isakmp ~~ ISAKMP 지우기
+clear crypto protocol statistics ~~ 암호화 프로토콜 통계 지우기
+clear crypto ssl ~~ SSL 지우기
+clear cts ~~ TrustSec 지우기
+clear dhcpd ~~ DHCP 서버 지우기
+clear dhcprelay statistics ~~ DHCP 릴레이 통계 지우기
+clear dns ~~ DNS 지우기
+clear dns-hosts cache ~~ DNS 호스트 캐시 지우기
+clear dynamic-filter dns-snoop ~~ 동적 필터 DNS snoop 지우기
+clear dynamic-filter reports ~~ 동적 필터 보고 지우기
+clear dynamic-filter statistics ~~ 동적 필터 통계 지우기
+clear eigrp events ~~ EIGRP 이벤트 지우기
+clear eigrp neighbors ~~ EIGRP 이웃 지우기
+clear eigrp topology ~~ EIGRP 토폴로지 지우기
+clear facility-alarm output ~~ 분류 경보 나가는 지우기
+clear failover statistics ~~ 이중화 통계 지우기
+clear flow-export counters ~~ 흐름 내보내기 카운터 지우기
+clear flow-offload ~~ 흐름 오프로드 지우기
+clear flow-offload-ipsec ~~ 흐름 오프로드 IPsec 지우기
+clear fragment ~~ 조각 지우기
+clear gc ~~ GC 지우기
+clear igmp counters ~~ IGMP 카운터 지우기
+clear igmp group ~~ IGMP 그룹 지우기
+clear igmp traffic ~~ IGMP 트래픽 지우기
+clear ikev1 ~~ IKEv1 지우기
+clear ikev2 ~~ IKEv2 지우기
+clear ip audit count ~~ IP 감사 기록 개수 지우기
+clear ipsec stats ~~ IPsec 통계 지우기
+clear ipv6 access-list counters ~~ IPv6 ACL 카운터 지우기
+clear ipv6 dhcprelay ~~ IPv6 DHCP 릴레이 지우기
+clear ipv6 dhcp statistics ~~ IPv6 DHCP 통계 지우기
+clear ipv6 eigrp ~~ IPv6 EIGRP 지우기
+clear ipv6 router eigrp ~~ IPv6 라우터 EIGRP 지우기
+clear ipv6 mld traffic ~~ IPv6 MLD 트래픽 지우기
+clear ipv6 neighbors ~~ IPv6 이웃 지우기
+clear ipv6 ospf ~~ IPv6 OSPF 지우기
+clear ipv6 prefix-list ~~ IPv6 프리픽스 목록 지우기
+clear ipv6 route ~~ IPv6 경로 지우기
+clear ipv6 traffic ~~ IPv6 트래픽 지우기
+clear ip verify statistics ~~ 확인 통계 지우기
+clear isakmp sa ~~ ISAKMP SA 지우기
+clear isis ~~ IS-IS 지우기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/clear-l-to-clear-z-commands.html
+clear lisp eid ~~ LISP EID 지우기
+clear local-host ~~ 로컬 호스트 지우기
+clear logging asdm ~~ 로그 ASDM 지우기
+clear logging counter ~~ 로그 카운터 지우기
+clear logging queue bufferwrap ~~ 로그 큐 bufferwrap 지우기
+clear mac-address-table ~~ MAC 표 지우기
+clear memory appcache-threshold ~~ 메모리 appcache 기준값 지우기
+clear memory delayed-free-poisoner ~~ 메모리 지연 빈 poisoner 지우기
+clear memory profile ~~ 메모리 프로필 지우기
+clear mfib counters ~~ MFIB 카운터 지우기
+clear module ~~ 모듈 지우기
+clear nac-policy ~~ NAC 정책 지우기
+clear nat counters ~~ NAT 카운터 지우기
+clear nve ~~ NVE 지우기
+clear object ~~ 객체 지우기
+clear object-group ~~ 객체 묶음 지우기
+clear ospf ~~ OSPF 지우기
+clear path-monitoring ~~ 길 감시 지우기
+clear pclu ~~ PCLU 지우기
+clear phone-proxy secure-phones ~~ 전화 프록시 보안 전화 지우기
+clear pim counters ~~ PIM 카운터 지우기
+clear pim group-map ~~ PIM 그룹 맵 지우기
+clear pim reset ~~ PIM 초기화 지우기
+clear pim topology ~~ PIM 토폴로지 지우기
+clear priority-queue statistics ~~ 우선순위 큐 통계 지우기
+clear process ~~ 프로세스 지우기
+clear resource usage ~~ 자원 사용량 지우기
+clear route ~~ 경로 지우기
+clear service-policy ~~ 정책 적용 지우기
+clear service-policy inspect gtp ~~ 정책 적용 검사 GTP 지우기
+clear service-policy inspect m3ua ~~ 정책 적용 검사 m3ua 지우기
+clear service-policy inspect radius-accounting ~~ 정책 적용 검사 RADIUS 사용 기록 지우기
+clear session ~~ 세션 지우기
+clear shared license ~~ 공유 라이선스 지우기
+clear shun ~~ 차단 지우기
+clear snmp-server statistics ~~ SNMP 통계 지우기
+clear ssl ~~ SSL 지우기
+clear startup-config errors ~~ 저장된 설정 오류 지우기
+clear sunrpc-server active ~~ sunrpc 서버 동작 중 지우기
+clear terminal ~~ 터미널 지우기
+clear threat-detection rate ~~ 위협 감지 속도 지우기
+clear threat-detection scanning-threat ~~ 위협 감지 스캔 위협 지우기
+clear threat-detection service ~~ 위협 감지 서비스 지우기
+clear threat-detection shun ~~ 위협 감지 차단 지우기
+clear threat-detection statistics ~~ 위협 감지 통계 지우기
+clear traffic ~~ 트래픽 지우기
+clear uauth ~~ uauth 지우기
+clear uc-ime ~~ uc-ime 지우기
+clear url-block statistics ~~ URL 차단 차단 통계 지우기
+clear url-cache statistics ~~ URL 캐시 통계 지우기
+clear url-server ~~ URL 서버 지우기
+clear user-identity active-user-database ~~ 사용자 신원 동작 중 사용자 데이터베이스 지우기
+clear user-identity ad-agent statistics ~~ 사용자 신원 AD 에이전트 통계 지우기
+clear user-identity statistics ~~ 사용자 신원 통계 지우기
+clear user-identity user-not-found ~~ 사용자 신원 사용자 NOT 찾음 지우기
+clear user-identity user no-policy-activated ~~ 사용자 신원 사용자 끄기 정책 켜진 지우기
+clear vpn cluster stats internal ~~ VPN 클러스터 통계 내부 지우기
+clear vpn-sessiondb statistics ~~ VPN sessiondb 통계 지우기
+clear wccp ~~ WCCP 지우기
+clear webvpn sso-server statistics ~~ WebVPN SSO 서버 통계 지우기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/clf-crx-commands.html
+client :: CTL 을 받을 수 있는 단말
+{tls proxy} client :: TLS 프록시가 단말 쪽에 쓸 인증서와 암호
+client-access-rule :: 접속을 막거나 열 VPN 클라이언트 종류
+client-bypass-protocol :: 클라이언트에 준 주소 체계 말고 다른 것은 그냥 보내기
+client-firewall :: 접속 PC 에 꼭 있어야 할 방화벽
+client-types :: 이 인증서를 쓸 연결 종류(SSL, IPsec)
+client-update :: 접속한 단말에 클라이언트 업데이트 알리기
+{c} clock summer-time :: 서머타임
+clu-keepalive-interval :: 클러스터 흐름 유지 신호 간격
+cluster-ctl-file :: 이미 있는 CTL 파일 쓰기(없어진 명령)
+cluster encryption :: VPN 부하 분산 클러스터의 메시지 암호화
+{class} cluster flow-mobility lisp :: 클러스터에서 LISP 로 흐름 옮기기
+{c} cluster interface-mode :: 클러스터 포트 방식(span, individual)
+{vpn load-balancing} cluster ip address :: VPN 부하 분산 클러스터의 대표 IP
+cluster key :: VPN 부하 분산 클러스터의 공유 키
+{cluster group} cluster-member-limit :: 클러스터 장비 수 한도
+{phone-proxy} cluster-mode :: 클러스터의 보안 방식(없어진 명령)
+{vpn load-balancing} cluster port :: VPN 부하 분산에 쓸 UDP 포트
+cluster redistribute vpn-sessiondb :: 클러스터의 VPN 세션 다시 고르게 나누기
+{cluster group} cluster replication delay :: 클러스터에서 짧은 연결은 복제를 늦추기
+{ca-reference-identity} cn-id :: 상대 인증서에서 확인할 CN
+{c} command-alias :: 명령 별칭 만들기
+{firewall} command-queue :: MGCP 명령 대기 수 한도
+commercial-security :: IP 상업 보안 옵션이 붙은 패킷 처리
+community-list :: BGP 커뮤니티 목록
+{router} compatible rfc1583 :: OSPF 묶은 경로 비용을 옛 방식으로 계산
+{c} compression :: SSL VPN 압축 켜기
+{c} config-register :: 부팅 방식 값. 비밀번호 되찾을 때
+config-replicate-parallel :: 클러스터에서 설정을 한꺼번에 맞추기
+{c} configure factory-default :: !공장 초기화 설정으로
+{c} configure http :: 웹에서 설정을 받아 합치기
+{c} configure memory :: 저장된 설정을 지금 설정에 합치기
+{c} configure net :: TFTP 에서 설정을 받아 합치기
+configure session :: ACL 을 따로 고치고 한꺼번에 적용하는 세션
+connect fxos :: ASA 에서 FXOS 로 들어가기
+conn data-rate :: 많이 쓰는 연결의 속도 보기
+consent-token generate-challenge :: 기술 지원용 리눅스 셸의 인증 글자 만들기
+consent-token accept-response :: 기술 지원용 리눅스 셸 열기
+console-replicate :: 클러스터 장비들의 콘솔 글을 한곳에서 보기
+{http-map} content-length :: 웹 본문 길이로 거르기
+{firewall} cpu hog granular-detection :: CPU 를 오래 잡는 프로세스 찾기
+cpu profile activate :: CPU 프로파일 시작
+coredump enable :: 코어 덤프 켜기
+{c} crashinfo console disable :: 충돌 기록을 콘솔에 안 띄우기
+crashinfo force kernel-dump :: !커널 덤프를 남기며 강제로 죽이기
+crashinfo force :: !ASA 를 강제로 죽여 기록 남기기
+{c} crashinfo save disable :: 충돌 기록을 플래시에 안 쓰기
+crashinfo test :: 충돌 기록 저장 시험
+{crypto ca trustpoint} crl :: CRL 확인 방식(없어진 명령)
+crl cache-time :: CRL 을 간직하는 시간
+{crypto ca trustpoint} crl configure :: CRL 설정 자리로
+{ca-trustpool} crl enforcenextupdate :: CRL 의 다음 갱신 날짜를 지킬지
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/crypto-a-to-crypto-ir-commands.html
+{c} crypto am-disable :: IKEv1 aggressive 모드 막기
+crypto ca alerts expiration :: 인증서 만료 알림 날짜
+{c} crypto ca certificate chain :: 인증서 체인 자리로
+{c} crypto ca certificate map :: 인증서 내용으로 터널 그룹을 고르는 규칙
+crypto ca crl request :: CRL 지금 받기
+{c} crypto ca enroll :: CA 에 인증서 신청
+crypto ca export :: 인증서와 키를 PKCS12 로 내보내기
+crypto ca permit-weak-crypto :: 약한 암호 인증서 허용
+crypto ca reference-identity :: 상대 서버 이름을 확인할 기준
+{c} crypto ca server :: ASA 안의 로컬 CA 만들기(없어진 명령)
+crypto ca server crl issue :: 로컬 CA 의 CRL 지금 만들기
+crypto ca server revoke :: 로컬 CA 가 준 인증서 폐기
+crypto ca server unrevoke :: 폐기한 인증서 되살리기
+crypto ca server user-db add :: 로컬 CA 에 사용자 더하기
+crypto ca server user-db allow :: 사용자에게 인증서 신청 허용
+crypto ca server user-db email-otp :: 신청용 일회용 비밀번호를 메일로 보내기
+crypto ca server user-db remove :: 로컬 CA 에서 사용자 지우기
+crypto ca server user-db show-otp :: 신청용 일회용 비밀번호 보기
+crypto ca server user-db write :: 로컬 CA 사용자 목록을 둘 곳
+crypto ca trustpool export :: 기본으로 믿는 CA 모음 내보내기
+{c} crypto ca trustpool import :: 기본으로 믿는 CA 모음 넣기
+crypto ca trustpool policy :: CA 모음의 정책 자리로
+crypto ca trustpool remove :: CA 모음에서 하나 지우기
+{c} crypto dynamic-map match address :: 동적 맵: 보호할 통신(ACL)
+{c} crypto dynamic-map set df-bit :: 동적 맵: DF 비트 처리
+crypto dynamic-map set ikev1 transform-set :: 동적 맵: 2단계 암호 묶음
+{c} crypto dynamic-map set nat-t-disable :: 동적 맵: NAT-T 끄기
+crypto dynamic-map set peer :: 동적 맵: 상대 주소
+crypto dynamic-map set pfs :: 동적 맵: 2단계에서도 키 새로 만들기(PFS)
+crypto dynamic-map set reverse route :: 동적 맵: 상대 대역을 경로로 넣기(RRI)
+crypto dynamic-map set security-association lifetime :: 동적 맵: 2단계 키 수명
+crypto dynamic-map set tfc-packets :: 동적 맵: 통신량을 숨기려고 빈 패킷 섞기
+crypto dynamic-map set validate-icmp-errors :: 동적 맵: 들어온 ICMP 오류 확인
+crypto engine accelerator-bias :: 암호 가속 코어를 IPsec 과 SSL 에 나누는 비율
+crypto engine large-mod-accel :: 큰 키 계산을 하드웨어로
+crypto ikev1 enable :: 포트에서 IKEv1 켜기
+crypto ikev1 limit max-in-negotiation-sa :: 맺는 중인 IKEv1 수 한도
+{c} crypto ikev1 policy :: IKEv1 정책 만들기
+crypto ikev2 cookie-challenge :: 맺는 중인 것이 많으면 쿠키로 확인(공격 막기)
+{c} crypto ikev2 fragmentation :: IKEv2 조각화 방식
+crypto ikev2 limit max-in-negotiation-sa :: 맺는 중인 IKEv2 수 한도
+{c} crypto ikev2 limit max-sa :: IKEv2 연결 수 한도
+crypto ikev2 limit queue :: IKEv2 처리 대기 수 한도
+crypto ikev2 notify :: IKEv2 실패 이유를 상대에게 알리기
+crypto ikev2 redirect :: VPN 부하 분산으로 돌려보낼 때
+crypto ikev2 remote-access trust-point :: 원격 접속 IKEv2 에 쓸 인증서
+{c} crypto ipsec df-bit :: IPsec 패킷의 DF 비트 처리
+{c} crypto ipsec fragmentation :: IPsec 조각화를 암호화 전에 할지 뒤에 할지
+{c} crypto ipsec ikev1 transform-set :: IKEv1 2단계 암호 묶음 만들기
+crypto ipsec ikev1 transform-set mode transport :: IKEv1 2단계를 transport 모드로
+crypto ipsec ikev2 sa-strength-enforcement :: IKEv2 1단계가 2단계보다 강한지 확인
+crypto ipsec inner-routing-lookup :: VTI 말고 정책 VPN 에서 안쪽 패킷으로 경로 찾기
+{c} crypto ipsec profile :: IPsec 프로필 만들기(VTI 에 씀)
+{c} crypto ipsec security-association lifetime :: 2단계 키 수명(전체)
+{c} crypto ipsec security-association pmtu-aging :: VPN 상대의 길 MTU 를 다시 재는 시간
+{c} crypto ipsec security-association replay :: 재전송 막기 창 크기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/crypto-is-cz-commands.html
+{c} crypto isakmp disconnect-notify :: 끊을 때 상대에게 알리기
+{c} crypto isakmp identity :: 1단계에서 보낼 내 ID(주소, 이름)
+{c} crypto isakmp nat-traversal :: NAT-T 켜기
+{c} crypto isakmp policy authentication :: IKE 정책: 인증 방식
+{c} crypto isakmp policy encryption :: IKE 정책: 암호화
+{c} crypto isakmp policy group :: IKE 정책: DH 그룹
+{c} crypto isakmp policy hash :: IKE 정책: 해시
+{c} crypto isakmp policy lifetime :: IKE 정책: 수명
+crypto isakmp reload-wait :: 재부팅 전에 세션이 끊기기를 기다리기
+{c} crypto key zeroize :: !키 쌍 지우기
+crypto large-cert-acceleration enable :: 2048비트 계산을 하드웨어로(없어진 명령)
+crypto map set connection-type :: 맵: 먼저 걸지, 받기만 할지
+{c} crypto map set df-bit :: 맵: DF 비트 처리
+crypto map set ikev1 phase1-mode :: 맵: IKEv1 을 main 으로 할지 aggressive 로 할지
+{c} crypto map set ikev2 mode :: 맵: IKEv2 터널 방식
+crypto map set ikev2 phase1-mode :: 맵: IKEv2 1단계 방식
+{c} crypto map set ikev2 pre-shared-key :: 맵: IKEv2 사전 공유 키
+crypto map set inheritance :: 맵: 통신마다 SA 를 따로 만들지
+{c} crypto map set nat-t-disable :: 맵: NAT-T 끄기
+crypto map set reverse-route :: 맵: 상대 대역을 경로로 넣기(RRI)
+crypto map set security-association lifetime :: 맵: 2단계 키 수명
+{c} crypto map set tfc-packets :: 맵: 통신량을 숨기려고 빈 패킷 섞기
+{c} crypto map set transform-set :: 맵: IKEv1 2단계 암호 묶음
+crypto map set trustpoint :: 맵: 상대에게 보일 인증서
+crypto map set validate-icmp-errors :: 맵: 들어온 ICMP 오류 확인
+{class} csc :: 통신을 CSC 모듈로 보내기
+csd enable :: Secure Desktop 켜기(없어진 명령)
+csd hostscan image :: HostScan 이미지 깔기(없어진 명령)
+csd image :: Secure Desktop 이미지 깔기(없어진 명령)
+ctl :: 전화 CTL 제공자 설정
+ctl-file :: 전화 프록시의 CTL 만들기(없어진 명령)
+{ctl provider} ctl-provider :: CTL 제공자 만들기
+{c} cts import-pac :: TrustSec PAC 파일 넣기
+cts manual :: 포트에서 SGT 태그 켜기
+cts refresh environment-data :: TrustSec 정보 다시 받기
+{c} cts role-based sgt-map :: IP 와 SGT 를 직접 짝짓기
+cts server-group :: TrustSec 정보를 줄 ISE 묶음
+{c} cts sxp connection peer :: SXP 상대
+{c} cts sxp default password :: SXP 기본 비밀번호
+{c} cts sxp default source-ip :: SXP 에 쓸 내 주소
+cts sxp delete-hold-down period :: SXP 짝을 지우기 전 기다리는 시간
+{c} cts sxp enable :: SXP 켜기
+cts sxp mapping network-map :: SXP 로 받은 대역을 IP 로 펼칠 수
+{c} cts sxp reconciliation period :: SXP 가 다시 붙은 뒤 옛 짝을 정리하는 시간
+cts sxp retry period :: SXP 다시 붙는 간격
+customization :: 터널 그룹에 쓸 포털 꾸밈
+{class} cxsc :: 통신을 CX 모듈로 보내기
+{c} cxsc auth-proxy port :: CX 모듈 로그인 포트
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/m_da-dg.html
+{ca server} database path :: 로컬 CA 자료를 둘 폴더
+data-plane quick-reload :: !데이터 처리부만 빨리 재시작
+{ddns-update-method} ddns :: DDNS 방식 자리로
+ddns update :: 포트에 DDNS 걸기
+{c} ddns update method :: DDNS 방식 만들기
+{crl configure} default :: CRL 값을 기본으로
+{if} default :: 포트 설정을 기본으로
+{ipv6 router ospf} default :: OSPFv3 값을 기본으로
+default :: IP 옵션 검사의 기본 처리
+{firewall} default :: 시간대 값을 기본으로
+default-acl :: 검사에 떨어진 접속에 걸 ACL
+{group-policy} default-domain :: VPN 접속자의 기본 도메인
+{crypto ca trustpoint} default enrollment :: 인증서 신청 값을 기본으로
+{webvpn} default-idle-timeout :: 브라우저 VPN 의 유휴 시간
+default-information :: EIGRP 기본 경로 주고받기
+{router isis} default-information originate :: IS-IS 로 기본 경로 알리기
+default-information originate :: BGP 로 기본 경로 알리기
+default-information originate :: OSPFv3 로 기본 경로 알리기
+{router} default-information originate :: RIP 로 기본 경로 알리기
+{webvpn} default-language :: 포털의 기본 언어
+default-mapping-rule :: MAP 의 기본 규칙
+default-mcast-group :: 모든 VXLAN 의 기본 멀티캐스트 그룹
+{router} default-metric :: EIGRP 로 넣는 경로의 메트릭
+default user group :: 사용자를 모를 때 쓸 이름과 그룹
+{if} delay :: 포트 지연 값(EIGRP 계산에 씀)
+delete :: 플래시 파일 지우기
+deny-message :: 접속을 거절할 때 보일 글
+{snmp-map} deny version :: SNMP 버전 하나 막기
+{this command is available in v} description :: 설명 달기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/m_dh-dm.html
+{c} dhcp-client broadcast-flag :: DHCP 요청을 브로드캐스트로
+dhcp-client client-id :: DHCP 요청에 MAC 을 식별자로 넣기
+{if} dhcp client route distance :: DHCP 로 받은 경로의 거리
+dhcp client route track :: DHCP 로 받은 경로를 track 에 걸기
+{c} dhcp-client update dns :: DHCP 단말이 DNS 에 이름을 등록할지
+{firewall} dhcp-network-scope :: 주소를 나눠 줄 대역(VPN 접속자)
+dhcp-server :: VPN 접속자에게 주소를 줄 DHCP 서버
+{c} dhcpd dns :: DHCP 로 줄 DNS 서버
+{c} dhcpd domain :: DHCP 로 줄 도메인
+{c} dhcpd enable :: DHCP 서버 켜기
+{c} dhcpd lease :: DHCP 임대 시간
+{c} dhcpd reserve-address :: MAC 에 주소 예약
+{c} dhcpd update dns :: DHCP 서버가 DNS 에 이름 등록
+{c} dhcpd wins :: DHCP 로 줄 WINS 서버
+{c} dhcprelay enable :: DHCP 릴레이 켜기
+{c} dhcprelay information trust-all :: 모든 포트의 릴레이 정보 믿기
+{if} dhcprelay information trusted :: 이 포트의 릴레이 정보 믿기
+{c} dhcprelay setroute :: 게이트웨이를 ASA 주소로 바꿔 넘기기
+{c} dhcprelay timeout :: 릴레이 대기 시간
+{webvpn customization} dialog :: 포털 대화 상자 꾸미기
+diameter :: Diameter 속성 만들기
+director-localization :: 클러스터가 사이트를 넘나들지 않게
+{cache} disable :: 브라우저 VPN 캐시 끄기
+disable :: 관리자 모드에서 나가기
+disable service-settings :: 전화기의 서비스 메뉴 끄기(없어진 명령)
+{dap test attributes} display :: AAA 가 준 속성 보기
+{router isis} distance :: IS-IS 경로의 거리
+{address family} distance bgp :: BGP 경로의 거리
+{router} distance eigrp :: EIGRP 경로의 거리
+{ipv6 router ospf} distance ospf :: OSPFv3 경로의 거리
+{router ospf} distance ospf :: OSPF 경로의 거리
+distribute-list :: 주고받는 경로를 ACL 로 거르기
+distribute-list prefix-list :: EIGRP IPv6 경로를 프리픽스 목록으로 거르기
+distribute-list in :: BGP 로 받은 경로 거르기
+{command in router} distribute-list in :: 받은 경로 거르기
+distribute-list out :: BGP 로 보낼 경로 거르기
+{router} distribute-list out :: 보낼 경로 거르기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/m_dn-dz.html
+dnscrypt :: DNS 를 암호화(Umbrella)
+{c} dns expire-entry-timer :: 이름으로 만든 ACL 의 IP 를 지우는 시간
+{c} dns-group :: 기본 DNS 서버 묶음
+{c} dns-group-map :: 도메인마다 DNS 서버 묶음 짝짓기
+{parameters} dns-guard :: DNS 응답은 질의 하나에 하나만
+{ca-reference-identity} dns-id :: 상대 인증서에서 확인할 DNS 이름
+{c} dns name-server :: ASA 가 쓸 DNS 서버
+dns poll-timer :: 이름으로 만든 ACL 을 다시 물어보는 시간
+{dns-group-map} dns-to-domain :: 이 도메인은 이 DNS 묶음으로
+dns trusted-source :: 믿을 DNS 서버(네트워크 서비스)
+dns update :: 이름을 지금 다시 물어보기
+{object} domain :: 네트워크 서비스의 도메인
+{dns server-group} domain-name :: 도메인 안 붙인 이름에 붙일 도메인
+{c} domain-name :: 장비의 기본 도메인
+domain-name :: IPv6 DHCP 로 줄 도메인
+{router isis} domain-password :: IS-IS 도메인 비밀번호
+{c} downgrade :: !소프트웨어를 낮은 버전으로
+{group-policy webvpn} download-max-size :: 브라우저 VPN 에서 내려받기 크기 한도
+{match or class} drop :: 검사에 걸린 패킷 버리기
+drop-connection :: 검사에 걸리면 연결 끊기
+dtls port :: DTLS 포트 바꾸기
+{if} duplex :: 전이중, 반이중
+dynamic-access-policy-config :: DAP 기록의 속성
+{c} dynamic-access-policy-record :: DAP 기록 만들기
+dynamic-filter ambiguous-is-black :: 봇넷 필터: 애매한 곳도 나쁜 곳으로(없어진 명령)
+{c} dynamic-filter blacklist :: 봇넷 필터: 차단 목록 고치기(없어진 명령)
+dynamic-filter database fetch :: 봇넷 필터: 목록 받기 시험(없어진 명령)
+dynamic-filter database find :: 봇넷 필터: 목록에서 찾기(없어진 명령)
+dynamic-filter database purge :: 봇넷 필터: 목록 지우기(없어진 명령)
+{c} dynamic-filter drop blacklist :: 봇넷 필터: 나쁜 곳 통신 버리기(없어진 명령)
+{c} dynamic-filter enable :: 봇넷 필터 켜기(없어진 명령)
+dynamic-filter updater-client enable :: 봇넷 필터: 목록 자동으로 받기(없어진 명령)
+{c} dynamic-filter use-database :: 봇넷 필터: 받은 목록 쓰기(없어진 명령)
+{c} dynamic-filter whitelist :: 봇넷 필터: 허용 목록 고치기(없어진 명령)
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/e-commands.html
+{bfd template} echo :: BFD 틀의 에코
+{parameters} early-message :: H.225 SETUP 앞에 오는 메시지 허용
+{router} eigrp log-neighbor-changes :: EIGRP 이웃이 바뀌면 로그
+{router} eigrp log-neighbor-warnings :: EIGRP 이웃 경고 로그
+{router} eigrp router-id :: EIGRP 라우터 ID
+{router} eigrp stub :: EIGRP stub 으로. 거쳐 가지 않는 지점 장비
+eject :: 뺄 수 있는 저장 장치 빼기
+email :: 인증서에 메일 주소 넣기
+enable e-mail proxy :: 메일 프록시를 포트에 켜기(없어진 명령)
+{radius-accounting parameter} enable gprs :: RADIUS 사용 기록 검사에서 GPRS 켜기
+{webvpn} enable webvpn :: 포트에서 SSL VPN 켜기
+encapsulation :: NVE 캡슐화를 VXLAN 이나 GENEVE 로
+{hsi group} endpoint :: H.323 HSI 묶음에 단말 더하기
+{parameters} endpoint-mapper :: DCE/RPC 엔드포인트 매퍼 검사
+{ca-crl} enforcenextupdate :: CRL 의 다음 갱신 날짜를 지킬지
+enrollment protocol scep cmp est acme url :: 인증서를 자동으로 받을 방식과 주소
+enrollment-retrieval :: 신청한 인증서를 간직하는 시간
+{crypto ca-trustpoint} enrollment retry count :: 인증서 신청을 다시 해 볼 횟수
+{crypto ca trustpoint} enrollment retry period :: 인증서 신청을 다시 해 보는 간격
+enrollment url :: 인증서를 자동으로 받을 주소(없어진 명령)
+eool :: IP 옵션 끝 표시가 붙은 패킷 처리
+{c} eou allow :: 클라이언트 없는 단말의 접속 확인 허용(없어진 명령)
+eou clientless :: 클라이언트 없는 단말에 쓸 계정(없어진 명령)
+eou initialize :: 접속 확인 세션 지우기(없어진 명령)
+eou max-retry :: 접속 확인 다시 시도 횟수(없어진 명령)
+eou port :: 접속 확인에 쓸 포트(없어진 명령)
+eou revalidate :: 접속 확인 다시 하기(없어진 명령)
+eou timeout :: 접속 확인 대기 시간(없어진 명령)
+erase :: !플래시를 지우고 다시 포맷
+{parameters} esp :: IPsec 통과 검사의 ESP, AH 한도
+{c} established :: 앞 연결이 있으면 돌아오는 다른 포트 허용
+{event manager applet} event crashinfo :: EEM: 장비가 죽었을 때 실행
+{c} event manager applet :: EEM 자동 실행 만들기
+{event manager applet} event memory-logging-wrap :: EEM: 메모리 기록이 꽉 차면 실행
+{event manager applet} event none :: EEM: 손으로만 실행
+{event manager applet} event syslog id :: EEM: 그 로그가 나오면 실행
+{event manager applet} event timer :: EEM: 시간마다 실행
+exceed-mss :: MSS 보다 큰 TCP 허용할지
+exempt-list :: 접속 검사(NAC)에서 뺄 단말
+exp-flow-control :: IP 실험 옵션(흐름 제어) 처리
+expire-entry-timer :: 이름으로 만든 ACL 의 IP 를 지우는 시간
+{cache} expiry-time :: 캐시를 간직하는 시간
+exp-measure :: IP 실험 옵션(측정) 처리
+{ctl-provider} export :: 전화 쪽에 보낼 인증서
+extended-security :: IP 확장 보안 옵션 처리
+external-browser :: 웹 로그인을 PC 의 브라우저로 하기
+external-port :: VXLAN 바깥 포트(Azure GWLB)
+external-segment-id :: VXLAN 바깥 번호(Azure GWLB)
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/m_fa-fd.html
+failover cloud authentication :: 클라우드 이중화: Azure 앱 계정
+{c} failover cloud peer :: 클라우드 이중화: 상대 주소
+{c} failover cloud polltime :: 클라우드 이중화: 상대 확인 간격
+failover cloud port :: 클라우드 이중화: 쓸 TCP 포트
+failover cloud route-table :: 클라우드 이중화: 바꿀 Azure 라우팅 표
+failover cloud route-table rg :: 클라우드 이중화: Azure 자원 묶음
+failover cloud route-table route :: 클라우드 이중화: 넘어갈 때 바꿀 경로
+{c} failover cloud subscription-id :: 클라우드 이중화: Azure 구독 번호
+failover cloud unit :: 클라우드 이중화: 주, 보조 정하기
+failover health-check bfd :: 이중화 상대를 BFD 로 더 빨리 확인
+failover key :: 이중화 통신 암호화 키
+{c} failover mac address :: 이중화 가상 MAC
+{c} failover poll-time link-state :: 포트가 죽었는지 확인하는 간격
+{c} failover replication http :: HTTP 연결도 상대에게 복제
+{c} failover replication rate :: 연결을 한꺼번에 복제하는 속도
+failover reset :: !고장으로 표시된 장비 되돌리기
+failover standby config-lock :: 스탠바이에서 설정 못 바꾸게
+{c} failover timeout :: 비대칭 연결을 되살리는 시간
+failover trace :: 이중화 기록의 자세한 정도
+failover wait-disable :: 포트가 올라오기를 기다리지 않기
+fallback :: CUMA 전화 대체 회선 시간(없어진 명령)
+{router isis} fast-flood :: IS-IS 경로 계산 전에 LSP 먼저 뿌리기
+{router} fault-monitor block-depletion :: 메모리 블록 고갈 감시
+{router} fault-monitor mbuf-depletion :: 큰 패킷용 메모리 고갈 감시
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/fe-fz-commands.html
+{if} fec :: 광 포트의 오류 정정(FEC) 방식
+file-bookmarks :: 포털의 파일 즐겨찾기 꾸미기
+{dap webvpn} file-browsing :: 포털에서 공유 폴더 찾아보기 허용
+{webvpn} file-encoding :: 공유 폴더 이름의 글자 인코딩
+{dap webvpn} file-entry :: 포털에서 서버 이름 직접 넣기 허용
+filter :: 브라우저 VPN 에 걸 웹 ACL
+{c} filter activex :: 웹에서 ActiveX 빼기
+{c} filter ftp :: FTP 를 URL 필터 서버에 묻기
+{c} filter https :: HTTPS 를 URL 필터 서버에 묻기
+{c} filter java :: 웹에서 Java 애플릿 빼기
+{c} filter url :: 웹을 URL 필터 서버에 묻기
+{c} fips enable :: !FIPS 모드 켜기
+fips self-test poweron :: FIPS 자가 시험을 켤 때마다
+{c} firewall transparent :: !투명 모드로. 설정이 지워짐
+{c} flow-export active refresh-interval :: NetFlow: 긴 연결의 갱신 간격
+{c} flow-export delay flow-create :: NetFlow: 만듦 기록을 늦게 보내기
+{c} flow-export destination :: NetFlow 를 받을 서버
+flow-export event-type destination :: 어떤 사건을 어느 서버로 보낼지
+flow-export template timeout-rate :: NetFlow 틀을 다시 보내는 간격
+{c} flow-offload cluster-redirect :: 클러스터에서 하드웨어 전달 흐름 넘기기
+{c} flow-offload enable :: 큰 흐름을 하드웨어로 전달
+{c} flow-offload-dtls :: DTLS 암호화를 하드웨어로
+flow-offload-dtls egress-optimization :: DTLS 나가는 쪽 최적화
+{c} flow-offload-ipsec :: IPsec 을 하드웨어로 전달
+{if} flowcontrol :: 멈춤 프레임으로 흐름 제어
+{cluster} flow-mobility lisp :: 클러스터에서 LISP 로 흐름 옮기기
+{firewall} force re-authentication :: SAML 로그인 때마다 다시 인증
+format :: !플래시 포맷
+forward interface :: 5505 에서 이 VLAN 이 못 가게 할 VLAN
+{c} forward-reference :: 아직 없는 ACL 이름도 쓰게 하기(없어진 명령)
+{c} fragment :: 조각난 패킷을 몇 개까지, 얼마나 기다릴지
+{sla monitor protocol} frequency :: SLA 측정 간격
+fsck :: 파일 시스템 점검
+{c} ftp mode passive :: FTP 를 passive 로
+functions :: 브라우저 VPN 포트 전달 자동 내려받기(없어진 명령)
+{c} fxos mode appliance :: Firepower 2100 을 appliance 모드로
+{c} fxos permit :: 데이터 포트로 FXOS 관리 접속 허용
+{c} fxos port :: 데이터 포트로 여는 FXOS 접속 포트
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/A-H/asa-command-ref-A-H/m_g-h.html
+{mgcp map} gateway :: MGCP 게이트웨이와 호 에이전트 짝
+gateway-fqdn :: ASA 의 접속 이름(IKEv2)
+graceful-restart :: OSPFv3 무중단 재시작
+graceful-restart helper :: OSPFv3 이웃의 무중단 재시작 돕기
+group-delimiter :: 사용자 이름에서 그룹을 떼는 글자
+{group-policy} group-lock :: 이 터널 그룹으로만 접속 허용
+group-prompt :: 로그인 창의 그룹 고르기 글 꾸미기
+group-search-timeout :: AD 그룹 찾기 대기 시간
+{tunnel-group webvpn} group-url :: 접속 주소로 터널 그룹 고르기
+gsn-limit :: GTP SGSN, GGSN 수 한도
+gtp-u-header-check :: GTP-U 안쪽 내용 확인
+{parameters} h245-tunnel-block :: H.323 의 H.245 터널링 막기
+hardware-bypass :: ISA 3000 전원이 나가면 선을 바로 잇기
+hardware-bypass boot-delay :: 켜질 때 우회를 언제 풀지
+hardware-bypass manual :: 우회를 손으로 켜고 끄기
+{scansafe general-options} health-check application :: 클라우드 웹 보안 연결 확인
+health-check chassis-heartbeat-delay-rejoin :: 섀시 연결이 돌아온 뒤 클러스터에 다시 들기
+{cluster group} health-check monitor-interface :: 클러스터가 감시할 포트
+{if} hello-interval :: EIGRP hello 간격
+{router isis} hello padding multi-point :: IS-IS hello 를 MTU 만큼 채우기
+hidden-parameter :: 웹 로그인에 숨겨서 보낼 값
+{group-webvpn} hidden-shares :: 숨은 공유 폴더를 보일지
+{if} hold-time :: EIGRP hold 시간
+{webvpn} homepage :: 로그인한 뒤 띄울 웹 주소
+homepage use-smart-tunnel :: 첫 화면을 스마트 터널로 열기
+{router isis} hostname dynamic :: IS-IS 이름 알리기
+hostscan enable :: HostScan 켜기
+hostscan image :: HostScan 이미지 깔기
+{c} hpm topn enable :: ASDM 에 많이 쓰는 호스트 보기
+{hsi group} hsi :: H.323 HSI 묶음에 HSI 더하기
+hsi-group :: H.323 HSI 묶음
+hsts enable :: 브라우저가 HTTPS 만 쓰게 하기(HSTS)
+hsts max-age :: HSTS 를 기억할 시간
+html-content-filter :: 웹 내용에서 Java, 그림, 쿠키 빼기
+{parameters} http[s] :: 클라우드 웹 보안에 보낼 종류
+{c} http authentication-certificate :: ASDM 접속 때 인증서 요구
+http-comp :: 웹 압축(브라우저 VPN)
+http connection idle-timeout :: HTTPS 연결 유휴 시간
+{webvpn} http-only-cookie :: 브라우저 스크립트가 쿠키를 못 읽게
+{c} http redirect :: HTTP 로 오면 HTTPS 로 돌리기
+http server basic-auth-client :: 브라우저가 아닌 도구의 로그인 허용
+{c} http server idle-timeout :: ASDM 유휴 시간
+{c} http server session-timeout :: ASDM 접속 시간 한도
+{webvpn} https-proxy :: 브라우저 VPN 이 쓸 바깥 프록시
+http username-from-certificate :: 인증서의 어느 칸을 사용자 이름으로 쓸지
+hw-module allow-ip :: 모듈 관리 접속을 허용할 주소
+hw-module ip :: 모듈 관리 IP
+hw-module password-reset :: 모듈 비밀번호 초기화
+hw-module recover :: !모듈 이미지 다시 깔기
+hw-module recover :: !무선 모듈을 기본 설정으로
+hw-module reload :: 모듈 소프트웨어 다시 시작
+hw-module reset :: !모듈 전원까지 껐다 켜기
+hw-module shutdown :: !모듈 끄기 전 정상 종료
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/ia-inr-commands.html
+{icmp-type} icmp-object :: ICMP 종류를 객체 묶음에 넣기
+id-cert-issuer :: 이 CA 가 준 인증서를 믿을지
+{parameters} id-mismatch :: DNS ID 가 많이 어긋나면 로그
+{parameters} id-randomization :: DNS ID 를 무작위로
+{crypto ca trustpoint} id-usage :: 이 인증서를 쓸 곳(SSL, 코드 서명)
+{if} igmp :: 포트의 IGMP 다시 켜기
+igmp access-group :: 가입할 수 있는 그룹 고르기
+igmp forward interface :: IGMP 를 다른 포트로 넘기기
+{if} igmp join-group :: 장비가 직접 그룹에 가입
+{if} igmp limit :: IGMP 가입 수 한도
+igmp query-interval :: IGMP 질의 간격
+{if} igmp query-max-response-time :: IGMP 응답 대기 시간
+igmp query-timeout :: 질의자가 죽었다고 보는 시간
+igmp static-group :: 가입자 없이도 그룹 내보내기
+{if} igmp version :: IGMP 버전
+{ca-trustpoint} ignore-ipsec-keyusage :: 인증서의 키 용도 확인 안 하기(IPsec)(없어진 명령)
+ignore lsa mospf :: 모르는 LSA 를 받아도 로그 안 남기기
+ignore-lsp-errors :: 깨진 IS-IS LSP 무시
+{ca-trustpoint} ignore-ssl-keyusage :: 인증서의 키 용도 확인 안 하기(SSL)(없어진 명령)
+ike-retry-count :: IKE 로 몇 번 시도한 뒤 SSL 로 바꿀지
+ikev1 pre-shared-key :: IKEv1 사전 공유 키
+ikev1 trust-point :: IKEv1 에 쓸 인증서
+{tunnel-group ipsec-attributes} ikev1 user-authentication :: 사전 공유 키 뒤에 사용자 인증도
+ikev2 mobike-rrc :: IKEv2 주소가 바뀔 때 길 확인
+{tunnel-group ipsec-attributes} ikev2 rsa-sig-hash :: IKEv2 RSA 서명 해시
+{parameters} im :: SIP 메신저 허용
+{c} imap4s :: 메일 프록시 IMAP4S 자리로(없어진 명령)
+imi-traffic-descriptor :: IMI 옵션이 붙은 패킷 처리
+import :: 사용자 IP 짝을 받을 값
+import webvpn AnyConnect-customization :: 클라이언트 꾸밈 파일 넣기
+import webvpn customization :: 포털 꾸밈 파일 넣기
+import webvpn mst-translation :: 클라이언트 설치 꾸밈(MST) 넣기
+import webvpn plug-in protocol :: 포털에 RDP, SSH 같은 플러그인 넣기
+import webvpn translation-table :: 포털 번역 파일 넣기
+import webvpn url-list :: 포털 링크 목록 넣기
+import webvpn webcontent :: 포털에 보일 파일 넣기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/m_inspect-a-inspect-z.html
+{class} inspect ctiqbe :: CTIQBE 검사(시스코 소프트폰)
+{class} inspect dcerpc :: DCE/RPC 검사(윈도우 RPC)
+{class} inspect diameter :: Diameter 검사
+{class} inspect esmtp :: 메일(ESMTP) 검사. 메일이 막히면 의심할 곳
+{class} inspect ftp :: FTP 검사. 데이터 포트를 열어 줌
+{class} inspect gtp :: GTP 검사
+{class} inspect h323 :: H.323 검사
+{class} inspect http :: HTTP 검사
+{class} inspect icmp error :: ICMP 오류 안쪽 주소까지 NAT
+{class} inspect ils :: ILS 검사
+{class} inspect im :: 메신저 검사
+{class or policy map type inspe} inspect ip-options :: IP 옵션 검사
+{class map} inspect ipsec-pass-thru :: IPsec 통과 검사. 안쪽 VPN 단말이 나가게 함
+{class} inspect ipv6 :: IPv6 확장 헤더 검사
+{class} inspect lisp :: LISP 검사
+{class} inspect m3ua :: M3UA 검사
+{class} inspect mgcp :: MGCP 검사
+{class} inspect mmp :: MMP 검사
+{class} inspect netbios :: NetBIOS 검사
+{class} inspect pptp :: PPTP 검사. 안쪽 PPTP 가 나가게 함
+inspect radius-accounting :: RADIUS 사용 기록 검사
+{class} inspect rsh :: RSH 검사
+{class} inspect rtsp :: RTSP 검사(영상, CCTV)
+{class} inspect scansafe :: 클라우드 웹 보안으로 보내기
+{class} inspect sctp :: SCTP 검사
+{class} inspect skinny :: SCCP 검사(시스코 전화)
+{class} inspect snmp :: SNMP 검사
+{class} inspect sqlnet :: Oracle SQL*Net 검사
+{class} inspect stun :: STUN 검사
+{class} inspect sunrpc :: Sun RPC 검사(NFS)
+{class} inspect tftp :: TFTP 검사
+{class} inspect vxlan :: VXLAN 검사
+{class} inspect waas :: WAAS 검사
+{class} inspect xdmcp :: XDMCP 검사
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/int-ipu-commands.html
+integrity :: IKEv2 무결성 해시
+{group-policy} intercept-dhcp :: 윈도우 단말에 DHCP 로 분리 터널 알리기
+{c} interface loopback :: 루프백 포트 만들기
+{failover group} interface-policy :: 몇 개 포트가 죽으면 넘길지
+{c} interface port-channel :: 포트 채널 만들기
+{c} interface redundant :: 이중화 포트 만들기(하나만 동작)
+{c} interface tunnel :: VTI 터널 만들기
+interface vlan :: VLAN 포트 만들기
+interface vni :: VXLAN 포트 만들기
+{webvpn} internal-password :: 로그인 창에 안쪽 비밀번호 칸 더하기
+internal-port :: VXLAN 안쪽 포트(Azure GWLB)
+internal-segment-id :: VXLAN 안쪽 번호(Azure GWLB)
+{ddns-update-method} interval maximum :: DDNS 를 늦어도 이 시간마다 갱신
+{tcp-map} invalid-ack :: 확인 번호가 틀린 TCP 처리
+{if} ip address pppoe :: PPPoE 로 주소 받기
+{parameters} ip-address-privacy :: SIP 에서 주소 가리기
+{c} ip audit attack :: 기본 IPS: 공격이면 할 일
+{c} ip audit info :: 기본 IPS: 정보성이면 할 일
+{c} ip audit interface :: 기본 IPS 를 포트에 걸기
+ip audit name :: 기본 IPS 정책 만들기
+{c} ip audit signature :: 기본 IPS 서명 끄기
+ip-client :: FXOS 가 데이터 포트로 나가게 하기
+{group-policy} ip-comp :: VPN 안쪽 IP 압축
+ip unnumbered :: 다른 포트의 IP 빌려 쓰기
+{group-policy} ip-phone-bypass :: IP 전화는 사용자 인증 건너뛰기
+{class} ips :: 통신을 IPS 모듈로 보내기
+{group-policy} ipsec-udp :: IPsec 을 UDP 에 싣기
+{group-policy} ipsec-udp-port :: IPsec over UDP 포트
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/m_ipv-ir.html
+ipv4-prefix :: MAP 규칙의 IPv4 대역
+ipv6 address :: IPv6 주소
+ipv6-address-pool :: VPN 접속자에게 줄 IPv6 풀
+ipv6-address-pools :: 그룹에 줄 IPv6 풀
+ipv6 dhcp client pd :: IPv6 대역 나눠 받기(PD)
+{if} ipv6 dhcp client pd hint :: 받고 싶은 IPv6 대역 적기
+ipv6 dhcp pool :: IPv6 DHCP 풀(DNS, 도메인만)
+{c} ipv6 dhcprelay enable :: IPv6 DHCP 릴레이 켜기
+ipv6 dhcp relay link-address :: IPv6 릴레이에 쓸 링크 주소
+ipv6 dhcprelay server :: IPv6 릴레이 서버
+ipv6 dhcprelay timeout :: IPv6 릴레이 대기 시간
+ipv6 dhcp server :: IPv6 DHCP 서버 켜기
+ipv6 eigrp :: 포트에서 IPv6 EIGRP 켜기
+ipv6 hello-interval eigrp :: IPv6 EIGRP hello 간격
+{if} ipv6 hold-time eigrp :: IPv6 EIGRP hold 시간
+{c} ipv6 router eigrp :: IPv6 EIGRP 시작
+{address-family interface} ipv6 split-horizon eigrp :: IPv6 EIGRP 스플릿 호라이즌
+{if} ipv6 summary-address eigrp :: IPv6 EIGRP 로 묶어서 알리기
+{c} ipv6 enable :: IPv6 켜기(링크 로컬)
+ipv6 enforce-eui64 :: EUI-64 꼴 주소만 허용
+{c} ipv6 icmp :: 포트로 오는 ICMPv6 제한
+{c} ipv6 local pool :: IPv6 주소 풀
+ipv6 nd dad attempts :: 주소 겹침 확인 횟수
+ipv6 nd managed-config-flag :: RA: 주소를 DHCPv6 로 받게
+ipv6 nd ns-interval :: 이웃 요청 간격
+ipv6 nd other-config-flag :: RA: DNS 같은 것만 DHCPv6 로 받게
+{if} ipv6 nd prefix :: RA 에 넣을 대역
+ipv6 nd ra dns-search-list :: RA 로 줄 도메인 목록
+ipv6 nd ra dns server :: RA 로 줄 DNS 서버
+ipv6 nd ra-interval :: RA 보내는 간격
+ipv6 nd ra-lifetime :: RA: 게이트웨이로 쓸 시간
+ipv6 nd reachable-time :: 이웃이 살아 있다고 보는 시간
+{if} ipv6 nd suppress-ra :: RA 안 보내기
+{c} ipv6 neighbor :: IPv6 이웃 고정
+{c} ipv6 ospf :: 포트에서 OSPFv3 켜기
+{c} ipv6 ospf area :: 포트를 OSPFv3 영역에 넣기
+{if} ipv6 ospf cost :: OSPFv3 비용
+{if} ipv6 ospf database-filter all out :: OSPFv3 LSA 안 보내기
+ipv6 ospf dead-interval :: OSPFv3 dead 시간
+{if} ipv6 ospf encryption :: OSPFv3 암호화
+{if} ipv6 ospf flood-reduction :: OSPFv3 LSA 되풀이 줄이기
+ipv6 ospf hello-interval :: OSPFv3 hello 간격
+ipv6 ospf mtu-ignore :: OSPFv3 MTU 가 달라도 이웃 맺기
+{firewall} ipv6 ospf neighbor :: OSPFv3 이웃 직접 적기
+{if} ipv6 ospf network :: OSPFv3 망 종류
+ipv6 ospf priority :: OSPFv3 DR 우선순위
+ipv6 ospf retransmit-interval :: OSPFv3 LSA 다시 보내는 간격
+ipv6 ospf transmit-delay :: OSPFv3 LSA 보내는 지연
+ipv6-prefix :: MAP 규칙의 IPv6 대역
+{c} ipv6 prefix-list :: IPv6 프리픽스 목록
+{c} ipv6 route :: IPv6 정적 경로
+{c} ipv6 router ospf :: OSPFv3 시작
+{group-policy} ipv6-split-tunnel-policy :: IPv6 분리 터널 정책
+{c} ipv6-vpn-address-assign :: IPv6 주소를 VPN 접속자에게 주는 방법
+ipv6-vpn-filter :: VPN 접속자에 걸 IPv6 ACL
+{c} ip verify reverse-path :: 출발지 위조 막기(uRPF)
+ipv6 unnumbered :: 다른 포트의 IPv6 주소 빌려 쓰기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/is-iz-commands.html
+{c} isakmp am-disable :: aggressive 모드 막기(없어진 명령)
+{c} isakmp disconnect-notify :: 끊을 때 상대에게 알리기(없어진 명령)
+isakmp enable :: 포트에서 IKE 켜기(없어진 명령)
+{c} isakmp identity :: 상대에게 보낼 내 ID(없어진 명령)
+{c} isakmp ipsec-over-tcp :: IPsec 을 TCP 에 싣기(없어진 명령)
+{tunnel-group ipsec-attributes} isakmp keepalive :: IKE 상대가 살아 있는지 확인(DPD)
+{c} isakmp nat-traversal :: NAT-T 켜기(없어진 명령)
+{c} isakmp policy authentication :: IKE 정책: 인증 방식
+{c} isakmp policy encryption :: IKE 정책: 암호화(없어진 명령)
+{c} isakmp policy group :: IKE 정책: DH 그룹(없어진 명령)
+{c} isakmp policy hash :: IKE 정책: 해시(없어진 명령)
+{c} isakmp policy lifetime :: IKE 정책: 수명(없어진 명령)
+isakmp reload-wait :: 재부팅 전에 세션이 끊기기를 기다리기(없어진 명령)
+{interface isis} isis priority :: IS-IS DIS 우선순위
+isis protocol shutdown :: !IS-IS 이웃을 끊고 설정은 남기기
+isis retransmit-interval :: IS-IS LSP 다시 보내는 간격
+isis retransmit-throttle-interval :: IS-IS LSP 를 거듭 보낼 때 간격
+isis tag :: IS-IS 로 알릴 때 붙일 태그
+{router isis} is-type :: IS-IS 레벨
+{webvpn-sso-saml} issuer :: SAML 에서 밝힐 내 이름(없어진 명령)
+{local certificate authority} issuer-name :: 로컬 CA 가 준 인증서의 발급자 이름
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/m_j-k.html
+java-trustpoint :: Java 서명 인증서(없어진 명령)
+{context} join-failover-group :: 컨텍스트를 이중화 묶음에 넣기
+{c} jumbo-frame reservation :: 점보 프레임 켜기. 재부팅해야 적용
+{webvpn} kcd-server :: Kerberos 대신 로그인(KCD) 서버
+keepout :: 점검 중일 때 포털에 보일 글
+{aaa-server host} kerberos-realm :: Kerberos 영역 이름
+{c} kernel crash-dump :: 커널 덤프 켜기
+{c} key chain :: 라우팅 인증 키 묶음
+{server} key-hash :: SSH 서버 키 해시 직접 넣기
+keysize :: 로컬 CA 가 만들 사용자 키 길이
+keysize server :: 로컬 CA 서버 키 길이
+{server} key-string :: SSH 서버 공개키 직접 넣기
+kill :: 텔넷 접속 끊기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/m_l2-lof.html
+{c} l2tp tunnel hello :: L2TP hello 간격
+lacp max-bundle :: 포트 채널에서 쓸 링크 수
+{if} lacp port-priority :: LACP 포트 우선순위
+lacp rate :: LACP 주고받는 속도
+lacp system-priority :: LACP 시스템 우선순위
+{crl configure} ldap-defaults :: LDAP CRL 기본값
+ldap-dn :: 인증서에 넣을 X.500 이름
+ldap-group-base-dn :: AD 그룹을 찾을 자리
+{aaa-server host} ldap-login-password :: LDAP 로그인 비밀번호
+{aaa-server host} ldap-naming-attribute :: LDAP 에서 계정 이름이 든 속성
+{aaa-server host} ldap-over-ssl :: LDAP 를 SSL 로
+{group-policy} leap-bypass :: 무선 LEAP 은 사용자 인증 건너뛰기
+license-server address :: 공유 라이선스 서버 주소
+license-server backup address :: 공유 라이선스 예비 서버 주소
+license-server backup backup-id :: 공유 라이선스 예비 서버 번호
+{c} license-server backup enable :: 이 장비를 예비 라이선스 서버로
+{c} license-server enable :: 이 장비를 라이선스 서버로
+license-server port :: 라이선스 서버 포트
+license-server refresh-interval :: 라이선스 갱신 간격
+{c} license-server secret :: 라이선스 서버 공유 키
+license smart deregister :: !스마트 라이선스 등록 풀기
+license smart plr set :: 영구 라이선스 설정
+{c} license smart reservation :: 인터넷이 없을 때 쓰는 영구 예약 켜기
+license smart reservation cancel :: 영구 예약 취소
+license smart reservation install :: 받은 예약 코드 넣기
+license smart reservation universal :: 예약 요청 코드 받기
+license smart reservation return :: 예약 돌려주기 코드
+lifetime :: 로컬 CA 인증서 유효 기간
+lifetime :: IKEv2 키 수명
+live-protect shield fetch :: Live Protect 방패 받기
+live-protect shield :: Live Protect 방패 동작 방식
+lmfactor :: 캐시를 다시 확인하는 비율
+{cluster} load-monitor :: 클러스터 부하 감시
+local-base-url :: SAML 에 쓸 ASA 주소
+{umbrella} local-domain-bypass :: 이 도메인은 Umbrella 로 안 보내기
+location-logging :: GTP 기록에 위치 남기기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/m_log-lz.html
+log :: 맞으면 로그 남기기
+log-adjacency-changes :: IS-IS 이웃이 바뀌면 로그
+{router} log-adj-changes :: OSPF 이웃이 바뀌면 로그
+{c} logging asdm :: ASDM 에 보낼 로그 수준
+{c} logging asdm-buffer-size :: ASDM 에 남길 로그 수
+{c} logging buffer-size :: 장비 안 로그 크기
+{c} logging console :: 콘솔에 띄울 로그 수준. 높이면 느려짐
+logging debug-trace :: 디버그를 로그로 보내기
+logging debug-trace persistent :: 로그아웃해도 디버그를 로그로 계속
+{c} logging device-id :: 로그에 장비 이름 붙이기
+logging emblem :: 로그를 EMBLEM 꼴로
+{c} logging facility :: 로그 분류(facility)
+logging flash-bufferwrap :: 로그가 꽉 차면 플래시에 저장
+logging flash-maximum-allocation :: 플래시에 쓸 로그 최대 크기
+logging flash-minimum-free :: 플래시에 남겨 둘 공간
+{c} logging flow-export-syslogs :: NetFlow 와 겹치는 로그 끄기
+{c} logging from-address :: 로그 메일의 보내는 주소
+logging ftp-bufferwrap :: 로그가 꽉 차면 FTP 로 보내기
+logging ftp-server :: 로그를 받을 FTP 서버
+logging hide username :: 틀린 사용자 이름을 로그에서 가리기
+{c} logging history :: SNMP 로 보낼 로그 수준
+logging mail :: 메일로 보낼 로그 수준
+logging message standby :: 그 로그를 스탠바이에서도 남기기
+{c} logging monitor :: SSH, 텔넷 화면에 띄울 로그 수준
+{c} logging permit-hostdown :: TCP 로그 서버가 죽어도 새 연결 허용
+logging queue :: 로그 대기 수
+logging rate-limit :: 로그 속도 제한
+{c} logging recipient-address :: 로그 메일 받는 주소
+logging savelog :: 로그를 플래시에 지금 저장
+{c} logging standby :: 스탠바이도 로그 보내기
+logging tcp-block-reduction :: TCP 로그로 메모리가 마르는 것 줄이기
+logging timestamp :: 로그에 시각 붙이기
+{firewall} login :: 다른 계정으로 관리자 로그인
+login-button :: 로그인 단추 꾸미기
+login-message :: 로그인 안내 글 꾸미기
+login-title :: 로그인 제목 꾸미기
+logo :: 포털 로고
+logout :: 나가기
+logout-message :: 로그아웃 글 꾸미기
+lsp-full suppress :: IS-IS LSP 가 꽉 차면 뺄 경로
+{router isis} lsp-gen-interval :: IS-IS LSP 만드는 간격
+{router isis} lsp-refresh-interval :: IS-IS LSP 새로 보내는 간격
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/m_maa-match-d.html
+{failover group} mac address :: 액티브, 스탠바이 가상 MAC
+{c} mac-address pool :: 클러스터 포트에 쓸 MAC 풀
+{c} mac-address-table aging-time :: 투명 모드 MAC 표 유지 시간
+{c} mac-address-table static :: 투명 모드 MAC 고정
+{c} mac-learn disable :: 포트에서 MAC 배우지 않기
+{c} mac-learn flood :: 모르는 MAC 을 뿌리기
+mac-list :: 인증을 건너뛸 MAC 목록
+{parameters} mail-relay :: 메일 검사에서 우리 도메인
+management-access :: VPN 으로 안쪽 포트에 관리 접속
+{c} map-domain :: MAP 도메인
+{ldap-attribute-map} map-name :: LDAP 속성과 시스코 속성 짝짓기
+{uc-ime} mapping-service :: 전화 프록시 주소 짝(없어진 명령)
+{ldap-attribute-map} map-value :: LDAP 값과 시스코 값 짝짓기
+mask :: 맞은 내용을 가리고 보내기
+{parameters} mask-banner :: 메일 서버 인사말 가리기
+{ftp map} mask-syst-reply :: FTP 서버 종류 가리기
+match any :: 모든 통신
+{policy-map} match apn :: GTP APN 으로 고르기
+match application-id :: Diameter 앱 번호로 고르기
+{route-map} match as-path :: BGP AS 경로로 고르기
+match avp :: Diameter 속성으로 고르기
+match body :: 메일 본문 길이로 고르기
+{policy-map} match called-party :: H.323 받는 번호로 고르기
+{policy-map} match calling-party :: H.323 거는 번호로 고르기
+{crypto ca trustpoint} match certificate :: 인증서마다 다른 확인 서버 쓰기
+match certificate allow expired-certificate :: 만료된 인증서 허용(없어진 명령)
+match certificate skip revocation-check :: 폐기 확인 건너뛰기
+{policy-map} match cmd :: 메일 명령으로 고르기
+match command-code :: Diameter 명령 번호로 고르기
+{route-map} match community :: BGP 커뮤니티로 고르기
+match dns-class :: DNS 클래스로 고르기
+match dns-type :: DNS 종류로 고르기(A, AAAA)
+{class-map or policy-map} match domain-name :: DNS 이름으로 고르기
+{policy-map} match dpc :: M3UA 목적지 번호로 고르기
+{class-map} match dscp :: DSCP 로 고르기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/m_match_e-match_q.html
+{policy-map} match ehlo-reply-parameter :: 메일 서버 기능으로 고르기
+{class-map or policy-map} match filename :: 파일 이름으로 고르기
+{class-map or policy-map} match filetype :: 파일 종류로 고르기
+{class-map} match flow ip destination-address :: 목적지 IP 마다 따로(터널 QoS)
+{policy-map type inspect esmtp} match header :: 메일 머리글로 고르기
+{policy-map type inspect ipv6} match header :: IPv6 확장 헤더로 고르기
+{class-map or policy-map} match header-flag :: DNS 플래그로 고르기
+{class-map or policy-map} match im-subscriber :: SIP 메신저 사용자로 고르기
+{route-map} match interface :: 나가는 포트로 고르기
+{policy-map} match invalid-recipients :: 없는 받는 사람 수로 고르기
+match ip next-hop :: 다음 홉으로 고르기
+match ip route-source :: 경로를 알려 준 곳으로 고르기
+match ipv6 address :: IPv6 주소로 고르기
+match login-name :: 메신저 아이디로 고르기
+{policy-map} match media-type :: H.323 음성, 영상으로 고르기
+{policy-map} match message class :: M3UA 메시지 등급으로 고르기
+{policy-map} match message id :: GTP 메시지 번호로 고르기
+{policy-map} match message length :: GTP 메시지 길이로 고르기
+match message-path :: SIP 메시지가 지나온 길로 고르기
+{route-map} match metric :: 메트릭으로 고르기
+match mime :: 메일 첨부로 고르기
+match msisdn :: GTP 전화번호로 고르기
+{policy-map} match opc :: M3UA 출발지 번호로 고르기
+match peer-ip-address :: 메신저 상대 IP 로 고르기
+match peer-login-name :: 메신저 상대 아이디로 고르기
+match ppid :: SCTP 내용 종류로 고르기
+{class-map} match precedence :: precedence 로 고르기
+match protocol :: 메신저 종류로 고르기
+{class-map or policy-map} match question :: DNS 질문으로 고르기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/m_match_r-me.html
+{class-map type regex} match regex :: 정규식으로 고르기
+{policy-map} match req-resp :: 요청과 응답을 함께 보고 고르기
+{class-map or policy-map} match request-command :: FTP 명령으로 고르기
+{class-map or policy-map} match request-method :: SIP 메서드로 고르기
+{policy-map} match request method :: HTTP 메서드로 고르기
+{route-map} match route-type :: 경로 종류로 고르기
+{class-map} match rtp :: RTP 포트 범위로 고르기
+match selection-mode :: GTP 선택 방식으로 고르기
+{policy-map} match sender-address :: 메일 보내는 사람으로 고르기
+{class-map or policy-map} match server :: FTP 서버로 고르기
+{class-map or policy-map} match service :: 메신저 서비스로 고르기
+{policy-map} match service-indicator :: M3UA 서비스로 고르기
+match third-party-registration :: SIP 대신 등록으로 고르기
+{class-map} match tunnel-group :: 터널 그룹으로 고르기
+{class-map or policy-map} match uri :: SIP 주소로 고르기
+{class-map or policy-map} match url-filter :: RTSP 주소로 고르기
+{class-map} match user group :: 클라우드 웹 보안에서 뺄 사용자
+{class-map or policy-map} match username :: FTP 사용자로 고르기
+match uuid :: DCE/RPC UUID 로 고르기
+{policy-map} match version :: GTP 버전으로 고르기
+{router isis} max-area-addresses :: IS-IS 영역 주소 수
+{parameters} max-forwards-validation :: SIP Max-forwards 확인
+{http map} max-header-length :: HTTP 머리글 길이로 막기
+max-lsp-lifetime :: IS-IS LSP 가 사는 시간
+maximum-paths :: BGP 같은 값 경로 수
+{router isis} maximum-paths :: IS-IS 같은 값 경로 수
+{firewall} max-object-size :: 캐시할 최대 크기
+max-retry-attempts :: 로그인 서버 다시 시도 횟수(없어진 명령)
+{http map} max-uri-length :: HTTP 주소 길이로 막기
+{if} mcast-group :: VXLAN 멀티캐스트 그룹
+mcc :: GTP 국가 번호, 통신사 번호 거르기
+media-termination :: 전화 프록시 미디어 주소(없어진 명령)
+{if} media-type :: 구리와 광 가운데 고르기
+{if} member-interface :: 이중화 포트에 물리 포트 넣기
+{username attributes} memberof :: DAP 가 볼 AD 그룹 목록
+memory appcache-threshold enable :: 메모리가 모자라면 앱 연결부터 제한
+memory delayed-free-poisoner enable :: 지운 메모리 검사 켜기
+memory delayed-free-poisoner validate :: 지운 메모리 지금 검사
+memory caller-address :: 메모리를 잡은 곳을 추적할 범위
+{c} memory logging :: 메모리 기록 켜기
+memory profile enable :: 메모리 사용 프로파일 켜기
+memory profile text :: 프로파일할 범위
+{firewall} memory-size :: 브라우저 VPN 이 쓸 메모리
+memory tracking enable :: 메모리 추적 켜기
+memory-utilization :: 메모리가 많이 차면 로그나 재부팅
+merge-dacl :: 받은 ACL 과 내 ACL 합치기
+message-authenticator-required :: RADIUS 응답에 인증 값이 꼭 있게
+{parameters} message-length :: DNS 패킷 길이 제한
+{parameters} message-tag-validation :: SCTP 메시지 내용 확인
+{router isis} metric :: IS-IS 기본 메트릭
+metric-style :: IS-IS 메트릭 방식(wide)
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/m_mf-mz.html
+{if} mfib forwarding :: 포트의 멀티캐스트 전달 켜기
+migrate :: IKEv1 설정을 IKEv2 로 옮기기
+{cache} min-object-size :: 캐시할 최소 크기
+mkdir :: 폴더 만들기
+mobile-device portal :: 휴대폰용 포털 보이기
+{c} mount type cifs :: 공유 폴더 붙이기
+{c} mount type ftp :: FTP 폴더 붙이기
+{c} mroute :: 멀티캐스트 정적 경로
+{aaa-server host} mschapv2-capable :: RADIUS 에 MS-CHAPv2 쓰기
+msie-proxy except-list :: 접속 PC 프록시: 예외 목록
+{group-policy} msie-proxy local-bypass :: 접속 PC 프록시: 로컬 주소는 바로
+msie-proxy lockdown :: 접속 PC 프록시: 설정 탭 숨기기
+{group-policy} msie-proxy method :: 접속 PC 프록시: 방법
+{group-policy} msie-proxy pac-url :: 접속 PC 프록시: 자동 설정 파일 주소
+{group-policy} msie-proxy server :: 접속 PC 프록시: 서버 주소
+{if} multicast boundary :: 멀티캐스트가 못 넘어가는 경계
+{c} multicast-routing :: 멀티캐스트 켜기
+{c} mus :: 모바일 사용자 보안(WSA)에 쓸 IP 와 포트
+{c} mus host :: 모바일 사용자 보안: ASA 이름
+{c} mus password :: 모바일 사용자 보안: 공유 비밀번호
+{c} mus server :: 모바일 사용자 보안: 듣는 포트
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/n-commands.html
+nac-authentication-server-group :: NAC 에 쓸 인증 서버(없어진 명령)
+{c} nac-policy :: NAC 정책 만들기(없어진 명령)
+{group-policy} nac-settings :: 그룹에 NAC 정책 걸기(없어진 명령)
+name :: 봇넷 필터 목록에 도메인 더하기
+{c} name :: IP 에 이름 붙이기
+{c} names :: 붙인 이름을 설정에서 쓰기
+name-separator :: 메일과 VPN 계정을 나누는 글자(없어진 명령)
+name-server :: DNS 서버 묶음의 서버
+nat-assigned-to-public-ip :: VPN 접속자의 안쪽 IP 를 원래 공인 IP 로 되돌리기
+{parameters} nat-rewrite :: DNS 응답 안의 주소까지 NAT
+{tunnel-group webvpn-attributes} nbns-server :: 공유 폴더를 찾을 NBNS 서버
+neighbor activate :: BGP 이웃과 경로 주고받기 켜기
+{router} neighbor advertise-map :: 조건이 맞을 때만 알릴 경로
+neighbor advertisement-interval :: BGP 경로를 모아 보내는 간격
+neighbor default-originate :: 이웃에게 기본 경로 주기
+{address-family} neighbor description :: 이웃 설명
+neighbor disable-connected-check :: 루프백으로 맺는 eBGP 확인 건너뛰기
+{address-family} neighbor distribute-list :: 이웃과 주고받는 경로를 ACL 로 거르기
+neighbor ebgp-multihop :: 바로 붙지 않은 eBGP 맺기
+neighbor fall-over bfd :: BFD 로 이웃이 죽은 것을 빨리 알기
+{address-family} neighbor filter-list :: AS 경로로 거르기
+neighbor ha-mode graceful-restart :: 이 이웃만 무중단 재시작
+neighbor local-as :: 상대에게 다른 AS 로 보이기
+{address-family} neighbor maximum-prefix :: 받을 경로 수 한도
+{address-family} neighbor next-hop-self :: 다음 홉을 나로 바꿔 알리기
+neighbor password :: BGP MD5 비밀번호
+neighbor prefix-list :: 이웃과 주고받는 경로를 프리픽스 목록으로 거르기
+neighbor remove-private-as :: 사설 AS 떼고 보내기
+{address-family} neighbor route-map :: 이웃에 라우트 맵 걸기
+{address-family} neighbor send-community :: 커뮤니티 보내기
+{address-family} neighbor shutdown :: !이웃 내리기
+{address-family} neighbor timers :: 이 이웃의 keepalive, hold 시간
+neighbor transport :: TCP 세션 먼저 걸지와 MTU 찾기
+neighbor ttl-security :: TTL 로 먼 곳의 공격 막기
+{address-family} neighbor update-source :: BGP 에 쓸 내 포트
+{address-family} neighbor version :: BGP 버전 고정
+{address-family} neighbor weight :: 이 이웃 경로의 가중치
+{group-policy} nem :: 하드웨어 VPN 단말의 안쪽 대역을 그대로 잇기
+{c} netmod :: 네트워크 모듈 끄기
+network :: BGP 로 알릴 대역
+{router} network :: EIGRP 에 넣을 대역
+{router} network :: RIP 에 넣을 대역
+network-acl :: DAP 에 쓸 방화벽 ACL
+{router} network area :: OSPF 에 넣을 대역과 영역
+{object group} network-service-member :: 네트워크 서비스 묶음에 넣기
+network-service reload :: 네트워크 서비스 분류 다시 만들기
+nis address :: DHCPv6 로 줄 NIS 서버
+nis domain-name :: DHCPv6 로 줄 NIS 도메인
+nisp address :: DHCPv6 로 줄 NIS+ 서버
+nisp domain-name :: DHCPv6 로 줄 NIS+ 도메인
+nop :: IP 옵션 NOP 가 붙은 패킷 처리
+nsf cisco :: OSPF 시스코 방식 무중단 재시작
+nsf cisco helper :: 이웃의 시스코 방식 재시작 돕기
+nsf ietf :: OSPF 표준 방식 무중단 재시작
+nsf ietf helper :: 이웃의 표준 방식 재시작 돕기
+nt-auth-domain-controller :: NT 도메인 컨트롤러 이름
+{c} ntp authenticate :: NTP 인증 켜기
+{sla monitor protocol} num-packets :: SLA 가 한 번에 보낼 패킷 수
+{c} nve :: VXLAN 터널 자리 만들기
+{if} nve-only :: 이 포트는 VXLAN 에만 쓰기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/o-commands.html
+{c} object-group-search :: ACL 이 길 때 메모리 아끼기
+{c} object network-service :: 앱 이름으로 고르는 객체 만들기
+{crypto ca trustpoint} ocsp disable-nonce :: OCSP 에서 nonce 빼기
+{crypto ca trustpool} ocsp interface :: OCSP 로 나갈 포트
+ocsp url :: OCSP 서버 주소
+{webvpn} onscreen-keyboard :: 로그인 창에 화면 키보드(없어진 명령)
+{if} ospf authentication-key :: OSPF 평문 비밀번호
+ospf database-filter :: OSPF LSA 안 보내기
+{if} ospf dead-interval :: OSPF dead 시간
+{if} ospf hello-interval :: OSPF hello 간격
+ospf mtu-ignore :: OSPF MTU 가 달라도 이웃 맺기
+ospf network point-to-point non-broadcast :: OSPF 를 VPN 터널 너머로 맺기(점대점)
+{if} ospf priority :: OSPF DR 우선순위
+ospf retransmit-interval :: OSPF LSA 다시 보내는 간격
+ospf transmit-delay :: OSPF LSA 보내는 지연
+otp expiration :: 로컬 CA 일회용 비밀번호 유효 시간
+{event manager applet} output console :: EEM 결과를 콘솔로
+{event manager applet} output file :: EEM 결과를 파일로
+{event manager applet} output none :: EEM 결과 버리기
+{applicable e-mail proxy} outstanding :: 메일 프록시 로그인 안 한 세션 수 한도(없어진 명령)
+override-account-disable :: 서버가 잠근 계정도 허용(없어진 명령)
+override-svc-download :: 그룹 정책의 클라이언트 내려받기 무시
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/pa-pn-commands.html
+pager :: 한 화면에 보일 줄 수
+page style :: 포털 쪽 모양 꾸미기
+{policy-map} parameters :: 검사 정책의 세부 값 자리로
+{vpn load-balancing} participate :: VPN 부하 분산에 끼기
+{c} passwd :: 텔넷 비밀번호
+password-history :: ASA 가 남기는 지난 비밀번호. 사람이 치지 않음
+{tunnel-group general-attribute} password-management :: 비밀번호 만료를 알리고 바꾸게 하기(AD)
+password-parameter :: 웹 로그인에 보낼 비밀번호 칸 이름
+password-policy authenticate enable :: 계정이 자기 비밀번호를 바꿀 때 인증하기
+password-policy lifetime :: 비밀번호 유효 기간
+password-policy minimum-changes :: 비밀번호를 바꿀 때 달라야 할 글자 수
+{c} password-policy minimum-length :: 비밀번호 최소 길이
+password-policy minimum-lowercase :: 비밀번호 소문자 수
+{c} password-policy minimum-numeric :: 비밀번호 숫자 수
+{c} password-policy minimum-special :: 비밀번호 특수문자 수
+password-policy minimum-uppercase :: 비밀번호 대문자 수
+{c} password-policy reuse-interval :: 지난 비밀번호를 못 쓰게 하는 수
+{c} password-policy username-check :: 사용자 이름과 같은 비밀번호 막기
+{group-policy} password-storage :: VPN 단말에 비밀번호 저장 허용
+{nve} peer-group :: 클라우드 클러스터의 상대 주소 묶음
+peer-id-validate :: 상대 ID 와 인증서가 맞는지 확인
+{nve} peer ip :: VXLAN 상대 주소 직접 적기
+perfmon :: 성능 수치를 계속 보기
+periodic :: 요일마다 되풀이되는 시간대
+periodic-authentication certificate :: VPN 중에 인증서를 다시 확인하는 간격
+permit-errors :: 잘못된 GTP 허용
+{policy map parameters} permit-response :: GTP 응답을 다른 서버에서도 받기
+{group-policy} pfs :: 2단계에서도 키 새로 만들기(PFS)
+{c} phone-proxy :: 전화 프록시 만들기(없어진 명령)
+{if} pim :: 포트의 PIM 다시 켜기
+{c} pim accept-register :: RP 가 받을 등록 거르기
+{if} pim bidir-neighbor-filter :: 양방향 PIM 이웃 거르기
+pim bsr-border :: BSR 이 못 넘어가게
+{c} pim bsr-candidate :: BSR 후보로 나서기
+{if} pim dr-priority :: PIM DR 우선순위
+{if} pim hello-interval :: PIM hello 간격
+{if} pim join-prune-interval :: PIM join 간격
+{if} pim neighbor-filter :: PIM 이웃 거르기
+pim old-register-checksum :: 옛 장비의 등록 체크섬 받기
+{c} pim rp-address :: RP 주소
+pim spt-threshold infinity :: RP 를 거치는 길 계속 쓰기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/po-pq-commands.html
+{ca-crl} policy :: CRL 을 어디서 받을지
+{policy-map} policy-list :: BGP 조건을 묶은 목록
+policy-map type inspect :: 앱 내용을 다루는 검사 정책 만들기
+policy-server-secret :: SSO 서버 비밀 키(없어진 명령)
+{cts manual interface} policy static sgt :: 직접 정한 SGT 쓰기
+polltime interface :: 이중화에서 데이터 포트 확인 간격
+poll-timer :: 이름으로 만든 ACL 을 다시 물어보는 시간
+{c} pop3s :: 메일 프록시 POP3S 자리로(없어진 명령)
+{applicable e-mail proxy comman} port :: 메일 프록시 포트(없어진 명령)
+portal-access-rule :: 포털 접속을 막거나 여는 규칙(없어진 명령)
+port-channel load-balance :: 포트 채널에서 나누는 기준
+port-channel min-bundle :: 포트 채널이 살아 있을 최소 링크 수
+{if} port-channel span-cluster :: 포트 채널을 클러스터 장비에 걸쳐 묶기
+port-forward :: 포트 전달에 쓸 앱 목록(없어진 명령)
+{firewall} port-forward-name :: 포트 전달 이름(없어진 명령)
+port-object :: 서비스 묶음에 포트 더하기
+{group-policy webvpn} post-max-size :: 올리는 글 최대 크기
+{if} power inline :: PoE 켜고 끄기
+power-supply :: ISA 3000 전원을 두 개 쓰는지
+{if} pppoe client route distance :: PPPoE 경로의 거리
+pppoe client route track :: PPPoE 경로를 track 에 걸기
+pppoe client secondary :: PPPoE 를 예비 회선으로
+{router isis} prc-interval :: IS-IS 부분 계산 간격
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/pr-pz-commands.html
+pre-fill-username :: 인증서의 이름을 사용자 이름 칸에 넣기
+{failover group} preempt :: 이 묶음의 주 장비가 돌아오면 다시 맡기
+prefix-list :: 프리픽스 목록
+{c} prefix-list description :: 프리픽스 목록 설명
+{c} prefix-list sequence-number :: 프리픽스 목록에 줄 번호 붙이기
+{failover group} primary :: 이중화 묶음을 주 장비가 맡기
+{c} priority-queue :: 포트에 우선 큐 만들기
+privilege :: 명령마다 권한 단계 정하기
+{call-home} profile :: Call Home 프로필 만들기
+{cts manual interface} propagate sgt :: 이웃에 SGT 태그 전하기
+protocol-enforcement :: DNS 형식 확인
+{ca-crl} protocol http :: CRL 을 HTTP 로 받기 허용
+{ca-crl} protocol ldap :: CRL 을 LDAP 으로 받기 허용
+{protocol} protocol-object :: 프로토콜 묶음에 더하기
+{crl configure} protocol scep :: CRL 을 SCEP 으로 받기 허용
+protocol shutdown :: !IS-IS 이웃을 끊고 설정은 남기기
+protocol-violation :: HTTP 형식에 어긋나면 할 일
+{webvpn} proxy-auth :: 이 터널 그룹을 프록시 인증 전용으로
+proxy-auth_map sdi :: RADIUS 글을 SDI 글과 짝짓기
+proxy-bypass :: 포털에서 내용을 적게 바꾸는 사이트
+{crypto ca trustpoint} proxy-ldc-issuer :: TLS 프록시가 쓸 인증서 발급
+proxy paired :: VXLAN 포트를 짝 프록시로(클라우드 GWLB)
+proxy-server :: 전화 프록시의 HTTP 프록시(없어진 명령)
+{if} proxy single-arm :: VXLAN 포트를 한 팔 프록시로(클라우드 GWLB)
+{c} ptp domain :: ISA 3000 PTP 도메인 번호
+{if} ptp enable :: ISA 3000 포트에 PTP 켜기
+{c} ptp mode :: ISA 3000 PTP 방식
+public-key :: DNSCrypt 공개키
+publish-crl :: 로컬 CA 의 CRL 을 바깥에서 받게
+pwd :: 지금 폴더
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/q-res-commands.html
+{priority-queue} queue-limit :: 우선 큐 길이
+queue-limit :: 순서가 바뀐 TCP 를 몇 개까지 기다릴지
+quick-start :: IP Quick-Start 옵션 처리
+quota management-session :: 관리 접속 수 한도
+radius-common-pw :: RADIUS 권한 확인에 쓸 공통 비밀번호
+radius-reject-message :: RADIUS 거부 글을 접속자에게 보이기
+radius-with-expiry :: RADIUS 에 MS-CHAPv2 로 비밀번호 바꾸기(없어진 명령)
+raid :: SSD RAID 다루기
+ras-rcf-pinholes :: H.323 게이트키퍼 없이 통화 길 열기
+rate-limit :: 검사에서 메시지 속도 제한
+{ctl-file} record-entry :: CTL 에 넣을 인증서
+record-route :: IP 경로 기록 옵션 처리
+{vpn load-balancing} redirect-fqdn :: VPN 부하 분산에서 이름으로 돌려보내기
+redistribute :: 다른 경로를 OSPFv3 로 넣기
+{router eigrp} redistribute :: 다른 경로를 EIGRP 로 넣기
+{router ospf} redistribute :: 다른 경로를 OSPF 로 넣기
+{router rip} redistribute :: 다른 경로를 RIP 로 넣기
+redistribute isis :: IS-IS 경로를 레벨 사이에 넘기기
+redundant-interface :: 이중화 포트에서 쓸 포트 바꾸기
+{c} remote-access threshold session-threshold-exceeded :: VPN 세션이 많아지면 알릴 기준
+{class-map} rename :: 분류 맵 이름 바꾸기
+rename :: 파일 이름 바꾸기
+renewal-reminder :: 로컬 CA 인증서 갱신 알림을 며칠 전에
+{failover group} replication http :: 이중화 묶음의 HTTP 복제
+{ftp map} request-command deny :: FTP 명령 막기
+{sla monitor protocol} request-data-size :: SLA 패킷 크기
+request-queue :: GTP 대기 수 한도
+{webvpn} request-timeout :: SSO 로그인 대기 시간(없어진 명령)
+{tcp-map} reserved-bits :: TCP 예약 비트 지우기
+{parameters} reserve-port-protect :: 미디어 포트 보호
+reset :: 검사에 걸리면 연결 끊고 RST
+{umbrella} resolver :: Umbrella DNS 서버 주소
+{ipsec profile} responder-only :: VTI 가 먼저 걸지 않고 받기만
+rest-api :: REST API 켜기(없어진 명령)
+restore :: 백업한 설정 되돌리기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/ret-rz-commands.html
+retries :: 다시 물어볼 횟수
+retry-count :: 몇 번 놓치면 죽었다고 볼지
+retry-interval :: 다시 시도하는 간격
+reval-period :: NAC 다시 확인 간격
+revert webvpn all :: !포털 관련 파일 모두 지우기
+revert webvpn AnyConnect-customization :: 클라이언트 꾸밈 파일 지우기
+revert webvpn customization :: 포털 꾸밈 지우기
+revert webvpn plug-in protocol :: 포털 플러그인 지우기
+revert webvpn translation-table :: 포털 번역 파일 지우기
+revert webvpn url-list :: 포털 링크 목록 지우기
+revert webvpn webcontent :: 포털 파일 지우기
+{webvpn} rewrite :: 웹 내용 바꿔 쓰기 끄고 켜기(없어진 명령)
+{group-policy} re-xauth :: 키를 다시 만들 때 사용자 인증도 다시
+{if} rip authentication mode :: RIP 인증 방식
+rip authentication key :: RIP 인증 키
+{if} rip receive version :: 받을 RIP 버전
+{if} rip send version :: 보낼 RIP 버전
+rmdir :: 폴더 지우기
+{router isis} route priority high :: IS-IS 대역을 먼저 처리
+router-alert :: IP Router Alert 옵션 처리
+{router} router-id :: 라우터 ID
+{router} router-id cluster-pool :: 클러스터 장비마다 줄 라우터 ID 풀
+{c} router rip :: RIP 시작
+rtp-conformance :: RTP 형식 확인
+rtp-min-port rtp-max-port :: 전화 프록시 RTP 포트 범위(없어진 명령)
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/sa-shov-commands.html
+sasl-mechanism :: LDAP 로그인 방식(SASL)
+{firewall} saml idp :: SAML 로그인 서버 더하기
+saml idp-trustpoint :: 터널 그룹에 쓸 SAML 인증서
+{ctl-file} sast :: CTL 에 넣을 SAST 인증서 수
+{context} scansafe :: 컨텍스트에서 클라우드 웹 보안 쓰기
+{c} scansafe general-options :: 클라우드 웹 보안 서버 설정 자리로
+scep-enrollment enable :: VPN 으로 SCEP 인증서 신청 허용
+{group-policy} scep-forwarding-url :: SCEP 을 대신 전할 CA 주소
+{failover group} secondary :: 이중화 묶음을 보조 장비가 맡기
+secondary-authentication-server-group :: 두 번째 인증 서버
+{webvpn} secondary-color :: 포털의 두 번째 색
+secondary-pre-fill-username :: 두 번째 이름을 인증서에서 넣기
+{firewall} secondary-text-color :: 포털의 두 번째 글자색
+secondary-username -from-certificate :: 두 번째 이름으로 쓸 인증서 칸
+secondary-username-from-certificate-choice :: 두 번째 이름을 뽑을 인증서
+{group-policy} secure-unit-authentication :: 하드웨어 VPN 단말이 터널마다 로그인
+security-group :: 보안 그룹 묶음에 SGT 더하기
+security-group-tag :: VPN 접속자에게 SGT 붙이기
+{if} segment-id :: VXLAN 번호
+send response :: RADIUS 사용 기록에 응답 보내기
+seq-past-window :: 창을 벗어난 TCP 처리
+{crypto ca trustpoint} serial-number :: 인증서에 장비 일련번호 넣기
+{applicable e-mail proxy} server :: 메일 프록시 기본 서버(없어진 명령)
+{scansafe general-options} server :: 클라우드 웹 보안 서버
+server :: SSH 로 나갈 서버의 키 적기
+{tls-proxy} server authenticate-client :: TLS 프록시가 단말 인증서를 확인할지
+{tls-proxy} server cipher-suite :: TLS 프록시 암호 방식
+{aaa-server host} server-port :: 인증 서버 포트
+{applicable e-mail proxy} server-separator :: 메일 서버와 VPN 이름을 나누는 글자(없어진 명령)
+{tls server} server trust-point :: TLS 프록시가 보일 인증서
+{aaa-server host} server-type :: LDAP 서버 종류(AD, OpenLDAP)
+{c} service call-home :: Call Home 켜기
+service-module :: 모듈이 죽었다고 보는 시간
+{c} service password-recovery :: 비밀번호 복구 허용할지
+{c} service sw-reset-button :: 5506 재설정 단추 켜고 끄기
+service telemetry :: 사용 정보 보내기
+session :: 모듈로 텔넷
+session console :: 모듈 콘솔로
+session do :: 모듈에 명령 보내기
+session ip :: 모듈 로그 서버 주소
+set adaptive-interface cost :: 회선 비용에 따라 나갈 포트 고르기
+{route-map} set as-path :: AS 경로 바꾸기
+{route-map} set automatic-tag :: 태그 자동으로
+set community :: 커뮤니티 정하기
+{class} set connection decrement-ttl :: TTL 줄이기. 경로 추적에 ASA 가 보임
+set default interface :: 경로가 없을 때 나갈 포트
+set dscp :: DSCP 정하기
+{ipsec profile} set ikev1 transform-set :: IPsec 프로필의 IKEv1 암호 묶음
+set interface :: 나갈 포트 정하기
+set ip df :: DF 비트 정하기
+set ip default next-hop :: 경로가 없을 때 쓸 다음 홉
+set ip next-hop recursive :: 거쳐 푸는 다음 홉
+set ip next-hop verify-availability :: 다음 홉이 살아 있을 때만 쓰기
+{route-map} set local-preference :: 로컬 선호도 정하기
+set metric :: 메트릭 정하기
+{route-map} set metric-type :: OSPF 메트릭 종류
+set metric-type internal :: MED 를 IGP 메트릭으로
+{route-map} set origin :: origin 정하기
+{ipsec profile} set pfs :: IPsec 프로필의 PFS
+set security-association lifetime :: IPsec 프로필의 키 수명
+set trustpoint :: IPsec 프로필의 인증서
+{c} setup :: 처음 설정을 물어보며 하기
+{route-map} set weight :: 가중치 정하기
+{class} sfr :: 통신을 FirePOWER 모듈로 보내기
+{class} shape :: 내보내는 속도 고르게
+share-ratio :: MAP 포트 나누는 비율
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/show-aa-to-show-asr-commands.html
+show aaa kerberos ~~ AAA Kerberos 보기
+show aaa local user ~~ AAA 로컬 사용자 보기
+show aaa login-history ~~ AAA 로그인 기록 보기
+show aaa sdi node-secrets ~~ AAA SDI 노드 secrets 보기
+show aaa-server ~~ AAA 서버 보기
+show ad-groups ~~ AD 그룹 보기
+show admin-context ~~ 관리자 컨텍스트 보기
+show alarm settings ~~ 경보 설정 보기
+show arp-inspection ~~ ARP 검사 보기
+show arp rate-limit ~~ ARP 속도 제한 보기
+show arp statistics ~~ ARP 통계 보기
+show arp vtep-mapping ~~ ARP VTEP 짝짓기 보기
+show asdm history ~~ ASDM 기록 보기
+show asdm image ~~ ASDM 이미지 보기
+show asdm ~~ ASDM 보기
+show asdm sessions ~~ ASDM 세션 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/show-asp-to-show-az-commands.html
+show as-path-access-list ~~ AS 길 접근 목록 보기
+show asp dispatch ~~ ASP 나눠 보내기 보기
+show asp event dp-cp ~~ ASP 이벤트 DP CP 보기
+show asp load-balance ~~ ASP 부하 나누기 보기
+show asp load-balance per-packet ~~ ASP 부하 나누기 마다 패킷 보기
+show asp multiprocessor accelerated-features ~~ ASP multiprocessor 가속된 기능 보기
+show asp overhead ~~ ASP 오버헤드 보기
+show asp priority ~~ ASP 우선순위 보기
+show asp rule-engine ~~ ASP 규칙 엔진 보기
+show asp table cluster chash-table ~~ ASP 표 클러스터 chash 표 보기
+show asp table arp ~~ ASP 표 ARP 보기
+show asp table cts sgt-map ~~ ASP 표 TrustSec SGT 맵 보기
+show asp table dynamic-filter ~~ ASP 표 동적 필터 보기
+show asp table filter ~~ ASP 표 필터 보기
+show asp table interfaces ~~ ASP 표 포트 보기
+show asp table network-object ~~ ASP 표 네트워크 객체 보기
+show asp table network-service ~~ ASP 표 네트워크 서비스 보기
+show asp table routing management-only ~~ ASP 표 라우팅 관리 전용 보기
+show asp table socket ~~ ASP 표 소켓 보기
+show asp table vpn-context ~~ ASP 표 VPN 컨텍스트 보기
+show asp table zone ~~ ASP 표 존 보기
+show attribute ~~ 속성 보기
+show auto-update ~~ 자동 업데이트 보기
+show avc ~~ AVC 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/show-b-to-show-cq-commands.html
+show backup-package ~~ 예비 패키지 보기
+show bfd drops ~~ BFD 버림 보기
+show bfd map ~~ BFD 맵 보기
+show bfd summary ~~ BFD 요약 보기
+show bgp all community ~~ BGP 커뮤니티 모두 보기
+show bgp all neighbors ~~ BGP 이웃 모두 보기
+show bgp cidr-only ~~ BGP CIDR 전용 보기
+show bgp community ~~ BGP 커뮤니티 보기
+show bgp community-list ~~ BGP 커뮤니티 목록 보기
+show bgp filter-list ~~ BGP 필터 목록 보기
+show bgp injected-paths ~~ BGP 넣은 길 보기
+show bgp ipv4 ~~ BGP IPv4 보기
+show bgp ipv6 ~~ BGP IPv6 보기
+show bgp ipv6 community ~~ BGP IPv6 커뮤니티 보기
+show bgp ipv6 community-list ~~ BGP IPv6 커뮤니티 목록 보기
+show bgp ipv6 filter-list ~~ BGP IPv6 필터 목록 보기
+show bgp ipv6 inconsistent-as ~~ BGP IPv6 불일치 AS 보기
+show bgp ipv6 neighbors ~~ BGP IPv6 이웃 보기
+show bgp ipv6 paths ~~ BGP IPv6 길 보기
+show bgp ipv6 prefix-list ~~ BGP IPv6 프리픽스 목록 보기
+show bgp ipv6 quote-regexp ~~ BGP IPv6 따옴표 정규식 보기
+show bgp ipv6 regexp ~~ BGP IPv6 정규식 보기
+show bgp ipv6 route-map ~~ BGP IPv6 라우트 맵 보기
+show bgp ipv6 summary ~~ BGP IPv6 요약 보기
+show bgp neighbors ~~ BGP 이웃 보기
+show bgp paths ~~ BGP 길 보기
+show bgp policy-list ~~ BGP 정책 목록 보기
+show bgp prefix-list ~~ BGP 프리픽스 목록 보기
+show bgp regexp ~~ BGP 정규식 보기
+show bgp replication ~~ BGP 복제 보기
+show bgp rib-failure ~~ BGP RIB 실패 보기
+show bgp system-config ~~ BGP 시스템 설정 보기
+show bootvar ~~ 부팅 변수 보기
+show bridge-group ~~ 브리지 그룹 보기
+show call-home ~~ Call Home 보기
+show call-home registered-module status ~~ Call Home 등록된 모듈 상태 보기
+show chardrop ~~ chardrop 보기
+show checkheaps ~~ checkheaps 보기
+show checksum ~~ 체크섬 보기
+show chunkstat ~~ chunkstat 보기
+show class ~~ 등급 보기
+show clns ~~ CLNS 보기
+show cluster history ~~ 클러스터 기록 보기
+show cluster user-identity ~~ 클러스터 사용자 신원 보기
+show cluster vpn-sessiondb distribution ~~ 클러스터 VPN sessiondb 배포 보기
+show compression ~~ 압축 보기
+show configuration ~~ 설정 보기
+show configuration session ~~ 설정 세션 보기
+show console-output ~~ 콘솔 나가는 보기
+show controller ~~ 컨트롤러 보기
+show coredump filesystem ~~ 코어 덤프 파일 시스템 보기
+show coredump log ~~ 코어 덤프 로그 보기
+show counters ~~ 카운터 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/show-cr-to-show-cz-commands.html
+show crashinfo console ~~ 충돌 기록 콘솔 보기
+show crashinfo files ~~ 충돌 기록 파일 보기
+show crypto accelerator load-balance ~~ 암호화 가속기 부하 나누기 보기
+show crypto accelerator statistics ~~ 암호화 가속기 통계 보기
+show crypto ca crl ~~ CA CRL 보기
+show crypto ca server ~~ CA 서버 보기
+show crypto ca server cert-db ~~ CA 서버 인증서 데이터베이스 보기
+show crypto ca server certificate ~~ CA 서버 인증서 보기
+show crypto ca server crl ~~ CA 서버 CRL 보기
+show crypto ca server user-db ~~ CA 서버 사용자 데이터베이스 보기
+show crypto ca trustpoints ~~ CA 신뢰 지점 보기
+show crypto ca trustpool ~~ CA 신뢰 CA 모음 보기
+show crypto ca trustpool policy ~~ CA 신뢰 CA 모음 정책 보기
+show crypto debug-condition ~~ 암호화 디버그 조건 보기
+show crypto ipsec df-bit ~~ IPsec DF 비트 보기
+show crypto ipsec fragmentation ~~ IPsec 조각화 보기
+show crypto ipsec policy ~~ IPsec 정책 보기
+show crypto ipsec stats ~~ IPsec 통계 보기
+show crypto isakmp sa ~~ ISAKMP SA 보기
+show crypto isakmp stats ~~ ISAKMP 통계 보기
+show crypto key mypubkey ~~ 암호화 키 내 공개키 보기
+show crypto sockets ~~ 암호화 소켓 보기
+show csc node-count ~~ CSC 노드 개수 보기
+show ctiqbe ~~ ctiqbe 보기
+show ctl-file ~~ CTL 파일 보기
+show ctl-provider ~~ CTL 제공자 보기
+show cts environment-data ~~ TrustSec 환경 데이터 보기
+show cts environment-data sg-table ~~ TrustSec 환경 데이터 SG 표 보기
+show cts pac ~~ TrustSec PAC 보기
+show cts sgt-map ~~ TrustSec SGT 맵 보기
+show cts sxp connections ~~ TrustSec SXP 연결 보기
+show cts sxp sgt-map ~~ TrustSec SXP SGT 맵 보기
+show curpriv ~~ curpriv 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/show-d-to-show-e-commands.html
+show data-plane quick-reload status ~~ 데이터 영역 빠른 재시작 상태 보기
+show ddns update interface ~~ DDNS 업데이트 포트 보기
+show ddns update method ~~ DDNS 업데이트 방법 보기
+show debug ~~ 디버그 보기
+show dhcprelay state ~~ DHCP 릴레이 상태 보기
+show dhcprelay statistics ~~ DHCP 릴레이 통계 보기
+show diameter ~~ Diameter 보기
+show disk ~~ 디스크 보기
+show dns-hosts ~~ DNS 호스트 보기
+show dynamic-filter data ~~ 동적 필터 데이터 보기
+show dynamic-filter dns-snoop ~~ 동적 필터 DNS snoop 보기
+show dynamic-filter reports infected-hosts ~~ 동적 필터 보고 infected 호스트 보기
+show dynamic-filter reports top ~~ 동적 필터 보고 상위 보기
+show dynamic-filter statistics ~~ 동적 필터 통계 보기
+show dynamic-filter updater-client ~~ 동적 필터 업데이트 도구 단말 보기
+show eigrp events ~~ EIGRP 이벤트 보기
+show eigrp interfaces ~~ EIGRP 포트 보기
+show eigrp neighbors ~~ EIGRP 이웃 보기
+show eigrp topology ~~ EIGRP 토폴로지 보기
+show eigrp traffic ~~ EIGRP 트래픽 보기
+show event manager ~~ 이벤트 관리자 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/show-f-to-show-ipu-commands.html
+show facility-alarm ~~ 분류 경보 보기
+show failover descriptor ~~ 이중화 서술자 보기
+show failover exec ~~ 이중화 EXEC 보기
+show failover config-sync ~~ 이중화 설정 동기화 보기
+show fault-monitor block-depletion ~~ 장애 감시 차단 고갈 보기
+show fault-monitor mbuf-depletion ~~ 장애 감시 MBUF 고갈 보기
+show file ~~ 파일 보기
+show fips ~~ FIPS 보기
+show flash ~~ 플래시 보기
+show flow-export counters ~~ 흐름 내보내기 카운터 보기
+show flow-offload ~~ 흐름 오프로드 보기
+show flow-offload-ipsec ~~ 흐름 오프로드 IPsec 보기
+show fragment ~~ 조각 보기
+show fxos mode ~~ FXOS 방식 보기
+show gc ~~ GC 보기
+show h225 ~~ H225 보기
+show h245 ~~ H245 보기
+show h323 ~~ H323 보기
+show hardware-bypass ~~ 하드웨어 우회 보기
+show hostname ~~ 호스트 이름 보기
+show icmp ~~ ICMP 보기
+show idb ~~ IDB 보기
+show igmp groups ~~ IGMP 그룹 보기
+show igmp interface ~~ IGMP 포트 보기
+show igmp traffic ~~ IGMP 트래픽 보기
+show import webvpn ~~ 가져오기 WebVPN 보기
+show ip address dhcp ~~ IP 주소 DHCP 보기
+show ip address pppoe ~~ IP 주소 PPPoE 보기
+show ip audit count ~~ IP 감사 기록 개수 보기
+show ip verify statistics ~~ 확인 통계 보기
+show ips ~~ IPS 보기
+show ipsec df-bit ~~ IPsec DF 비트 보기
+show ipsec policy ~~ IPsec 정책 보기
+show ipsec sa summary ~~ IPsec SA 요약 보기
+show ipsec stats ~~ IPsec 통계 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/m_show_ipv-show_ir.html
+show ipv6 access-list ~~ IPv6 ACL 보기
+show ipv6 dhcp ~~ IPv6 DHCP 보기
+show ipv6 dhcprelay binding ~~ IPv6 DHCP 릴레이 바인딩 보기
+show ipv6 dhcprelay interface ~~ IPv6 DHCP 릴레이 포트 보기
+show ipv6 dhcprelay statistics ~~ IPv6 DHCP 릴레이 통계 보기
+show ipv6 eigrp events ~~ IPv6 EIGRP 이벤트 보기
+show ipv6 eigrp interfaces ~~ IPv6 EIGRP 포트 보기
+show ipv6 eigrp neighbors ~~ IPv6 EIGRP 이웃 보기
+show ipv6 eigrp topology ~~ IPv6 EIGRP 토폴로지 보기
+show ipv6 eigrp traffic ~~ IPv6 EIGRP 트래픽 보기
+show ipv6 general-prefix ~~ IPv6 일반 대역 보기
+show ipv6 icmp ~~ IPv6 ICMP 보기
+show ipv6 interface ~~ IPv6 포트 보기
+show ipv6 local pool ~~ IPv6 로컬 풀 보기
+show ipv6 mld traffic ~~ IPv6 MLD 트래픽 보기
+show ipv6 nd ~~ IPv6 ND 보기
+show ipv6 neighbor ~~ IPv6 이웃 보기
+show ipv6 ospf ~~ IPv6 OSPF 보기
+show ipv6 ospf border-routers ~~ IPv6 OSPF 경계 라우터 보기
+show ipv6 ospf database ~~ IPv6 OSPF 데이터베이스 보기
+show ipv6 ospf events ~~ IPv6 OSPF 이벤트 보기
+show ipv6 ospf flood-list ~~ IPv6 OSPF 플러딩 목록 보기
+show ipv6 ospf graceful-restart ~~ IPv6 OSPF 무중단 재시작 보기
+show ipv6 ospf interface ~~ IPv6 OSPF 포트 보기
+show ipv6 ospf neighbor ~~ IPv6 OSPF 이웃 보기
+show ipv6 ospf request-list ~~ IPv6 OSPF 요청 목록 보기
+show ipv6 ospf retransmission-list ~~ IPv6 OSPF 다시 보내기 목록 보기
+show ipv6 ospf statistic ~~ IPv6 OSPF 통계 보기
+show ipv6 ospf summary-prefix ~~ IPv6 OSPF 요약 경로 보기
+show ipv6 ospf timers ~~ IPv6 OSPF 타이머 보기
+show ipv6 ospf traffic ~~ IPv6 OSPF 트래픽 보기
+show ipv6 ospf virtual-links ~~ IPv6 OSPF 가상 링크 보기
+show ipv6 prefix-list ~~ IPv6 프리픽스 목록 보기
+show ipv6 route management-only ~~ IPv6 경로 관리 전용 보기
+show ipv6 routers ~~ IPv6 라우터 보기
+show ipv6 traffic ~~ IPv6 트래픽 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/m_show_is-show_m.html
+show isakmp ipsec-over-tcp stats ~~ ISAKMP IPsec OVER TCP 통계 보기
+show isakmp sa ~~ ISAKMP SA 보기
+show isakmp stats ~~ ISAKMP 통계 보기
+show isis database ~~ IS-IS 데이터베이스 보기
+show isis hostname ~~ IS-IS 호스트 이름 보기
+show isis lsp-log ~~ IS-IS LSP 로그 보기
+show isis neighbors ~~ IS-IS 이웃 보기
+show isis rib ~~ IS-IS RIB 보기
+show isis spf-log ~~ IS-IS SPF 로그 보기
+show isis topology ~~ IS-IS 토폴로지 보기
+show kernel ~~ 커널 보기
+show kernel crash-dump ~~ 커널 충돌 덤프 보기
+show kernel bridge ~~ 커널 브리지 보기
+show lacp ~~ LACP 보기
+show lacp cluster ~~ LACP 클러스터 보기
+show lisp eid ~~ LISP EID 보기
+show live-protect shield ~~ 실시간 보호 차폐 보기
+show live-protect status ~~ 실시간 보호 상태 보기
+show live-protect sync ~~ 실시간 보호 동기화 보기
+show logging tcp-block-reduction ~~ 로그 TCP 차단 줄이기 보기
+show mac-address-table ~~ MAC 표 보기
+show mac-learn ~~ MAC 배우기 보기
+show management-access ~~ 관리 접근 보기
+show-map-domain :: MAP 도메인 보기
+show memory all ~~ 메모리 모두 보기
+show memory api ~~ 메모리 API 보기
+show memory app-cache ~~ 메모리 애플리케이션 캐시 보기
+show memory appcache-threshold ~~ 메모리 appcache 기준값 보기
+show memory binsize ~~ 메모리 binsize 보기
+show memory caller-address ~~ 메모리 거는 사람 주소 보기
+show memory delayed-free-poisoner ~~ 메모리 지연 빈 poisoner 보기
+show memory logging ~~ 메모리 로그 보기
+show memory profile ~~ 메모리 프로필 보기
+show memory region ~~ 메모리 영역 보기
+show memory top-usage ~~ 메모리 상위 사용량 보기
+show memory tracking ~~ 메모리 추적 보기
+show memory utilization ~~ 메모리 사용률 보기
+show memory webvpn ~~ 메모리 WebVPN 보기
+show mfib ~~ MFIB 보기
+show mfib active ~~ MFIB 동작 중 보기
+show mfib count ~~ MFIB 개수 보기
+show mfib interface ~~ MFIB 포트 보기
+show mfib reserved ~~ MFIB 예약된 보기
+show mfib status ~~ MFIB 상태 보기
+show mfib summary ~~ MFIB 요약 보기
+show mfib verbose ~~ MFIB 자세히 보기
+show mgcp ~~ MGCP 보기
+show mmp ~~ MMP 보기
+show monitor-interface ~~ 감시 포트 보기
+show mrib client ~~ MRIB 단말 보기
+show mrib route ~~ MRIB 경로 보기
+show mroute ~~ 멀티캐스트 경로 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/m_show_n-show_o.html
+show nac-policy ~~ NAC 정책 보기
+show nat divert-table ~~ NAT 돌리기 표 보기
+show nat pool ~~ NAT 풀 보기
+show nat proxy-arp ~~ NAT 프록시 ARP 보기
+show ntp status ~~ NTP 상태 보기
+show nve ~~ NVE 보기
+show ospf border-routers ~~ OSPF 경계 라우터 보기
+show ospf database ~~ OSPF 데이터베이스 보기
+show ospf events ~~ OSPF 이벤트 보기
+show ospf flood-list ~~ OSPF 플러딩 목록 보기
+show ospf interface ~~ OSPF 포트 보기
+show ospf nsf ~~ OSPF NSF 보기
+show ospf request-list ~~ OSPF 요청 목록 보기
+show ospf retransmission-list ~~ OSPF 다시 보내기 목록 보기
+show ospf rib ~~ OSPF RIB 보기
+show ospf statistics ~~ OSPF 통계 보기
+show ospf summary-address ~~ OSPF 요약 경로 보기
+show ospf traffic ~~ OSPF 트래픽 보기
+show ospf virtual-links ~~ OSPF 가상 링크 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/m_show_p-show_r.html
+show packet tracer ~~ 패킷 추적기 보기
+show packet-statistics ~~ 패킷 통계 보기
+show pager ~~ 페이지 나누기 보기
+show path-monitoring ~~ 길 감시 보기
+show password encryption ~~ 비밀번호 암호화 보기
+show phone-proxy ~~ 전화 프록시 보기
+show pim bsr-router ~~ PIM BSR 라우터 보기
+show pim df ~~ PIM DF 보기
+show pim group-map ~~ PIM 그룹 맵 보기
+show pim interface ~~ PIM 포트 보기
+show pim join-prune statistic ~~ PIM 가입 가지치기 통계 보기
+show pim neighbor ~~ PIM 이웃 보기
+show pim range-list ~~ PIM 범위 목록 보기
+show pim topology ~~ PIM 토폴로지 보기
+show pim topology reserved ~~ PIM 토폴로지 예약된 보기
+show pim topology route-count ~~ PIM 토폴로지 경로 개수 보기
+show pim traffic ~~ PIM 트래픽 보기
+show pim tunnel ~~ PIM 터널 보기
+show policy-list ~~ 정책 목록 보기
+show policy-route ~~ 정책 경로 보기
+show port-channel load-balance ~~ 포트 채널 부하 나누기 보기
+show power inline ~~ 전원 인라인 보기
+show prefix-list ~~ 프리픽스 목록 보기
+show priority-queue ~~ 우선순위 큐 보기
+show psu detail ~~ PSU 자세히 보기
+show ptp ~~ PTP 보기
+show quota management-session ~~ 할당량 관리 세션 보기
+show raid ~~ RAID 보기
+show reload ~~ 재시작 보기
+show resource allocation ~~ 자원 할당 보기
+show resource types ~~ 자원 종류 보기
+show rest-api agent ~~ REST API 에이전트 보기
+show rip database ~~ RIP 데이터베이스 보기
+show rollback-status ~~ 되돌리기 상태 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/show-s-commands.html
+show saml metadata ~~ SAML 메타데이터 보기
+show scansafe server ~~ scansafe 서버 보기
+show scansafe statistics ~~ scansafe 통계 보기
+show sctp ~~ SCTP 보기
+show shared license ~~ 공유 라이선스 보기
+show skinny ~~ skinny 보기
+show sla monitor configuration ~~ SLA 감시 설정 보기
+show snmp-server engineid ~~ SNMP engineid 보기
+show snmp-server group ~~ SNMP 그룹 보기
+show snmp-server host ~~ SNMP 호스트 보기
+show snmp-server user ~~ SNMP 사용자 보기
+show software authenticity development ~~ 소프트웨어 진위 개발 보기
+show software authenticity file ~~ 소프트웨어 진위 파일 보기
+show software authenticity keys ~~ 소프트웨어 진위 키 보기
+show software authenticity running ~~ 소프트웨어 진위 현재 보기
+show ssd ~~ SSD 보기
+show sunrpc-server active ~~ sunrpc 서버 동작 중 보기
+show switch mac-address-table ~~ 스위치 MAC 표 보기
+show switch vlan ~~ 스위치 VLAN 보기
+show sw-reset-button ~~ 소프트웨어 초기화 단추 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/show-t-commands.html
+show tcpstat ~~ TCP 상태 보기
+show telemetry ~~ 텔레메트리 보기
+show terminal ~~ 터미널 보기
+show threat-detection memory ~~ 위협 감지 메모리 보기
+show threat-detection scanning-threat ~~ 위협 감지 스캔 위협 보기
+show threat-detection service ~~ 위협 감지 서비스 보기
+show threat-detection shun ~~ 위협 감지 차단 보기
+show threat-detection statistics host ~~ 위협 감지 통계 호스트 보기
+show threat-detection statistics port ~~ 위협 감지 통계 포트 보기
+show threat-detection statistics protocol ~~ 위협 감지 통계 프로토콜 보기
+show time-range ~~ 시간대 보기
+show tls-proxy ~~ TLS 프록시 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/m_show_u-show_z.html
+show uauth ~~ uauth 보기
+show url-block ~~ URL 차단 보기
+show url-cache statistics ~~ URL 캐시 통계 보기
+show url-server ~~ URL 서버 보기
+show usb-port ~~ USB 포트 보기
+show user-alert ~~ 사용자 경보 보기
+show user-identity ad-agent ~~ 사용자 신원 AD 에이전트 보기
+show user-identity ad-group-members ~~ 사용자 신원 AD 그룹 멤버 보기
+show user-identity ad-groups ~~ 사용자 신원 AD 그룹 보기
+show user-identity ad-users ~~ 사용자 신원 AD 사용자 보기
+show user-identity group ~~ 사용자 신원 그룹 보기
+show user-identity ip-of-user ~~ 사용자 신원 IP 사용자 보기
+show user-identity memory ~~ 사용자 신원 메모리 보기
+show user-identity statistics ~~ 사용자 신원 통계 보기
+show user-identity statistics top user ~~ 사용자 신원 통계 상위 사용자 보기
+show user-identity user active ~~ 사용자 신원 사용자 동작 중 보기
+show user-identity user all ~~ 사용자 신원 사용자 모두 보기
+show user-identity user inactive ~~ 사용자 신원 사용자 멈춘 보기
+show user-identity user-not-found ~~ 사용자 신원 사용자 NOT 찾음 보기
+show user-identity user-of-group ~~ 사용자 신원 사용자 그룹 보기
+show user-identity user-of-ip ~~ 사용자 신원 사용자 IP 보기
+show vlan ~~ VLAN 보기
+show vm ~~ VM 보기
+show vni vlan-mapping ~~ VNI VLAN 짝짓기 보기
+show vpdn ~~ VPDN 보기
+show vpn cluster stats internal ~~ VPN 클러스터 통계 내부 보기
+show vpn load-balancing ~~ VPN 부하 나누기 보기
+show vpn-sessiondb ratio ~~ VPN sessiondb 비율 보기
+show wccp ~~ WCCP 보기
+show webvpn anyconnect external-browser-pkg ~~ WebVPN AnyConnect 외부 브라우저 PKG 보기
+show webvpn csd ~~ WebVPN CSD 보기
+show webvpn debug-condition ~~ WebVPN 디버그 조건 보기
+show webvpn group-alias ~~ WebVPN 그룹 별칭 보기
+show webvpn group-url ~~ WebVPN 그룹 URL 보기
+show webvpn hostscan ~~ WebVPN hostscan 보기
+show webvpn hsts ~~ WebVPN HSTS 보기
+show webvpn kcd ~~ WebVPN KCD 보기
+show webvpn mus ~~ WebVPN MUS 보기
+show webvpn saml ~~ WebVPN SAML 보기
+show webvpn sso-server ~~ WebVPN SSO 서버 보기
+show webvpn statistics ~~ WebVPN 통계 보기
+show zone ~~ 존 보기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/m_shox-sn.html
+sip address :: DHCPv6 로 줄 SIP 서버
+sip domain-name :: DHCPv6 로 줄 SIP 도메인
+site-id :: 클러스터 장비의 사이트 번호
+{cluster group} site-periodic-garp interval :: 사이트마다 무상 ARP 를 보내는 간격
+{cluster group} site-redundancy :: 다른 사이트에 흐름 예비 두기
+{c} sla monitor schedule :: SLA 측정 시작 시각
+smart-tunnel auto-signon enable :: 스마트 터널 자동 로그인 켜기(없어진 명령)
+smart-tunnel auto-signon list :: 스마트 터널 자동 로그인 서버 목록(없어진 명령)
+smart-tunnel auto-start :: 로그인하면 스마트 터널 자동 시작(없어진 명령)
+smart-tunnel disable :: 스마트 터널 막기(없어진 명령)
+smart-tunnel enable :: 스마트 터널 허용(없어진 명령)
+smart-tunnel list :: 스마트 터널에 쓸 프로그램 목록(없어진 명령)
+{webvpn} smart-tunnel network :: 스마트 터널로 갈 주소 목록(없어진 명령)
+smart-tunnel tunnel-policy :: 스마트 터널 분리 정책(없어진 명령)
+smtp from-address :: 로컬 CA 메일의 보내는 주소
+smtp subject :: 로컬 CA 메일 제목
+{c} smtps :: 메일 프록시 SMTPS 자리로(없어진 명령)
+{c} smtp-server :: 알림 메일을 보낼 서버
+snmp cpu threshold rising :: CPU 트랩을 보낼 기준
+snmp interface threshold :: 포트 사용률 트랩을 보낼 기준
+{c} snmp-map :: SNMP 검사 정책 만들기
+{c} snmp-server contact :: SNMP 담당자
+{c} snmp-server enable :: SNMP 켜기
+snmp-server enable oid :: 메모리 정보를 더 자세히 주기
+{c} snmp-server enable traps :: 보낼 SNMP 트랩 고르기
+{c} snmp-server group :: SNMPv3 묶음
+snmp-server host-group :: SNMP 서버를 대역으로 한꺼번에
+{c} snmp-server listen-port :: SNMP 포트
+{c} snmp-server user :: SNMPv3 사용자
+{c} snmp-server user-list :: SNMPv3 사용자 묶음
+sntp address :: DHCPv6 로 줄 시간 서버
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/so-st-commands.html
+{parameters} software authenticity development :: 개발용 서명 이미지 허용
+{parameters} software authenticity key add special :: 개발용 키 더하기
+{parameters} software authenticity key revoke special :: 개발용 키 지우기
+software-version :: SIP 에서 소프트웨어 버전 가리기
+{nve} source-interface :: VXLAN 에 쓸 내 포트
+{if} speed :: 포트 속도
+{router isis} spf-interval :: IS-IS 전체 계산 간격
+{group-policy} split-dns :: 이 도메인만 VPN 쪽 DNS 로
+{if} split-horizon :: EIGRP 스플릿 호라이즌
+split-tunnel-all-dns :: 모든 DNS 를 VPN 으로
+{parameters} spoof-server :: HTTP 서버 이름을 다른 글자로 보이기
+sq-period :: NAC 상태 확인 간격
+{ca-reference-identity} srv-id :: 상대 인증서에서 확인할 SRV 이름
+{parameters} ss7 variant :: SS7 종류
+{username attributes} ssh authentication :: SSH 를 공개키로 로그인
+{c} ssh authentication method :: SSH 로그인 방식 가운데 막을 것
+{c} ssh trustpoint sign :: SSH 인증서 서명에 쓸 CA
+ssh username-from-certificate :: SSH 인증서의 어느 칸을 이름으로 쓸지
+ssh cipher encryption :: SSH 암호 방식
+ssh cipher integrity :: SSH 무결성 방식
+ssh disconnect :: SSH 접속 하나 끊기
+{c} ssh key-exchange group :: SSH 키 교환 그룹
+ssh key-exchange hostkey :: SSH 호스트 키 종류
+ssh pubkey-chain :: SSH 로 나갈 서버의 키 목록
+{c} ssh scopy enable :: SCP 켜기
+{c} ssh stack ciscossh :: 시스코 SSH 모듈 쓰기(없어진 명령)
+{c} ssh stricthostkeycheck :: SCP 로 나갈 때 서버 키 확인
+{c} ssh version :: SSH 버전 제한(없어진 명령)
+{c} ssl certificate-authentication :: SSL 접속 때 단말 인증서 요구
+{c} ssl cipher :: SSL 암호 방식
+ssl-client-certificate :: Diameter 검사에서 단말에 보일 인증서
+{c} ssl client-version :: ASA 가 나갈 때 쓸 SSL 최소 버전
+ssl client-max-version :: ASA 가 나갈 때 쓸 SSL 최대 버전
+ssl dh-group :: SSL DH 그룹
+{c} ssl ecdh-group :: SSL ECDH 그룹
+{c} ssl encryption :: SSL 암호 방식(옛 명령)(없어진 명령)
+ssl server-version :: 받을 SSL 최소 버전
+ssl server-max-version :: 받을 SSL 최대 버전
+{webvpn} sso-server :: SSO 서버 만들기(없어진 명령)
+{webvpn} sso-server value :: 그룹에 SSO 서버 걸기(없어진 명령)
+{webvpn} sso-server value :: 사용자에 SSO 서버 걸기(없어진 명령)
+start-port :: MAP 시작 포트
+{aaa-server-host} start-url :: 로그인 쿠키를 먼저 받을 주소
+{parameters} state-checking :: H.323 상태 확인
+{context} storage-url :: 컨텍스트마다 쓸 저장 공간
+{group-policy webvpn} storage-key :: 세션 사이 자료 보호 키
+storage-objects :: 세션 사이 자료를 둘 곳
+{policy map parameters} strict-asp-state :: M3UA 상태 엄격 확인
+{policy map parameters} strict-diameter :: Diameter 형식 엄격 확인
+strict-header-validation :: SIP 머리글 엄격 확인
+{http map} strict-http :: HTTP 형식에 어긋나도 허용할지
+strip-group :: 사용자 이름에서 @그룹 떼기
+{tunnel-group general-attribute} strip-realm :: 사용자 이름에서 @영역 떼기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/S/asa-command-ref-S/su-sz-commands.html
+subject-name :: 인증서 주체로 고르기
+{crypto ca trustpoint} subject-name :: 인증서에 넣을 주체 이름
+subject-name-default :: 로컬 CA 가 쓸 기본 주체 이름
+{ipv6 router ospf} summary-prefix :: OSPFv3 로 넣은 경로 묶기
+{c} sunrpc-server :: Sun RPC 서비스를 얼마나 열어 둘지
+support-user-cert-validation :: 이 CA 로 사용자 인증서도 확인
+sw-module password-reset :: 소프트웨어 모듈 비밀번호 초기화
+sw-module recover :: !소프트웨어 모듈 이미지 깔기
+sw-module reload :: 소프트웨어 모듈 다시 시작
+sw-module reset :: !소프트웨어 모듈 초기화
+sw-module shutdown :: !소프트웨어 모듈 끄기
+sw-module uninstall :: !소프트웨어 모듈 지우기
+{if} switchport mode :: 스위치 포트 방식(access, trunk)
+switchport monitor :: 스위치 포트 미러링
+{if} switchport trunk :: 트렁크 VLAN
+{tcp-map} synack-data :: SYN-ACK 에 데이터가 든 패킷 처리
+synchronization :: BGP 와 IGP 가 맞아야 알리기
+{tcp-map} syn-data :: SYN 에 데이터가 든 패킷 처리
+sysopt connection permit-vpn :: VPN 통신은 포트 ACL 을 건너뛰기
+sysopt connection preserve-vpn-flows :: VPN 이 잠깐 끊겨도 안쪽 연결 살려 두기
+{c} sysopt connection reclassify-vpn :: VPN 이 나중에 맺어져도 기존 연결을 VPN 으로
+{c} sysopt connection tcp-max-unprocessed-seg :: 검사하지 않은 TCP 조각 수 한도
+sysopt connection timewait :: TCP 를 닫은 뒤 15초 기다리기
+{c} sysopt noproxyarp :: NAT 주소의 프록시 ARP 끄기
+{c} sysopt radius ignore-secret :: RADIUS 사용 기록 응답의 인증 값 무시
+sysopt traffic detailed-statistics :: 프로토콜마다 통계 모으기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/T-Z/asa-command-ref-T-Z/m_ta-tk.html
+table-map :: BGP 경로를 넣을 때 메트릭과 태그 바꾸기
+{parameters} tcp-inspection :: TCP 로 오는 DNS 검사
+{c} tcp-map :: TCP 정상화 규칙 묶음
+{tcp-map} tcp-options :: TCP 옵션 허용하거나 지우기
+{c} tcpproxy :: TCP 프록시 버퍼 한도
+{c} telnet :: 텔넷을 허용할 주소
+{c} telnet timeout :: 텔넷 유휴 시간
+terminal interactive :: ? 도움말 켜고 끄기
+{c} terminal width :: 화면 너비
+test aaa-server ad-agent :: AD 에이전트 시험
+test dynamic-access-policy attributes :: DAP 시험에 넣을 값
+test dynamic-access-policy execute :: DAP 가 어떻게 걸리는지 시험
+test regex :: 정규식 시험
+test sso-server :: SSO 로그인 시험(없어진 명령)
+{firewall} text-color :: 포털 글자색
+{c} tftp blocksize :: TFTP 블록 크기
+tftp-server :: 기본 TFTP 서버와 폴더
+{phone-proxy} tftp-server address :: 전화용 TFTP 서버(없어진 명령)
+{c} threat-detection basic-threat :: 기본 위협 감지
+threat-detection rate :: 위협 감지 기준
+{c} threat-detection scanning-threat :: 스캔 공격 감지(막을 수도 있음)
+{c} threat-detection service :: VPN 로그인 공격 감지
+{sla monitor} threshold :: SLA 기준 시간
+{uc-ime} ticket :: SIP 티켓 번호와 비밀번호(없어진 명령)
+{webvpn} timeout assertion :: SAML 확인서 유효 시간
+timeout edns :: DNS(EDNS) 응답을 기다리는 시간
+timeout pinhole :: DCE/RPC 로 연 구멍을 닫는 시간
+timeout secure-phones :: 보안 전화를 지우는 시간(없어진 명령)
+{router ospf} timers nsf wait :: 무중단 재시작을 기다리는 시간
+{router bgp} timers bgp :: BGP keepalive, hold 시간
+timers lsa arrival :: 같은 OSPF LSA 를 다시 받는 간격
+timers lsa-group-pacing :: OSPF LSA 를 모아 새로 보내는 간격
+{ipv6 router} timers pacing flood :: OSPF LSA 를 뿌리는 간격
+timers pacing lsa-group :: OSPFv3 LSA 를 모아 새로 보내는 간격
+{router} timers pacing retransmission :: OSPF LSA 를 다시 보낼 때 간격
+{router} timers spf :: OSPF 경로 계산 간격
+timers throttle :: OSPF LSA, SPF 를 늦추는 값
+timestamp :: IP 시각 옵션 처리
+title :: 포털 제목 꾸미기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/T-Z/asa-command-ref-T-Z/m_tl-tz.html
+{tls} tls-proxy :: TLS 프록시 만들기
+{umbrella} token-request-credential :: Umbrella API 키
+{sla monitor protocol} tos :: SLA 패킷의 ToS
+{if} traffic-forward :: 통신을 모듈로 복사해 보내기(시험용)
+{parameters} traffic-non-sip :: SIP 포트로 온 다른 통신 허용
+{http map} transfer-encoding :: HTTP 전송 인코딩으로 막기
+trustpoint :: SAML 에 쓸 인증서
+trustpoint :: SSO 에 쓸 인증서(없어진 명령)
+trust-verification-server :: 전화가 인증서를 확인할 서버
+{parameters} tsig enforced :: DNS TSIG 가 꼭 있게
+{tcp-map} ttl-evasion-protection :: TTL 을 속이는 공격 막기
+{if} tunnel destination :: VTI 상대 주소
+{if} tunnel mode :: VTI 방식(IPsec IPv4, IPv6)
+{if} tunnel source interface :: VTI 에 쓸 내 포트
+tunnel-group-map :: 터널 그룹을 고르는 규칙
+tunnel-group-map default-group :: 맞는 규칙이 없을 때 쓸 터널 그룹
+tunnel-group-map enable :: 인증서의 무엇으로 터널 그룹을 고를지
+tunnel-group ppp-attributes :: 터널 그룹의 L2TP 인증 자리로
+{firewall} tunnel-group-preference :: 접속 주소가 맞으면 인증서보다 먼저
+{policy map parameters} tunnel-limit :: GTP 터널 수 한도
+{priority-queue} tx-ring-limit :: 우선 큐에서 포트로 넘길 수
+{sla monitor} type echo :: SLA 를 핑으로
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/T-Z/asa-command-ref-T-Z/u-commands.html
+{c} uc-ime :: 회사 사이 통화 프록시 만들기(없어진 명령)
+ucm :: 회사 사이 통화의 CUCM 주소(없어진 명령)
+umbrella :: DNS 를 Umbrella 로 보내기
+{cluster} unit join-acceleration :: 클러스터에 빨리 들기
+unit parallel-join :: 섀시 안 모듈이 함께 클러스터에 들기
+{group-policy webvpn} unix-auth-gid :: 공유 폴더 접속에 쓸 UNIX 그룹 번호
+{group-policy webvpn} unix-auth-uid :: 공유 폴더 접속에 쓸 UNIX 사용자 번호
+{policy map parameters} unsupported :: 모르는 Diameter 항목 로그
+upgrade rommon :: !ROMMON 올리기
+{group-policy webvpn} upload-max-size :: 올리기 크기 한도
+{parameters} uri-non-sip :: SIP 안의 다른 주소 찾기
+{crl configure} url :: CRL 주소(없어진 명령)
+{saml idp} url :: SAML 로그인 주소
+url-block :: URL 필터 대기 버퍼
+url-cache :: URL 필터 결과 캐시
+{dap webvpn} url-entry :: 포털에서 주소 직접 넣기 허용
+{parameters} url-length-limit :: RTSP 주소 길이 한도
+{group-policy webvpn} url-list :: 포털에 보일 링크 목록 걸기
+{c} url-server :: URL 필터 서버
+{tcp-map} urgent-flag :: TCP 긴급 표시 지우기
+usb-port disable :: USB 포트 끄기
+{user-group object} user :: 사용자 묶음에 사용자 더하기
+user-alert :: 접속한 모두에게 급한 글 띄우기
+{group-policy} user-authentication :: 하드웨어 VPN 단말 뒤 사용자마다 로그인
+user-authentication-idle-timeout :: 하드웨어 VPN 단말 뒤 사용자 유휴 시간
+user-group :: 사용자 묶음에 AD 그룹 더하기
+user-identity action ad-agent-down :: 사용자 방화벽: AD 에이전트가 죽으면
+user-identity action domain-controller-down :: 사용자 방화벽: 도메인 컨트롤러가 죽으면
+user-identity action mac-address-mismatch :: 사용자 방화벽: MAC 이 안 맞으면
+user-identity action netbios-response-fail :: 사용자 방화벽: NetBIOS 응답이 없으면
+user-identity ad-agent aaa-server :: 사용자 방화벽: AD 에이전트 묶음
+user-identity ad-agent active-user-database :: 사용자 방화벽: 사용자 목록을 받는 방식
+user-identity ad-agent hello-timer :: 사용자 방화벽: 에이전트 확인 간격
+user-identity ad-agent event-timestamp-check :: 사용자 방화벽: 사건 시각 확인
+{c} user-identity default-domain :: 사용자 방화벽: 기본 도메인
+{c} user-identity domain :: 사용자 방화벽: 도메인과 LDAP 짝
+{c} user-identity enable :: 사용자 방화벽 켜기
+user-identity inactive-user-timer :: 사용자 방화벽: 가만히 있는 사용자를 빼는 시간
+{c} user-identity logout-probe :: 사용자 방화벽: 로그아웃했는지 확인
+user-identity monitor :: 사용자 방화벽: 지켜볼 객체 묶음
+user-identity poll-import-user-group-timer :: 사용자 방화벽: AD 그룹을 다시 받는 시간
+user-identity static user :: 사용자 방화벽: IP 와 사용자 직접 짝짓기
+user-identity update active-user-database :: 사용자 방화벽: 지금 사용자 목록 다시 받기
+user-identity update import-user :: 사용자 방화벽: AD 그룹 지금 다시 받기
+{c} user-identity user-not-found :: 사용자 방화벽: 모르는 사용자 찾기
+{dynamic-access-policy-record} user-message :: DAP 에 걸렸을 때 보일 글
+user-parameter :: 웹 로그인에 보낼 이름 칸
+user-statistics :: 사용자마다 통계 모으기
+{group-policy webvpn} user-storage :: 사용자 꾸밈을 둘 곳
+username-from-certificate :: 인증서의 어느 칸을 사용자 이름으로 쓸지
+username-from-certificate-choice :: 사용자 이름을 뽑을 인증서
+username password-date :: 비밀번호 만든 날짜 되살리기
+username-prompt :: 로그인 창의 이름 글 꾸미기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/T-Z/asa-command-ref-T-Z/v-commands.html
+{radius-accounting parameter} validate-attribute :: RADIUS 속성 확인
+validate-kdc :: Kerberos 서버가 진짜인지 확인
+{parameters} validate-key :: LISP 검사에 쓸 키
+validation-policy :: 이 CA 를 믿을 조건
+validation-usage :: 이 CA 로 확인할 연결 종류
+vdi :: Citrix 를 클라이언트 없이 쓰기
+verify-header :: 아는 IPv6 확장 헤더만 허용
+{router} version :: RIP 버전
+{c} virtual http :: 방화벽 로그인용 가상 웹 주소
+{c} virtual telnet :: 방화벽 로그인용 가상 텔넷 주소
+{c} vpdn group :: PPPoE 그룹 만들기
+{c} vpdn username :: PPPoE 계정
+{group-policy} vpn-access-hours :: VPN 을 쓸 수 있는 시간대
+{c} vpn-addr-assign :: VPN 접속자에게 IPv4 를 주는 방법
+{cluster group} vpn-mode :: 클러스터의 사이트 VPN 방식
+vpnclient connect :: Easy VPN 지금 걸기
+{c} vpnclient enable :: Easy VPN 단말 켜기
+vpnclient ipsec-over-tcp :: Easy VPN 을 TCP 에 싣기
+vpnclient mac-exempt :: Easy VPN 뒤에서 인증을 건너뛸 장비
+vpnclient management :: Easy VPN 단말 관리용 터널
+vpnclient mode :: Easy VPN 방식
+vpnclient nem-st-autoconnect :: Easy VPN 자동으로 걸기
+vpnclient server :: Easy VPN 서버 주소
+vpnclient server-certificate :: Easy VPN 서버 인증서 조건
+vpnclient trustpoint :: Easy VPN 에 쓸 인증서
+{c} vpnclient username :: Easy VPN 계정
+vpnclient vpngroup :: Easy VPN 그룹과 비밀번호
+{username} vpn-framed-ip-address :: 사용자에게 줄 고정 IPv4
+{username} vpn-framed-ipv6-address :: 사용자에게 줄 고정 IPv6
+{username} vpn-group-policy :: 사용자에 그룹 정책 걸기
+vpnsetup :: VPN 설정 순서를 보여 주기
+{if} vtep-nve :: VNI 포트를 VXLAN 터널에 붙이기
+{c} vxlan port :: VXLAN UDP 포트
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/T-Z/asa-command-ref-T-Z/w-z-commands.html
+wccp :: WCCP 로 웹 캐시에 보내기
+wccp redirect :: 포트에서 WCCP 켜기
+web-agent-url :: SSO 로그인 서버 주소(없어진 명령)
+web-applications :: 포털의 웹 앱 상자 꾸미기
+web-bookmarks :: 포털의 웹 즐겨찾기 꾸미기
+web update-type :: 웹 DDNS 로 알릴 주소 종류
+{ddns update method} web update-url :: 웹 DDNS 주소
+whitelist :: 클라우드 웹 보안에서 뺄 통신
+who :: 접속한 사람 보기
+{tcp-map} window-variation :: 갑자기 창 크기가 바뀐 TCP 처리
+{group-policy} wins-server :: VPN 접속자에게 줄 WINS 서버
+without-csd :: Secure Desktop 확인 없이 접속 허용
+write net :: 설정을 TFTP 로 저장
+write terminal :: 지금 설정 보기
+xlate block-allocation :: NAT 포트를 묶음으로 나눠 주기(로그가 줄어듦)
+{c} xlate per-session :: 짧은 연결은 NAT 를 바로 비우기(포트 아끼기)
+zonelabs-integrity fail-close ~~ ZoneLabs 무결성 실패 닫기 설정
+zonelabs-integrity fail-open ~~ ZoneLabs 무결성 실패 열기 설정
+zonelabs-integrity fail-timeout ~~ ZoneLabs 무결성 실패 제한 시간 정하기
+zonelabs-integrity interface ~~ ZoneLabs 무결성 포트 정하기
+zonelabs-integrity port ~~ ZoneLabs 무결성 포트 정하기
+{c} zonelabs-integrity server-address ~~ ZoneLabs 무결성 서버 주소 만들기
+zonelabs-integrity ssl-certificate-port ~~ ZoneLabs 무결성 SSL 인증서 포트 정하기
+zonelabs-integrity ssl-client-authentication ~~ ZoneLabs 무결성 SSL 단말 인증 켜기
+@ https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/T-Z/asa-command-ref-T-Z/ios-commands-for-asasm.html
+clear diagnostics loopback ~~ 진단 루프백 지우기
+{c} firewall autostate ~~ 방화벽 autostate 켜기
+{c} firewall module ~~ 방화벽 모듈 걸기
+{c} firewall multiple-vlan-interfaces ~~ 방화벽 여러 VLAN 포트 켜기
+{c} firewall vlan-group ~~ 방화벽 VLAN 그룹 걸기
+service-module session ~~ 서비스 모듈 세션 설정
+show boot device ~~ 부팅 장비 보기
+show diagnostic loopback ~~ 진단 루프백 보기
+show firewall autostate ~~ 방화벽 autostate 보기
+show firewall module ~~ 방화벽 모듈 보기
+show firewall module state ~~ 방화벽 모듈 상태 보기
+show firewall module traffic ~~ 방화벽 모듈 트래픽 보기
+show firewall module version ~~ 방화벽 모듈 버전 보기
+show firewall module vlan-group ~~ 방화벽 모듈 VLAN 그룹 보기
+show firewall multiple-vlan-interfaces ~~ 방화벽 여러 VLAN 포트 보기

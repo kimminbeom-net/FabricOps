@@ -1,0 +1,399 @@
+# 공식 명령 참고서에 있는 명령 이름. ~~ 뒤는 이름의 낱말을 우리말로 이은 풀이, :: 뒤는 사람이 읽고 쓰듯 따로 적은 설명
+@ 
+app-agent heartbeat ~~ 애플리케이션 에이전트 heartbeat 설정
+asp inspect-dp egress-optimization ~~ ASP 검사 DP 나가는 최적화 켜기
+asp load-balance per-packet ~~ ASP 부하 나누기 마다 패킷 정하기
+asp packet-profile ~~ ASP 패킷 프로필 설정
+asp rule-engine transactional-commit ~~ ASP 규칙 엔진 transactional 적용 설정
+blocks ~~ 블록 설정
+clear aaa-server statistics ~~ AAA 서버 통계 지우기
+clear bfd ~~ BFD 지우기
+clear bgp ~~ BGP 지우기
+clear clns ~~ CLNS 지우기
+clear cluster info ~~ 클러스터 정보 지우기
+clear console-output ~~ 콘솔 나가는 지우기
+clear cpu profile ~~ CPU 프로필 지우기
+clear crashinfo ~~ 충돌 기록 지우기
+clear crypto accelerator statistics ~~ 암호화 가속기 통계 지우기
+clear crypto ca crls ~~ CA CRLS 지우기
+clear crypto ca trustpool ~~ CA 신뢰 CA 모음 지우기
+clear crypto ikev1 ~~ IKEv1 지우기
+clear crypto isakmp ~~ ISAKMP 지우기
+clear crypto protocol statistics ~~ 암호화 프로토콜 통계 지우기
+clear crypto ssl ~~ SSL 지우기
+clear dhcpd ~~ DHCP 서버 지우기
+clear dhcprelay statistics ~~ DHCP 릴레이 통계 지우기
+clear dns-hosts cache ~~ DNS 호스트 캐시 지우기
+clear efd-throttle ~~ EFD 조절 지우기
+clear eigrp events ~~ EIGRP 이벤트 지우기
+clear eigrp neighbors ~~ EIGRP 이웃 지우기
+clear eigrp topology ~~ EIGRP 토폴로지 지우기
+clear facility-alarm output ~~ 분류 경보 나가는 지우기
+clear flow-export counters ~~ 흐름 내보내기 카운터 지우기
+clear flow-offload ~~ 흐름 오프로드 지우기
+clear flow-offload-ipsec ~~ 흐름 오프로드 IPsec 지우기
+clear fragment ~~ 조각 지우기
+clear gc ~~ GC 지우기
+clear igmp ~~ IGMP 지우기
+clear ikev1 ~~ IKEv1 지우기
+clear ip ~~ IP 지우기
+clear ipv6 dhcp ~~ IPv6 DHCP 지우기
+clear ipv6 dhcprelay ~~ IPv6 DHCP 릴레이 지우기
+clear ipv6 mld traffic ~~ IPv6 MLD 트래픽 지우기
+clear ipv6 neighbors ~~ IPv6 이웃 지우기
+clear ipv6 ospf ~~ IPv6 OSPF 지우기
+clear ipv6 prefix-list ~~ IPv6 프리픽스 목록 지우기
+clear ipv6 route ~~ IPv6 경로 지우기
+clear ipv6 traffic ~~ IPv6 트래픽 지우기
+clear isakmp ~~ ISAKMP 지우기
+clear isis ~~ IS-IS 지우기
+clear kernel cgroup-controller ~~ 커널 cgroup 컨트롤러 지우기
+clear lacp ~~ LACP 지우기
+clear lisp eid ~~ LISP EID 지우기
+clear logging ~~ 로그 지우기
+clear mac-address-table ~~ MAC 표 지우기
+clear memory ~~ 메모리 지우기
+clear monitor ~~ 감시 지우기
+clear mfib counters ~~ MFIB 카운터 지우기
+clear object ~~ 객체 지우기
+clear object-group ~~ 객체 묶음 지우기
+clear ospf ~~ OSPF 지우기
+clear packet-debugs ~~ 패킷 디버그 지우기
+clear packet-tracer ~~ 패킷 추적기 지우기
+clear path-monitoring ~~ 길 감시 지우기
+clear pclu ~~ PCLU 지우기
+clear pim ~~ PIM 지우기
+clear prefix-list ~~ 프리픽스 목록 지우기
+clear priority-queue statistics ~~ 우선순위 큐 통계 지우기
+clear process ~~ 프로세스 지우기
+clear resource usage ~~ 자원 사용량 지우기
+clear service-policy ~~ 정책 적용 지우기
+clear service-policy inspect gtp ~~ 정책 적용 검사 GTP 지우기
+clear service-policy inspect m3ua ~~ 정책 적용 검사 m3ua 지우기
+clear service-policy inspect radius-accounting ~~ 정책 적용 검사 RADIUS 사용 기록 지우기
+clear snmp-server statistics ~~ SNMP 통계 지우기
+clear snort tls-offload ~~ SNORT TLS 오프로드 지우기
+clear ssl ~~ SSL 지우기
+clear sunrpc-server active ~~ sunrpc 서버 동작 중 지우기
+clear threat-detection rate ~~ 위협 감지 속도 지우기
+clear threat-detection portscan ~~ 위협 감지 portscan 지우기
+clear threat-detection scanning-threat ~~ 위협 감지 스캔 위협 지우기
+clear threat-detection service ~~ 위협 감지 서비스 지우기
+clear threat-detection statistics ~~ 위협 감지 통계 지우기
+clear vpn-sessiondb statistics ~~ VPN sessiondb 통계 지우기
+clear wccp ~~ WCCP 지우기
+clear webvpn statistics ~~ WebVPN 통계 지우기
+clear zero-trust ~~ ZERO 신뢰 지우기
+cluster exec clear rule hits ~~ 클러스터 EXEC 지우기 규칙 HITS 지우기
+cluster exec show rule hits ~~ 클러스터 EXEC 보기 규칙 HITS 보기
+cluster redistribute vpn-sessiondb ~~ 클러스터 재분배 VPN sessiondb 설정
+cluster reset-interface-mode ~~ 클러스터 초기화 포트 방식 설정
+cluster vpn-mode ~~ 클러스터 VPN 방식 설정
+configure cert-update test ~~ 인증서 업데이트 시험 설정
+configure coredump ~~ 코어 덤프 설정
+configure flow-offload ~~ 흐름 오프로드 설정
+configure identity-subnet-filter ~~ 신원 서브넷 필터 설정
+configure inspection ~~ 검사 설정
+configure log-events-to-ramdisk ~~ 로그 이벤트 로 ramdisk 설정
+configure logging tcp-block-reduction ~~ 로그 TCP 차단 줄이기 설정
+configure mini-coredump ~~ MINI 코어 덤프 설정
+configure multi-instance network ipv4 ~~ 여러 인스턴스 네트워크 IPv4 설정
+configure multi-instance network ipv6 ~~ 여러 인스턴스 네트워크 IPv6 설정
+configure network ipv4 dhcp-dp-route ~~ 네트워크 IPv4 DHCP DP 경로 설정
+configure network ipv6 delete ~~ 네트워크 IPv6 지우기
+configure network ipv6 destination-unreachable ~~ 네트워크 IPv6 목적지 도달 불가 설정
+configure network ipv6 dhcp ~~ 네트워크 IPv6 DHCP 설정
+configure network ipv6 dhcp-dp-route ~~ 네트워크 IPv6 DHCP DP 경로 설정
+configure network ipv6 echo-reply ~~ 네트워크 IPv6 ECHO 응답 설정
+configure network management-interface ~~ 네트워크 관리 포트 설정
+configure network management-port ~~ 네트워크 관리 포트 설정
+configure periodic-memstats-dump ~~ 주기 memstats 덤프 설정
+configure raid ~~ RAID 설정
+configure recovery-config ~~ 복구 설정
+configure snort ~~ SNORT 설정
+configure snort3 memory-monitor ~~ snort3 메모리 감시 설정
+configure ssh pubkeys create ~~ SSH pubkeys 만들기
+configure ssh pubkeys delete ~~ SSH pubkeys 지우기
+configure tcp-randomization ~~ TCP randomization 설정
+conn data-rate ~~ 연결 데이터 속도 보기
+cpu hog granular-detection ~~ CPU HOG 세밀한 감지 설정
+cpu profile activate ~~ CPU 프로필 활성화 켜기
+cpu profile dump ~~ CPU 프로필 덤프 옮기기
+crashinfo force ~~ 충돌 기록 강제 설정
+crashinfo test ~~ 충돌 기록 시험 확인
+crypto ca trustpool export ~~ CA 신뢰 CA 모음 내보내기 옮기기
+crypto ca trustpool import ~~ CA 신뢰 CA 모음 가져오기 옮기기
+crypto ca trustpool remove ~~ CA 신뢰 CA 모음 지우기
+debug ~~ 디버그 설정
+debug packet-condition ~~ 패킷 조건 디버그 켜기
+debug packet-module ~~ 패킷 모듈 디버그 켜기
+debug packet-module trace ~~ 패킷 모듈 내부 기록 디버그 켜기
+debug packet-start ~~ 패킷 시작 디버그 켜기
+debug packet-stop ~~ 패킷 멈추기 디버그 켜기
+delete ~~ 지우기 지우기
+dir ~~ DIR 보기
+dns update ~~ DNS 업데이트 켜기
+{config} live-protect shield fetch ~~ 실시간 보호 차폐 가져오기 옮기기
+{config} live-protect shield ~~ 실시간 보호 차폐 설정
+logging savelog ~~ 로그 savelog 옮기기
+logout ~~ 로그아웃 설정
+memory caller-address ~~ 메모리 거는 사람 주소 설정
+memory delayed-free-poisoner ~~ 메모리 지연 빈 poisoner 설정
+memory logging ~~ 메모리 로그 켜기
+memory profile enable ~~ 메모리 프로필 켜기
+memory profile text ~~ 메모리 프로필 글자 설정
+memory tracking ~~ 메모리 추적 켜기
+more ~~ 더 보기
+perfmon ~~ perfmon 보기
+redundant-interface ~~ 이중화 포트 정하기
+show alarm settings ~~ 경보 설정 보기
+show allocate-core ~~ 할당 코어 보기
+show app-agent heartbeat ~~ 애플리케이션 에이전트 heartbeat 보기
+show arp-inspection ~~ ARP 검사 보기
+show arp statistics ~~ ARP 통계 보기
+show arp vtep-mapping ~~ ARP VTEP 짝짓기 보기
+show as-path-access-list ~~ AS 길 접근 목록 보기
+show asp cluster counter ~~ ASP 클러스터 카운터 보기
+show asp dispatch ~~ ASP 나눠 보내기 보기
+show asp inspect-dp ack-passthrough ~~ ASP 검사 DP 확인 응답 통과 보기
+show asp inspect-dp egress-optimization ~~ ASP 검사 DP 나가는 최적화 보기
+show asp inspect-dp snapshot ~~ ASP 검사 DP 스냅샷 보기
+show asp inspect-dp snort counters ~~ ASP 검사 DP SNORT 카운터 보기
+show asp inspect-dp snort counters summary ~~ ASP 검사 DP SNORT 카운터 요약 보기
+show asp inspect-dp snort queues ~~ ASP 검사 DP SNORT 큐 보기
+show asp multiprocessor accelerated- features ~~ ASP multiprocessor accelerated- 기능 보기
+show asp overhead ~~ ASP 오버헤드 보기
+show asp packet-profile ~~ ASP 패킷 프로필 보기
+show asp rule-engine ~~ ASP 규칙 엔진 보기
+show asp table arp ~~ ASP 표 ARP 보기
+show asp table cluster chash-table ~~ ASP 표 클러스터 chash 표 보기
+show asp table interfaces ~~ ASP 표 포트 보기
+show asp table network-object ~~ ASP 표 네트워크 객체 보기
+show asp table network-service ~~ ASP 표 네트워크 서비스 보기
+show asp table routing ~~ ASP 표 라우팅 보기
+show asp table vpn-context ~~ ASP 표 VPN 컨텍스트 보기
+show asp table zone ~~ ASP 표 존 보기
+show audit-log ~~ 감사 기록 로그 보기
+show bfd drops ~~ BFD 버림 보기
+show bfd map ~~ BFD 맵 보기
+show bfd summary ~~ BFD 요약 보기
+show bgp cidr-only ~~ BGP CIDR 전용 보기
+show bgp community ~~ BGP 커뮤니티 보기
+show bgp community-list ~~ BGP 커뮤니티 목록 보기
+show bgp filter-list ~~ BGP 필터 목록 보기
+show bgp injected-paths ~~ BGP 넣은 길 보기
+show bgp ipv4 unicast ~~ BGP IPv4 유니캐스트 보기
+show bgp ipv6 unicast ~~ BGP IPv6 유니캐스트 보기
+show bgp ipv4/ipv6 unicast community ~~ BGP IPv4 IPv6 유니캐스트 커뮤니티 보기
+show bgp ipv4/ipv6 unicast community-list ~~ BGP IPv4 IPv6 유니캐스트 커뮤니티 목록 보기
+show bgp ipv4/ ipv6 unicast neighbors ~~ BGP ipv4/ IPv6 유니캐스트 이웃 보기
+show bgp ipv4/ ipv6 unicast paths ~~ BGP ipv4/ IPv6 유니캐스트 길 보기
+show bgp ipv4/ ipv6 unicast prefix-list ~~ BGP ipv4/ IPv6 유니캐스트 프리픽스 목록 보기
+show bgp ipv4/ ipv6 unicast regexp ~~ BGP ipv4/ IPv6 유니캐스트 정규식 보기
+show bgp ipv4/ ipv6 unicast route-map ~~ BGP ipv4/ IPv6 유니캐스트 라우트 맵 보기
+show bgp ipv4/ ipv6 unicast summary ~~ BGP ipv4/ IPv6 유니캐스트 요약 보기
+show bgp neighbors ~~ BGP 이웃 보기
+show bgp paths ~~ BGP 길 보기
+show bgp prefix-list ~~ BGP 프리픽스 목록 보기
+show bgp regexp ~~ BGP 정규식 보기
+show bgp rib-failure ~~ BGP RIB 실패 보기
+show bgp update-group ~~ BGP 업데이트 그룹 보기
+show bootvar ~~ 부팅 변수 보기
+show checkheaps ~~ checkheaps 보기
+show checksum ~~ 체크섬 보기
+show chunkstat ~~ chunkstat 보기
+show clns ~~ CLNS 보기
+show cluster rule hits ~~ 클러스터 규칙 HITS 보기
+show cluster vpn-sessiondb distribution ~~ 클러스터 VPN sessiondb 배포 보기
+show community-list ~~ 커뮤니티 목록 보기
+show console-output ~~ 콘솔 나가는 보기
+show crypto accelerator load-balance ~~ 암호화 가속기 부하 나누기 보기
+show crypto accelerator status ~~ 암호화 가속기 상태 보기
+show crypto accelerator usage ~~ 암호화 가속기 사용량 보기
+show crypto ca crls ~~ CA CRLS 보기
+show crypto ca trustpoints ~~ CA 신뢰 지점 보기
+show crypto debug-condition ~~ 암호화 디버그 조건 보기
+show crypto ipsec df-bit ~~ IPsec DF 비트 보기
+show crypto ipsec fragmentation ~~ IPsec 조각화 보기
+show crypto ipsec policy ~~ IPsec 정책 보기
+show crypto ipsec stats ~~ IPsec 통계 보기
+show crypto key mypubkey ~~ 암호화 키 내 공개키 보기
+show crypto protocol statistics ~~ 암호화 프로토콜 통계 보기
+show crypto sockets ~~ 암호화 소켓 보기
+show crypto ssl ~~ SSL 보기
+show ctiqbe ~~ ctiqbe 보기
+show ctl-provider ~~ CTL 제공자 보기
+show curpriv ~~ curpriv 보기
+show database ~~ 데이터베이스 보기
+show data-plane quick-reload status ~~ 데이터 영역 빠른 재시작 상태 보기
+show ddns update ~~ DDNS 업데이트 보기
+show debug ~~ 디버그 보기
+show diameter ~~ Diameter 보기
+show dns-hosts ~~ DNS 호스트 보기
+show eigrp events ~~ EIGRP 이벤트 보기
+show eigrp interfaces ~~ EIGRP 포트 보기
+show eigrp topology ~~ EIGRP 토폴로지 보기
+show eigrp traffic ~~ EIGRP 트래픽 보기
+show elephant-flow detection-config ~~ elephant 흐름 감지 설정 보기
+show facility-alarm ~~ 분류 경보 보기
+show fault-monitor block-depletion ~~ 장애 감시 차단 고갈 보기
+show file ~~ 파일 보기
+show fips ~~ FIPS 보기
+show firewall ~~ 방화벽 보기
+show flash ~~ 플래시 보기
+show flow-export counters ~~ 흐름 내보내기 카운터 보기
+show flow-offload-ipsec ~~ 흐름 오프로드 IPsec 보기
+show fragment ~~ 조각 보기
+show gc ~~ GC 보기
+show h225 ~~ H225 보기
+show h245 ~~ H245 보기
+show h323 ~~ H323 보기
+show hardware-bypass ~~ 하드웨어 우회 보기
+show idb ~~ IDB 보기
+show identity-subnet-filter ~~ 신원 서브넷 필터 보기
+show igmp groups ~~ IGMP 그룹 보기
+show igmp interface ~~ IGMP 포트 보기
+show igmp traffic ~~ IGMP 트래픽 보기
+show ip address dhcp ~~ IP 주소 DHCP 보기
+show ip address pppoe ~~ IP 주소 PPPoE 보기
+show ip audit count ~~ IP 감사 기록 개수 보기
+show ip verify statistics ~~ 확인 통계 보기
+show ipsec df-bit ~~ IPsec DF 비트 보기
+show ipsec fragmentation ~~ IPsec 조각화 보기
+show ipsec policy ~~ IPsec 정책 보기
+show ipsec sa summary ~~ IPsec SA 요약 보기
+show ipsec stats ~~ IPsec 통계 보기
+show ipv6 dhcp ~~ IPv6 DHCP 보기
+show ipv6 dhcprelay binding ~~ IPv6 DHCP 릴레이 바인딩 보기
+show ipv6 dhcprelay statistics ~~ IPv6 DHCP 릴레이 통계 보기
+show ipv6 general-prefix ~~ IPv6 일반 대역 보기
+show ipv6 icmp ~~ IPv6 ICMP 보기
+show ipv6 interface ~~ IPv6 포트 보기
+show ipv6 local pool ~~ IPv6 로컬 풀 보기
+show ipv6 mld traffic ~~ IPv6 MLD 트래픽 보기
+show ipv6 nd ~~ IPv6 ND 보기
+show ipv6 neighbor ~~ IPv6 이웃 보기
+show ipv6 ospf ~~ IPv6 OSPF 보기
+show ipv6 ospf border-routers ~~ IPv6 OSPF 경계 라우터 보기
+show ipv6 ospf database ~~ IPv6 OSPF 데이터베이스 보기
+show ipv6 ospf events ~~ IPv6 OSPF 이벤트 보기
+show ipv6 ospf flood-list ~~ IPv6 OSPF 플러딩 목록 보기
+show ipv6 ospf graceful-restart ~~ IPv6 OSPF 무중단 재시작 보기
+show ipv6 ospf interface ~~ IPv6 OSPF 포트 보기
+show ipv6 ospf neighbor ~~ IPv6 OSPF 이웃 보기
+show ipv6 ospf request-list ~~ IPv6 OSPF 요청 목록 보기
+show ipv6 ospf retransmission-list ~~ IPv6 OSPF 다시 보내기 목록 보기
+show ipv6 ospf statistic ~~ IPv6 OSPF 통계 보기
+show ipv6 ospf summary-prefix ~~ IPv6 OSPF 요약 경로 보기
+show ipv6 ospf timers ~~ IPv6 OSPF 타이머 보기
+show ipv6 ospf traffic ~~ IPv6 OSPF 트래픽 보기
+show ipv6 ospf virtual-links ~~ IPv6 OSPF 가상 링크 보기
+show ipv6 prefix-list ~~ IPv6 프리픽스 목록 보기
+show ipv6 route ~~ IPv6 경로 보기
+show ipv6 routers ~~ IPv6 라우터 보기
+show ipv6 traffic ~~ IPv6 트래픽 보기
+show isakmp sa ~~ ISAKMP SA 보기
+show isis database ~~ IS-IS 데이터베이스 보기
+show isis hostname ~~ IS-IS 호스트 이름 보기
+show isis lsp-log ~~ IS-IS LSP 로그 보기
+show isis neighbors ~~ IS-IS 이웃 보기
+show isis rib ~~ IS-IS RIB 보기
+show isis spf-log ~~ IS-IS SPF 로그 보기
+show isis topology ~~ IS-IS 토폴로지 보기
+show jumbo-frame reservation ~~ 점보 프레임 예약 보기
+show kernel ~~ 커널 보기
+show lacp cluster ~~ LACP 클러스터 보기
+show lisp eid ~~ LISP EID 보기
+show live-protect shield ~~ 실시간 보호 차폐 보기
+show live-protect status ~~ 실시간 보호 상태 보기
+show live-protect sync ~~ 실시간 보호 동기화 보기
+show lldp ~~ LLDP 보기
+show log-events-to-ramdisk ~~ 로그 이벤트 로 ramdisk 보기
+show logging tcp-block-reduction ~~ 로그 TCP 차단 줄이기 보기
+show mac-learn ~~ MAC 배우기 보기
+show memory all ~~ 메모리 모두 보기
+show memory delayed-free-poisoner ~~ 메모리 지연 빈 poisoner 보기
+show memory logging ~~ 메모리 로그 보기
+show memory profile ~~ 메모리 프로필 보기
+show memory tracking ~~ 메모리 추적 보기
+show memory webvpn ~~ 메모리 WebVPN 보기
+show mfib ~~ MFIB 보기
+show mgcp ~~ MGCP 보기
+show mini-coredump status ~~ MINI 코어 덤프 상태 보기
+show mode ~~ 방식 보기
+show mrib client ~~ MRIB 단말 보기
+show mrib route ~~ MRIB 경로 보기
+show mroute ~~ 멀티캐스트 경로 보기
+show nat divert-table ~~ NAT 돌리기 표 보기
+show ospf border-routers ~~ OSPF 경계 라우터 보기
+show ospf database ~~ OSPF 데이터베이스 보기
+show ospf events ~~ OSPF 이벤트 보기
+show ospf flood-list ~~ OSPF 플러딩 목록 보기
+show ospf interface ~~ OSPF 포트 보기
+show ospf nsf ~~ OSPF NSF 보기
+show ospf request-list ~~ OSPF 요청 목록 보기
+show ospf retransmission-list ~~ OSPF 다시 보내기 목록 보기
+show ospf rib ~~ OSPF RIB 보기
+show ospf statistics ~~ OSPF 통계 보기
+show ospf summary-address ~~ OSPF 요약 경로 보기
+show ospf traffic ~~ OSPF 트래픽 보기
+show ospf virtual-links ~~ OSPF 가상 링크 보기
+show packet tracer ~~ 패킷 추적기 보기
+show pager ~~ 페이지 나누기 보기
+show packet debugs ~~ 패킷 디버그 보기
+show password encryption ~~ 비밀번호 암호화 보기
+show perfstats ~~ perfstats 보기
+show periodic-memstats-dump status ~~ 주기 memstats 덤프 상태 보기
+show pim bsr-router ~~ PIM BSR 라우터 보기
+show pim df ~~ PIM DF 보기
+show pim group-map ~~ PIM 그룹 맵 보기
+show pim interface ~~ PIM 포트 보기
+show pim join-prune statistic ~~ PIM 가입 가지치기 통계 보기
+show pim neighbor ~~ PIM 이웃 보기
+show pim range-list ~~ PIM 범위 목록 보기
+show pim topology ~~ PIM 토폴로지 보기
+show pim traffic ~~ PIM 트래픽 보기
+show pim tunnel ~~ PIM 터널 보기
+show policy-list ~~ 정책 목록 보기
+show port-channel load-balance ~~ 포트 채널 부하 나누기 보기
+show priority-queue ~~ 우선순위 큐 보기
+show process-tree ~~ 프로세스 나무 보기
+show ptp ~~ PTP 보기
+show quota ~~ 할당량 보기
+show random-password ~~ 무작위 비밀번호 보기
+show resource types ~~ 자원 종류 보기
+show rip database ~~ RIP 데이터베이스 보기
+show sctp ~~ SCTP 보기
+show skinny ~~ skinny 보기
+show snmp-server ~~ SNMP 보기
+show snort3 memory-monitor-status ~~ snort3 메모리 감시 상태 보기
+show snort preprocessor-memory-usage ~~ SNORT preprocessor 메모리 사용량 보기
+show software authenticity ~~ 소프트웨어 진위 보기
+show ssh ~~ SSH 보기
+show ssl-policy-config ~~ SSL 정책 설정 보기
+show startup-config ~~ 저장된 설정 보기
+show sunrpc-server active ~~ sunrpc 서버 동작 중 보기
+show tcpstat ~~ TCP 상태 보기
+show threat-detection memory ~~ 위협 감지 메모리 보기
+show threat-detection portscan ~~ 위협 감지 portscan 보기
+show threat-detection scanning-threat ~~ 위협 감지 스캔 위협 보기
+show threat-detection service ~~ 위협 감지 서비스 보기
+show tls-proxy ~~ TLS 프록시 보기
+show vm ~~ VM 보기
+show vpdn ~~ VPDN 보기
+show vpn-sessiondb ratio ~~ VPN sessiondb 비율 보기
+show wccp ~~ WCCP 보기
+show webvpn ~~ WebVPN 보기
+show zero-trust ~~ ZERO 신뢰 보기
+show ztp-troubleshoot-status ~~ ZTP 문제 찾기 상태 보기
+system access-control clear-rule-counts ~~ 시스템 접근 제어 지우기 규칙 개수 다시 시작
+system support ssl-client-hello- commands ~~ 시스템 지원 SSL 단말 hello 명령 설정
+system support appid-cpu-profiling ~~ 시스템 지원 앱 ID CPU 프로파일링 보기
+system support cpu-profiling ~~ 시스템 지원 CPU 프로파일링 설정
+system support flow-ip-profiling ~~ 시스템 지원 흐름 IP 프로파일링 설정
+system support kernel-crash-dump ~~ 시스템 지원 커널 충돌 덤프 켜기
+system support monitor ~~ 시스템 지원 감시 설정
+system support ssl-hw- commands ~~ 시스템 지원 SSL 하드웨어 명령 설정
+system support usb configure ~~ 시스템 지원 USB 설정
+system support usb show ~~ 시스템 지원 USB 보기
+undebug ~~ 디버그 끄기 설정

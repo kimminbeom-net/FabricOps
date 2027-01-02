@@ -1,0 +1,1075 @@
+# 공식 명령 참고서에 있는 명령 이름. ~~ 뒤는 이름의 낱말을 우리말로 이은 풀이, :: 뒤는 사람이 읽고 쓰듯 따로 적은 설명
+@ 
+{if} 1G-speed-mode ~~ 1G 속도 방식 설정
+{if} 10G-speed-mode ~~ FC ports: 10G 속도 방식 켜기
+{if} 10G-speed-mode ~~ IP Storage Ports: 10G 속도 방식 설정
+{if} 16G-speed-mode ~~ 16G 속도 방식 켜기
+{c} aaa accounting default ~~ AAA 사용 기록 기본값 설정
+{c} aaa accounting logsize ~~ AAA 사용 기록 logsize 정하기
+{c} aaa authentication dhchap default ~~ AAA 인증 DHCHAP 기본값 설정
+{c} aaa authentication iscsi default ~~ AAA 인증 ISCSI 기본값 설정
+{c} aaa authentication login ascii-authentication ~~ AAA 인증 로그인 ascii 인증 켜기
+{c} aaa authentication login chap enable ~~ AAA 인증 로그인 CHAP 켜기
+{c} aaa authentication login mschapv2 enable ~~ AAA 인증 로그인 mschapv2 켜기
+{c} aaa authorization ~~ AAA 권한 확인 설정
+{c} aaa authorization ssh-certificate ~~ AAA 권한 확인 SSH 인증서 설정
+{c} aaa authorization ssh-publickey ~~ AAA 권한 확인 SSH 공개키 설정
+{sub} aaa group server ~~ AAA 그룹 서버 설정
+{c} aaa user default-role ~~ AAA 사용자 기본값 역할 켜기
+{call home} abort ~~ 중단 거르기
+{line} absolute-timeout ~~ 절대 제한 시간 정하기
+{embedded event manager} action cli ~~ 동작 CLI 설정
+{embedded event manager} action counter ~~ 동작 카운터 정하기
+{embedded event manager} action event-default ~~ 동작 이벤트 기본값 설정
+{embedded event manager} action exception log ~~ 동작 예외 로그 설정
+{embedded event manager} action forceshut ~~ 동작 forceshut 설정
+{embedded event manager} action overbudgetshut ~~ 동작 overbudgetshut 설정
+{embedded event manager} action policy-default ~~ 동작 정책 기본값 켜기
+{embedded event manager} action reload ~~ 동작 재시작 설정
+{embedded event manager} action snmp-trap ~~ 동작 SNMP 트랩 정하기
+{embedded event manager} action syslog ~~ 동작 SYSLOG 설정
+{ficon} active equals saved ~~ 동작 중 equals 저장된 설정
+add-session vsan ~~ 더하기 세션 VSAN 만들기
+add-step dynamic ~~ 더하기 STEP 동적 만들기
+add-step static ~~ 더하기 STEP 고정 만들기
+add-tgt vsan ~~ 더하기 TGT VSAN 만들기
+add-vi vsan ~~ 더하기 VI VSAN 만들기
+{callhome} alert-group ~~ 경보 그룹 설정
+{c} analytics port-sampling ~~ 분석 포트 샘플링 켜기
+{c} arp ~~ ARP 켜기
+attach ~~ 붙이기 설정
+attachpriv ~~ attachpriv 설정
+{virtual device} attribute failover auto ~~ 속성 이중화 자동 설정
+{ivr zone} attribute qos ~~ 속성 QOS 설정
+{dmm job} attributes ~~ 속성 정하기
+{ike policy} authentication ~~ 인증 설정
+authentication ~~ 인증 정하기
+{c} auth-mechanism plain ~~ 인증 방식 plain 정하기
+{ivr service group} autonomous-fabric-id ~~ 자율 패브릭 ID 설정
+{ivr topology database} autonomous-fabric-id ~~ 자율 패브릭 ID 설정
+{c} autonomous-fabric-id database ~~ 자율 패브릭 ID 데이터베이스 설정
+{cisco sme cluster} auto-volgrp ~~ 자동 volgrp 설정
+autozone ~~ autozone 만들기
+beacon ~~ 비콘 설정
+{c} banner motd ~~ 배너 MOTD 설정
+{c} boot ~~ 부팅 설정
+{if} bport ~~ bport 설정
+{if} bport-keepalive ~~ bport keepalive 설정
+{zone attribute} broadcast ~~ 브로드캐스트 켜기
+callhome mft-put ~~ Call Home mft-put 옮기기
+callhome test ~~ Call Home 시험 설정
+callhome test-keepalive ~~ Call Home 시험 keepalive 확인
+cd ~~ CD 정하기
+{c} cdp ~~ CDP 설정
+{telemetry} certificate ~~ 인증서 설정
+{c} cfs ipv4 distribute ~~ CFS IPv4 나누기 켜기
+{c} cfs ipv4 mcast-address ~~ CFS IPv4 멀티캐스트 주소 설정
+{c} cfs ipv6 distribute ~~ CFS IPv6 나누기 켜기
+{c} cfs ipv6 mcast-address ~~ CFS IPv6 멀티캐스트 주소 설정
+cfs region ~~ CFS 영역 만들기
+{c} cfs static-peers ~~ CFS 고정 상대 켜기
+{c} cimserver ~~ cimserver 설정
+{c} cimserver clearcertificate ~~ cimserver clearcertificate 지우기
+{c} cimserver loglevel ~~ cimserver loglevel 설정
+{qos policy map} class ~~ 등급 정하기
+clear analytics ~~ 분석 지우기
+clear arp-cache ~~ ARP 캐시 지우기
+clear asic-cnt ~~ ASIC CNT 지우기
+clear callhome session ~~ Call Home 세션 지우기
+clear cdp ~~ CDP 지우기
+clear cores ~~ 코어 지우기
+clear counters interface ~~ 카운터 포트 지우기
+clear counters interface all ~~ 카운터 포트 모두 지우기
+clear crypto ike domain ipsec sa ~~ 암호화 IKE 도메인 IPsec SA 지우기
+clear crypto sa domain ipsec ~~ 암호화 SA 도메인 IPsec 지우기
+clear debug-logfile ~~ 디버그 로그 파일 지우기
+clear dpvm ~~ DPVM 지우기
+clear dpvm merge statistics ~~ DPVM 합치기 통계 지우기
+clear fabric-binding statistics ~~ 패브릭 바인딩 통계 지우기
+clear fcanalyzer ~~ fcanalyzer 지우기
+clear fcflow stats ~~ fcflow 통계 지우기
+clear fcns statistics ~~ FC 이름 서버 통계 지우기
+clear fc-redirect config ~~ FC 돌려보내기 설정 지우기
+clear fc-redirect decommission-switch ~~ FC 돌려보내기 decommission 스위치 지우기
+clear fcs statistics ~~ FC 구성 서버 통계 지우기
+clear fctimer session ~~ fctimer 세션 지우기
+clear ficon ~~ FICON 지우기
+clear install failure-reason ~~ 설치 실패 이유 지우기
+clear ip access-list counters ~~ IP ACL 카운터 지우기
+clear ips arp ~~ IPS ARP 지우기
+clear ips stats ~~ IPS 통계 지우기
+clear ips stats fabric interface ~~ IPS 통계 패브릭 포트 지우기
+clear ipv6 access-list ~~ IPv6 ACL 지우기
+clear ipv6 neighbors ~~ IPv6 이웃 지우기
+clear islb session ~~ ISLB 세션 지우기
+clear ivr fcdomain database ~~ IVR FC 도메인 데이터베이스 지우기
+clear ivr service-group database ~~ IVR 서비스 그룹 데이터베이스 지우기
+clear ivr zone database ~~ IVR 존 데이터베이스 지우기
+clear ldap-server statistics ~~ LDAP 서버 통계 지우기
+clear license ~~ 라이선스 지우기
+clear line ~~ 라인 지우기
+clear lldp counters ~~ LLDP 카운터 지우기
+clear logging ~~ 로그 지우기
+clear ntp ~~ NTP 지우기
+clear port-security ~~ 포트 보안 지우기
+clear processes log ~~ 프로세스 로그 지우기
+clear qos statistics ~~ QOS 통계 지우기
+clear radius-server statistics ~~ RADIUS 서버 통계 지우기
+clear radius session ~~ RADIUS 세션 지우기
+clear rlir ~~ RLIR 지우기
+clear rmon alarms ~~ RMON 경보 지우기
+clear rmon all-alarms ~~ RMON 모두 경보 지우기
+clear rmon hcalarms ~~ RMON hcalarms 지우기
+clear rmon log ~~ RMON 로그 지우기
+clear role session ~~ 역할 세션 지우기
+clear rscn session vsan ~~ RSCN 세션 VSAN 지우기
+clear rscn statistics ~~ RSCN 통계 지우기
+clear santap module ~~ santap 모듈 지우기
+clear scheduler logfile ~~ 스케줄러 로그 파일 지우기
+clear screen ~~ 화면 지우기
+clear scsi-flow statistics ~~ SCSI 흐름 통계 지우기
+clear sdv ~~ SDV 지우기
+clear ssh hosts ~~ SSH 호스트 지우기
+clear ssm-nvram santap module ~~ SSM NVRAM santap 모듈 지우기
+clear system reset-reason ~~ 시스템 초기화 이유 지우기
+clear tacacs+ session ~~ TACACS+ 세션 지우기
+clear tacacs-server statistics ~~ TACACS+ 서버 통계 지우기
+clear tlport alpa-cache ~~ tlport ALPA 캐시 지우기
+clear user ~~ 사용자 지우기
+clear vrrp ~~ VRRP 지우기
+clear zone smart-zoning ~~ 존 스마트 zoning 지우기
+{interactive tcl shell and tcl } cli ~~ CLI 설정
+client-trustpoint ~~ 단말 신뢰 지점 설정
+{interactive tcl shell and tcl } clis ~~ CLIS 설정
+{c} clock ~~ 시각 설정
+{c} clock format ~~ 시각 형식 정하기
+clock set ~~ 시각 설정 정하기
+cloud discover ~~ 클라우드 발견 설정
+{c} cloud discovery ~~ 클라우드 발견 설정
+{c} cloud-discovery enable ~~ 클라우드 발견 켜기
+{c} cluster ~~ 클러스터 설정
+code-page ~~ 코드 쪽 설정
+configure terminal ~~ 터미널 설정
+{call home} contract-id ~~ 계약 ID 설정
+copy licenses ~~ 라이선스 복사
+copy startup-config running-config ~~ 저장된 설정 현재 설정 복사
+copy ssm-nvram standby-sup ~~ SSM NVRAM 대기 SUP 복사
+counter ~~ 카운터 설정
+{port monitor} counter ~~ 카운터 설정
+counter tx-slowport-count ~~ 카운터 보내기 느린 포트 개수 설정
+counter tx-slowport-oper-delay ~~ 카운터 보내기 느린 포트 OPER 지연 설정
+counter txwait ~~ 카운터 보내기 대기 설정
+{c} crllookup ~~ crllookup 정하기
+{c} crypto ca authenticate ~~ CA 인증 걸기
+{c} crypto ca crl request ~~ CA CRL 요청 설정
+{c} crypto ca enroll ~~ CA 인증서 신청 설정
+{c} crypto ca export ~~ CA 내보내기 옮기기
+{c} crypto ca import ~~ CA 가져오기 옮기기
+{c} crypto ca lookup ~~ CA 찾기 설정
+{c} crypto ca remote ldap ~~ CA 원격 LDAP 설정
+{c} crypto ca test verify ~~ CA 시험 확인 확인
+{c} crypto ca trustpoint ~~ CA 신뢰 지점 만들기
+{c} crypto cert ssh-authorize ~~ 암호화 인증서 SSH 권한 확인 설정
+{c} crypto certificatemap mapname ~~ 암호화 certificatemap mapname 설정
+{c} crypto global domain ipsec security-association lifetime ~~ 암호화 전체 도메인 IPsec 보안 결합 유효 기간 설정
+{c} crypto ike domain ipsec ~~ 암호화 IKE 도메인 IPsec 자리로 들어가기
+crypto ike domain ipsec rekey sa ~~ 암호화 IKE 도메인 IPsec 키 교체 SA 설정
+{c} crypto ike enable ~~ 암호화 IKE 켜기
+{c} crypto ipsec enable ~~ IPsec 켜기
+{c} crypto key generate rsa ~~ 암호화 키 만들기 RSA 만들기
+{c} crypto key zeroize rsa ~~ 암호화 키 키 지우기 RSA 지우기
+{c} crypto map domain ipsec ~~ 맵 도메인 IPsec 정하기
+{if} crypto map domain ipsec ~~ 맵 도메인 IPsec 설정
+{c} crypto transform-set domain ipsec ~~ 암호화 암호 묶음 도메인 IPsec 만들기
+{call home} customer-id ~~ 고객 ID 설정
+{san extension n port} data-pattern-file ~~ 데이터 모양 파일 설정
+{radius group} deadtime ~~ 건너뛰는 시간 설정
+{tacacs group} deadtime ~~ 건너뛰는 시간 설정
+{server group} deadtime ~~ 건너뛰는 시간 설정
+delete ~~ 지우기 지우기
+{trust point} delete ca-certificate ~~ CA 인증서 지우기
+{trust point} delete certificate ~~ 인증서 지우기
+{trust point} delete crl ~~ CRL 지우기
+{ipv6-acl} deny ~~ 거부 설정
+{embedded event manager} description ~~ 설명 설정
+{span session} destination interface ~~ 목적지 포트 설정
+{telemetry} destination-group ~~ 목적지 그룹 만들기
+{call home} destination-profile ~~ 목적지 프로필 설정
+{telemetry} destination-profile ~~ telemetry: 목적지 프로필 정하기
+{c} device-alias commit force ~~ 장비 별칭 적용 강제 설정
+debug ldap ~~ LDAP 디버그 켜기
+debug lldp ~~ LLDP 디버그 켜기
+{c} diagnostic bootup level ~~ 진단 부팅 단계 설정
+diagnostic isl latency-test ~~ 진단 ISL 지연 시험 설정
+diagnostic isl ~~ 진단 ISL 설정
+diagnostic isl show status ~~ 진단 ISL 보기 상태 보기
+{c} diagnostic monitor interval module ~~ 진단 감시 간격 모듈 설정
+{c} diagnostic monitor module ~~ 진단 감시 모듈 설정
+{c} diagnostic ondemand iteration ~~ 진단 필요할 때 반복 설정
+{c} diagnostic ondemand action-on-failure ~~ 진단 필요할 때 동작 켜기 실패 설정
+{c} diagnostic start module ~~ 진단 시작 모듈 켜기
+{previleged exec} diagnostic stop interface fc test link-diag ~~ 진단 멈추기 포트 FC 시험 링크 진단 설정
+{c} diagnostic stop module ~~ 진단 멈추기 모듈 설정
+dir ~~ DIR 보기
+{call home} disable ~~ 끄기 설정
+{cisco sme cluster} discover ~~ 발견 설정
+discover custom-list ~~ 발견 사용자 정의 목록 정하기
+discover scsi-target ~~ 발견 SCSI 대상 설정
+{call home} distribute ~~ 나누기 켜기
+{c} dmm module ~~ DMM 모듈 정하기
+{c} dmm module job ~~ DMM 모듈 작업 설정
+do ~~ DO 설정
+{c} dpvm abort ~~ DPVM 중단 거르기
+{c} dpvm auto-learn ~~ DPVM 자동 배우기 켜기
+dpvm database copy active ~~ DPVM 데이터베이스 복사 동작 중 옮기기
+{c} dpvm database diff ~~ DPVM 데이터베이스 차이 보기
+{c} dpvm distribute ~~ DPVM 나누기 켜기
+{c} dpvm enable ~~ DPVM 켜기
+{c} dpvm overwrite-duplicate-pwwn ~~ DPVM 덮어쓰기 중복 pWWN 설정
+{qos policy map class} dscp ~~ DSCP 설정
+{telemetry subscription node} dst-grp ~~ dst-grp 설정
+{call home} duplicate-message throttle ~~ 중복 메시지 조절 켜기
+egress-sa ~~ 나가는 SA 설정
+{call home} email-contact ~~ 이메일 담당자 설정
+empty ~~ 빈 지우기
+enable ~~ 켜기 켜기
+{call home} enable ~~ 켜기 켜기
+enable user-server-group ~~ 사용자 서버 그룹 켜기
+{c} enable secret ~~ 비밀값 켜기
+enable cert-DN-match ~~ 인증서 DN 일치 조건 켜기
+{c} encryption ~~ 암호화 설정
+enrollment ~~ 인증서 신청 설정
+{trust point} enrollment terminal ~~ 인증서 신청 터미널 켜기
+{if} errdisable detect cause link-down ~~ errdisable 감지 원인 링크 다운 설정
+{if} errdisable detect cause bit-errors ~~ errdisable 감지 원인 비트 오류 켜기
+{if} errdisable detect cause credit-loss ~~ errdisable 감지 원인 크레딧 손실 켜기
+{if} errdisable detect cause link-reset ~~ errdisable 감지 원인 링크 초기화 켜기
+{if} errdisable detect cause signal-loss ~~ errdisable 감지 원인 신호 손실 켜기
+{if} errdisable detect cause sync-loss ~~ errdisable 감지 원인 동기화 손실 켜기
+{if} errdisable detect cause trustsec-violation ~~ errdisable 감지 원인 TrustSec 위반 켜기
+{applet} event cli ~~ 이벤트 CLI 설정
+{applet} event counter ~~ 이벤트 카운터 설정
+{applet} event fanabsent ~~ 이벤트 fanabsent 설정
+{applet} event fanbad ~~ 이벤트 fanbad 설정
+{applet} event fcns ~~ 이벤트 FC 이름 서버 정하기
+{applet} event flogi ~~ 이벤트 FLOGI 설정
+{applet} event gold ~~ 이벤트 GOLD 만들기
+{applet} event memory ~~ 이벤트 메모리 설정
+{applet} event module ~~ 이벤트 모듈 설정
+{applet} event module-failure ~~ 이벤트 모듈 실패 만들기
+{applet} event oir ~~ 이벤트 OIR 설정
+{applet} event policy-default ~~ 이벤트 정책 기본값 설정
+{applet} event poweroverbudget ~~ 이벤트 poweroverbudget 설정
+{applet} event snmp ~~ 이벤트 SNMP 설정
+{applet} event storm-control ~~ 이벤트 스톰 제어 설정
+{applet} event syslog ~~ 이벤트 SYSLOG 정하기
+{applet} event sysmgr ~~ 이벤트 시스템 관리자 설정
+{applet} event temperature ~~ 이벤트 온도 정하기
+{applet} event zone ~~ 이벤트 존 설정
+{c} event manager environment ~~ 이벤트 관리자 환경 설정
+{c} event manager policy ~~ 이벤트 관리자 정책 설정
+{cisco sme cluster} fabric ~~ 패브릭 만들기
+fabric-binding database copy ~~ 패브릭 바인딩 데이터베이스 복사 옮기기
+fabric-binding database diff ~~ 패브릭 바인딩 데이터베이스 차이 보기
+{c} fabric-binding enable ~~ 패브릭 바인딩 켜기
+{cisco sme cluster node} fabric-membership ~~ 패브릭 가입 설정
+factory-reset ~~ 공장 기본값 초기화 설정
+{c} fcalias clone ~~ fcalias 복제 설정
+{c} fcalias rename ~~ fcalias 이름 바꾸기 설정
+{c} fcanalyzer remote ~~ fcanalyzer 원격 설정
+filter ~~ 필터 정하기
+{c} fcc enable ~~ FCC 켜기
+{c} fc-management database ~~ FC 관리 데이터베이스 설정
+{c} fc-management enable ~~ FC 관리 켜기
+{c} fcc priority ~~ FCC 우선순위 걸기
+{c} fcdomain abort ~~ FC 도메인 중단 거르기
+{c} fcdomain auto-reconfigure ~~ FC 도메인 자동 reconfigure 켜기
+{c} fcdomain commit ~~ FC 도메인 적용 설정
+{c} fcdomain contiguous-allocation ~~ FC 도메인 contiguous 할당 걸기
+{c} fcdomain distribute ~~ FC 도메인 나누기 켜기
+{c} fcdomain fabric-name ~~ FC 도메인 패브릭 이름 정하기
+{c} fcdomain optimize ~~ FC 도메인 최적화 켜기
+{c} fcflow stats ~~ fcflow 통계 설정
+fcid-allocation ~~ FCID 할당 설정
+fcid-last-byte ~~ FCID 마지막 바이트 설정
+{c} fcinterop fcid-allocation ~~ fcinterop FCID 할당 설정
+{c} fcinterop loop-monitor ~~ fcinterop 루프 감시 설정
+{if} fcip-enhanced ~~ FCIP 향상된 정하기
+{c} fcip enable ~~ FCIP 켜기
+{c} fcns bulk-notify ~~ FC 이름 서버 한꺼번에 알림 켜기
+{c} fcns no-bulk-notify ~~ FC 이름 서버 끄기 한꺼번에 알림 설정
+{c} fc-redirect version2 enable ~~ FC 돌려보내기 version2 켜기
+{c} fc-redirect ivr-support enable ~~ FC 돌려보내기 IVR 지원 켜기
+{c} fcroute ~~ fcroute 설정
+{c} fcroute-map vsan ~~ fcroute 맵 VSAN 설정
+{c} fcs plat-check-global vsan ~~ FC 구성 서버 PLAT 확인 전체 VSAN 켜기
+{c} fcs register ~~ FC 구성 서버 등록 설정
+{c} fcs virtual-device-add ~~ FC 구성 서버 가상 장비 더하기 설정
+{c} fcsp dhchap devicename ~~ FCSP DHCHAP devicename 설정
+{c} fcsp dhchap dhgroup ~~ FCSP DHCHAP dhgroup 정하기
+{c} fcsp dhchap hash ~~ FCSP DHCHAP 해시 설정
+{c} fcsp enable ~~ FCSP 켜기
+{c} fcsp esp sa ~~ FCSP ESP SA 설정
+{c} fcsp timeout ~~ FCSP 제한 시간 정하기
+{c} fctimer ~~ fctimer 정하기
+{c} fctimer abort ~~ fctimer 중단 거르기
+{c} fctimer commit ~~ fctimer 적용 걸기
+{c} fctimer distribute ~~ fctimer 나누기 켜기
+{c} fc-tunnel ~~ FC 터널 설정
+{c} ficon distribute ~~ FICON 나누기 켜기
+{c} ficon enable ~~ FICON 켜기
+{c} ficon logical-port assign port-numbers ~~ FICON 논리 포트 배정 포트 번호 설정
+{c} ficon port default-state prohibit-all ~~ FICON 포트 기본값 상태 prohibit 모두 정하기
+{c} ficon slot assign port-numbers ~~ FICON 슬롯 배정 포트 번호 설정
+ficon swap ~~ FICON SWAP 켜기
+{if} ficon-tape-read-accelerator ~~ FICON 테이프 읽기 가속기 켜기
+{if} ficon-tape-accelerator vsan ~~ FICON 테이프 가속기 VSAN 켜기
+ficon vsan ~~ FICON VSAN 설정
+{c} ficon vsan ~~ FICON VSAN 켜기
+{c} ficon vsan diagnostics ~~ FICON VSAN 진단 켜기
+{ficon} file ~~ 파일 자리로 들어가기
+find ~~ 찾기 보기
+{c} flogi scale enable ~~ FLOGI 규모 켜기
+{c} flogi quiesce timeout ~~ FLOGI quiesce 제한 시간 정하기
+flowgroup ~~ flowgroup 설정
+format ~~ 형식 지우기
+{c} fpm congested device ~~ FPM 혼잡한 장비 설정
+fpm congested device recover ~~ FPM 혼잡한 장비 복구 설정
+{c} fpm congestion-signal ~~ FPM 혼잡 신호 정하기
+{c} fpm dirl ~~ FPM DIRL 설정
+{c} fpm fpin ~~ FPM FPIN 정하기
+{c} fspf config vsan ~~ FSPF 설정 VSAN 설정
+{if} fspf dead-interval ~~ FSPF dead 간격 정하기
+{c} fspf enable vsan ~~ FSPF VSAN 켜기
+{if} fspf retransmit-interval ~~ FSPF 다시 보내기 간격 정하기
+{ike policy} group ~~ 그룹 설정
+gzip ~~ GZIP 설정
+gunzip ~~ gunzip 설정
+{c} hardware ejector enable ~~ 하드웨어 ejector 켜기
+{c} hardware fabric crc ~~ 하드웨어 패브릭 CRC 켜기
+{ike policy} hash ~~ 해시 설정
+host ~~ 호스트 설정
+{c} hw-module logging onboard ~~ 카드 로그 내장 설정
+{ike} identity ~~ 신원 설정
+ingress-sa ~~ 들어오는 SA 설정
+{ike} initiator ~~ 시작하는 쪽 설정
+install clock-module ~~ 설치 시각 모듈 설정
+install module bios ~~ 설치 모듈 BIOS 설정
+install module loader ~~ 설치 모듈 loader 설정
+install ssi ~~ 설치 SSI 설정
+{c} interface fc ~~ 포트 FC 설정
+{c} interface fc-tunnel ~~ 포트 FC 터널 설정
+{c} interface gigabitethernet ~~ 포트 기가비트 이더넷 설정
+{c} interface ioa ~~ 포트 IOA 설정
+{c} interface iscsi ~~ 포트 ISCSI 설정
+{c} interface sme ~~ 포트 SME 설정
+{cisco sme cluster node} interface sme ~~ 포트 SME 만들기
+{c} interface vsan ~~ 포트 VSAN 설정
+{c} intersight connection ~~ Intersight 연결 설정
+{c} intersight proxy ~~ Intersight 프록시 설정
+{c} intersight trustpoint ~~ Intersight 신뢰 지점 설정
+{c} ioa cluster ~~ IOA 클러스터 설정
+{c} ioa site-local ~~ IOA 사이트 로컬 설정
+ioa-ping ~~ IOA 핑 확인
+{interface} ip access-group ~~ IP ACL 적용 걸기
+{c} ip access-list ~~ IP ACL 설정
+{fcip profile} ip address ~~ IP 주소 걸기
+{if} ip address ~~ IP 주소 걸기
+{c} ip default-network ~~ IP 기본값 네트워크 설정
+{c} ip domain-list ~~ IP 도메인 목록 설정
+{c} ip domain-lookup ~~ IP 도메인 찾기 켜기
+{c} ip domain-name ~~ IP 도메인 이름 설정
+{c} ip name-server ~~ IP DNS 서버 설정
+{c} ip route ~~ IP 경로 설정
+{c} ip routing ~~ IP 라우팅 켜기
+{san extension tuner} ips netsim delay-ms ~~ IPS netsim 지연 MS 설정
+{san extension tuner} ips netsim delay-us ~~ IPS netsim 지연 US 설정
+{san extension tuner} ips netsim drop nth ~~ IPS netsim 버림 NTH 거르기
+{san extension tuner} ips netsim drop random ~~ IPS netsim 버림 무작위 거르기
+{san extension tuner} ips netsim enable ~~ IPS netsim 켜기
+{san extension tuner} ips netsim max-bandwidth-kbps ~~ IPS netsim 최대 대역폭 KBPS 제한
+{san extension tuner} ips netsim max-bandwidth-mbps ~~ IPS netsim 최대 대역폭 MBPS 제한
+{san extension tuner} ips netsim qsize ~~ IPS netsim qsize 제한
+{san extension tuner} ips netsim reorder ~~ IPS netsim 순서 바꾸기 설정
+{c} ipv6 access-list ~~ IPv6 ACL 설정
+{if} ipv6 address ~~ IPv6 주소 켜기
+{if} ipv6 enable ~~ IPv6 켜기
+{if} ipv6 nd ~~ IPv6 ND 설정
+{c} ipv6 route ~~ IPv6 경로 설정
+{c} ipv6 routing ~~ IPv6 라우팅 켜기
+{if} ipv6 traffic-filter ~~ IPv6 트래픽 필터 설정
+{c} iscsi authentication ~~ ISCSI 인증 설정
+{c} iscsi duplicate-wwn-check ~~ ISCSI 중복 WWN 확인 확인
+{c} iscsi dynamic initiator ~~ ISCSI 동적 시작하는 쪽 설정
+{c} iscsi enable ~~ ISCSI 켜기
+{c} iscsi enable module ~~ ISCSI 모듈 켜기
+{c} iscsi import target fc ~~ ISCSI 가져오기 대상 FC 켜기
+{c} iscsi initiator idle-timeout ~~ ISCSI 시작하는 쪽 유휴 제한 시간 설정
+{c} iscsi initiator ip-address ~~ ISCSI 시작하는 쪽 IP 주소 걸기
+{c} iscsi initiator name ~~ ISCSI 시작하는 쪽 이름 설정
+{c} iscsi interface vsan-membership ~~ ISCSI 포트 VSAN 가입 설정
+{c} iscsi save-initiator ~~ ISCSI 저장 시작하는 쪽 설정
+{c} iscsi virtual-target name ~~ ISCSI 가상 대상 이름 만들기
+{c} islb abort ~~ ISLB 중단 거르기
+{c} islb commit ~~ ISLB 적용 설정
+{c} islb distribute ~~ ISLB 나누기 켜기
+{c} islb initiator ~~ ISLB 시작하는 쪽 설정
+{c} islb save-initiator ~~ ISLB 저장 시작하는 쪽 설정
+{c} islb virtual-target name ~~ ISLB 가상 대상 이름 설정
+{c} islb vrrp ~~ ISLB VRRP 설정
+{c} islb zoneset activate ~~ ISLB 존 묶음 활성화 켜기
+{if} isns ~~ ISNS 설정
+{c} isns distribute ~~ ISNS 나누기 켜기
+{c} isns esi retries ~~ ISNS ESI 다시 시도 횟수 설정
+{c} isns profile name ~~ ISNS 프로필 이름 만들기
+isns reregister ~~ ISNS reregister 설정
+{c} isns-server enable ~~ ISNS 서버 켜기
+{c} ivr aam pre-deregister-check ~~ IVR AAM 전 등록 해제 확인 설정
+{c} ivr aam register ~~ IVR AAM 등록 설정
+{c} ivr abort ~~ IVR 중단 거르기
+ivr copy active-service-group user-configured-service-group ~~ IVR 복사 동작 중 서비스 그룹 사용자 설정된 서비스 그룹 옮기기
+ivr copy active-topology user-configured-topology ~~ IVR 복사 동작 중 토폴로지 사용자 설정된 토폴로지 옮기기
+ivr copy active-zoneset full-zoneset ~~ IVR 복사 동작 중 존 묶음 전체 존 묶음 옮기기
+ivr copy auto-topology user-configured-topology ~~ IVR 복사 자동 토폴로지 사용자 설정된 토폴로지 옮기기
+{c} ivr enable ~~ IVR 켜기
+{c} ivr fcdomain database autonomous-fabric-num ~~ IVR FC 도메인 데이터베이스 자율 패브릭 번호 만들기
+ivr refresh ~~ IVR 새로 고침 설정
+{c} ivr service-group activate ~~ IVR 서비스 그룹 활성화 켜기
+{c} ivr service-group name ~~ IVR 서비스 그룹 이름 설정
+{c} ivr virtual-fcdomain-add ~~ IVR 가상 FC 도메인 더하기 만들기
+{c} ivr virtual-fcdomain-add2 ~~ IVR 가상 FC 도메인 ADD2 설정
+{c} ivr vsan-topology database ~~ IVR VSAN 토폴로지 데이터베이스 설정
+ivr withdraw domain ~~ IVR 철회 도메인 설정
+ivr zone rename ~~ IVR 존 이름 바꾸기 설정
+ivr zoneset rename ~~ IVR 존 묶음 이름 바꾸기 설정
+{scheduler schedule} job name ~~ 작업 이름 걸기
+{ike} keepalive ~~ keepalive 설정
+kernel core ~~ 커널 코어 설정
+{ike} key ~~ 키 설정
+key ~~ 키 설정
+{cisco sme cluster} key-ontape ~~ 키 ontape 설정
+{c} ldap search-map ~~ LDAP 찾기 맵 설정
+{c} ldap-server deadtime ~~ LDAP 서버 건너뛰는 시간 설정
+{c} ldap-server host ~~ LDAP 서버 호스트 설정
+{c} ldap-server timeout ~~ LDAP 서버 제한 시간 정하기
+{ike policy} lifetime seconds ~~ 유효 기간 초 설정
+{c} line com1 ~~ 라인 COM1 설정
+{c} line console ~~ 라인 콘솔 설정
+{c} line vty ~~ 라인 VTY 설정
+{c} lldp fabric auto-config ~~ LLDP 패브릭 자동 설정
+{c} lldp dmac ~~ LLDP DMAC 설정
+{c} lldp holdtime ~~ LLDP 유지 시간 설정
+{if} lldp receive ~~ LLDP 받기 켜기
+{c} lldp reinit ~~ LLDP reinit 설정
+{c} lldp tlv-select ~~ LLDP TLV 고르기 설정
+{c} lldp tlv-set ~~ LLDP TLV 설정 정하기
+{cisco sme cluster} load-balancing ~~ 부하 나누기 켜기
+{cisco ioa cluster} load-balancing ~~ 부하 나누기 켜기
+{c} logging abort ~~ 로그 중단 거르기
+{c} logging commit ~~ 로그 적용 걸기
+{c} logging console ~~ 로그 콘솔 정하기
+{c} logging distribute ~~ 로그 나누기 켜기
+{/exec/configure} logging level ldap ~~ 로그 단계 LDAP 설정
+logging level lldp ~~ 로그 단계 LLDP 설정
+{c} logging level pmon ~~ 로그 단계 PMON 설정
+{c} logging level port ~~ 로그 단계 포트 설정
+{c} logging logfile ~~ 로그 로그 파일 정하기
+{c} logging module ~~ 로그 모듈 정하기
+{c} logging monitor ~~ 로그 감시 정하기
+{c} logging origin-id ~~ 로그 출처 ID 정하기
+{c} logging timezone utc ~~ 로그 시간대 UTC 정하기
+{c} logging format rfc5424 ~~ 로그 형식 rfc5424 정하기
+management-method ~~ 관리 방법 설정
+{class map} match ~~ 일치 조건 조건으로 고르기
+{fibre channel route map} match ~~ 일치 조건 조건으로 고르기
+{ipsec crypto map} match address ~~ 주소 조건으로 고르기
+{c} mcast root ~~ 멀티캐스트 루트 설정
+{islb initiator} metric ~~ 메트릭 걸기
+mkdir ~~ 폴더 만들기
+mode ~~ 방식 설정
+modem connect line ~~ 모뎀 연결 라인 켜기
+monitor counter ~~ 감시 카운터 설정
+monitor counter tx-slowport-count ~~ 감시 카운터 보내기 느린 포트 개수 설정
+monitor counter tx-slowport-oper-delay ~~ 감시 카운터 보내기 느린 포트 OPER 지연 설정
+monitor counter txwait ~~ 감시 카운터 보내기 대기 설정
+{c} monitor session ~~ 감시 세션 설정
+move ~~ 옮기기 지우기
+{iscsi initiator} mutual-chap username ~~ mutual CHAP 사용자 걸기
+{fcdomain database} native-autonomous-fabric-num ~~ 네이티브 자율 패브릭 번호 만들기
+{cisco sme cluster} node ~~ 노드 설정
+{cisco ioa cluster node} node ~~ 노드 설정
+{c} npiv enable ~~ NPIV 켜기
+{c} nport ~~ nport 설정
+{san extension} nport pwwn ~~ nport pWWN 설정
+{c} npv enable ~~ NPV 켜기
+{c} npv traffic-map analysis clear ~~ NPV 트래픽 맵 분석 지우기 다시 시작
+{c} ntp abort ~~ NTP 중단 설정
+{c} ntp allow ~~ NTP 허용 켜기
+{c} ntp authenticate ~~ NTP 인증 설정
+{c} ntp authentication-key ~~ NTP 인증 키 설정
+{c} ntp commit ~~ NTP 적용 걸기
+{c} ntp distribute ~~ NTP 나누기 켜기
+{c} ntp logging ~~ NTP 로그 켜기
+{c} ntp peer ~~ NTP 상대 설정
+{c} ntp source-interface ~~ NTP 출발지 포트 설정
+ntp sync-retry ~~ NTP 동기화 다시 시도 설정
+{c} ntp trusted-key ~~ NTP 신뢰하는 키 설정
+{c} nxapi http port port-number ~~ nxapi HTTP 포트 포트 번호 설정
+{c} nxapi https port port-number ~~ nxapi HTTPS 포트 포트 번호 설정
+{c} nxapi ssl ciphers weak ~~ nxapi SSL 암호 방식 WEAK 켜기
+{c} nxapi ssl protocols ~~ nxapi SSL 프로토콜 설정
+{c} nxapi sandbox ~~ nxapi sandbox 켜기
+{dpvm database} nwwn ~~ NWWN 만들기
+{san extension} nwwn ~~ NWWN 설정
+{trust point} ocsp url ~~ OCSP URL 설정
+odrt.bin ~~ odrt.bin 설정
+{interactive tcl shell and tcl } open ~~ 열기 설정
+out-of-service module ~~ 나가는 서비스 모듈 설정
+out-of-service xbar ~~ 나가는 서비스 XBAR 설정
+{if} passive-mode ~~ passive 방식 설정
+{c} password strength-check ~~ 비밀번호 세기 확인 켜기
+{conf-tm-sensor} path ~~ 길 만들기
+{dmm job} peer ~~ 상대 만들기
+{call home} periodic-inventory notification ~~ 주기 부품 목록 알림 켜기
+{ipv6-acl} permit ~~ 허용 설정
+{call home} phone-contact ~~ 전화 담당자 설정
+ping ~~ 핑 확인
+{ike} policy ~~ 정책 자리로 들어가기
+{fcip profile} port ~~ 포트 걸기
+{ficon} portaddress ~~ portaddress 켜기
+port-channel persistent ~~ 포트 채널 계속 유지 설정
+{c} port-group-monitor activate ~~ 포트 그룹 감시 활성화 켜기
+{c} port-group-monitor enable ~~ 포트 그룹 감시 켜기
+{c} port-group-monitor name ~~ 포트 그룹 감시 이름 만들기
+{c} port-monitor check-interval ~~ 포트 감시 확인 간격 확인
+{c} port-monitor cong-isolation-recover ~~ 포트 감시 CONG 격리 복구 설정
+{c} port-monitor dirl ~~ 포트 감시 DIRL 정하기
+{c} port-monitor fpin ~~ 포트 감시 FPIN 정하기
+{c} port-security abort ~~ 포트 보안 중단 거르기
+{c} port-security distribute ~~ 포트 보안 나누기 켜기
+{c} port-security enable ~~ 포트 보안 켜기
+{c} port-track enable ~~ 포트 추적 켜기
+{if} port-track force-shut ~~ 포트 추적 강제 SHUT 설정
+{if} port-track interface ~~ 포트 추적 포트 켜기
+{c} port-type ~~ 포트 종류 설정
+{c} poweroff power-supply ~~ poweroff 전원 공급 설정
+{qos policy map class} priority ~~ 우선순위 설정
+{if} priority-flow-control long-distance ~~ 우선순위 흐름 제어 긴 거리 켜기
+{if} priority-flow-control mode ~~ 우선순위 흐름 제어 방식 켜기
+purge analytics ~~ 비우기 분석 지우기
+purge module ~~ 비우기 모듈 지우기
+{all} pwc ~~ PWC 보기
+pwd ~~ 비밀번호 보기
+{dpvm database} pwwn ~~ pWWN 만들기
+{fcdomain database} pwwn ~~ pWWN 설정
+{fc-management} pwwn ~~ pWWN 설정
+{sdv virtual device} pwwn ~~ pWWN 만들기
+{c} qos class-map ~~ QOS 분류 맵 만들기
+{if} qos control ~~ QOS 제어 설정
+{c} qos control priority ~~ QOS 제어 우선순위 켜기
+{c} qos dwrr-q ~~ QOS dwrr-q 걸기
+{c} qos enable ~~ QOS 켜기
+{c} qos policy-map ~~ QOS 정책 맵 정하기
+{zone attribute} qos priority ~~ QOS 우선순위 설정
+{c} qos service ~~ QOS 서비스 걸기
+quiesce ~~ quiesce 설정
+{c} radius abort ~~ RADIUS 중단 거르기
+{c} radius commit ~~ RADIUS 적용 걸기
+{c} radius distribute ~~ RADIUS 나누기 켜기
+{c} radius-server deadtime ~~ RADIUS 서버 건너뛰는 시간 정하기
+{c} radius-server directed-request ~~ RADIUS 서버 지정 요청 정하기
+{c} radius-server retransmit ~~ RADIUS 서버 다시 보내기 설정
+{c} radius-server test ~~ RADIUS 서버 시험 설정
+{c} radius-server timeout ~~ RADIUS 서버 제한 시간 정하기
+{c} rate-mode bandwidth-fairness ~~ 속도 방식 대역폭 공평 켜기
+{c} rate-mode oversubscription-limit ~~ 속도 방식 초과 할당 한도 켜기
+{san extension n port} read command-id ~~ 읽기 명령 ID 설정
+{zone attribute} read-only ~~ 읽기 전용 설정
+renew lifetime ~~ 갱신 유효 기간 설정
+{trust point} revocation-check ~~ 폐기 확인 설정
+{c} rlir preferred-cond fcid ~~ RLIR 우선 COND FCID 정하기
+rmdir ~~ 폴더 지우기
+{c} rmon alarm ~~ RMON 경보 설정
+{c} rmon event ~~ RMON 이벤트 설정
+{c} rmon hcalarm ~~ RMON hcalarm 설정
+{c} role abort ~~ 역할 중단 거르기
+{c} role commit ~~ 역할 적용 걸기
+{c} role distribute ~~ 역할 나누기 켜기
+{trust point} rsakeypair ~~ rsakeypair 설정
+{c} rscn abort vsan ~~ RSCN 중단 VSAN 설정
+{c} rscn commit vsan ~~ RSCN 적용 VSAN 걸기
+{c} rscn distribute ~~ RSCN 나누기 켜기
+{c} rscn event-tov ~~ RSCN 이벤트 TOV 설정
+{c} rscn permit type nport event switch-config ~~ RSCN 허용 종류 nport 이벤트 스위치 설정 켜기
+{if} rspan-tunnel ~~ RSPAN 터널 걸기
+{cisco sme crypto tape volume g} rule ~~ 규칙 보기
+run-script ~~ 실행 스크립트 설정
+salt ~~ SALT 설정
+{c} san-ext-tuner enable ~~ SAN EXT tuner 켜기
+{onfiguration} santap module ~~ santap 모듈 설정
+{cisco sme cluster onfiguration} scaling batch enable ~~ scaling 묶음 켜기
+{c} scheduler ~~ 스케줄러 설정
+{c} scsi-flow distribute ~~ SCSI 흐름 나누기 켜기
+{c} scsi-flow flow-id ~~ SCSI 흐름 흐름 ID 설정
+{c} scsi-target ~~ SCSI 대상 설정
+{c} sdv abort vsan ~~ SDV 중단 VSAN 설정
+{c} sdv commit vsan ~~ SDV 적용 VSAN 설정
+{c} sdv enable ~~ SDV 켜기
+{c} sdv virtual-device name ~~ SDV 가상 장비 이름 만들기
+{c} secure-erase abort job ~~ 보안 지우기 중단 작업 설정
+{c} secure-erase create algorithm ~~ 보안 지우기 만들기 알고리즘 설정
+{c} secure-erase create-vi vsan ~~ 보안 지우기 만들기 VI VSAN 만들기
+{c} secure-erase destroy algorithm ~~ 보안 지우기 없애기 알고리즘 설정
+{c} secure-erase destroy job ~~ 보안 지우기 없애기 작업 설정
+{c} secure-erase destroy-vi vsan ~~ 보안 지우기 없애기 VI VSAN 설정
+{c} secure-erase start job ~~ 보안 지우기 시작 작업 다시 시작
+{c} secure-erase stop job ~~ 보안 지우기 멈추기 작업 설정
+{c} secure-erase validate job ~~ 보안 지우기 검증 작업 확인
+{cisco sme cluster} security-mode ~~ 보안 방식 설정
+send ~~ 보내기 설정
+{telemetry} sensor-group ~~ 센서 그룹 만들기
+server ~~ 서버 만들기
+{trustpoint-est} server ~~ 서버 설정
+{configure session} server ~~ 서버 설정
+{dmm job} server ~~ 서버 만들기
+{isns profile} server ~~ 서버 만들기
+{radius} server ~~ 서버 설정
+{tacacs} server ~~ 서버 설정
+{ipsec crypto map} set ~~ 설정 설정
+{fibre channel route-map} set interface preference-strict ~~ 포트 우선순위 엄격 정하기
+setup ~~ 설정 자리로 들어가기
+setup ficon ~~ 설정 FICON 자리로 들어가기
+setup sme ~~ 설정 SME 설정
+{cisco sme cluster} shared-keymode ~~ 공유 keymode 설정
+{call home} site-id ~~ 사이트 ID 설정
+sleep ~~ 잠자기 설정
+{c} sme ~~ SME 켜기
+snmp port ~~ SNMP 포트 설정
+{c} snmp-server aaa-user cache-timeout ~~ SNMP AAA 사용자 캐시 제한 시간 설정
+{c} snmp-server aaa exclusive-behavior enable ~~ SNMP AAA 배타 behavior 켜기
+{c} snmp-server contact ~~ SNMP 담당자 정하기
+{c} snmp-server enable traps fcdomain ~~ SNMP 트랩 FC 도메인 켜기
+{c} snmp-server enable traps link cisco ~~ SNMP 트랩 링크 시스코 켜기
+{c} snmp-server globalEnforcePriv ~~ SNMP globalEnforcePriv 설정
+{c} snmp-server location ~~ SNMP 위치 정하기
+{c} snmp-server tcp-session ~~ SNMP TCP 세션 켜기
+{c} snmp-server traps entity fru ~~ SNMP 트랩 개체 FRU 켜기
+{telemetry subscription} snsr-grp ~~ snsr-grp 설정
+{c} source ~~ 출발지 설정
+{c} span max-queued-packets ~~ SPAN 최대 queued 패킷 설정
+{c} span session source interface ~~ SPAN 세션 출발지 포트 설정
+{if} special-frame ~~ 특수 프레임 켜기
+ssh connect ~~ SSH 연결 설정
+ssh idle-timeout ~~ SSH 유휴 제한 시간 설정
+ssh name ~~ SSH 이름 만들기
+{c} ssh server enable ~~ SSH 서버 켜기
+{cisco sme cluster} ssl ~~ SSL 설정
+{c} ssm enable feature ~~ SSM 기능 켜기
+{c} ssm upgrade delay ~~ SSM 업그레이드 지연 설정
+{iscsi initiator} static ~~ 고정 걸기
+{san extension n port} stop ~~ 멈추기 설정
+{dmm job} storage ~~ 스토리지 만들기
+{call home} streetaddress ~~ 도로 주소 설정
+{telemetry} subscription ~~ 구독 만들기
+{span session} suspend ~~ 보류 설정
+{if} switchport auto-negotiate ~~ 스위치 포트 자동 협상 켜기
+{if} switchport duplex ~~ 스위치 포트 이중 방식 정하기
+{if} switchport encap ~~ 스위치 포트 캡슐화 설정
+{if} switchport fcbbscn ~~ 스위치 포트 fcbbscn 설정
+{if} switchport fcrxbufsize ~~ 스위치 포트 fcrxbufsize 설정
+{if} switchport fill-pattern ~~ 스위치 포트 채우기 모양 설정
+{if} switchport ingress-rate ~~ 스위치 포트 들어오는 속도 설정
+{if} switchport initiator id ~~ 스위치 포트 시작하는 쪽 ID 설정
+{if} switchport link-diag ~~ 스위치 포트 링크 진단 켜기
+{if} switchport max-npiv-limit ~~ 스위치 포트 최대 NPIV 한도 설정
+{if} switchport mtu ~~ 스위치 포트 MTU 설정
+{if} switchport link-negotiation early-tc ~~ 스위치 포트 링크 협상 이른 TC 설정
+{if} switchport promiscuous-mode ~~ 스위치 포트 무차별 방식 켜기
+{if} switchport proxy-initiator ~~ 스위치 포트 프록시 시작하는 쪽 설정
+{call home} switch-priority ~~ 스위치 우선순위 설정
+{afid database} switch-wwn ~~ 스위치 WWN 설정
+{c} system cores ~~ 시스템 코어 켜기
+{c} system counter ~~ 시스템 카운터 설정
+{c} system default interface congestion mode ~~ 시스템 기본값 포트 혼잡 방식 설정
+{c} system default interface congestion timeout ~~ 시스템 기본값 포트 혼잡 제한 시간 정하기
+{c} system default interface pause mode ~~ 시스템 기본값 포트 일시 멈춤 방식 설정
+{c} system default interface pause timeout ~~ 시스템 기본값 포트 일시 멈춤 제한 시간 정하기
+{c} system default rib ipfc-mcast-deny ~~ 시스템 기본값 RIB IPFC 멀티캐스트 거부 설정
+{c} system-default-tx-credits-double-queue ~~ 시스템 기본값 보내기 credits 두 배 큐 설정
+{c} system default zone gs ~~ 시스템 기본값 존 GS 설정
+{c} system delayed-traps enable mode ~~ 시스템 지연 트랩 방식 설정
+{c} system delayed-traps timer ~~ 시스템 지연 트랩 타이머 설정
+system hap-reset ~~ 시스템 HAP 초기화 설정
+{c} system health ~~ 시스템 건강 상태 설정
+system health cf-crc-check ~~ 시스템 건강 상태 CF CRC 확인 설정
+system health cf-re-flash ~~ 시스템 건강 상태 CF 다시 플래시 설정
+system health clear-errors ~~ 시스템 건강 상태 지우기 오류 지우기
+system health external-loopback ~~ 시스템 건강 상태 외부 루프백 설정
+system health internal-loopback ~~ 시스템 건강 상태 내부 루프백 설정
+{c} system health module ~~ 시스템 건강 상태 모듈 설정
+system health serdes-loopback ~~ 시스템 건강 상태 serdes 루프백 설정
+system heartbeat ~~ 시스템 heartbeat 켜기
+{c} system kernel core ~~ 시스템 커널 코어 켜기
+system memlog ~~ 시스템 memlog 설정
+{c} system port pacer mode F interface-login-threshold ~~ 시스템 포트 pacer 방식 F 포트 로그인 기준값 켜기
+system startup-config ~~ 시스템 저장된 설정
+system statistics reset ~~ 시스템 통계 초기화
+{c} system timestamp format ~~ 시스템 시각 표시 형식 설정
+{c} system trace ~~ 시스템 내부 기록 설정
+system transceiver power-control ~~ 시스템 광모듈 전원 제어 설정
+system watchdog ~~ 시스템 감시견 켜기
+show aaa accounting ~~ AAA 사용 기록 보기
+show aaa authentication ~~ AAA 인증 보기
+show aaa authentication login ascii-authentication ~~ AAA 인증 로그인 ascii 인증 보기
+show aaa authentication login chap enable ~~ AAA 인증 로그인 CHAP 켜기 보기
+show aaa authentication login mschapv2 ~~ AAA 인증 로그인 mschapv2 보기
+show aaa authorization all ~~ AAA 권한 확인 모두 보기
+show aaa groups ~~ AAA 그룹 보기
+show aaa user default-role ~~ AAA 사용자 기본값 역할 보기
+show analytics port-sampling ~~ 분석 포트 샘플링 보기
+show analytics schema ~~ 분석 스키마 보기
+show analytics flow congestion-drops ~~ 분석 흐름 혼잡 버림 보기
+show arp ~~ ARP 보기
+show autonomous-fabric-id database ~~ 자율 패브릭 ID 데이터베이스 보기
+show banner motd ~~ 배너 MOTD 보기
+show boot ~~ 부팅 보기
+show boot auto-copy ~~ 부팅 자동 복사 보기
+show callhome transport ~~ Call Home 전송 보기
+show cdp ~~ CDP 보기
+show cfs regions ~~ CFS 영역 보기
+show cfs static peers ~~ CFS 고정 상대 보기
+show cimserver ~~ cimserver 보기
+show cimserver indications ~~ cimserver indications 보기
+show cimserver logs ~~ cimserver 로그 보기
+show cimserver status ~~ cimserver 상태 보기
+show cli alias ~~ CLI 별칭 보기
+show cli variables ~~ CLI 변수 보기
+show clock ~~ 시각 보기
+show cloud discovery ~~ 클라우드 발견 보기
+show cloud membership ~~ 클라우드 가입 보기
+show consistency-checker ~~ 하드웨어 일치 검사 보기
+show consistency-checker analytics ~~ 분석 하드웨어 일치 검사 보기
+show copyright ~~ copyright 보기
+show crypto ca certificates ~~ CA 인증서 보기
+show crypto ca crl ~~ CA CRL 보기
+show crypto ca remote-certstore ~~ CA 원격 certstore 보기
+show crypto ca trustpoints ~~ CA 신뢰 지점 보기
+show crypto certificatemap ~~ 암호화 certificatemap 보기
+show crypto global domain ipsec ~~ 암호화 전체 도메인 IPsec 보기
+show crypto ike domain ipsec ~~ 암호화 IKE 도메인 IPsec 보기
+show crypto key mypubkey rsa ~~ 암호화 키 내 공개키 RSA 보기
+show crypto sad domain ipsec ~~ 암호화 SAD 도메인 IPsec 보기
+show crypto ssh-auth-map ~~ 암호화 SSH 인증 맵 보기
+show crypto transform-set domain ipsec ~~ 암호화 암호 묶음 도메인 IPsec 보기
+show debug ~~ 디버그 보기
+show debug ldap ~~ 디버그 LDAP 보기
+show debug logfile ~~ 디버그 로그 파일 보기
+show debug npv ~~ 디버그 NPV 보기
+show debug sme ~~ 디버그 SME 보기
+show diagnostic bootup level ~~ 진단 부팅 단계 보기
+show diagnostic content module ~~ 진단 내용 모듈 보기
+show diagnostic description module ~~ 진단 설명 모듈 보기
+show diagnostic events ~~ 진단 이벤트 보기
+show diagnostic isl result interface ~~ 진단 ISL 결과 포트 보기
+show diagnostic ondemand setting ~~ 진단 필요할 때 설정 보기
+show diagnostic simulation module ~~ 진단 모의 모듈 보기
+show diagnostic status module ~~ 진단 상태 모듈 보기
+show diagnostic test link-diag status ~~ 진단 시험 링크 진단 상태 보기
+show dmm discovery-log ~~ DMM 발견 로그 보기
+show dmm fp-port ~~ DMM FP 포트 보기
+show dmm ip-peer ~~ DMM IP 상대 보기
+show dmm job ~~ DMM 작업 보기
+show dmm module ~~ DMM 모듈 보기
+show dmm srvr-vt-login ~~ DMM SRVR VT 로그인 보기
+show dmm vt ~~ DMM VT 보기
+show dpvm merge statistics ~~ DPVM 합치기 통계 보기
+show dpvm merge status ~~ DPVM 합치기 상태 보기
+show event manager environment ~~ 이벤트 관리자 환경 보기
+show event manager policy ~~ 이벤트 관리자 정책 보기
+show fabric switch information ~~ 패브릭 스위치 정보 보기
+show fc2 ~~ FC2 보기
+show fcanalyzer ~~ fcanalyzer 보기
+show fcc ~~ FCC 보기
+show fcdroplatency ~~ fcdroplatency 보기
+show fcflow stats ~~ fcflow 통계 보기
+show fcfwd ~~ fcfwd 보기
+show fcid-allocation ~~ FCID 할당 보기
+show fcip counters ~~ FCIP 카운터 보기
+show fc-management ~~ FC 관리 보기
+show fc-redirect active-configs ~~ FC 돌려보내기 동작 중 설정 보기
+show fc-redirect configs ~~ FC 돌려보내기 설정 보기
+show fc-redirect peer-switches ~~ FC 돌려보내기 상대 switches 보기
+show fcroute-map ~~ fcroute 맵 보기
+show fctimer ~~ fctimer 보기
+show fc-tunnel ~~ FC 터널 보기
+show ficon vsan diagnostics ~~ FICON VSAN 진단 보기
+show file ~~ 파일 보기
+show flex-attach info ~~ Flex 붙이기 정보 보기
+show flex-attach merge status¦ To display the FlexAttach merger status ~~ Flex 붙이기 합치기 status¦ 로 표시 FlexAttach merger 상태 보기
+show hardware capacity ~~ 하드웨어 용량 보기
+show hardware fabric crc status ~~ 하드웨어 패브릭 CRC 상태 보기
+show hardware internal rxwait-history ~~ 하드웨어 내부 rxwait 기록 보기
+show hardware internal txwait-history ~~ 하드웨어 내부 보내기 대기 기록 보기
+show hosts ~~ 호스트 보기
+show install all failure-reason ~~ 설치 실패 이유 모두 보기
+show interface ioa ~~ 포트 IOA 보기
+show interface priority-flow-control ~~ 포트 우선순위 흐름 제어 보기
+show interface sme ~~ 포트 SME 보기
+show ioa cluster ~~ IOA 클러스터 보기
+show ioa cluster summary ~~ IOA 클러스터 요약 보기
+show ioa internal interface ioa ~~ IOA 내부 포트 IOA 보기
+show ip access-list ~~ IP ACL 보기
+show ip arp ~~ ARP 보기
+show ip interface ~~ IP 포트 보기
+show ip route ~~ IP 경로 보기
+show ip routing ~~ IP 라우팅 보기
+show ip traffic ~~ IP 트래픽 보기
+show ips arp ~~ IPS ARP 보기
+show ips ip route ~~ IPS IP 경로 보기
+show ips ipv6 ~~ IPS IPv6 보기
+show ips netsim ~~ IPS netsim 보기
+show ip sockets ~~ IP 소켓 보기
+show ips stats fabric interface ~~ IPS 통계 패브릭 포트 보기
+show ips stats netsim ~~ IPS 통계 netsim 보기
+show ips status ~~ IPS 상태 보기
+show ipv6 access-list ~~ IPv6 ACL 보기
+show ipv6 interface ~~ IPv6 포트 보기
+show ipv6 neighbours ~~ IPv6 neighbours 보기
+show ipv6 route ~~ IPv6 경로 보기
+show ipv6 routing ~~ IPv6 라우팅 보기
+show ipv6 traffic ~~ IPv6 트래픽 보기
+show isapi dpp ~~ isapi DPP 보기
+show isapi tech-support santap file ~~ isapi 기술 지원 정보 santap 파일 보기
+show iscsi global ~~ ISCSI 전체 보기
+show iscsi initiator ~~ ISCSI 시작하는 쪽 보기
+show iscsi stats ~~ ISCSI 통계 보기
+show iscsi virtual-target ~~ ISCSI 가상 대상 보기
+show islb cfs-session status ~~ ISLB CFS 세션 상태 보기
+show islb initiator ~~ ISLB 시작하는 쪽 보기
+show islb merge status ~~ ISLB 합치기 상태 보기
+show islb pending ~~ ISLB 대기 중 보기
+show islb pending-diff ~~ ISLB 대기 중 차이 보기
+show islb session ~~ ISLB 세션 보기
+show islb status ~~ ISLB 상태 보기
+show islb virtual-target ~~ ISLB 가상 대상 보기
+show islb vrrp ~~ ISLB VRRP 보기
+show isns ~~ ISNS 보기
+show ivr aam ~~ IVR AAM 보기
+show ivr aam pre-deregister-check ~~ IVR AAM 전 등록 해제 확인 보기
+show ivr diagnostics ~~ IVR 진단 보기
+show ivr service-group ~~ IVR 서비스 그룹 보기
+show ivr virtual-fcdomain-add-status2 ~~ IVR 가상 FC 도메인 더하기 status2 보기
+show ivr virtual-switch-wwn ~~ IVR 가상 스위치 WWN 보기
+show kernel core ~~ 커널 코어 보기
+show ldap-search-map ~~ LDAP 찾기 맵 보기
+show ldap-server ~~ LDAP 서버 보기
+show ldap-server groups ~~ LDAP 서버 그룹 보기
+show ldap-server statistics ~~ LDAP 서버 통계 보기
+show line ~~ 라인 보기
+show lldp all ~~ LLDP 모두 보기
+show lldp dcbx interface ~~ LLDP DCBX 포트 보기
+show lldp entry ~~ LLDP 항목 보기
+show lldp fabric auto-config ~~ LLDP 패브릭 자동 설정 보기
+show lldp interface ~~ LLDP 포트 보기
+show lldp neighbors ~~ LLDP 이웃 보기
+show lldp timers ~~ LLDP 타이머 보기
+show lldp tlv-select ~~ LLDP TLV 고르기 보기
+show lldp traffic ~~ LLDP 트래픽 보기
+show loadbalancing hash-type ~~ loadbalancing 해시 종류 보기
+show loadbalancing module ~~ loadbalancing 모듈 보기
+show logging level ldap ~~ 로그 단계 LDAP 보기
+show logging level lldp ~~ 로그 단계 LLDP 보기
+show logging onboard flow-control request-timeout ~~ 로그 내장 흐름 제어 요청 제한 시간 보기
+show mcast ~~ 멀티캐스트 보기
+show monitor session ~~ 감시 세션 보기
+show npv internal info ~~ NPV 내부 정보 보기
+show npv internal info traffic-map ~~ NPV 내부 정보 트래픽 맵 보기
+show npv traffic-map proposed ~~ NPV 트래픽 맵 proposed 보기
+show ntp authentication-keys ~~ NTP 인증 키 보기
+show ntp authentication-status ~~ NTP 인증 상태 보기
+show ntp logging-status ~~ NTP 로그 상태 보기
+show ntp peers ~~ NTP 상대 보기
+show ntp pending-diff ~~ NTP 대기 중 차이 보기
+show ntp pending peers ~~ NTP 대기 중 상대 보기
+show ntp rts-update ~~ NTP RTS 업데이트 보기
+show ntp session status ~~ NTP 세션 상태 보기
+show ntp source-interface ~~ NTP 출발지 포트 보기
+show ntp statistics ~~ NTP 통계 보기
+show ntp status ~~ NTP 상태 보기
+show ntp trusted-keys ~~ NTP 신뢰하는 키 보기
+show nvram hardware-log ~~ NVRAM 하드웨어 로그 보기
+show nxapi ~~ nxapi 보기
+show port index-allocation ~~ 포트 색인 할당 보기
+show port-channel consistency ~~ 포트 채널 일치 보기
+show port-channel internal ~~ 포트 채널 내부 보기
+show port-group-monitor ~~ 포트 그룹 감시 보기
+show port-group-monitor active ~~ 포트 그룹 감시 동작 중 보기
+show port-group-monitor status ~~ 포트 그룹 감시 상태 보기
+show process creditmon credit-loss-event-history ~~ 프로세스 creditmon 크레딧 손실 이벤트 기록 보기
+show process creditmon event-history ~~ 프로세스 creditmon 내부 이벤트 기록 보기
+show process creditmon txwait-history ~~ 프로세스 creditmon 보내기 대기 기록 보기
+show qos ~~ QOS 보기
+show radius ~~ RADIUS 보기
+show radius-server ~~ RADIUS 서버 보기
+show rdp ~~ RDP 보기
+show rlir ~~ RLIR 보기
+show rmon ~~ RMON 보기
+show rmon status ~~ RMON 상태 보기
+show running radius ~~ 현재 RADIUS 보기
+show running-config callhome ~~ Call Home 현재 설정 보기
+show running-config fcsp ~~ FCSP 현재 설정 보기
+show running-config telemetry ~~ 텔레메트리 현재 설정 보기
+show san-ext-tuner ~~ SAN EXT tuner 보기
+show santap module ~~ santap 모듈 보기
+show santap module dvt ~~ santap 모듈 DVT 보기
+show santap module dvt brief ~~ santap 모듈 DVT 요약 보기
+show santap module dvtlun ~~ santap 모듈 dvtlun 보기
+show santap vttbl dvt ~~ santap vttbl DVT 보기
+show santap vttbl dvt host ~~ santap vttbl DVT 호스트 보기
+show scsi-flow ~~ SCSI 흐름 보기
+show_scsi-target ~~ show_scsi 대상 설정
+show sdv ~~ SDV 보기
+show secure-erase algorithm ~~ 보안 지우기 알고리즘 보기
+show secure-erase job ~~ 보안 지우기 작업 보기
+show secure-erase job detail ~~ 보안 지우기 작업 자세히 보기
+show secure-erase vsan ~~ 보안 지우기 VSAN 보기
+show sme cluster ~~ SME 클러스터 보기
+show sme transport ~~ SME 전송 보기
+show snmp ~~ SNMP 보기
+show span drop-counters ~~ SPAN 버림 카운터 보기
+show span max-queued-packets ~~ SPAN 최대 queued 패킷 보기
+show ssh ~~ SSH 보기
+show ssh ciphers ~~ SSH 암호 방식 보기
+show ssl info ~~ SSL 정보 보기
+show ssh kexalgos ~~ SSH kexalgos 보기
+show ssh keytypes ~~ SSH keytypes 보기
+show ssh macs ~~ SSH MACS 보기
+show ssh version ~~ SSH 버전 보기
+show ssm provisioning ~~ SSM 프로비저닝 보기
+show startup-config ~~ 저장된 설정 보기
+show switchname ~~ switchname 보기
+show system default zone ~~ 시스템 기본값 존 보기
+show system device-connector info ~~ 시스템 장비 커넥터 정보 보기
+show system device-connector state ~~ 시스템 장비 커넥터 상태 보기
+show system health isl result interface ~~ 시스템 건강 상태 ISL 결과 포트 보기
+show system internal snmp lc ~~ 시스템 내부 SNMP LC 보기
+show system timestamp format ~~ 시스템 시각 표시 형식 보기
+show tacacs+ ~~ TACACS+ 보기
+show tech-support fc-management ~~ FC 관리 기술 지원 정보 보기
+show tech-support ldap ~~ LDAP 기술 지원 정보 보기
+show tech-support sme ~~ SME 기술 지원 정보 보기
+show telemetry ~~ 텔레메트리 보기
+show telnet server ~~ telnet 서버 보기
+show terminal ~~ 터미널 보기
+show time-stamp running-config last-changed ~~ 시간 표시 현재 설정 마지막 바뀐 보기
+show tlport ~~ tlport 보기
+show username ~~ 사용자 보기
+show users ~~ 사용자 보기
+show vmis database ~~ VMIS 데이터베이스 보기
+show vmis range ~~ VMIS 범위 보기
+show vmis statistics ~~ VMIS 통계 보기
+show vrrp ~~ VRRP 보기
+show zone internal global-info ~~ 존 내부 전체 정보 보기
+show zone internal vsan ~~ 존 내부 VSAN 보기
+show zone smart-zoning auto-conv ~~ 존 스마트 zoning 자동 CONV 보기
+show zone-attribute-group ~~ 존 속성 그룹 보기
+{c} tacacs+ abort ~~ TACACS+ 중단 거르기
+{c} tacacs+ commit ~~ TACACS+ 적용 걸기
+{c} tacacs+ distribute ~~ TACACS+ 나누기 켜기
+{c} tacacs+ enable ~~ TACACS+ 켜기
+{c} tacacs-server deadtime ~~ TACACS+ 서버 건너뛰는 시간 정하기
+{c} tacacs-server directed-request ~~ TACACS+ 서버 지정 요청 정하기
+{c} tacacs-server timeout ~~ TACACS+ 서버 제한 시간 정하기
+{c} tacacs-server secure ~~ TACACS+ 서버 보안 설정
+tac-pac ~~ tac-pac 설정
+{config-applet} tag ~~ 태그 설정
+tail ~~ 꼬리 보기
+{cisco sme cluster} tape compression ~~ 테이프 압축 설정
+{cisco sme cluster} tape-bkgrp ~~ 테이프 bkgrp 설정
+{cisco sme tape volume} tape-device ~~ 테이프 장비 설정
+{cisco sme cluster} tape-keyrecycle ~~ 테이프 keyrecycle 설정
+{san extension n port} tape-read command-id ~~ 테이프 읽기 명령 ID 설정
+{cisco sme crypto backup tape g} tape-volgrp ~~ 테이프 volgrp 설정
+{san extension n port} tape-write command-id ~~ 테이프 쓰기 명령 ID 설정
+{islb initiator} target ~~ 대상 설정
+{interactive tcl shell and tcl } tclquit ~~ tclquit 설정
+{fcip profile} tcp cwm ~~ TCP CWM 설정
+{fcip profile} tcp keepalive-timeout ~~ TCP keepalive 제한 시간 설정
+{fcip profile} tcp maximum-bandwidth-kbps ~~ TCP 최대 대역폭 KBPS 설정
+{fcip profile} tcp maximum-bandwidth-mbps ~~ TCP 최대 대역폭 MBPS 설정
+{fcip profile} tcp max-jitter ~~ TCP 최대 jitter 설정
+{fcip profile} tcp max-retransmissions ~~ TCP 최대 다시 보내기 정하기
+{fcip profile} tcp min-retransmit-time ~~ TCP 최소 다시 보내기 시간 정하기
+{fcip profile} tcp pmtu-enable ~~ TCP PMTU 켜기 설정
+{fcip profile} tcp sack-enable ~~ TCP SACK 켜기
+{fcip profile} tcp send-buffer-size ~~ TCP 보내기 버퍼 크기 만들기
+{if} tcp-connections ~~ TCP 연결 설정
+{c} telemetry ~~ 텔레메트리 자리로 들어가기
+telnet ~~ telnet 설정
+{c} telnet server enable ~~ telnet 서버 켜기
+terminal alias ~~ 터미널 별칭 보기
+terminal ask-on-term ~~ 터미널 묻기 켜기 기간 켜기
+terminal color ~~ 터미널 색 정하기
+terminal deep-help ~~ 터미널 DEEP 도움말 켜기
+terminal dont-ask ~~ 터미널 DONT 묻기 설정
+terminal edit-mode vi ~~ 터미널 EDIT 방식 VI 켜기
+terminal event-manager bypass ~~ 터미널 이벤트 관리자 우회 설정
+terminal exec prompt timestamp ~~ 터미널 EXEC 프롬프트 시각 표시 설정
+terminal history no-exec-in-config ~~ 터미널 기록 끄기 EXEC 들어오는 설정
+terminal home ~~ 터미널 홈 설정
+terminal length ~~ 터미널 길이 정하기
+terminal monitor ~~ 터미널 감시 설정
+terminal output xml ~~ 터미널 나가는 XML 정하기
+terminal password ~~ 터미널 비밀번호 걸기
+terminal redirection-mode ~~ 터미널 돌려보내기 방식 설정
+terminal session-timeout ~~ 터미널 세션 제한 시간 정하기
+terminal sticky-mode ~~ 터미널 고정 기억 방식 설정
+terminal terminal-type ~~ 터미널 터미널 종류 정하기
+terminal time ~~ 터미널 시간 옮기기
+terminal verify-only ~~ 터미널 확인 전용 확인
+terminal width ~~ 터미널 폭 정하기
+test aaa authorization ~~ AAA 권한 확인 시험하기
+test pfm snmp test-trap fan ~~ PFM SNMP 시험 트랩 팬 시험하기
+test pfm snmp test-trap powersupply ~~ PFM SNMP 시험 트랩 전원 장치 시험하기
+test pfm snmp test-trap ~~ PFM SNMP 시험 트랩 시험하기
+{scheduler job} time ~~ 시간 설정
+{if} time-stamp ~~ 시간 표시 켜기
+{c} tlport alpa-cache ~~ tlport ALPA 캐시 설정
+traceroute ~~ 경로 추적 설정
+{if} transceiver-frequency ~~ 광모듈 주파수 정하기
+{san extension n port} transfer-ready-size ~~ 전송 준비됨 크기 설정
+{call home} transport email ~~ 전송 이메일 설정
+{c} transport email mail-server ~~ 전송 이메일 메일 서버 설정
+{callhome} transport http proxy enable ~~ 전송 HTTP 프록시 켜기
+{callhome} transport http proxy server ~~ 전송 HTTP 프록시 서버 설정
+{c} trunk protocol enable ~~ 트렁크 프로토콜 켜기
+{c} trustedcert ~~ trustedcert 정하기
+tune ~~ 조정 설정
+{cisco sme cluster} tune-timer ~~ 조정 타이머 설정
+undebug all ~~ 모두 모두 디버그 끄기
+update license ~~ 업데이트 라이선스 설정
+{telemetry destination} use-retry ~~ 쓰기 다시 시도 정하기
+{c} user-certdn-match ~~ 사용자 certdn 일치 조건 정하기
+{c} userprofile ~~ userprofile 정하기
+{c} user-pubkey-match ~~ 사용자 공개키 일치 조건 정하기
+{c} user-switch-bind ~~ 사용자 스위치 묶기 정하기
+{sdv virtual device} virtual-domain ~~ 가상 도메인 설정
+{sdv virtual device} virtual-fcid ~~ 가상 FCID 설정
+{c} vims range ~~ VIMS 범위 제한
+{if} vrrp ~~ VRRP 켜기
+{c} vsan interop ~~ VSAN interop 정하기
+{c} vsan loadbalancing ~~ VSAN loadbalancing 설정
+{c} vsan policy deny ~~ VSAN 정책 거부 설정
+{c} vsan suspend ~~ VSAN 보류 설정
+{fcid-db} vsan wwn fcid ~~ VSAN WWN FCID 설정
+{san extension n port} write command-id ~~ 쓰기 명령 ID 설정
+{c} wwn oui ~~ WWN OUI 만들기
+wwn secondary-mac ~~ WWN 보조 MAC 설정
+wwn vsan ~~ WWN VSAN 설정
+{c} zone broadcast enable vsan ~~ 존 브로드캐스트 VSAN 켜기
+{c} zone convert zone ~~ 존 convert 존 설정
+{c} zone rscn address-format port ~~ 존 RSCN 주소 형식 포트 설정
+{c} zone-attribute-group clone ~~ 존 속성 그룹 복제 설정
+{c} zone-attribute-group name ~~ 존 속성 그룹 이름 만들기
+{c} zone-attribute-group rename ~~ 존 속성 그룹 이름 바꾸기 설정
+{iscsi initiator} zonename ~~ zonename 걸기
